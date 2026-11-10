@@ -3,9 +3,11 @@ from collections.abc import Callable
 from pathlib import Path
 
 import pytest
-from PySide6.QtCore import QEvent, QMimeData, QPointF, Qt, QUrl
+from PySide6.QtCore import QEvent, QMimeData, QPoint, QPointF, Qt, QUrl
 from PySide6.QtGui import QDragEnterEvent, QDragLeaveEvent, QDropEvent, QFont
-from PySide6.QtWidgets import QApplication, QCheckBox, QDialog, QFontDialog, QMessageBox, QPushButton, QRadioButton, QSpinBox, QWidget
+from PySide6.QtTest import QTest
+from PySide6.QtWidgets import (QApplication, QCheckBox, QDialog, QFontDialog, QMessageBox, QProgressBar, QPushButton, QRadioButton, QSpinBox,
+                               QWidget)
 from pytestqt.qtbot import QtBot
 
 from chrono_thumbnails.config.fields import FIELDS, PROFILE_FIELDS, PROGRAM_FIELDS
@@ -21,9 +23,10 @@ from tests.conftest import VideoSamples
 from tests.ui.test_ui_sheet import fast_profile
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_windows.py 0.0.6"
+__version__ = "test_ui_windows.py 0.0.12"
 
 # --- Version history ----------------------------------------------------
+# v0.0.12: The item list: its columns, the progress in the Size cell, ✕ per row, Clear Completed, Start skips ✔ rows (D-018)
 # v0.0.6: Profiles and Settings on the left, the Settings window for the program, the Add row below the list (D-017)
 # v0.0.5: The project is called Chrono Thumbnails
 # v0.0.4: The windows of the reference program: smaller windows, radio buttons, Change menus, Choose font, Quick Settings, Items: N
@@ -79,9 +82,11 @@ def test_a_run_makes_a_sheet_per_video_and_a_bad_video_fails_alone(qtbot: QtBot,
     window.start_button.click()
     assert window.cancel_button.isEnabled() and not window.start_button.isEnabled()
     qtbot.waitUntil(lambda: not window.running(), timeout=15000)
-    statuses = [window._items[str(path)].text(mainwindow.STATUS) for path in videos]
-    assert statuses[:2] == ["Done: a.mp4.jpg", "Done: b.mp4.jpg"]
-    assert statuses[2].startswith("Failed: ")
+    marks = [window._items[str(path)].text(mainwindow.MARK) for path in videos]
+    assert marks == [mainwindow.DONE_MARK, mainwindow.DONE_MARK, mainwindow.FAILED_MARK]
+    sizes = [window._items[str(path)].text(mainwindow.SIZE) for path in videos]
+    assert sizes[:2] == [window._items[str(path)].data(mainwindow.SIZE, mainwindow.SIZE_ROLE) for path in videos[:2]]
+    assert sizes[2].startswith("Failed: ")
     assert (tmp_path / "a.mp4.jpg").exists() and (tmp_path / "b.mp4.jpg").exists() and not (tmp_path / "c.mp4.jpg").exists()
     assert window.progress.value() == 3 and answers.shown == []
 
@@ -108,9 +113,9 @@ def test_the_queue_takes_each_video_once_and_moves_removes_and_clears(qtbot: QtB
     assert last is not None
     last.setSelected(True)
     window.up_button.click()
-    assert window.queued_paths()[-2].name == last.text(mainwindow.NAME)
+    assert str(window.queued_paths()[-2]) == last.text(mainwindow.FILE)
     window.remove_button.click()
-    assert last.text(mainwindow.NAME) not in [path.name for path in window.queued_paths()]
+    assert last.text(mainwindow.FILE) not in [str(path) for path in window.queued_paths()]
     window.clear_button.click()
     assert window.queued_paths() == [] and not window.start_button.isEnabled()
 
@@ -639,3 +644,115 @@ def test_the_settings_window_clears_its_message_after_a_good_save(qtbot: QtBot) 
     assert window.problem.text() == "" and settings.problems == []  # reopening the window shows no repaired problem
     assert load_settings().program.flag("skip_existing") and load_settings().problems == []
     window.close()
+
+
+def click_cell(window: MainWindow, row: int, column: int) -> None:
+    item = window.queue.topLevelItem(row)
+    assert item is not None
+    rect = window.queue.visualItemRect(item)
+    x = window.queue.header().sectionViewportPosition(column) + window.queue.columnWidth(column) // 2
+    QTest.mouseClick(window.queue.viewport(), Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier, QPoint(x, rect.center().y()))
+
+
+def test_the_item_list_shows_mark_length_full_path_size_and_a_remove_mark(qtbot: QtBot, test_videos: VideoSamples) -> None:
+    window = window_with_videos(qtbot, [test_videos.plain])
+    item = window.queue.topLevelItem(0)
+    assert item is not None and window.queue.isHeaderHidden() and window.queue.columnCount() == 5
+    qtbot.waitUntil(lambda: item.text(mainwindow.LENGTH) != "", timeout=10000)
+    assert item.text(mainwindow.LENGTH) == "00:00:03"
+    assert item.text(mainwindow.FILE) == str(test_videos.plain)
+    assert item.text(mainwindow.SIZE) == mainwindow.size_text(test_videos.plain.stat().st_size)
+    assert (item.text(mainwindow.MARK), item.text(mainwindow.REMOVE)) == ("", mainwindow.REMOVE_MARK)
+    assert window.clear_completed_button.isHidden()
+
+
+def test_the_size_cell_shows_ready_then_the_frames_then_the_size_again(qtbot: QtBot, tmp_path: Path, test_videos: VideoSamples, monkeypatch: pytest.MonkeyPatch) -> None:
+    Answers(monkeypatch, QMessageBox.StandardButton.Yes)  # a failing test may close the window during its run: the question is answered
+    release = threading.Event()
+
+    def slow_sheet(video: Path, profile: Profile, program: ProgramSettings, cancelled: threading.Event,
+                   progress: Callable[[Path, int, int], None] | None = None) -> SheetResult:
+        if progress is not None:
+            progress(video, 1, 4)
+        release.wait(10)
+        return SheetResult(video.with_name(video.name + ".jpg"), False)
+
+    monkeypatch.setattr(mainwindow, "make_sheet", slow_sheet)
+    videos = []
+    for name in ("a.mp4", "b.mp4"):
+        videos.append(tmp_path / name)
+        videos[-1].write_bytes(test_videos.plain.read_bytes())
+    window = window_with_videos(qtbot, videos)
+    window.parallel_box.setValue(1)
+    window.start_button.click()
+    first, second = window._items[str(videos[0])], window._items[str(videos[1])]
+
+    def first_shows_its_frames() -> bool:
+        bar = window.queue.itemWidget(first, mainwindow.SIZE)
+        return isinstance(bar, QProgressBar) and bar.text() == "1 of 4 frames, 25%"
+
+    try:
+        qtbot.waitUntil(first_shows_its_frames, timeout=5000)
+        assert second.text(mainwindow.SIZE) == mainwindow.READY
+    finally:
+        release.set()
+    qtbot.waitUntil(lambda: not window.running(), timeout=10000)
+    for item in (first, second):
+        assert window.queue.itemWidget(item, mainwindow.SIZE) is None
+        assert (item.text(mainwindow.MARK), item.text(mainwindow.SIZE)) == (mainwindow.DONE_MARK, item.data(mainwindow.SIZE, mainwindow.SIZE_ROLE))
+
+
+def test_the_remove_mark_removes_its_row_but_not_during_a_run(qtbot: QtBot, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    Answers(monkeypatch, QMessageBox.StandardButton.Yes)  # a failing test may close the window during its run: the question is answered
+    release = threading.Event()
+
+    def held_sheet(video: Path, profile: Profile, program: ProgramSettings, cancelled: threading.Event, progress: object = None) -> SheetResult:
+        release.wait(10)
+        return SheetResult(video.with_name(video.name + ".jpg"), False)
+
+    monkeypatch.setattr(mainwindow, "make_sheet", held_sheet)
+    videos = []
+    for name in ("a.mp4", "b.mp4", "c.mp4"):
+        videos.append(tmp_path / name)
+        videos[-1].write_bytes(b"")
+    window = window_with_videos(qtbot, videos)
+    window.show()
+    qtbot.waitExposed(window)
+    click_cell(window, 1, mainwindow.REMOVE)
+    assert window.queued_paths() == [videos[0], videos[2]]
+    click_cell(window, 0, mainwindow.MARK)  # only the remove mark removes
+    assert window.queued_paths() == [videos[0], videos[2]]
+    window.start_button.click()
+    try:
+        click_cell(window, 0, mainwindow.REMOVE)
+        assert window.queued_paths() == [videos[0], videos[2]]
+    finally:
+        release.set()
+    qtbot.waitUntil(lambda: not window.running(), timeout=10000)
+
+
+def test_clear_completed_removes_only_finished_rows_and_start_skips_them(qtbot: QtBot, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    Answers(monkeypatch, QMessageBox.StandardButton.Yes)  # a failing test may close the window during its run: the question is answered
+    made: list[str] = []
+
+    def sheet(video: Path, profile: Profile, program: ProgramSettings, cancelled: threading.Event, progress: object = None) -> SheetResult:
+        made.append(video.name)
+        if video.name == "bad.mp4":
+            raise ValueError("unreadable")
+        return SheetResult(video.with_name(video.name + ".jpg"), False)
+
+    monkeypatch.setattr(mainwindow, "make_sheet", sheet)
+    videos = []
+    for name in ("good.mp4", "bad.mp4"):
+        videos.append(tmp_path / name)
+        videos[-1].write_bytes(b"")
+    window = window_with_videos(qtbot, videos)
+    window.start_button.click()
+    qtbot.waitUntil(lambda: not window.running(), timeout=10000)
+    assert not window.clear_completed_button.isHidden() and window.start_button.isEnabled()
+    window.start_button.click()  # the failed video runs again, the finished one is not made twice
+    qtbot.waitUntil(lambda: not window.running(), timeout=10000)
+    assert sorted(made) == ["bad.mp4", "bad.mp4", "good.mp4"]
+    window.clear_completed_button.click()
+    assert window.queued_paths() == [videos[1]] and window.clear_completed_button.isHidden()
+

@@ -62,3 +62,8 @@ Open: the owner's test.
 Landed: the bordered Done box is gone; "Done", the progress bar and the message line sit in the list's column of the Items
 section, so the bar's own edges equal the list's (in 0.0.10 the box's margin made the bar about 11 px narrower on each side).
 Open: the owner's test.
+
+## 2026-11-10: The item list shows its progress per row, version 0.0.12
+Landed: the item list follows the reference program's information (D-018): mark, Length, full path, Size that turns into a
+progress bar of the frames, ✕ per row, Clear Completed; Start skips finished rows. The Name, Folder and Status columns are gone.
+Open: the owner's test and further changes.

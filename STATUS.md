@@ -1,7 +1,9 @@
 # Status
 
 ## Now
-Version 0.0.11 is the testable version. The progress bar has no box of its own: it sits under the list in the Items section,
+Version 0.0.12 is the testable version. The item list shows per row a mark, the Length, the full path, the Size that
+turns into the progress during a run, and ✕ to remove the row; "Clear Completed" removes the finished rows, and Start skips
+them (D-018). The progress bar has no box of its own: it sits under the list in the Items section,
 with "Done" as plain text above it, and is exactly as wide as the list. Profiles, Environment and Settings on the left, three separate windows, each editing
 only its own settings; the option windows are compact (D-017). The program is now called Chrono Thumbnails (D-016) and lives in
 the folder `chrono-thumbnails`: steps 1 to 3 are done. The windows, labels and values follow the reference program (D-015).
@@ -11,7 +13,7 @@ planned option; the fields of steps 4 and 5 are stored but take effect later (th
 `.venv/bin/chrono-thumbnails` or from the menu.
 
 ## Next
-The owner tests 0.0.11. Then step 4: the Simple and Special matrix.
+The owner tests 0.0.12 and gives further changes to the item list. Then step 4: the Simple and Special matrix.
 
 ## Open questions
 1. P5: a mirrored rotation, or one that is not a quarter turn, is turned to the nearest quarter turn.

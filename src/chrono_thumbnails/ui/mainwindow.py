@@ -23,9 +23,10 @@ from chrono_thumbnails.ui.sheet import clock
 from chrono_thumbnails.ui.sheetjob import SheetResult, make_sheet, not_yet_working
 
 # --- Version ------------------------------------------------------------
-__version__ = "mainwindow.py 0.0.11"
+__version__ = "mainwindow.py 0.0.12"
 
 # --- Version history ----------------------------------------------------
+# v0.0.12: The item list: mark, Length, the full path, Size that turns into the progress during a run, and ✕; Clear Completed; Start skips ✔ rows (D-018)
 # v0.0.11: The progress bar has no box of its own; it sits in the list's column of the Items section, exactly as wide as the list
 # v0.0.5: The project is called Chrono Thumbnails
 # v0.0.8: The Done box has the width of the list, in its column
@@ -36,9 +37,20 @@ __version__ = "mainwindow.py 0.0.11"
 # v0.0.2: Every add reads its lengths to the end; separate selected rows move correctly; the chosen profile stays after editing
 # v0.0.1: Initial
 
-NAME, FOLDER, LENGTH, SIZE, STATUS = range(5)
+MARK, LENGTH, FILE, SIZE, REMOVE = range(5)
+PATH_ROLE = Qt.ItemDataRole.UserRole  # in the File column: the video's full path
+SIZE_ROLE = Qt.ItemDataRole.UserRole + 1  # in the Size column: the size as text, shown again after a run
+DONE_MARK = "✔"
+FAILED_MARK = "✘"
+REMOVE_MARK = "✕"
+READY = "Ready for processing"
+FRAMES_FORMAT = "%v of %m frames, %p%"  # the progress of one video in its Size cell
 DEFAULT_PROFILE = "Default"
 DROP_MARK = "QTreeWidget { border: 2px solid palette(highlight); }"  # the list shows that a drag will be taken
+
+
+def is_completed(item: QTreeWidgetItem) -> bool:
+    return item.text(MARK) == DONE_MARK
 
 
 def size_text(size: int) -> str:
@@ -76,21 +88,31 @@ class MainWindow(QMainWindow):
         done_column.addWidget(self.message)
 
         self.queue = QTreeWidget()
-        self.queue.setHeaderLabels(["Name", "Folder", "Length", "Size", "Status"])
+        self.queue.setColumnCount(5)
+        self.queue.setHeaderHidden(True)  # the reference program's list has no header row
         self.queue.setRootIsDecorated(False)
         self.queue.setSelectionMode(QAbstractItemView.SelectionMode.ExtendedSelection)
-        self.queue.header().setSectionResizeMode(NAME, QHeaderView.ResizeMode.Interactive)
-        self.queue.header().setStretchLastSection(True)
-        self.queue.setColumnWidth(NAME, 320)
-        self.queue.setColumnWidth(FOLDER, 320)
+        self.queue.setTextElideMode(Qt.TextElideMode.ElideMiddle)  # a long path keeps the file name in view
+        metrics = self.queue.fontMetrics()
+        header = self.queue.header()
+        header.setStretchLastSection(False)
+        for column, mode in ((MARK, QHeaderView.ResizeMode.Fixed), (LENGTH, QHeaderView.ResizeMode.ResizeToContents),
+                             (FILE, QHeaderView.ResizeMode.Stretch), (SIZE, QHeaderView.ResizeMode.Fixed), (REMOVE, QHeaderView.ResizeMode.Fixed)):
+            header.setSectionResizeMode(column, mode)
+        self.queue.setColumnWidth(MARK, metrics.horizontalAdvance(DONE_MARK + FAILED_MARK) + 12)
+        self.queue.setColumnWidth(SIZE, max(metrics.horizontalAdvance(text) for text in (READY, "9999 of 9999 frames, 100%")) + 32)
+        self.queue.setColumnWidth(REMOVE, metrics.horizontalAdvance(REMOVE_MARK) + 20)
         self.up_button = QPushButton("↑")
         self.up_button.setToolTip("Move up")
         self.down_button = QPushButton("↓")
         self.down_button.setToolTip("Move down")
         self.remove_button = QPushButton("Remove")
         self.clear_button = QPushButton("Clear")
+        self.clear_completed_button = QPushButton("Clear Completed")
+        self.clear_completed_button.setToolTip("Remove the videos marked " + DONE_MARK)
+        self.clear_completed_button.setVisible(False)
         arrows = QVBoxLayout()
-        for button in (self.up_button, self.down_button, self.remove_button, self.clear_button):
+        for button in (self.up_button, self.down_button, self.remove_button, self.clear_button, self.clear_completed_button):
             arrows.addWidget(button)
         arrows.addStretch()
         self.items_box = QGroupBox("Items: 0")
@@ -141,6 +163,8 @@ class MainWindow(QMainWindow):
         self.add_files_button.clicked.connect(self.ask_files)
         self.remove_button.clicked.connect(self.remove_selected)
         self.clear_button.clicked.connect(self.clear_queue)
+        self.clear_completed_button.clicked.connect(self.clear_completed)
+        self.queue.itemClicked.connect(self.row_clicked)
         self.up_button.clicked.connect(lambda: self.move_selected(-1))
         self.down_button.clicked.connect(lambda: self.move_selected(1))
         self.profiles_button.clicked.connect(lambda: self.edit_profiles())
@@ -206,12 +230,16 @@ class MainWindow(QMainWindow):
         for path in found.videos:
             if str(path) in self._items:
                 continue
-            item = QTreeWidgetItem([path.name, str(path.parent), "", "", "Waiting"])
-            item.setData(NAME, Qt.ItemDataRole.UserRole, str(path))
             try:
-                item.setText(SIZE, size_text(path.stat().st_size))
+                size = size_text(path.stat().st_size)
             except OSError:
-                item.setText(SIZE, "?")
+                size = "?"
+            item = QTreeWidgetItem(["", "", str(path), size, REMOVE_MARK])
+            item.setData(FILE, PATH_ROLE, str(path))
+            item.setData(SIZE, SIZE_ROLE, size)
+            item.setTextAlignment(MARK, Qt.AlignmentFlag.AlignCenter)
+            item.setTextAlignment(REMOVE, Qt.AlignmentFlag.AlignCenter)
+            item.setToolTip(REMOVE, "Remove this video from the list")
             self.queue.addTopLevelItem(item)
             self._items[str(path)] = item
             added.append(path)
@@ -241,12 +269,24 @@ class MainWindow(QMainWindow):
     def selected_rows(self) -> list[int]:
         return sorted(self.queue.indexOfTopLevelItem(item) for item in self.queue.selectedItems())
 
-    def remove_selected(self) -> None:
-        for row in reversed(self.selected_rows()):
+    def remove_rows(self, rows: list[int]) -> None:
+        for row in sorted(rows, reverse=True):
             item = self.queue.takeTopLevelItem(row)
             if item is not None:
-                self._items.pop(str(item.data(NAME, Qt.ItemDataRole.UserRole)), None)
+                self._items.pop(str(item.data(FILE, PATH_ROLE)), None)
         self.update_buttons()
+
+    def remove_selected(self) -> None:
+        self.remove_rows(self.selected_rows())
+
+    def row_clicked(self, item: QTreeWidgetItem, column: int) -> None:
+        """The ✕ at the end of a row removes that row; during a run it does nothing, because a run's list is fixed."""
+        if column == REMOVE and not self.running():
+            self.remove_rows([self.queue.indexOfTopLevelItem(item)])
+
+    def clear_completed(self) -> None:
+        if not self.running():
+            self.remove_rows([row for row, item in enumerate(self.queue_items()) if is_completed(item)])
 
     def clear_queue(self) -> None:
         self.queue.clear()
@@ -273,13 +313,16 @@ class MainWindow(QMainWindow):
         self.queue.blockSignals(False)
         self.update_buttons()
 
+    def queue_items(self) -> list[QTreeWidgetItem]:
+        items = (self.queue.topLevelItem(row) for row in range(self.queue.topLevelItemCount()))
+        return [item for item in items if item is not None]
+
     def queued_paths(self) -> list[Path]:
-        paths: list[Path] = []
-        for row in range(self.queue.topLevelItemCount()):
-            item = self.queue.topLevelItem(row)
-            if item is not None:
-                paths.append(Path(str(item.data(NAME, Qt.ItemDataRole.UserRole))))
-        return paths
+        return [Path(str(item.data(FILE, PATH_ROLE))) for item in self.queue_items()]
+
+    def paths_to_make(self) -> list[Path]:
+        """Every video in the list without a ✔: a finished sheet is not made twice."""
+        return [Path(str(item.data(FILE, PATH_ROLE))) for item in self.queue_items() if not is_completed(item)]
 
     # --- dropping files and folders ------------------------------------------------------------------------------------------------
 
@@ -332,12 +375,15 @@ class MainWindow(QMainWindow):
         running = self.running()
         has_rows = self.queue.topLevelItemCount() > 0
         selected = bool(self.queue.selectedItems())
+        completed = [is_completed(item) for item in self.queue_items()]
+        self.clear_completed_button.setVisible(any(completed))
         for button, usable in ((self.add_folders_button, not running), (self.add_files_button, not running), (self.subfolders_box, not running),
                                (self.remove_button, selected and not running), (self.clear_button, has_rows and not running),
                                (self.up_button, selected and not running), (self.down_button, selected and not running),
                                (self.profile_box, not running), (self.profiles_button, not running), (self.environment_button, not running),
                                (self.settings_button, not running), (self.parallel_box, not running),
-                               (self.start_button, has_rows and not running), (self.cancel_button, running)):
+                               (self.clear_completed_button, not running),
+                               (self.start_button, not all(completed) and not running), (self.cancel_button, running)):
             button.setEnabled(usable)
         self.items_box.setTitle(f"Items: {self.queue.topLevelItemCount()}")
 
@@ -354,9 +400,12 @@ class MainWindow(QMainWindow):
             QMessageBox.information(self, "Not available yet", "These settings take effect in a later version:\n\n" + "\n".join(later)
                                     + "\n\nChoose other settings in Profiles or Settings to make sheets now.")
             return
-        paths = self.queued_paths()
+        paths = self.paths_to_make()
         for path in paths:
-            self._items[str(path)].setText(STATUS, "Waiting")
+            item = self._items[str(path)]
+            item.setText(MARK, "")
+            item.setToolTip(MARK, "")
+            self.show_in_size_cell(item, READY)
         self._finished = 0
         self.progress.setRange(0, len(paths))
         self.progress.setValue(0)
@@ -373,34 +422,50 @@ class MainWindow(QMainWindow):
         self.update_buttons()
         self._run.start()
 
+    def show_in_size_cell(self, item: QTreeWidgetItem, text: str, hover: str = "") -> None:
+        """Text in the Size cell, in place of a progress bar."""
+        self.queue.removeItemWidget(item, SIZE)
+        item.setText(SIZE, text)
+        item.setToolTip(SIZE, hover)
+
     def video_started(self, path: str) -> None:
-        self.set_status(path, "Busy")
-
-    def video_progress(self, path: str, done: int, total: int) -> None:
-        self.set_status(path, f"Busy: frame {done} of {total}")
-
-    def set_status(self, path: str, text: str) -> None:
         item = self._items.get(path)
         if item is not None:
-            item.setText(STATUS, text)
+            bar = QProgressBar()
+            bar.setRange(0, 0)  # busy until the number of frames is known
+            bar.setFormat(FRAMES_FORMAT)
+            item.setText(SIZE, "")
+            self.queue.setItemWidget(item, SIZE, bar)
+
+    def video_progress(self, path: str, done: int, total: int) -> None:
+        item = self._items.get(path)
+        bar = self.queue.itemWidget(item, SIZE) if item is not None else None
+        if isinstance(bar, QProgressBar):
+            bar.setRange(0, total)
+            bar.setValue(done)
 
     def video_finished(self, path: str, value: object, error: str) -> None:
-        if isinstance(value, SheetResult):
-            self.set_status(path, f"Skipped: {value.output.name} already exists" if value.skipped else f"Done: {value.output.name}")
-        elif error == "cancelled":
-            self.set_status(path, "Cancelled")
-        else:
-            self.set_status(path, f"Failed: {error}")
+        item = self._items.get(path)
+        if item is not None:
+            if isinstance(value, SheetResult):
+                item.setText(MARK, DONE_MARK)
+                self.show_in_size_cell(item, "Skipped: sheet exists" if value.skipped else str(item.data(SIZE, SIZE_ROLE)),
+                                       f"{value.output} already existed" if value.skipped else str(value.output))
+            elif error == "cancelled":
+                self.show_in_size_cell(item, "Cancelled")
+            else:
+                item.setText(MARK, FAILED_MARK)
+                item.setToolTip(MARK, error)
+                self.show_in_size_cell(item, f"Failed: {error}", error)
         self._finished += 1
         self.progress.setValue(self._finished)
+        self.update_buttons()
 
     def run_finished(self) -> None:
-        cancelled = self._run is not None and self._run.cancelled.is_set()
         self._run = None
-        for path in self.queued_paths():
-            item = self._items[str(path)]
-            if item.text(STATUS) == "Waiting" and cancelled:
-                item.setText(STATUS, "Not started (cancelled)")
+        for item in self.queue_items():  # a video a cancel kept from starting is back as before the start
+            if item.text(SIZE) == READY or self.queue.itemWidget(item, SIZE) is not None:
+                self.show_in_size_cell(item, str(item.data(SIZE, SIZE_ROLE)))
         self.update_buttons()
 
     def cancel(self) -> None:
