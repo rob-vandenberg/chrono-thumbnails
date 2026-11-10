@@ -86,3 +86,8 @@ Open: the owner's test.
 ## 2026-11-10: Items: N inside the border, version 0.0.16
 Landed: "Items: N" is text inside the list's border, above the list, like Done; the box has no title (D-018).
 Open: the owner's test.
+
+## 2026-11-10: No empty strip above Items N, version 0.0.17
+Landed: "Items: N" has 6 px above it, as much as between it and the list (was 15 px); the list keeps its distance to the
+sides (D-018).
+Open: the owner's test.

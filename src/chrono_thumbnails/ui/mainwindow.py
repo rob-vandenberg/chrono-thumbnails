@@ -8,7 +8,7 @@ from typing import override
 from PySide6.QtCore import QByteArray, QEvent, QObject, QSize, Qt
 from PySide6.QtGui import QCloseEvent, QDragEnterEvent, QDragLeaveEvent, QDropEvent
 from PySide6.QtWidgets import (QAbstractItemView, QCheckBox, QComboBox, QFileDialog, QGridLayout, QGroupBox, QHBoxLayout, QHeaderView, QLabel,
-                               QMainWindow, QMessageBox, QProgressBar, QPushButton, QSpinBox, QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget)
+                               QMainWindow, QMessageBox, QProgressBar, QPushButton, QSpinBox, QStyle, QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget)
 
 from chrono_thumbnails.config.fields import ENVIRONMENT, SETTINGS
 from chrono_thumbnails.config.profile import Profile, list_profiles, load_profile, save_profile
@@ -23,9 +23,10 @@ from chrono_thumbnails.ui.sheet import clock
 from chrono_thumbnails.ui.sheetjob import SheetResult, make_sheet, not_yet_working
 
 # --- Version ------------------------------------------------------------
-__version__ = "mainwindow.py 0.0.16"
+__version__ = "mainwindow.py 0.0.17"
 
 # --- Version history ----------------------------------------------------
+# v0.0.17: No empty strip above "Items: N": the box's own top space is its only distance to the border (D-018)
 # v0.0.16: "Items: N" is text inside the list's border, above the list, like Done (D-018)
 # v0.0.15: Every row has the height of a progress bar, so no row changes height during a run (D-018)
 # v0.0.14: Length and Size are centered, their headers too (D-018)
@@ -131,6 +132,9 @@ class MainWindow(QMainWindow):
         self.items_label = QLabel("Items: 0")  # inside the border, as Done is; a box title would sit on top of the border
         self.items_box = QGroupBox()
         items_layout = QGridLayout(self.items_box)  # the progress bar shares the list's column, so both have the same width
+        style = self.items_box.style()  # the margins of a layout inside a window; only the top one changes
+        items_layout.setContentsMargins(style.pixelMetric(QStyle.PixelMetric.PM_LayoutLeftMargin), 0,  # the box keeps a title's space free already
+                                        style.pixelMetric(QStyle.PixelMetric.PM_LayoutRightMargin), style.pixelMetric(QStyle.PixelMetric.PM_LayoutBottomMargin))
         items_layout.addWidget(self.items_label, 0, 0)
         items_layout.addWidget(self.queue, 1, 0)
         items_layout.addLayout(arrows, 1, 1)

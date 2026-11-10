@@ -6,7 +6,7 @@ import pytest
 from PySide6.QtCore import QEvent, QMimeData, QPoint, QPointF, Qt, QUrl
 from PySide6.QtGui import QDragEnterEvent, QDragLeaveEvent, QDropEvent, QFont
 from PySide6.QtTest import QTest
-from PySide6.QtWidgets import (QApplication, QCheckBox, QDialog, QFontDialog, QMessageBox, QProgressBar, QPushButton, QRadioButton, QSpinBox,
+from PySide6.QtWidgets import (QApplication, QCheckBox, QDialog, QFontDialog, QMessageBox, QProgressBar, QPushButton, QRadioButton, QSpinBox, QStyle,
                                QWidget)
 from pytestqt.qtbot import QtBot
 
@@ -23,9 +23,10 @@ from tests.conftest import VideoSamples
 from tests.ui.test_ui_sheet import fast_profile
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_windows.py 0.0.16"
+__version__ = "test_ui_windows.py 0.0.17"
 
 # --- Version history ----------------------------------------------------
+# v0.0.17: As much space above "Items: N" as between it and the list
 # v0.0.16: "Items: N" is inside the list's border, above the list
 # v0.0.15: A row with a progress bar is as high as a row with text
 # v0.0.14: Length and Size are centered, their headers too
@@ -592,6 +593,8 @@ def test_the_settings_window_holds_every_program_setting_and_saves_it_for_every_
     list_top_left = window.queue.mapTo(window.items_box, window.queue.rect().topLeft())
     assert window.items_label.parentWidget() is window.items_box and label.x() == list_top_left.x()
     assert label.y() + window.items_label.height() <= list_top_left.y()  # inside the border, above the list
+    assert label.y() == list_top_left.y() - (label.y() + window.items_label.height())  # no empty strip above it: as much space above as below
+    assert list_top_left.x() == window.items_box.contentsRect().left() + window.items_box.style().pixelMetric(QStyle.PixelMetric.PM_LayoutLeftMargin)
     settings = SettingsWindow(window.settings, window)
     assert set(settings.editors) == {spec.key for spec in PROGRAM_FIELDS if spec.shown and spec.tab == "Settings"}  # only its own ten
     skip = settings.editors["skip_existing"].widget
