@@ -12,3 +12,8 @@ Landed: every profile field in one list, profile files that survive old, new and
 Automatic grid; the drawing of the sheet with header and time text; the main window with queue, profile, Start, Cancel and progress;
 the profile editor with New, Copy, Rename, Delete and a preview; the program launcher and a menu entry.
 Open: the owner's test; steps 4 and 5.
+
+## 2026-11-10: Drag and drop, version 0.0.3
+Landed: files and folders dropped on the main window are added to the queue (D-014); files without a video name are skipped and
+named; a drop during a run is not taken; the list shows a border while a drop would be taken.
+Open: the owner's test.

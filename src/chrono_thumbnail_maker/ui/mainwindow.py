@@ -4,14 +4,14 @@ from pathlib import Path
 from typing import override
 
 from PySide6.QtCore import QByteArray, Qt
-from PySide6.QtGui import QCloseEvent
+from PySide6.QtGui import QCloseEvent, QDragEnterEvent, QDragLeaveEvent, QDropEvent
 from PySide6.QtWidgets import (QAbstractItemView, QCheckBox, QComboBox, QFileDialog, QHBoxLayout, QHeaderView, QLabel, QMainWindow,
                                QMessageBox, QProgressBar, QPushButton, QSpinBox, QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget)
 
 from chrono_thumbnail_maker.config.profile import Profile, list_profiles, load_profile, save_profile
 from chrono_thumbnail_maker.config.settings import Settings, load_settings, save_settings
 from chrono_thumbnail_maker.core.videoinfo import VideoInfo
-from chrono_thumbnail_maker.engine.filelist import VIDEO_SUFFIXES, collect_videos
+from chrono_thumbnail_maker.engine.filelist import VIDEO_SUFFIXES, collect_videos, is_video_name
 from chrono_thumbnail_maker.engine.probe import probe_video
 from chrono_thumbnail_maker.ui.profileeditor import ProfileEditor
 from chrono_thumbnail_maker.ui.runner import BackgroundRun
@@ -19,14 +19,16 @@ from chrono_thumbnail_maker.ui.sheet import clock
 from chrono_thumbnail_maker.ui.sheetjob import SheetResult, make_sheet, not_yet_working
 
 # --- Version ------------------------------------------------------------
-__version__ = "mainwindow.py 0.0.2"
+__version__ = "mainwindow.py 0.0.3"
 
 # --- Version history ----------------------------------------------------
+# v0.0.3: Files and folders dropped on the window are added; a drop during a run is not taken
 # v0.0.2: Every add reads its lengths to the end; separate selected rows move correctly; the chosen profile stays after editing
 # v0.0.1: Initial
 
 NAME, FOLDER, LENGTH, SIZE, STATUS = range(5)
 DEFAULT_PROFILE = "Default"
+DROP_MARK = "QTreeWidget { border: 2px solid palette(highlight); }"  # the list shows that a drag will be taken
 
 
 def size_text(size: int) -> str:
@@ -105,6 +107,7 @@ class MainWindow(QMainWindow):
         self.start_button.clicked.connect(self.start)
         self.cancel_button.clicked.connect(self.cancel)
         self.queue.itemSelectionChanged.connect(self.update_buttons)
+        self.setAcceptDrops(True)  # the list takes no drops of its own, so a drop anywhere in the window comes here
 
         self.fill_profiles(self.settings.last_profile)
         if self.settings.main_window_geometry:
@@ -149,7 +152,7 @@ class MainWindow(QMainWindow):
             self.settings.last_folder = str(Path(files[0]).parent)
             self.add_videos([Path(name) for name in files], [])
 
-    def add_videos(self, files: list[Path], folders: list[Path]) -> None:
+    def add_videos(self, files: list[Path], folders: list[Path], skipped: tuple[str, ...] = ()) -> None:
         found = collect_videos(files, folders, self.subfolders_box.isChecked())
         added: list[Path] = []
         for path in found.videos:
@@ -164,7 +167,7 @@ class MainWindow(QMainWindow):
             self.queue.addTopLevelItem(item)
             self._items[str(path)] = item
             added.append(path)
-        problems = found.problems + ([] if found.videos or found.problems else ["No videos were found there."])
+        problems = [*skipped, *found.problems] or ([] if found.videos else ["No videos were found there."])
         self.show_message("\n".join(problems))
         self.read_lengths(added)
         self.update_buttons()
@@ -229,6 +232,45 @@ class MainWindow(QMainWindow):
             if item is not None:
                 paths.append(Path(str(item.data(NAME, Qt.ItemDataRole.UserRole))))
         return paths
+
+    # --- dropping files and folders ------------------------------------------------------------------------------------------------
+
+    def dropped_paths(self, event: QDragEnterEvent | QDropEvent) -> list[Path]:
+        """The files and folders on this computer in a drag; empty during a run, because a run's queue is fixed."""
+        if self.running() or not event.mimeData().hasUrls():
+            return []
+        return [Path(url.toLocalFile()) for url in event.mimeData().urls() if url.isLocalFile() and url.toLocalFile()]
+
+    def show_drop_mark(self, shown: bool) -> None:
+        self.queue.setStyleSheet(DROP_MARK if shown else "")
+
+    @override
+    def dragEnterEvent(self, event: QDragEnterEvent) -> None:
+        if self.dropped_paths(event):
+            event.acceptProposedAction()
+            self.show_drop_mark(True)
+        else:
+            event.ignore()
+
+    @override
+    def dragLeaveEvent(self, event: QDragLeaveEvent) -> None:
+        self.show_drop_mark(False)
+
+    @override
+    def dropEvent(self, event: QDropEvent) -> None:
+        self.show_drop_mark(False)
+        paths = self.dropped_paths(event)
+        if not paths:
+            event.ignore()
+            return
+        event.acceptProposedAction()
+        folders = [path for path in paths if path.is_dir()]
+        files = [path for path in paths if not path.is_dir() and is_video_name(path)]
+        skipped = tuple(f"{path.name}: not a video" for path in paths if not path.is_dir() and not is_video_name(path))
+        existing = next((path for path in paths if path.exists()), None)  # a missing file or a link to nowhere is no place to open next
+        if existing is not None:
+            self.settings.last_folder = str(existing if existing.is_dir() else existing.parent)
+        self.add_videos(files, folders, skipped)
 
     # --- the run ------------------------------------------------------------------------------------------------------------------
 
