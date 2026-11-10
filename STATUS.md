@@ -1,7 +1,8 @@
 # Status
 
 ## Now
-Version 0.0.30 is the testable version: the profile window holds one column of groups and opens at about 900 x 830; Layout and
+Version 0.0.31 is the testable version: in a wider profile window the groups take the spare width and the button bar stays at
+the right edge (D-015). Since 0.0.30: the profile window holds one column of groups and opens at about 900 x 830; Layout and
 Effects open by buttons, and three buttons have shorter names (D-015). Since 0.0.28: no row is selected during a run, and no row has the current-row frame (D-018). Since 0.0.26: the smallest grid comes from "Largest tile width" (510) instead of 20 frames, so it
 suits every shape: 5x4 for 16:9, 8x2 for 9:16 (D-003). Since 0.0.25: during a run the list follows the work (D-018). Since 0.0.24, for the owner to test
 the grid: row by row, the thumbnails fill the height and the

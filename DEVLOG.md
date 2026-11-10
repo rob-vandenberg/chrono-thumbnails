@@ -164,3 +164,8 @@ Options window keeps one column and opens at about 900 x 830. "Advanced Timeline
 "Non-16:9 Adjustments" are now the buttons "Timeline Control", "Special Matrix" and "Aspect Ratio" (D-015). The saved window
 size now carries the layout it belongs to, so the 0.0.29 size (about 1460 wide) is not used for the new layout.
 Open: the owner's test.
+
+## 2026-11-11: The button bar at the right edge, version 0.0.31
+Landed: in a wider profile window the spare width went to the right of the button bar; it now goes to the groups, and the button
+bar keeps its own width at the right edge, as the owner asked for 0.0.29 (D-015).
+Open: the owner's test.

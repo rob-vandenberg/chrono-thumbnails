@@ -21,9 +21,10 @@ from chrono_thumbnails.ui.runner import BackgroundRun
 from chrono_thumbnails.ui.sheetjob import Sheet, make_sheet_image, not_yet_working
 
 # --- Version ------------------------------------------------------------
-__version__ = "profileeditor.py 0.0.30"
+__version__ = "profileeditor.py 0.0.31"
 
 # --- Version history ----------------------------------------------------
+# v0.0.31: Spare width goes to the groups, so the button bar stays at the right edge at its own width (D-015)
 # v0.0.30: One column of groups; Layout and Effects open by buttons; three buttons get the owner's short names (D-015)
 # v0.0.29: The Options groups in 2 rows of 2 columns by topic, each group at its own size; the window opens at its natural size
 #          (its size is kept under a new name, so the old near-full-screen size is not used again) (D-015)
@@ -107,9 +108,10 @@ class ProfileEditor(QDialog):
                 grid.addLayout(self._cell([boxes.pop(title) for title in titles if title in boxes]), row, column)
         if boxes:  # a group without a place still shows, in a row of its own
             grid.addLayout(self._cell(list(boxes.values())), len(OPTIONS_CELLS), 0, 1, max(len(cells) for cells in OPTIONS_CELLS))
-        grid.setRowStretch(grid.rowCount(), 1)  # spare room stays below and to the right: every group keeps its own size
+        grid.setRowStretch(grid.rowCount(), 1)  # spare height stays below the groups: every group keeps its own height
         option_columns = max(len(cells) for cells in OPTIONS_CELLS)
-        grid.setColumnStretch(option_columns + 1, 1)
+        for column in range(option_columns):
+            grid.setColumnStretch(column, 1)  # spare width goes to the groups; the button bar keeps its width at the right edge
         side = QVBoxLayout()
         self.windows: dict[str, OptionWindow] = {}
         self.window_buttons: dict[str, QPushButton] = {}

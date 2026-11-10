@@ -25,9 +25,10 @@ from tests.conftest import VideoSamples
 from tests.ui.test_ui_sheet import fast_profile
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_windows.py 0.0.30"
+__version__ = "test_ui_windows.py 0.0.31"
 
 # --- Version history ----------------------------------------------------
+# v0.0.31: In a wider window the groups widen and the button bar keeps its width at the right edge
 # v0.0.30: One column of groups; Layout and Effects windows; the owner's short button names
 # v0.0.29: The Options window in 2 rows of 2 columns, at its natural size; the old window size is not used again
 # v0.0.28: No current-row frame during a run either
@@ -672,6 +673,28 @@ def test_the_options_are_one_column_at_their_own_size_and_the_other_groups_open_
     assert widths == {max(button.sizeHint().width() for button in editor.window_buttons.values())}
     for window, groups in (("Layout", ["Layout", "Gaps"]), ("Effects", ["Tile Effects", "Other Effects"])):
         assert [box.title() for box in editor.windows[window].findChildren(QGroupBox)] == groups
+
+
+def test_in_a_wider_profile_window_the_groups_widen_and_the_buttons_keep_their_width_at_the_right_edge(qtbot: QtBot,
+                                                                                                       monkeypatch: pytest.MonkeyPatch) -> None:
+    # D-015: the button bar has a fixed width at the right; what lies between the profile list and it belongs to the groups
+    screen_of(monkeypatch, 1920, 1040)
+    save_profile(Profile("A"))
+    editor = ProfileEditor("A", Settings())
+    qtbot.addWidget(editor)
+    editor.show()
+    qtbot.waitExposed(editor)
+    buttons = list(editor.window_buttons.values())
+    width = buttons[0].width()
+    group = [box for box in editor.options.findChildren(QGroupBox) if box.title() == "Automatic Matrix"][0]
+    narrow = group.width()
+    editor.resize(editor.width() + 300, editor.height())
+    QApplication.processEvents()
+    assert group.width() == narrow + 300 and all(button.width() == width for button in buttons)
+    right_edge = buttons[0].mapTo(editor.options, buttons[0].rect().topRight()).x()
+    layout = editor.options.layout()
+    assert layout is not None
+    assert editor.options.width() - 1 - right_edge == layout.contentsMargins().right()
 
 
 def test_a_size_saved_for_another_layout_of_the_profile_window_is_not_used(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch) -> None:
