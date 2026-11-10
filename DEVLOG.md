@@ -151,3 +151,9 @@ Open: the owner's test.
 Landed: the owner saw a frame around a row during a run: Qt's current-row frame, not a selection. Start now clears the current
 row too, and the list takes no keyboard focus until the run ends (D-018).
 Open: the owner's test.
+
+## 2026-11-10: The profile window fits 1920 x 1080, version 0.0.29
+Landed: the Options groups sit in 2 rows of 2 columns by topic, each at its own size; the window opens at its natural size (about
+1460 x 830) once, because its size is now saved under a new name (D-015). Found on the way: the groups reach their shown sizes only
+after Qt's pending layout updates, and scroll bars shown at the first size stayed; both are handled when the window first shows.
+Open: the owner's test.

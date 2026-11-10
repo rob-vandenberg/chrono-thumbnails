@@ -1,10 +1,11 @@
+import json
 import threading
 from collections.abc import Callable
 from pathlib import Path
 
 import pytest
-from PySide6.QtCore import QEvent, QMimeData, QPoint, QPointF, Qt, QUrl
-from PySide6.QtGui import QDragEnterEvent, QDragLeaveEvent, QDropEvent, QFont, QFontInfo
+from PySide6.QtCore import QEvent, QMimeData, QPoint, QPointF, QRect, QSize, Qt, QUrl
+from PySide6.QtGui import QDragEnterEvent, QDragLeaveEvent, QDropEvent, QFont, QFontInfo, QScreen
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import (QApplication, QCheckBox, QDialog, QFontDialog, QGroupBox, QLabel, QMessageBox, QPlainTextEdit, QProgressBar,
                                QPushButton, QRadioButton, QSpinBox, QStyle, QWidget)
@@ -13,7 +14,7 @@ from pytestqt.qtbot import QtBot
 from chrono_thumbnails.config.fields import FIELDS, PROFILE_FIELDS, PROGRAM_FIELDS
 from chrono_thumbnails.config.profile import Profile, file_of, list_profiles, load_profile, save_profile
 from chrono_thumbnails.core.headertext import DEFAULT_TEMPLATE, VARIABLES
-from chrono_thumbnails.config.settings import ProgramSettings, Settings, load_settings
+from chrono_thumbnails.config.settings import ProgramSettings, Settings, load_settings, save_settings
 from chrono_thumbnails.engine.jobs import Cancelled
 from chrono_thumbnails.ui import mainwindow, profileeditor
 from chrono_thumbnails.ui.mainwindow import MainWindow
@@ -24,9 +25,10 @@ from tests.conftest import VideoSamples
 from tests.ui.test_ui_sheet import fast_profile
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_windows.py 0.0.28"
+__version__ = "test_ui_windows.py 0.0.29"
 
 # --- Version history ----------------------------------------------------
+# v0.0.29: The Options window in 2 rows of 2 columns, at its natural size; the old window size is not used again
 # v0.0.28: No current-row frame during a run either
 # v0.0.27: No row is selected during a run
 # v0.0.25: The list follows the work: each video that starts comes into view
@@ -634,6 +636,80 @@ def test_the_header_text_and_its_font_are_two_sections_one_under_the_other(qtbot
     assert editor.editors["header_template"].widget.width() > text_box.width() - 30  # the box takes the whole width of its section
     assert not [box for box in editor.findChildren(QGroupBox) if box.title() == "Technical details"]
     assert editor.options.width() >= editor.options.minimumSizeHint().width()  # a narrow window scrolls, it never squeezes the groups
+
+
+def screen_of(monkeypatch: pytest.MonkeyPatch, width: int, height: int) -> None:
+    """The test screen as large as a real one: the offscreen screen of the tests is only 800 x 800."""
+    def available(screen: QScreen) -> QRect:
+        return QRect(0, 0, width, height)
+
+    monkeypatch.setattr(QScreen, "availableGeometry", available)
+
+
+def test_the_options_are_two_rows_of_two_columns_at_their_own_size_in_a_window_that_needs_no_scrolling(qtbot: QtBot,
+                                                                                                         monkeypatch: pytest.MonkeyPatch) -> None:
+    # D-015: the grid in the top row, what is drawn in the bottom row; the window opens at its natural size, small enough for 1920 x 1080
+    screen_of(monkeypatch, 1920, 1040)
+    save_profile(Profile("A"))
+    editor = ProfileEditor("A", Settings())
+    qtbot.addWidget(editor)
+    editor.show()
+    qtbot.waitExposed(editor)
+    boxes = {box.title(): box for box in editor.options.findChildren(QGroupBox)}
+
+    def place(title: str) -> tuple[int, int]:
+        corner = boxes[title].mapTo(editor.options, boxes[title].rect().topLeft())
+        return corner.x(), corner.y()
+
+    left, right = place("Matrix Type")[0], place("Layout")[0]
+    assert left < right and place("Header text")[0] == left and place("Tile Effects")[0] == right
+    assert place("Automatic Matrix")[0] == left and place("Gaps")[0] == right and place("Background")[0] == left and place("Other Effects")[0] == right
+    assert max(place("Automatic Matrix")[1], place("Gaps")[1]) < min(place("Header text")[1], place("Tile Effects")[1])
+    for title, box in boxes.items():
+        assert box.height() == box.sizeHint().height(), title  # no group is stretched
+    scroll = editor.options_scroll
+    assert not scroll.horizontalScrollBar().isVisible() and not scroll.verticalScrollBar().isVisible()
+    assert editor.size() == editor.natural_size() and editor.width() <= 1900 and editor.height() <= 1000
+    widths = {button.width() for button in editor.window_buttons.values()}
+    assert widths == {max(button.sizeHint().width() for button in editor.window_buttons.values())}
+
+
+def test_on_a_small_screen_the_profile_window_fits_and_its_groups_scroll(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch) -> None:
+    # G-2: a window larger than the screen would hide Save and Close
+    screen_of(monkeypatch, 1366, 728)
+    save_profile(Profile("A"))
+    editor = ProfileEditor("A", Settings())
+    qtbot.addWidget(editor)
+    editor.show()
+    qtbot.waitExposed(editor)
+    assert editor.width() <= 1366 and editor.height() <= 728
+    assert editor.options_scroll.verticalScrollBar().isVisible()
+
+
+def test_the_old_near_full_screen_size_of_the_profile_window_is_not_used_again(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch,
+                                                                                settings_folder_of_the_test: Path) -> None:
+    # D-015: the size saved before 0.0.29 is kept in settings.json but not read, so the window opens once at its natural size
+    screen_of(monkeypatch, 2560, 1400)
+    save_profile(Profile("A"))
+    old = Settings()
+    old.unknown["editor_window_geometry"] = "AdnQywADAAAAAAAAAAAAAAAACf8AAAWfAAAAAAAAAAAAAAn/AAAFnwAAAAAAAAAACgAAAAAAAAAAAAAACf8AAAWf"
+    save_settings(old)
+    settings = load_settings()
+    editor = ProfileEditor("A", settings)
+    qtbot.addWidget(editor)
+    editor.show()
+    qtbot.waitExposed(editor)
+    assert editor.size() == editor.natural_size()
+    editor.resize(700, 600)  # Qt keeps a restored window within the real test screen of 800 x 800
+    editor.close()
+    save_settings(settings)
+    stored = json.loads((settings_folder_of_the_test / "chrono-thumbnails" / "settings.json").read_text())
+    assert stored["editor_window_geometry"] == old.unknown["editor_window_geometry"] and stored["profile_window_geometry"] != ""
+    again = ProfileEditor("A", load_settings())  # a saved size comes back
+    qtbot.addWidget(again)
+    again.show()
+    qtbot.waitExposed(again)
+    assert again.size() == QSize(700, 600)
 
 
 def test_a_new_profile_has_the_owners_values_of_the_reference_program() -> None:
