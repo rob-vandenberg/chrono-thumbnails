@@ -23,9 +23,10 @@ from chrono_thumbnails.ui.sheet import clock
 from chrono_thumbnails.ui.sheetjob import SheetResult, make_sheet, not_yet_working
 
 # --- Version ------------------------------------------------------------
-__version__ = "mainwindow.py 0.0.13"
+__version__ = "mainwindow.py 0.0.14"
 
 # --- Version history ----------------------------------------------------
+# v0.0.14: Length and Size are centered, their headers too (D-018)
 # v0.0.13: The item list has its headers again; every column can be resized, the columns always fill the list's width, no horizontal
 #          scroll bar, alternating row shading; the widths are saved (D-018)
 # v0.0.12: The item list: mark, Length, the full path, Size that turns into the progress during a run, and ✕; Clear Completed; Start skips ✔ rows (D-018)
@@ -91,6 +92,8 @@ class MainWindow(QMainWindow):
 
         self.queue = QTreeWidget()
         self.queue.setHeaderLabels(["", "Length", "File", "Size", ""])
+        for column in (LENGTH, SIZE):
+            self.queue.headerItem().setTextAlignment(column, Qt.AlignmentFlag.AlignCenter)
         self.queue.setRootIsDecorated(False)
         self.queue.setAlternatingRowColors(True)
         self.queue.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)  # the columns always fill the width exactly
@@ -244,7 +247,8 @@ class MainWindow(QMainWindow):
             item = QTreeWidgetItem(["", "", str(path), size, REMOVE_MARK])
             item.setData(FILE, PATH_ROLE, str(path))
             item.setData(SIZE, SIZE_ROLE, size)
-            item.setTextAlignment(MARK, Qt.AlignmentFlag.AlignCenter)
+            for column in (MARK, LENGTH, SIZE):
+                item.setTextAlignment(column, Qt.AlignmentFlag.AlignCenter)
             item.setTextAlignment(REMOVE, Qt.AlignmentFlag.AlignCenter)
             item.setToolTip(REMOVE, "Remove this video from the list")
             self.queue.addTopLevelItem(item)

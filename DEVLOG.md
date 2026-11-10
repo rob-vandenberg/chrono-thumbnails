@@ -73,3 +73,7 @@ Landed: the item list's header row is back (empty, Length, File, Size, empty); e
 so the columns fill the width exactly, no horizontal scroll bar, alternating row shading; the widths are saved in settings.json
 (D-018).
 Open: the owner's test.
+
+## 2026-11-10: Length and Size centered, version 0.0.14
+Landed: the Length and Size cells and their headers are centered (D-018).
+Open: the owner's test.

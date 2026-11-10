@@ -23,9 +23,10 @@ from tests.conftest import VideoSamples
 from tests.ui.test_ui_sheet import fast_profile
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_windows.py 0.0.13"
+__version__ = "test_ui_windows.py 0.0.14"
 
 # --- Version history ----------------------------------------------------
+# v0.0.14: Length and Size are centered, their headers too
 # v0.0.13: The item list's headers, columns that fill the width while each can be resized, their saved widths (D-018)
 # v0.0.12: The item list: its columns, the progress in the Size cell, ✕ per row, Clear Completed, Start skips ✔ rows (D-018)
 # v0.0.6: Profiles and Settings on the left, the Settings window for the program, the Add row below the list (D-017)
@@ -661,6 +662,8 @@ def test_the_item_list_shows_mark_length_full_path_size_and_a_remove_mark(qtbot:
     assert item is not None and not window.queue.isHeaderHidden()
     header = window.queue.headerItem()
     assert [header.text(column) for column in range(window.queue.columnCount())] == ["", "Length", "File", "Size", ""]
+    center = Qt.AlignmentFlag.AlignCenter.value
+    assert all(source.textAlignment(column) == center for source in (item, header) for column in (mainwindow.LENGTH, mainwindow.SIZE))
     qtbot.waitUntil(lambda: item.text(mainwindow.LENGTH) != "", timeout=10000)
     assert item.text(mainwindow.LENGTH) == "00:00:03"
     assert item.text(mainwindow.FILE) == str(test_videos.plain)
