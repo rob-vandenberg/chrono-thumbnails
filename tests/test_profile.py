@@ -9,9 +9,10 @@ from chrono_thumbnails.config.profile import (Profile, delete_profile, file_of, 
 from chrono_thumbnails.config.settings import Settings, load_settings, save_settings, settings_file
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_profile.py 0.0.4"
+__version__ = "test_profile.py 0.0.13"
 
 # --- Version history ----------------------------------------------------
+# v0.0.13: Damaged widths of the item list's columns give the program's own (D-018)
 # v0.0.4: Program settings live in settings.json; a profile holds none (D-017)
 # v0.0.3: The project is called Chrono Thumbnails
 # v0.0.2: Numbers too long or too large, leftover temporary files
@@ -142,3 +143,13 @@ def test_settings_with_a_number_too_long_give_defaults() -> None:
     settings_file().parent.mkdir(parents=True, exist_ok=True)
     settings_file().write_text('{"parallel_videos": 1' + "0" * 5000 + "}")
     assert load_settings() == Settings()
+
+
+@pytest.mark.parametrize("stored", [[10, 20], [10, 20, 30, 40, True], [10, 20, -3, 40, 50], [10, 20, 30, 40, "50"], "wide"])
+def test_damaged_column_widths_give_the_programs_own(stored: object) -> None:
+    settings_file().parent.mkdir(parents=True, exist_ok=True)
+    settings_file().write_text(json.dumps({"item_columns": stored}))
+    assert load_settings().item_columns == []
+    settings_file().write_text(json.dumps({"item_columns": [10, 20, 30, 40, 50]}))
+    assert load_settings().item_columns == [10, 20, 30, 40, 50]
+

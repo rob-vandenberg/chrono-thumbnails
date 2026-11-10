@@ -23,9 +23,10 @@ from tests.conftest import VideoSamples
 from tests.ui.test_ui_sheet import fast_profile
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_windows.py 0.0.12"
+__version__ = "test_ui_windows.py 0.0.13"
 
 # --- Version history ----------------------------------------------------
+# v0.0.13: The item list's headers, columns that fill the width while each can be resized, their saved widths (D-018)
 # v0.0.12: The item list: its columns, the progress in the Size cell, ✕ per row, Clear Completed, Start skips ✔ rows (D-018)
 # v0.0.6: Profiles and Settings on the left, the Settings window for the program, the Add row below the list (D-017)
 # v0.0.5: The project is called Chrono Thumbnails
@@ -657,7 +658,9 @@ def click_cell(window: MainWindow, row: int, column: int) -> None:
 def test_the_item_list_shows_mark_length_full_path_size_and_a_remove_mark(qtbot: QtBot, test_videos: VideoSamples) -> None:
     window = window_with_videos(qtbot, [test_videos.plain])
     item = window.queue.topLevelItem(0)
-    assert item is not None and window.queue.isHeaderHidden() and window.queue.columnCount() == 5
+    assert item is not None and not window.queue.isHeaderHidden()
+    header = window.queue.headerItem()
+    assert [header.text(column) for column in range(window.queue.columnCount())] == ["", "Length", "File", "Size", ""]
     qtbot.waitUntil(lambda: item.text(mainwindow.LENGTH) != "", timeout=10000)
     assert item.text(mainwindow.LENGTH) == "00:00:03"
     assert item.text(mainwindow.FILE) == str(test_videos.plain)
@@ -755,4 +758,47 @@ def test_clear_completed_removes_only_finished_rows_and_start_skips_them(qtbot: 
     assert sorted(made) == ["bad.mp4", "bad.mp4", "good.mp4"]
     window.clear_completed_button.click()
     assert window.queued_paths() == [videos[1]] and window.clear_completed_button.isHidden()
+
+
+def column_widths(window: MainWindow) -> list[int]:
+    return [window.queue.columnWidth(column) for column in range(window.queue.columnCount())]
+
+
+def test_the_columns_fill_the_list_exactly_at_any_width_and_after_any_drag(qtbot: QtBot, tmp_path: Path) -> None:
+    video = tmp_path / "a.mp4"
+    video.write_bytes(b"")
+    window = window_with_videos(qtbot, [video])
+    window.show()
+    qtbot.waitExposed(window)
+    assert window.queue.horizontalScrollBarPolicy() == Qt.ScrollBarPolicy.ScrollBarAlwaysOff
+    for width in (900, 1400, 700):
+        window.resize(width, 600)
+        QApplication.processEvents()
+        assert sum(column_widths(window)) == window.queue.viewport().width()
+    header = window.queue.header()
+    before = column_widths(window)
+    header.resizeSection(mainwindow.LENGTH, before[mainwindow.LENGTH] + 50)  # a drag of the edge right of Length
+    after = column_widths(window)
+    assert after[mainwindow.FILE] == before[mainwindow.FILE] - 50 and sum(after) == window.queue.viewport().width()
+    header.resizeSection(mainwindow.FILE, after[mainwindow.FILE] + 30)  # a drag of the edge between File and Size
+    moved = column_widths(window)
+    assert (moved[mainwindow.FILE], moved[mainwindow.SIZE]) == (after[mainwindow.FILE] + 30, after[mainwindow.SIZE] - 30)
+    header.resizeSection(mainwindow.SIZE, 5000)  # wider than the list: it stops where File has no room left
+    assert sum(column_widths(window)) == window.queue.viewport().width()
+    assert window.queue.columnWidth(mainwindow.FILE) == header.minimumSectionSize()
+
+
+def test_the_column_widths_are_saved_and_come_back(qtbot: QtBot, tmp_path: Path) -> None:
+    video = tmp_path / "a.mp4"
+    video.write_bytes(b"")
+    window = window_with_videos(qtbot, [video])
+    window.show()
+    qtbot.waitExposed(window)
+    window.queue.header().resizeSection(mainwindow.SIZE, 230)
+    window.queue.header().resizeSection(mainwindow.LENGTH, 140)
+    window.close()
+    assert load_settings().item_columns[mainwindow.LENGTH] == 140 and load_settings().item_columns[mainwindow.SIZE] == 230
+    again = MainWindow()
+    qtbot.addWidget(again)
+    assert (again.queue.columnWidth(mainwindow.LENGTH), again.queue.columnWidth(mainwindow.SIZE)) == (140, 230)
 

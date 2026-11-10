@@ -5,7 +5,7 @@ import threading
 from pathlib import Path
 from typing import override
 
-from PySide6.QtCore import QByteArray, Qt
+from PySide6.QtCore import QByteArray, QEvent, QObject, Qt
 from PySide6.QtGui import QCloseEvent, QDragEnterEvent, QDragLeaveEvent, QDropEvent
 from PySide6.QtWidgets import (QAbstractItemView, QCheckBox, QComboBox, QFileDialog, QGridLayout, QGroupBox, QHBoxLayout, QHeaderView, QLabel,
                                QMainWindow, QMessageBox, QProgressBar, QPushButton, QSpinBox, QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget)
@@ -23,9 +23,11 @@ from chrono_thumbnails.ui.sheet import clock
 from chrono_thumbnails.ui.sheetjob import SheetResult, make_sheet, not_yet_working
 
 # --- Version ------------------------------------------------------------
-__version__ = "mainwindow.py 0.0.12"
+__version__ = "mainwindow.py 0.0.13"
 
 # --- Version history ----------------------------------------------------
+# v0.0.13: The item list has its headers again; every column can be resized, the columns always fill the list's width, no horizontal
+#          scroll bar, alternating row shading; the widths are saved (D-018)
 # v0.0.12: The item list: mark, Length, the full path, Size that turns into the progress during a run, and ✕; Clear Completed; Start skips ✔ rows (D-018)
 # v0.0.11: The progress bar has no box of its own; it sits in the list's column of the Items section, exactly as wide as the list
 # v0.0.5: The project is called Chrono Thumbnails
@@ -88,20 +90,25 @@ class MainWindow(QMainWindow):
         done_column.addWidget(self.message)
 
         self.queue = QTreeWidget()
-        self.queue.setColumnCount(5)
-        self.queue.setHeaderHidden(True)  # the reference program's list has no header row
+        self.queue.setHeaderLabels(["", "Length", "File", "Size", ""])
         self.queue.setRootIsDecorated(False)
+        self.queue.setAlternatingRowColors(True)
+        self.queue.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)  # the columns always fill the width exactly
         self.queue.setSelectionMode(QAbstractItemView.SelectionMode.ExtendedSelection)
         self.queue.setTextElideMode(Qt.TextElideMode.ElideMiddle)  # a long path keeps the file name in view
         metrics = self.queue.fontMetrics()
         header = self.queue.header()
         header.setStretchLastSection(False)
-        for column, mode in ((MARK, QHeaderView.ResizeMode.Fixed), (LENGTH, QHeaderView.ResizeMode.ResizeToContents),
-                             (FILE, QHeaderView.ResizeMode.Stretch), (SIZE, QHeaderView.ResizeMode.Fixed), (REMOVE, QHeaderView.ResizeMode.Fixed)):
-            header.setSectionResizeMode(column, mode)
-        self.queue.setColumnWidth(MARK, metrics.horizontalAdvance(DONE_MARK + FAILED_MARK) + 12)
-        self.queue.setColumnWidth(SIZE, max(metrics.horizontalAdvance(text) for text in (READY, "9999 of 9999 frames, 100%")) + 32)
-        self.queue.setColumnWidth(REMOVE, metrics.horizontalAdvance(REMOVE_MARK) + 20)
+        header.setSectionResizeMode(QHeaderView.ResizeMode.Interactive)  # every column can be dragged wider or narrower
+        own = {MARK: metrics.horizontalAdvance(DONE_MARK + FAILED_MARK) + 12, LENGTH: metrics.horizontalAdvance("00:00:00") + 24,
+               SIZE: max(metrics.horizontalAdvance(text) for text in (READY, "9999 of 9999 frames, 100%")) + 32,
+               REMOVE: metrics.horizontalAdvance(REMOVE_MARK) + 20}
+        saved = self.settings.item_columns
+        for column, width in own.items():
+            self.queue.setColumnWidth(column, saved[column] if saved else width)
+        self._fitting = False
+        header.sectionResized.connect(self.fit_columns)
+        self.queue.viewport().installEventFilter(self)
         self.up_button = QPushButton("↑")
         self.up_button.setToolTip("Move up")
         self.down_button = QPushButton("↓")
@@ -313,6 +320,33 @@ class MainWindow(QMainWindow):
         self.queue.blockSignals(False)
         self.update_buttons()
 
+    def fit_columns(self, changed: int = -1, old: int = 0, new: int = 0) -> None:
+        """The File column takes the rest of the width, so the columns fill the list exactly. Dragging the edge between File and Size
+        moves that edge: Size takes the difference. A column dragged so wide that File has no room left stops there."""
+        if self._fitting:
+            return
+        self._fitting = True
+        try:
+            header = self.queue.header()
+            smallest = header.minimumSectionSize()
+            if changed == FILE:
+                self.queue.setColumnWidth(SIZE, max(smallest, self.queue.columnWidth(SIZE) - (new - old)))
+            others = sum(self.queue.columnWidth(column) for column in range(self.queue.columnCount()) if column != FILE)
+            room = self.queue.viewport().width()
+            too_wide = others + smallest - room
+            if too_wide > 0 and changed not in (-1, FILE):
+                self.queue.setColumnWidth(changed, max(smallest, self.queue.columnWidth(changed) - too_wide))
+                others = sum(self.queue.columnWidth(column) for column in range(self.queue.columnCount()) if column != FILE)
+            self.queue.setColumnWidth(FILE, max(smallest, room - others))
+        finally:
+            self._fitting = False
+
+    @override
+    def eventFilter(self, watched: QObject, event: QEvent) -> bool:
+        if watched is self.queue.viewport() and event.type() == QEvent.Type.Resize:
+            self.fit_columns()
+        return super().eventFilter(watched, event)
+
     def queue_items(self) -> list[QTreeWidgetItem]:
         items = (self.queue.topLevelItem(row) for row in range(self.queue.topLevelItemCount()))
         return [item for item in items if item is not None]
@@ -490,6 +524,7 @@ class MainWindow(QMainWindow):
         self.settings.last_profile = self.profile_box.currentText()
         self.settings.parallel_videos = self.parallel_box.value()
         self.settings.main_window_geometry = bytes(self.saveGeometry().toBase64().data()).decode()
+        self.settings.item_columns = [self.queue.columnWidth(column) for column in range(self.queue.columnCount())]
         try:
             save_settings(self.settings)
         except OSError:

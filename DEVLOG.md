@@ -67,3 +67,9 @@ Open: the owner's test.
 Landed: the item list follows the reference program's information (D-018): mark, Length, full path, Size that turns into a
 progress bar of the frames, ✕ per row, Clear Completed; Start skips finished rows. The Name, Folder and Status columns are gone.
 Open: the owner's test and further changes.
+
+## 2026-11-10: Resizable columns that fill the list, version 0.0.13
+Landed: the item list's header row is back (empty, Length, File, Size, empty); every column can be dragged, File takes the rest
+so the columns fill the width exactly, no horizontal scroll bar, alternating row shading; the widths are saved in settings.json
+(D-018).
+Open: the owner's test.

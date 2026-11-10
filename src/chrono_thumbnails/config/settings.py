@@ -10,9 +10,10 @@ from chrono_thumbnails.config.fields import BY_KEY, ENVIRONMENT, PROGRAM_FIELDS,
 from chrono_thumbnails.config.profile import FieldValues, checked, config_folder
 
 # --- Version ------------------------------------------------------------
-__version__ = "settings.py 0.0.4"
+__version__ = "settings.py 0.0.13"
 
 # --- Version history ----------------------------------------------------
+# v0.0.13: The widths of the item list's columns (D-018)
 # v0.0.4: The fields of the Settings window under "program", those of the Environment window under "environment" (D-017)
 # v0.0.3: The project is called Chrono Thumbnails
 # v0.0.2: A number too long to read gives the defaults
@@ -38,6 +39,7 @@ class Settings:
     parallel_videos: int = field(default_factory=default_parallel)
     main_window_geometry: str = ""  # Qt's saved geometry, as base64
     editor_window_geometry: str = ""
+    item_columns: list[int] = field(default_factory=list)  # the widths of the item list's columns; empty gives the program's own
     program: ProgramSettings = field(default_factory=ProgramSettings)
     problems: list[str] = field(default_factory=list)  # one line per program setting that fell back to its default; never saved
     unknown: dict[str, object] = field(default_factory=dict)  # entries of a newer version, kept unchanged
@@ -45,7 +47,9 @@ class Settings:
     unknown_environment: dict[str, object] = field(default_factory=dict)  # Environment settings of a newer version, kept unchanged
 
 
-KNOWN: tuple[str, ...] = ("last_folder", "include_subfolders", "last_profile", "parallel_videos", "main_window_geometry", "editor_window_geometry")
+KNOWN: tuple[str, ...] = ("last_folder", "include_subfolders", "last_profile", "parallel_videos", "main_window_geometry", "editor_window_geometry",
+                         "item_columns")
+ITEM_COLUMNS = 5
 
 
 def settings_file() -> Path:
@@ -67,6 +71,9 @@ def load_settings() -> Settings:
     settings.unknown = {str(name): value for name, value in data.items() if name not in (*KNOWN, "program", "environment")}
     if settings.parallel_videos < 1:
         settings.parallel_videos = default_parallel()
+    widths = settings.item_columns
+    if len(widths) != ITEM_COLUMNS or not all(type(width) is int and 0 < width < 100_000 for width in widths):
+        settings.item_columns = []  # damaged widths give the program's own; they are a convenience, not worth a problem line
     for section, unknown in (("program", settings.unknown_program), ("environment", settings.unknown_environment)):
         stored = data.get(section)
         if not isinstance(stored, dict):
