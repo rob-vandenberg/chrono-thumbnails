@@ -1,0 +1,83 @@
+import signal
+import subprocess
+import sys
+from collections.abc import Generator
+from dataclasses import dataclass
+from pathlib import Path
+from types import FrameType
+
+import pytest
+
+# --- Version ------------------------------------------------------------
+__version__ = "conftest.py 0.0.2"
+
+# --- Version history ----------------------------------------------------
+# v0.0.2: Videos at 30 and 29.97 frames per second, and one whose sound runs longer than its picture
+# v0.0.1: Initial: no test may take longer than 20 seconds (AGENTS.md 4.4.4); small test videos made by ffmpeg once per run
+
+TEST_TIME_LIMIT_SECONDS: int = 20  # no test should ever need longer; a test may never hang
+
+
+class TestTookTooLong(Exception):  # noqa: N818 - the name says what happened
+    pass
+
+
+def _too_long(signum: int, frame: FrameType | None) -> None:
+    raise TestTookTooLong(f"the test took longer than {TEST_TIME_LIMIT_SECONDS} s")
+
+
+@pytest.hookimpl(hookwrapper=True)
+def pytest_runtest_protocol(item: pytest.Item, nextitem: pytest.Item | None) -> Generator[None]:
+    """Every test, its setup and its clean-up together, within the limit."""
+    if sys.platform == "win32":
+        yield  # Windows has no alarm
+    else:
+        earlier = signal.signal(signal.SIGALRM, _too_long)
+        signal.setitimer(signal.ITIMER_REAL, TEST_TIME_LIMIT_SECONDS)
+        try:
+            yield
+        finally:
+            signal.setitimer(signal.ITIMER_REAL, 0)
+            signal.signal(signal.SIGALRM, earlier)
+
+
+@dataclass(frozen=True)
+class VideoSamples:
+    folder: Path
+    plain: Path  # 64 x 36, 3 seconds, 10 frames per second, no rotation
+    rotated: dict[int, Path]  # the same video with a rotation stored in the file, by the degrees given to ffmpeg's -display_rotation
+    with_cover: Path  # the plain video with a cover picture as a second video stream (an mp4 file always puts the cover after the video)
+    broken: Path  # the first 600 bytes of the plain video
+    not_a_video: Path  # text with a video extension
+    by_rate: dict[str, Path]  # 2 seconds at frame rates that are no exact binary fraction: "30" and "30000/1001"
+    long_sound: Path  # 2 seconds of video with 5 seconds of sound
+
+
+def ffmpeg(*arguments: str) -> None:
+    subprocess.run(["ffmpeg", "-v", "error", "-nostdin", "-y", *arguments], check=True, capture_output=True)
+
+
+@pytest.fixture(scope="session")
+def test_videos(tmp_path_factory: pytest.TempPathFactory) -> VideoSamples:
+    folder = tmp_path_factory.mktemp("videos")
+    plain = folder / "plain.mp4"
+    ffmpeg("-f", "lavfi", "-i", "testsrc=size=64x36:rate=10:duration=3", "-pix_fmt", "yuv420p", str(plain))
+    rotated: dict[int, Path] = {}
+    for degrees in (90, 180, 270):
+        rotated[degrees] = folder / f"rotated{degrees}.mp4"
+        ffmpeg("-display_rotation", str(degrees), "-i", str(plain), "-c", "copy", str(rotated[degrees]))
+    cover_picture = folder / "cover.png"
+    ffmpeg("-f", "lavfi", "-i", "color=red:size=20x20", "-frames:v", "1", str(cover_picture))
+    with_cover = folder / "with_cover.mp4"
+    ffmpeg("-i", str(cover_picture), "-i", str(plain), "-map", "0", "-map", "1", "-c", "copy", "-disposition:0", "attached_pic", str(with_cover))
+    broken = folder / "broken.mp4"
+    broken.write_bytes(plain.read_bytes()[:600])
+    not_a_video = folder / "notes.mp4"
+    not_a_video.write_text("this is not a video\n")
+    by_rate: dict[str, Path] = {}
+    for rate in ("30", "30000/1001"):
+        by_rate[rate] = folder / f"rate{rate.replace('/', '_')}.mp4"
+        ffmpeg("-f", "lavfi", "-i", f"testsrc=size=64x36:rate={rate}:duration=2", "-pix_fmt", "yuv420p", str(by_rate[rate]))
+    long_sound = folder / "long_sound.mp4"
+    ffmpeg("-f", "lavfi", "-i", "testsrc=size=64x36:rate=10:duration=2", "-f", "lavfi", "-i", "sine=duration=5", "-pix_fmt", "yuv420p", "-c:a", "aac", str(long_sound))
+    return VideoSamples(folder, plain, rotated, with_cover, broken, not_a_video, by_rate, long_sound)

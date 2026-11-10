@@ -1,0 +1,24 @@
+.venv/
+.vscode/
+__pycache__/
+.pytest_cache/
+.import_linter_cache/
+*.egg-info/
+build/
+dist/
+
+# the full wording of every decision (private)
+decision-details/
+
+# hand-over notes, working scripts and notes of the sessions (private)
+HANDOVER.md
+scratchpad/
+
+# release scripts (private)
+gitpush.sh
+build-release.sh
+
+# the owner's rules, short-term list and feature plan (private)
+OWNER-RULES.md
+TODO.md
+FEATURES.md

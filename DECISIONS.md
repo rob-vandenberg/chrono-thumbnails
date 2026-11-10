@@ -1,0 +1,18 @@
+# Decisions
+
+The entry point to every design decision. Each decision is one short file in `decisions/`; every one was approved by the owner
+through a Proceed. A changed decision keeps its number; its older wording moves to `decision-details/D-nnn-details.md` (private).
+
+| Number | Decision |
+|---|---|
+| [D-001](decisions/D-001.md) | What Chrono Thumbnail Maker is |
+| [D-002](decisions/D-002.md) | Three grid modes: Simple, Special, Automatic |
+| [D-003](decisions/D-003.md) | The Automatic grid |
+| [D-004](decisions/D-004.md) | The time text in each thumbnail |
+| [D-005](decisions/D-005.md) | Frames always stand upright |
+| [D-006](decisions/D-006.md) | The sheet is trimmed, never padded |
+| [D-007](decisions/D-007.md) | Every value is a profile field |
+| [D-008](decisions/D-008.md) | All dialogs complete at once |
+| [D-009](decisions/D-009.md) | The order of the work |
+| [D-010](decisions/D-010.md) | What is left out |
+| [D-011](decisions/D-011.md) | How videos are processed |

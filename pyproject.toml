@@ -1,0 +1,61 @@
+[build-system]
+requires = ["setuptools>=80"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "chrono-thumbnail-maker"
+version = "0.0.1"
+description = "An open-source program for Linux that makes thumbnail sheets of video files, the grid chosen per video."
+readme = "README.md"
+requires-python = ">=3.14"
+dependencies = [
+    "PySide6>=6.12",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pyrefly>=1.3",
+    "pytest>=9.1",
+    "pytest-qt>=4.5",
+    "import-linter>=2.15",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+chrono_thumbnail_maker = ["py.typed"]
+
+[tool.pyrefly]
+preset = "strict"
+project-includes = ["src", "tests"]
+project-excludes = ["tests/data"]
+search-path = ["src", "."]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+faulthandler_timeout = 20  # a test that waits longer prints where every thread waits (tests/conftest.py stops it)
+
+[tool.importlinter]
+root_package = "chrono_thumbnail_maker"
+include_external_packages = true
+
+[[tool.importlinter.contracts]]
+name = "Layers (ARCHITECTURE.md section 2)"
+type = "layers"
+layers = [
+    "chrono_thumbnail_maker.ui",
+    "chrono_thumbnail_maker.engine",
+    "chrono_thumbnail_maker.config",
+    "chrono_thumbnail_maker.core",
+]
+
+[[tool.importlinter.contracts]]
+name = "Only ui may import PySide6"
+type = "forbidden"
+source_modules = [
+    "chrono_thumbnail_maker.core",
+    "chrono_thumbnail_maker.config",
+    "chrono_thumbnail_maker.engine",
+]
+forbidden_modules = ["PySide6", "shiboken6"]

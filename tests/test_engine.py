@@ -1,0 +1,231 @@
+import shutil
+import threading
+import time
+from pathlib import Path
+
+import pytest
+
+from chrono_thumbnail_maker.core.positions import Cut
+from chrono_thumbnail_maker.core.videoinfo import VideoInfoError
+from chrono_thumbnail_maker.engine import tools
+from chrono_thumbnail_maker.engine.filelist import collect_videos
+from chrono_thumbnail_maker.engine.grab import Frame, grab_frame
+from chrono_thumbnail_maker.engine.jobs import Cancelled, run_jobs
+from chrono_thumbnail_maker.engine.probe import probe_video
+from chrono_thumbnail_maker.engine.tools import ToolError
+from chrono_thumbnail_maker.engine.videoframes import grab_video_frames
+from tests.conftest import VideoSamples
+
+# --- Version ------------------------------------------------------------
+__version__ = "test_engine.py 0.0.2"
+
+# --- Version history ----------------------------------------------------
+# v0.0.2: The last frame at 30 and 29.97 frames per second, sound longer than picture, one file in two spellings, cancel with two running
+# v0.0.1: Initial
+
+
+def pixel(frame: Frame, x: int, y: int) -> tuple[int, int, int]:
+    start = (y * frame.width + x) * 3
+    return (frame.rgb[start], frame.rgb[start + 1], frame.rgb[start + 2])
+
+
+def difference(first: Frame, second: Frame, place: "dict[tuple[int, int], tuple[int, int]]") -> float:
+    """The mean difference per colour value between the pixels of `first` and the pixels of `second` that `place` maps them to."""
+    total = 0
+    for (x, y), (other_x, other_y) in place.items():
+        total += sum(abs(a - b) for a, b in zip(pixel(first, x, y), pixel(second, other_x, other_y)))
+    return total / (len(place) * 3)
+
+
+def turned(width: int, height: int, clockwise: int) -> "dict[tuple[int, int], tuple[int, int]]":
+    """For each pixel of the plain frame (width x height), where it lands when the frame is turned clockwise by these degrees."""
+    places: dict[tuple[int, int], tuple[int, int]] = {}
+    for y in range(height):
+        for x in range(width):
+            places[(x, y)] = {0: (x, y), 90: (height - 1 - y, x), 180: (width - 1 - x, height - 1 - y), 270: (y, width - 1 - x)}[clockwise]
+    return places
+
+
+def test_a_plain_video_is_read(test_videos: VideoSamples) -> None:
+    info = probe_video(test_videos.plain)
+    assert (info.display_width, info.display_height, info.rotation_clockwise, info.frames_per_second) == (64, 36, 0, 10.0)
+    assert info.duration_seconds == pytest.approx(3.0)
+
+
+@pytest.mark.parametrize(("display_rotation", "clockwise"), [(90, 270), (180, 180), (270, 90)])
+def test_a_rotated_video_is_read_and_its_frames_stand_upright(test_videos: VideoSamples, display_rotation: int, clockwise: int) -> None:
+    # decision D-005: the rotation stored in the file is read and the frames come out turned by it
+    info = probe_video(test_videos.rotated[display_rotation])
+    assert info.rotation_clockwise == clockwise
+    expected_size = (36, 64) if clockwise in (90, 270) else (64, 36)
+    assert (info.display_width, info.display_height) == expected_size
+    plain = grab_frame(test_videos.plain, 0, 1.0, 64, 36)
+    upright = grab_frame(test_videos.rotated[display_rotation], info.stream_index, 1.0, *expected_size)
+    assert difference(plain, upright, turned(64, 36, clockwise)) < 8
+    if clockwise != 180:
+        assert difference(plain, upright, turned(64, 36, 360 - clockwise)) > 30  # the other way round is clearly different
+
+
+def test_a_cover_picture_is_skipped_for_the_video_stream(test_videos: VideoSamples) -> None:
+    info = probe_video(test_videos.with_cover)
+    assert (info.stream_index, info.display_width, info.display_height) == (0, 64, 36)
+    frame = grab_frame(test_videos.with_cover, info.stream_index, 1.0, 64, 36)
+    assert difference(frame, grab_frame(test_videos.plain, 0, 1.0, 64, 36), turned(64, 36, 0)) < 8
+
+
+def test_a_frame_comes_at_the_asked_size(test_videos: VideoSamples) -> None:
+    frame = grab_frame(test_videos.plain, 0, 2.5, 33, 19)
+    assert (frame.width, frame.height, len(frame.rgb)) == (33, 19, 33 * 19 * 3)
+
+
+def test_all_frames_of_a_video_up_to_its_very_last_one(test_videos: VideoSamples) -> None:
+    # decision D-003: the last position is the start of the last frame, which ffmpeg can still give
+    result = grab_video_frames(test_videos.plain, 7, Cut(0), Cut(0), 32, threading.Event())
+    assert [round(frame.position_seconds, 6) for frame in result.frames] == [0, 0.483333, 0.966667, 1.45, 1.933333, 2.416667, 2.9]
+    assert all((frame.width, frame.height) == (32, 18) for frame in result.frames)
+
+
+def test_a_broken_file_gives_an_error(test_videos: VideoSamples) -> None:
+    with pytest.raises((ToolError, VideoInfoError)):
+        grab_video_frames(test_videos.broken, 3, Cut(0), Cut(0), 32, threading.Event())
+
+
+def test_a_file_that_is_not_a_video_gives_an_error(test_videos: VideoSamples) -> None:
+    with pytest.raises((ToolError, VideoInfoError)):
+        probe_video(test_videos.not_a_video)
+
+
+def test_a_missing_file_gives_an_error(tmp_path: Path) -> None:
+    with pytest.raises(ToolError):
+        probe_video(tmp_path / "gone.mp4")
+
+
+@pytest.mark.parametrize("name", ["-starts with a dash.mp4", "colon: and 'quotes' and \"more\".mp4", "ünïcödé 名前.mp4", "line\nbreak.mp4", "http:not a link.mp4"])
+def test_odd_file_names_are_read(test_videos: VideoSamples, tmp_path: Path, name: str) -> None:
+    odd = tmp_path / name
+    shutil.copy(test_videos.plain, odd)
+    assert len(grab_video_frames(odd, 2, Cut(0), Cut(0), 16, threading.Event()).frames) == 2
+
+
+def test_a_missing_tool_gives_an_error(monkeypatch: pytest.MonkeyPatch, test_videos: VideoSamples) -> None:
+    def nothing_found(name: str) -> None:
+        return None
+
+    monkeypatch.setattr(tools.shutil, "which", nothing_found)
+    with pytest.raises(ToolError, match="not installed"):
+        probe_video(test_videos.plain)
+
+
+def test_a_hanging_tool_is_stopped(monkeypatch: pytest.MonkeyPatch) -> None:
+    def sleep_path(name: str) -> str:
+        return "/bin/sleep"
+
+    monkeypatch.setattr(tools, "tool_path", sleep_path)
+    with pytest.raises(ToolError, match="did not finish"):
+        tools.run_tool("sleep", ["5"], time_limit_seconds=0.2)
+
+
+def test_videos_are_worked_on_at_the_same_time(tmp_path: Path) -> None:
+    # decision D-011: several videos at the same time
+    paths = [tmp_path / f"{number}.mp4" for number in range(6)]
+    at_once = 0
+    most_at_once = 0
+    lock = threading.Lock()
+
+    def work(path: Path, cancelled: threading.Event) -> str:
+        nonlocal at_once, most_at_once
+        with lock:
+            at_once += 1
+            most_at_once = max(most_at_once, at_once)
+        time.sleep(0.2)
+        with lock:
+            at_once -= 1
+        return path.name
+
+    results = list(run_jobs(paths, work, 3, threading.Event()))
+    assert most_at_once == 3
+    assert sorted(result.value or "" for result in results) == sorted(path.name for path in paths)
+
+
+def test_a_failing_video_fails_alone(tmp_path: Path) -> None:
+    def work(path: Path, cancelled: threading.Event) -> str:
+        if path.name == "bad.mp4":
+            raise ToolError("ffmpeg could not read the file")
+        return "sheet"
+
+    results = {result.path.name: (result.value, result.error) for result in run_jobs([tmp_path / "a.mp4", tmp_path / "bad.mp4", tmp_path / "c.mp4"], work, 2, threading.Event())}
+    assert results == {"a.mp4": ("sheet", None), "bad.mp4": (None, "ffmpeg could not read the file"), "c.mp4": ("sheet", None)}
+
+
+def test_a_cancel_starts_no_new_video_and_stops_running_ones(tmp_path: Path) -> None:
+    cancelled = threading.Event()
+    started: list[str] = []
+
+    def work(path: Path, event: threading.Event) -> str:
+        started.append(path.name)
+        cancelled.set()
+        if event.is_set():
+            raise Cancelled
+        return "sheet"
+
+    results = list(run_jobs([tmp_path / f"{number}.mp4" for number in range(5)], work, 1, cancelled))
+    assert started == ["0.mp4"]
+    assert [(result.path.name, result.error) for result in results] == [("0.mp4", "cancelled")]
+
+
+def test_the_file_list_finds_videos_with_and_without_subfolders(tmp_path: Path) -> None:
+    (tmp_path / "sub").mkdir()
+    for name in ("b.MP4", "a.mkv", "notes.txt", "sub/c.webm"):
+        (tmp_path / name).write_bytes(b"")
+    (tmp_path / "folder.mp4").mkdir()
+    top_only = collect_videos([], [tmp_path], include_subfolders=False)
+    everything = collect_videos([tmp_path / "a.mkv"], [tmp_path], include_subfolders=True)
+    assert [path.name for path in top_only.videos] == ["a.mkv", "b.MP4"]
+    assert [path.relative_to(tmp_path).as_posix() for path in everything.videos] == ["a.mkv", "b.MP4", "sub/c.webm"]
+    assert top_only.problems == everything.problems == []
+
+
+def test_the_file_list_reports_what_it_cannot_use(tmp_path: Path) -> None:
+    result = collect_videos([tmp_path / "gone.mp4"], [tmp_path / "no folder"], include_subfolders=True)
+    assert result.videos == []
+    assert result.problems == [f"{tmp_path / 'gone.mp4'}: not found", f"{tmp_path / 'no folder'}: not a folder"]
+
+
+@pytest.mark.parametrize("rate", ["30", "30000/1001"])
+def test_the_last_frame_is_found_at_rates_that_are_no_exact_fraction(test_videos: VideoSamples, rate: str) -> None:
+    # decision D-003: a position rounded up passed the last frame and the whole video failed
+    result = grab_video_frames(test_videos.by_rate[rate], 5, Cut(0), Cut(0), 32, threading.Event())
+    assert len(result.frames) == 5
+
+
+def test_the_video_length_is_used_when_the_sound_runs_longer(test_videos: VideoSamples) -> None:
+    # decision D-003: frames past the end of the picture do not exist
+    result = grab_video_frames(test_videos.long_sound, 5, Cut(0), Cut(0), 32, threading.Event())
+    assert result.info.duration_seconds == pytest.approx(2.0)
+    assert len(result.frames) == 5
+
+
+def test_a_file_given_twice_in_other_spellings_is_listed_once(tmp_path: Path) -> None:
+    (tmp_path / "s").mkdir()
+    (tmp_path / "s" / "a.mp4").write_bytes(b"")
+    (tmp_path / "link").symlink_to(tmp_path / "s")
+    result = collect_videos([tmp_path / "s" / ".." / "s" / "a.mp4", tmp_path / "link" / "a.mp4"], [tmp_path / "s", tmp_path / "link"], include_subfolders=True)
+    assert result.videos == [(tmp_path / "s" / "a.mp4").resolve()]
+
+
+def test_a_cancel_starts_no_new_video_while_several_run(tmp_path: Path) -> None:
+    cancelled = threading.Event()
+    started: list[str] = []
+    lock = threading.Lock()
+    both_running = threading.Barrier(2, timeout=5)
+
+    def work(path: Path, event: threading.Event) -> str:
+        with lock:
+            started.append(path.name)
+        both_running.wait()
+        cancelled.set()
+        raise Cancelled
+
+    results = list(run_jobs([tmp_path / f"{number}.mp4" for number in range(6)], work, 2, cancelled))
+    assert sorted(started) == ["0.mp4", "1.mp4"]
+    assert sorted((result.path.name, result.error) for result in results) == [("0.mp4", "cancelled"), ("1.mp4", "cancelled")]
