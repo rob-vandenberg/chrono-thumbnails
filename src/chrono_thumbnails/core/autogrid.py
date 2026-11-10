@@ -1,12 +1,16 @@
-"""The Automatic grid (decision D-003): from the space on the sheet, the video's shape and its length, the grid with the largest
-thumbnails that holds the frames the length needs, filled so the sheet has no empty places. Pure: no process is started here."""
+"""The Automatic grid (decision D-003): from the space on the sheet, the video's shape and its length, row by row the grid whose
+thumbnails fill the height and whose columns fill the width, the first that holds the frames the length needs; filled so the sheet
+has no empty places. The largest sheet width and height are a maximum and a shape: the viewer fits the sheet on screen. Pure: no
+process is started here."""
 import math
 from dataclasses import dataclass
 
 # --- Version ------------------------------------------------------------
-__version__ = "autogrid.py 0.0.3"
+__version__ = "autogrid.py 0.0.24"
 
 # --- Version history ----------------------------------------------------
+# v0.0.24: Row by row: the thumbnails fill the height, the columns that fit are rounded up from the profile's share of a tile
+#          left over; the first grid that holds the frames wins (D-003)
 # v0.0.3: One try per number of rows instead of per number of columns, so even an absurd profile is quick
 # v0.0.2: The search stops at the most columns and rows that hold a 1-pixel thumbnail, so no profile value makes it hang
 # v0.0.1: Initial
@@ -28,6 +32,7 @@ class AutoGridRules:
     smallest_frame_count: int
     smallest_thumbnail_width: int
     smallest_thumbnail_height: int
+    extra_column_percent: float = 25.0  # a column more when at least this share of a tile's width is left over
 
 
 @dataclass(frozen=True)
@@ -67,21 +72,34 @@ def _most_places(rules: AutoGridRules) -> tuple[int, int]:
     return (space[0] + rules.gap_width) // (1 + rules.gap_width), (space[1] + rules.gap_height) // (1 + rules.gap_height)
 
 
-def best_grid(count: int, aspect: float, rules: AutoGridRules) -> Grid:
-    """The grid for at least `count` frames with the largest thumbnail; on a tie, the one with fewer places."""
+def grid_of_rows(rows: int, aspect: float, rules: AutoGridRules) -> Grid:
+    """The grid of this many rows: the thumbnails fill the height, and the columns are as many as fit across, one more when at
+    least the profile's share of a tile's width is left over. Then the thumbnail is the largest that fits that grid; 0 x 0 when
+    none does."""
     space = _space(rules)
-    best = Grid(1, count, 0, 0)
-    limit = min(count, _most_places(rules)[0])
-    columns = 1
-    while columns <= limit:  # one try per number of rows: of the column counts with the same rows, the fewest gives the widest thumbnail
-        rows = math.ceil(count / columns)
-        width, height = _thumbnail(columns, rows, aspect, space, rules)
-        if width > best.thumbnail_width or (width == best.thumbnail_width and width > 0 and columns * rows < best.frames):
-            best = Grid(columns, rows, width, height)
-        if rows == 1:
-            break
-        columns = math.ceil(count / (rows - 1))  # the fewest columns that need one row less
-    return best
+    height = (space[1] - (rows - 1) * rules.gap_height) / rows
+    fit = (space[0] + rules.gap_width) / (height * aspect + rules.gap_width) if height > 0 else 0.0
+    columns = math.floor(fit)
+    if fit - columns >= rules.extra_column_percent / 100:
+        columns += 1
+    columns = max(1, min(columns, _most_places(rules)[0]))
+    width, thumbnail_height = _thumbnail(columns, rows, aspect, space, rules)
+    return Grid(columns, rows, width, thumbnail_height)
+
+
+def row_grid(count: int, aspect: float, rules: AutoGridRules) -> Grid:
+    """The grid for at least `count` frames: the fewest rows whose grid holds them. More rows give more places, so the rows are
+    found by halving; the grid has 0 x 0 thumbnails when even the most rows do not hold the frames."""
+    low, high = 1, max(1, _most_places(rules)[1])
+    if grid_of_rows(high, aspect, rules).frames < count:
+        return Grid(1, high, 0, 0)
+    while low < high:
+        middle = (low + high) // 2
+        if grid_of_rows(middle, aspect, rules).frames >= count:
+            high = middle
+        else:
+            low = middle + 1
+    return grid_of_rows(low, aspect, rules)
 
 
 def _filled(grid: Grid, rules: AutoGridRules) -> Grid:
@@ -101,7 +119,8 @@ def frames_needed(span_seconds: float, rules: AutoGridRules) -> int:
 
 
 def automatic_grid(span_seconds: float, aspect: float, rules: AutoGridRules) -> Grid:
-    """The grid for a video whose frames are taken over `span_seconds` and whose upright shape is `aspect` (width / height). When
+    """The grid for a video whose frames are taken over `span_seconds` and whose upright shape is `aspect` (width / height): row by
+    row, the first grid that holds the frames (D-003). When
     the thumbnails would be smaller than the profile's smallest size, fewer frames are taken, so the time between them grows."""
     if not math.isfinite(aspect) or aspect <= 0:
         raise GridError("the shape of the video is unknown")
@@ -109,17 +128,17 @@ def automatic_grid(span_seconds: float, aspect: float, rules: AutoGridRules) -> 
         raise GridError("a gap, the margin or the header is below zero")
     most_columns, most_rows = _most_places(rules)
     count = min(frames_needed(span_seconds, rules), most_columns * most_rows)  # more frames than 1-pixel places never fit
-    grid = best_grid(count, aspect, rules)
+    grid = row_grid(count, aspect, rules)
     if grid.thumbnail_width < rules.smallest_thumbnail_width or grid.thumbnail_height < rules.smallest_thumbnail_height:
-        low, high = 1, count  # the most frames whose best grid still meets the smallest size; the size only shrinks as frames grow
+        low, high = 1, count  # the most frames whose grid still meets the smallest size; the size only shrinks as frames grow
         while low < high:
             middle = (low + high + 1) // 2
-            trial = best_grid(middle, aspect, rules)
+            trial = row_grid(middle, aspect, rules)
             if trial.thumbnail_width >= rules.smallest_thumbnail_width and trial.thumbnail_height >= rules.smallest_thumbnail_height:
                 low = middle
             else:
                 high = middle - 1
-        grid = best_grid(low, aspect, rules)
+        grid = row_grid(low, aspect, rules)
     if grid.thumbnail_width < 1:
         raise GridError("not even one thumbnail fits on a sheet of this size")
     return _filled(grid, rules)

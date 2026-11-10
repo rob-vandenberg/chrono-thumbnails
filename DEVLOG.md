@@ -125,3 +125,10 @@ Open: the owner's test.
 Landed: a dropped file that is no video is left out silently, and an add that finds no videos says nothing; the message under
 the list now shows only real errors (D-014).
 Open: the owner's test.
+
+## 2026-11-10: The grid row by row, version 0.0.24
+Landed: the Automatic grid is chosen row by row: the thumbnails fill the height, the columns that fit are rounded up when 25% of a
+tile is left over (new field "Extra column from"), and the first grid that holds the frames wins (D-003). It reproduces the
+owner's table at 2560 x 1290 (5x4, 6x5, 7x6, 9x7, 10x8, 11x9, 12x10, 14x11, 15x12). Tried and dropped: the largest thumbnail
+(gave 5x5 and 7x5), the most area covered (gave tiny thumbnails), one frame more (conflicts with 5x4 for 20 minutes).
+Open: the lower limit per shape (portrait 10 minutes: 7x2 wanted, 8x2 given), the minutes in the rule; the owner's test.

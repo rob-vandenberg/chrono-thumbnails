@@ -4,12 +4,13 @@ import time
 
 import pytest
 
-from chrono_thumbnails.core.autogrid import AutoGridRules, GridError, automatic_grid, best_grid, frames_needed, sheet_size
+from chrono_thumbnails.core.autogrid import AutoGridRules, GridError, automatic_grid, frames_needed, grid_of_rows, row_grid, sheet_size
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_autogrid.py 0.0.4"
+__version__ = "test_autogrid.py 0.0.24"
 
 # --- Version history ----------------------------------------------------
+# v0.0.24: The row-by-row grid: the owner's grids, the extra column, a portrait video; the column search test is gone
 # v0.0.4: The project is called Chrono Thumbnails
 # v0.0.3: The quick search matches the full search; an enormous sheet is quick
 # v0.0.2: Absurd frame counts finish quickly
@@ -91,28 +92,35 @@ def test_absurd_frame_counts_finish_quickly() -> None:
     assert grid.thumbnail_width >= 162 and also.thumbnail_width >= 1
 
 
-def every_column_count(count: int, aspect: float, rules: AutoGridRules) -> tuple[int, int]:
-    """The widest thumbnail when every number of columns is tried, the slow way: what best_grid must match."""
-    width_of_space = rules.sheet_max_width - 2 * rules.margin
-    height_of_space = rules.sheet_max_height - 2 * rules.margin - rules.header_height
-    best = (0, 0)
-    for columns in range(1, count + 1):
-        rows = -(-count // columns)
-        width = math.floor(min((width_of_space - (columns - 1) * rules.gap_width) / columns, (height_of_space - (rows - 1) * rules.gap_height) / rows * aspect))
-        if width < 1 or math.floor(width / aspect) < 1:
-            width = 0  # no thumbnail of at least 1 x 1 pixel fits
-        if width > best[0]:
-            best = (width, columns * rows)
-        elif width == best[0] and width > 0 and columns * rows < best[1]:
-            best = (width, columns * rows)
-    return best
+NOMACS = AutoGridRules(sheet_max_width=2560, sheet_max_height=1290, margin=5, header_height=71, gap_width=5, gap_height=5,
+                       max_seconds_between_frames=60, smallest_frame_count=1, smallest_thumbnail_width=162, smallest_thumbnail_height=92)
 
 
-@pytest.mark.parametrize("aspect", [9 / 16, 4 / 3, 16 / 9, 2.39, 1.0])
-def test_the_quick_search_finds_what_trying_every_column_count_finds(aspect: float) -> None:
-    for count in range(1, 400):
-        grid = best_grid(count, aspect, RULES)
-        assert (grid.thumbnail_width, grid.frames if grid.thumbnail_width else every_column_count(count, aspect, RULES)[1]) == every_column_count(count, aspect, RULES)
+@pytest.mark.parametrize(("frames", "grid"), [(20, (5, 4)), (30, (6, 5)), (42, (7, 6)), (63, (9, 7)), (80, (10, 8)), (99, (11, 9)),
+                                              (120, (12, 10)), (154, (14, 11)), (180, (15, 12))])
+def test_the_owners_grids_in_the_picture_area_of_his_viewer(frames: int, grid: tuple[int, int]) -> None:
+    # D-003: row by row, the thumbnails fill the height, the columns that fit are rounded up from a quarter of a tile left over
+    result = automatic_grid((frames - 0.5) * 60, WIDE, NOMACS)
+    assert (result.columns, result.rows) == grid
+
+
+def test_each_row_count_has_one_grid_and_the_next_row_adds_places() -> None:
+    # D-003: every next step has one row more; the columns follow from the rows
+    places = [grid_of_rows(rows, WIDE, NOMACS).frames for rows in range(1, 13)]
+    assert places == sorted(places) and len(set(places)) == len(places)
+    assert (row_grid(56, WIDE, NOMACS).columns, row_grid(56, WIDE, NOMACS).rows) == (9, 7)  # 56 frames: the 7-row grid, never 8x7
+
+
+@pytest.mark.parametrize(("percent", "columns"), [(0, 9), (39, 9), (40, 8), (100, 8)])
+def test_the_extra_column_comes_from_the_share_of_a_tile_left_over(percent: int, columns: int) -> None:
+    # D-003, OR-2: with 7 rows 8.39 tiles fit across; 0.39 left over gives a column more from 39% down, none from 40% up
+    assert grid_of_rows(7, WIDE, dataclasses.replace(NOMACS, extra_column_percent=percent)).columns == columns
+
+
+def test_a_short_portrait_video_gets_a_wide_low_grid() -> None:
+    # D-003: 10 frames of a 9:16 video: one row holds 4, two rows hold 8x2
+    grid = automatic_grid(594, 9 / 16, NOMACS)
+    assert (grid.columns, grid.rows) == (8, 2)
 
 
 def test_an_enormous_sheet_with_no_gaps_is_quick() -> None:

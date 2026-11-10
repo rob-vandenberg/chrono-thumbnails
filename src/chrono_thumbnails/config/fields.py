@@ -7,9 +7,10 @@ from enum import Enum
 from chrono_thumbnails.core.headertext import DEFAULT_TEMPLATE
 
 # --- Version ------------------------------------------------------------
-__version__ = "fields.py 0.0.21"
+__version__ = "fields.py 0.0.24"
 
 # --- Version history ----------------------------------------------------
+# v0.0.24: Extra column from (% of a tile left over), for the row-by-row grid (D-003)
 # v0.0.21: Technical details became two sections: Header text, and below it the header's font, color and position (D-020)
 # v0.0.20: The header is one text with variables, in Roboto Mono; its tick boxes, Stamp Details, File size and Comment are gone (D-020)
 # v0.0.3: The Settings window holds the ten former Quick Settings, the Environment window the rest; both belong to the program (D-017)
@@ -94,6 +95,8 @@ def _fields() -> list[Field]:
               hover="Below this size a long video gets fewer frames, further apart"),
         Field("smallest_thumbnail_height", o, "Automatic Matrix", "Smallest tile height (px)", I, 92,
               hover="Below this size a long video gets fewer frames, further apart"),
+        Field("extra_column_percent", o, "Automatic Matrix", "Extra column from (% of a tile left over)", I, 25,
+              hover="When at least this share of a tile's width would stay empty, a column more is taken and the tiles get a bit smaller"),
 
         Field("simple_columns", o, "Layout", "X Tiles", I, 8, step=4),
         Field("simple_rows", o, "Layout", "Y Tiles", I, 7, step=4),
