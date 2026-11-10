@@ -6,8 +6,8 @@ import pytest
 from PySide6.QtCore import QEvent, QMimeData, QPoint, QPointF, Qt, QUrl
 from PySide6.QtGui import QDragEnterEvent, QDragLeaveEvent, QDropEvent, QFont, QFontInfo
 from PySide6.QtTest import QTest
-from PySide6.QtWidgets import (QApplication, QCheckBox, QDialog, QFontDialog, QListWidget, QMessageBox, QPlainTextEdit, QProgressBar, QPushButton,
-                               QRadioButton, QSpinBox, QStyle, QWidget)
+from PySide6.QtWidgets import (QApplication, QCheckBox, QDialog, QFontDialog, QGroupBox, QLabel, QMessageBox, QPlainTextEdit, QProgressBar,
+                               QPushButton, QRadioButton, QSpinBox, QStyle, QWidget)
 from pytestqt.qtbot import QtBot
 
 from chrono_thumbnails.config.fields import FIELDS, PROFILE_FIELDS, PROGRAM_FIELDS
@@ -24,9 +24,10 @@ from tests.conftest import VideoSamples
 from tests.ui.test_ui_sheet import fast_profile
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_windows.py 0.0.20"
+__version__ = "test_ui_windows.py 0.0.21"
 
 # --- Version history ----------------------------------------------------
+# v0.0.21: The header text and its font are two sections; the variables are links below the text box
 # v0.0.20: The header text with its legend; the default header font is Roboto Mono (D-020)
 # v0.0.18: Clear All; Clear Completed is always shown, greyed out when unusable; the button bar keeps its width
 # v0.0.17: As much space above "Items: N" as between it and the list
@@ -578,26 +579,46 @@ def test_radio_buttons_a_change_menu_and_choose_font_edit_the_profile(qtbot: QtB
 
 
 def test_a_click_on_a_variable_puts_it_at_the_cursor_and_tab_moves_on(qtbot: QtBot) -> None:
-    # D-020: the header is one text; the legend beside it puts a variable where the cursor is, and Tab goes to the next field
+    # D-020: the header text over the whole width; the variables below it are links that put themselves where the cursor is
     save_profile(Profile("A"))
     editor = ProfileEditor("A", Settings())
     qtbot.addWidget(editor)
     editor.show()
     field = editor.editors["header_template"].widget
     text = field.findChildren(QPlainTextEdit)[0]
-    legend = field.findChildren(QListWidget)[0]
+    links = [label for label in field.findChildren(QLabel) if "<a " in label.text()][0]
     assert text.toPlainText() == DEFAULT_TEMPLATE and text.tabChangesFocus()
     assert QFontInfo(text.font()).fixedPitch()  # what lines up while typing lines up on the sheet
-    assert [item.text() for item in legend.findItems("(%", Qt.MatchFlag.MatchContains)] == [f"{meaning} ({variable})" for variable, meaning in VARIABLES]
+    assert [variable for variable, _ in VARIABLES] == [part.split(">")[1].split("<")[0] for part in links.text().split("<a ")[1:]]
     cursor = text.textCursor()
     cursor.setPosition(len("File Name  : "))
     text.setTextCursor(cursor)
-    fps = legend.findItems("FPS (%fps%)", Qt.MatchFlag.MatchExactly)[0]
-    legend.scrollToItem(fps)
-    QTest.mouseClick(legend.viewport(), Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier, legend.visualItemRect(fps).center())
+    links.linkHovered.emit("6")
+    assert links.toolTip().startswith("FPS:")
+    links.linkActivated.emit("6")  # what a click on %fps% sends
     assert editor.dirty and editor.current("header_template") == DEFAULT_TEMPLATE.replace("File Name  : ", "File Name  : %fps%", 1)
+    links.linkActivated.emit("99")  # no variable: nothing happens
     editor.save_button.click()
     assert load_profile("A").profile.values["header_template"] == editor.current("header_template")
+
+
+def test_the_header_text_and_its_font_are_two_sections_one_under_the_other(qtbot: QtBot) -> None:
+    # D-020, the owner's design: "Header text" with the box and the variables; below it a section without title for font, color, position
+    save_profile(Profile("A"))
+    editor = ProfileEditor("A", Settings())
+    qtbot.addWidget(editor)
+    editor.resize(1300, 900)  # narrower than the Options page: it must scroll, not squeeze
+    editor.show()
+    QApplication.processEvents()
+    text_box = editor.editors["header_template"].widget.parentWidget()
+    font_box = editor.editors["header_font"].widget.parentWidget()
+    assert isinstance(text_box, QGroupBox) and isinstance(font_box, QGroupBox) and text_box is not font_box
+    assert (text_box.title(), font_box.title()) == ("Header text", "")
+    assert font_box.y() > text_box.y() and font_box.x() == text_box.x()
+    assert editor.editors["header_colour"].widget.parentWidget() is font_box and editor.editors["header_position"].widget.parentWidget() is font_box
+    assert editor.editors["header_template"].widget.width() > text_box.width() - 30  # the box takes the whole width of its section
+    assert not [box for box in editor.findChildren(QGroupBox) if box.title() == "Technical details"]
+    assert editor.options.width() >= editor.options.minimumSizeHint().width()  # a narrow window scrolls, it never squeezes the groups
 
 
 def test_a_new_profile_has_the_owners_values_of_the_reference_program() -> None:

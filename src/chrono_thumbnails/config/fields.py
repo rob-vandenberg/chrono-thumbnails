@@ -7,9 +7,10 @@ from enum import Enum
 from chrono_thumbnails.core.headertext import DEFAULT_TEMPLATE
 
 # --- Version ------------------------------------------------------------
-__version__ = "fields.py 0.0.20"
+__version__ = "fields.py 0.0.21"
 
 # --- Version history ----------------------------------------------------
+# v0.0.21: Technical details became two sections: Header text, and below it the header's font, color and position (D-020)
 # v0.0.20: The header is one text with variables, in Roboto Mono; its tick boxes, Stamp Details, File size and Comment are gone (D-020)
 # v0.0.3: The Settings window holds the ten former Quick Settings, the Environment window the rest; both belong to the program (D-017)
 # v0.0.2: The labels, groups, windows and defaults of the reference program (D-015); the options it has that were missing
@@ -57,7 +58,8 @@ CUT_UNITS = (("percent", "%"), ("seconds", "sec"))
 DENSITY = (("oftener", "times oftener"), ("rarely", "times rarely"), ("each", "each"))
 B, I, F, T, C, COL, FONT, P = Kind.BOOL, Kind.INT, Kind.FLOAT, Kind.TEXT, Kind.CHOICE, Kind.COLOUR, Kind.FONT, Kind.PATH
 RADIO, MENU = "radio", "menu"  # a choice shown as radio buttons, or as a "Change" button with a menu
-TEMPLATE = "template"  # a text of several lines with the legend of its variables beside it (D-020)
+TEMPLATE = "template"  # a text of several lines with the clickable variables below it (D-020)
+HEADER_TEXT, HEADER_FONT = "Header text", "Header font"  # the two sections of the header; the second shows no title (D-020)
 
 
 SETTINGS = "Settings"  # the window of the ten former Quick Settings, which belong to the program (D-017)
@@ -101,13 +103,13 @@ def _fields() -> list[Field]:
         Field("simple_as_original", o, "Layout", "As Original", B, False, step=4),
         Field("simple_force_16_9", o, "Layout", "Force 16:9", B, False, step=4),
 
-        Field("header_template", o, "Technical details", "Header text", T, DEFAULT_TEMPLATE, style=TEMPLATE,
+        Field("header_template", o, HEADER_TEXT, "Header text", T, DEFAULT_TEMPLATE, style=TEMPLATE,
               hover="Each line is a line of the header; a click on a variable in the list puts it where the cursor is. Empty: no header"),
-        Field("header_font", o, "Technical details", "Choose font", FONT, "Roboto Mono", parts=("header_font_size", "header_bold")),
-        Field("header_font_size", o, "Technical details", "Font size", I, 20, shown=False),
-        Field("header_bold", o, "Technical details", "Bold", B, True, shown=False),
-        Field("header_colour", o, "Technical details", "Color", COL, "#ffffff"),
-        Field("header_position", o, "Technical details", "Position", C, "top_left", CORNERS, style=MENU),
+        Field("header_font", o, HEADER_FONT, "Choose font", FONT, "Roboto Mono", parts=("header_font_size", "header_bold")),
+        Field("header_font_size", o, HEADER_FONT, "Font size", I, 20, shown=False),
+        Field("header_bold", o, HEADER_FONT, "Bold", B, True, shown=False),
+        Field("header_colour", o, HEADER_FONT, "Color", COL, "#ffffff"),
+        Field("header_position", o, HEADER_FONT, "Position", C, "top_left", CORNERS, style=MENU),
 
         Field("white_border_on", o, "Other Effects", "Draw a White Border around each tile", B, False, step=5),
         Field("white_border_px", o, "Other Effects", "pixels", I, 5, step=5),

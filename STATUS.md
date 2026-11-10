@@ -1,8 +1,8 @@
 # Status
 
 ## Now
-Version 0.0.20 is the testable version. The header is a text the person types under Technical details, with variables such as
-%filename% and a legend beside it; a click on a variable puts it at the cursor. The default header font is Roboto Mono, which
+Version 0.0.21 is the testable version. The header is a text the person types in the section "Header text", with the variables
+as links below it; a click on a variable puts it at the cursor. Font, color and position sit in a section of their own below it. The default header font is Roboto Mono, which
 comes with the program (D-020). Dragging from network shares works again since chrono-share's fix. Since 0.0.19: Only one copy runs at a time: a second start brings the running copy to the front
 (D-019). "Clear All"; "Clear Completed" is always shown, greyed out when unusable. "Items: N" sits inside the list's border, without an empty strip above it. Every row is as high as a row with a progress bar. Length and Size are centered. The item list has its headers again; every column can be resized, the columns
 always fill the width without a horizontal scroll bar, and the widths are saved. Since 0.0.12: The item list shows per row a mark, the Length, the full path, the Size that
@@ -17,7 +17,7 @@ planned option; the fields of steps 4 and 5 are stored but take effect later (th
 `.venv/bin/chrono-thumbnails` or from the menu.
 
 ## Next
-The owner tests 0.0.20 (the header text) and gives further changes. Then step 4: the Simple and Special matrix.
+The owner tests 0.0.21 (the header text) and gives further changes. Then step 4: the Simple and Special matrix.
 
 ## Open questions
 1. P5: a mirrored rotation, or one that is not a quarter turn, is turned to the nearest quarter turn.

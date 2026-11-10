@@ -4,19 +4,20 @@ also sets the size and bold, a colour is a "Color" button. A field that takes ef
 from collections.abc import Callable
 
 from PySide6.QtCore import Qt
-from PySide6.QtGui import QAction, QColor, QFont
+from PySide6.QtGui import QAction, QColor, QFont, QFontMetrics
 from PySide6.QtWidgets import (QButtonGroup, QCheckBox, QColorDialog, QComboBox, QDialog, QDoubleSpinBox, QFileDialog, QFontDialog,
-                               QGroupBox, QHBoxLayout, QLabel, QLineEdit, QListWidget, QListWidgetItem, QMenu, QPlainTextEdit, QPushButton,
+                               QGroupBox, QHBoxLayout, QLabel, QLineEdit, QMenu, QPlainTextEdit, QPushButton,
                                QRadioButton, QSpinBox, QVBoxLayout, QWidget)
 
-from chrono_thumbnails.config.fields import ENVIRONMENT, FIELDS, MENU, RADIO, SETTINGS, TEMPLATE, Field, FieldValue, Kind
+from chrono_thumbnails.config.fields import ENVIRONMENT, FIELDS, HEADER_FONT, MENU, RADIO, SETTINGS, TEMPLATE, Field, FieldValue, Kind
 from chrono_thumbnails.core.headertext import VARIABLES
 from chrono_thumbnails.config.settings import Settings, save_settings
 
 # --- Version ------------------------------------------------------------
-__version__ = "optionwindows.py 0.0.20"
+__version__ = "optionwindows.py 0.0.21"
 
 # --- Version history ----------------------------------------------------
+# v0.0.21: The header text over the whole width with the variables as links below it; font, color and position in a section of their own (D-020)
 # v0.0.20: The header text: a text box of several lines with the legend of its variables; a click puts one at the cursor (D-020)
 # v0.0.3: The Settings and Environment windows: the program's own settings, each its own fields, saved at once (D-017)
 # v0.0.2: The project is called Chrono Thumbnails
@@ -230,10 +231,10 @@ class FieldEditor:
 
     @staticmethod
     def _template(changed: Callable[[FieldValue], None]) -> tuple[QWidget, Callable[[FieldValue], None]]:
-        """The text box and, beside it, the legend: a click on a variable puts it where the cursor is (D-020). Tab moves on to the
-        next field, as everywhere else."""
-        row = QWidget()
-        layout = QHBoxLayout(row)
+        """The text box over the whole width and, below it, the variables as links: a click puts one where the cursor is, the hover
+        text says what it shows (D-020). Tab moves on to the next field, as everywhere else."""
+        field = QWidget()
+        layout = QVBoxLayout(field)
         layout.setContentsMargins(0, 0, 0, 0)
         text = QPlainTextEdit()
         text.setTabChangesFocus(True)
@@ -242,27 +243,40 @@ class FieldEditor:
         typing_font = QFont(EDITING_FONT)
         typing_font.setStyleHint(QFont.StyleHint.Monospace)  # a stand-in is fixed-width too
         text.setFont(typing_font)  # fixed-width as the default header font, so what lines up here lines up on the sheet
-        legend = QListWidget()
-        for variable, meaning in VARIABLES:
-            item = QListWidgetItem(f"{meaning} ({variable})")
-            item.setData(Qt.ItemDataRole.UserRole, variable)
-            legend.addItem(item)
-        legend.setToolTip("Click a variable to put it where the cursor is in the header text")
-        legend.setFixedWidth(legend.sizeHintForColumn(0) + 2 * legend.frameWidth() + LEGEND_EXTRA)
-        layout.addWidget(text, 1)
-        layout.addWidget(legend)
+        text.setMinimumHeight(QFontMetrics(typing_font).lineSpacing() * TEMPLATE_LINES + 2 * (text.frameWidth() + int(text.document().documentMargin())))
+        links = [f'<a href="{number}" style="text-decoration:none">{variable}</a>' for number, (variable, _) in enumerate(VARIABLES)]
+        # two fixed lines as on the owner's design; no word wrap, which would let the scroll area squeeze every group below its size
+        variables = QLabel(" ".join(links[:VARIABLES_PER_LINE]) + "<br>" + " ".join(links[VARIABLES_PER_LINE:]))
+        variables.setTextFormat(Qt.TextFormat.RichText)
+        variables.setTextInteractionFlags(Qt.TextInteractionFlag.LinksAccessibleByMouse)
+        legend = QHBoxLayout()
+        legend.setSpacing(6)
+        legend.addWidget(QLabel("Variables:"), 0, Qt.AlignmentFlag.AlignTop)
+        legend.addWidget(variables, 1)
+        layout.addWidget(text)
+        layout.addLayout(legend)
         text.textChanged.connect(lambda: changed(text.toPlainText()))
 
-        def insert(item: QListWidgetItem) -> None:
-            text.insertPlainText(str(item.data(Qt.ItemDataRole.UserRole)))
-            text.setFocus()
+        def chosen(link: str) -> tuple[str, str] | None:
+            return VARIABLES[int(link)] if link.isdigit() and int(link) < len(VARIABLES) else None
 
-        legend.itemClicked.connect(insert)
+        def insert(link: str) -> None:
+            variable = chosen(link)
+            if variable is not None:
+                text.insertPlainText(variable[0])
+                text.setFocus()
+
+        def hovered(link: str) -> None:
+            variable = chosen(link)
+            variables.setToolTip(f"{variable[1]}: click to put it where the cursor is" if variable is not None else "")
+
+        variables.linkActivated.connect(insert)
+        variables.linkHovered.connect(hovered)
 
         def show_template(value: FieldValue) -> None:
             text.setPlainText(str(value))
 
-        return row, show_template
+        return field, show_template
 
     def _browse(self, line: QLineEdit) -> None:
         name, _ = QFileDialog.getOpenFileName(self.widget, "Choose image", line.text(), "Pictures (*.png *.jpg *.jpeg *.bmp *.webp);;All files (*)")
@@ -282,7 +296,7 @@ class FieldEditor:
 
 
 BESIDE: frozenset[str] = frozenset({  # fields shown on the same line as the field before them, as in the reference program
-    "sheet_max_height", "smallest_thumbnail_height", "simple_rows", "simple_fit_screen", "simple_force_16_9", "header_position",
+    "sheet_max_height", "smallest_thumbnail_height", "simple_rows", "simple_fit_screen", "simple_force_16_9", "header_colour", "header_position",
     "white_border_px", "outside_border_colour",
     "time_colour", "time_contour_colour", "time_contour", "time_corner", "outline_colour", "shadow_colour", "shadow_contour",
     "shadow_offset", "background_image", "watermark_image", "watermark_position", "background_for_16_9", "gap_height",
@@ -294,8 +308,10 @@ BESIDE: frozenset[str] = frozenset({  # fields shown on the same line as the fie
 })
 NUMBER_WIDTH = 80  # pixels: a number box is as wide as its number, not as its column
 TEXT_WIDTH = 170
-TEMPLATE_WIDTH = 260  # pixels: room for a header line next to the legend
-LEGEND_EXTRA = 24  # pixels: room for the legend's scroll bar
+TEMPLATE_WIDTH = 260  # pixels: the narrowest the header text box gets
+VARIABLES_PER_LINE = 6  # the first line of variables ends after %resolution%, as on the owner's design
+TEMPLATE_LINES = 6  # the header text box shows at least this many lines; room left over in its section goes to it too
+UNTITLED: frozenset[str] = frozenset({HEADER_FONT})  # groups shown as a box without a title, as on the owner's design (D-020)
 EDITING_FONT = "Roboto Mono"  # the header text is typed in the default header font, which comes with the program (D-020)
 
 
@@ -314,7 +330,7 @@ def _compact(editor: FieldEditor) -> None:
 def group_box(title: str, specs: list[Field], editors: dict[str, FieldEditor], on_change: Changed, current: Current) -> QGroupBox:
     """One group of fields in compact lines: a checkbox carries its own label, every other field follows its label, and a field
     of BESIDE shares the line of the field before it. A field of a later version is greyed out and says so in its hover text."""
-    box = QGroupBox(title)
+    box = QGroupBox("" if title in UNTITLED else title)
     lines = QVBoxLayout(box)
     lines.setSpacing(2)
     lines.setContentsMargins(6, 4, 6, 4)
@@ -331,6 +347,11 @@ def group_box(title: str, specs: list[Field], editors: dict[str, FieldEditor], o
             line = QHBoxLayout()
             line.setSpacing(6)
             lines.addLayout(line)
+        if spec.style == TEMPLATE:  # the group's title names it; the box takes the whole width and the room left over
+            line.addWidget(editor.widget, 1)
+            lines.setStretchFactor(line, 1)
+            line = None
+            continue
         if spec.kind is not Kind.BOOL and spec.kind is not Kind.FONT:
             label = QLabel(spec.label)
             label.setToolTip(editor.widget.toolTip())

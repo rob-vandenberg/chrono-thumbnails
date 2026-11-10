@@ -108,3 +108,9 @@ variable at the cursor; the tick boxes, Stamp Details, File size and Comment are
 which comes with the program; the default text is the owner's header (D-020). Dragging from network shares works again since
 chrono-share's fix; Chrono Thumbnails needed no change for it.
 Open: the owner's test.
+
+## 2026-11-10: The header's two sections, version 0.0.21
+Landed: the owner's design: Technical details became "Header text" (the text box over the whole width, the variables as links
+on two lines below it) and, below it, a section without a title for font, color and position (D-020). The links do not wrap
+by themselves: a wrapping text made the Options window squeeze every group below its size; a test guards that.
+Open: the owner's test.

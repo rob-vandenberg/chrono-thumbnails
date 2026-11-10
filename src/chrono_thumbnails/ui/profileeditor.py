@@ -9,9 +9,9 @@ from typing import override
 from PySide6.QtCore import QByteArray, Qt
 from PySide6.QtGui import QCloseEvent, QPixmap
 from PySide6.QtWidgets import (QDialog, QFileDialog, QGridLayout, QHBoxLayout, QInputDialog, QLabel, QListWidget, QMessageBox, QPushButton,
-                               QScrollArea, QVBoxLayout, QWidget)
+                               QScrollArea, QSizePolicy, QVBoxLayout, QWidget)
 
-from chrono_thumbnails.config.fields import BY_KEY, ENVIRONMENT, FIELDS, SETTINGS, TABS, FieldValue
+from chrono_thumbnails.config.fields import BY_KEY, ENVIRONMENT, FIELDS, HEADER_FONT, HEADER_TEXT, SETTINGS, TABS, FieldValue
 from chrono_thumbnails.config.profile import (Profile, delete_profile, file_of, list_profiles, load_profile, rename_profile, save_profile,
                                                    valid_name)
 from chrono_thumbnails.config.settings import Settings
@@ -21,9 +21,10 @@ from chrono_thumbnails.ui.runner import BackgroundRun
 from chrono_thumbnails.ui.sheetjob import Sheet, make_sheet_image, not_yet_working
 
 # --- Version ------------------------------------------------------------
-__version__ = "profileeditor.py 0.0.5"
+__version__ = "profileeditor.py 0.0.21"
 
 # --- Version history ----------------------------------------------------
+# v0.0.21: The header's two sections take the place of Technical details, one under the other (D-020)
 # v0.0.5: The Environment window left the profile editor: Profiles, Environment and Settings are separate (D-017)
 # v0.0.4: The project is called Chrono Thumbnails
 # v0.0.3: The Options window of the reference program with its groups and smaller windows; the field widgets moved to optionwindows.py
@@ -34,7 +35,7 @@ __all__ = ["LATER_HOVER", "ProfileEditor"]
 
 OPTIONS = "Options"
 OPTIONS_PLACES: dict[str, tuple[int, int, int, int]] = {  # group: (row, column, rows, columns) in the Options window, as in the reference
-    "Matrix Type": (0, 0, 1, 2), "Layout": (1, 0, 1, 1), "Automatic Matrix": (1, 1, 1, 1), "Technical details": (2, 0, 1, 1),
+    "Matrix Type": (0, 0, 1, 2), "Layout": (1, 0, 1, 1), "Automatic Matrix": (1, 1, 1, 1), HEADER_TEXT: (2, 0, 1, 1),
     "Other Effects": (2, 1, 1, 1), "Tile Effects": (3, 0, 1, 1), "Background": (3, 1, 1, 1), "Gaps": (3, 2, 1, 1),
 }
 WINDOW_COLUMNS: dict[str, list[list[str]]] = {  # the groups of each smaller window, column by column
@@ -93,9 +94,17 @@ class ProfileEditor(QDialog):
         self.editors: dict[str, FieldEditor] = {}
         self.options = QWidget()
         grid = QGridLayout(self.options)
-        for title, specs in groups_of(FIELDS, OPTIONS).items():
+        boxes = {title: group_box(title, specs, self.editors, self.field_changed, self.current) for title, specs in groups_of(FIELDS, OPTIONS).items()}
+        header = QWidget()  # the header's two sections share one place, the font section only as high as its line (D-020)
+        stack = QVBoxLayout(header)
+        stack.setContentsMargins(0, 0, 0, 0)
+        stack.addWidget(boxes.pop(HEADER_TEXT), 1)
+        font_section = boxes.pop(HEADER_FONT)
+        font_section.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Maximum)
+        stack.addWidget(font_section)
+        for title, box in [(HEADER_TEXT, header), *boxes.items()]:
             row, column, rows, columns = OPTIONS_PLACES.get(title, (grid.rowCount(), 0, 1, 2))
-            grid.addWidget(group_box(title, specs, self.editors, self.field_changed, self.current), row, column, rows, columns)
+            grid.addWidget(box, row, column, rows, columns)
         side = QVBoxLayout()
         self.windows: dict[str, OptionWindow] = {}
         self.window_buttons: dict[str, QPushButton] = {}
