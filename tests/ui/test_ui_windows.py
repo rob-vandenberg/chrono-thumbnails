@@ -24,9 +24,10 @@ from tests.conftest import VideoSamples
 from tests.ui.test_ui_sheet import fast_profile
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_windows.py 0.0.27"
+__version__ = "test_ui_windows.py 0.0.28"
 
 # --- Version history ----------------------------------------------------
+# v0.0.28: No current-row frame during a run either
 # v0.0.27: No row is selected during a run
 # v0.0.25: The list follows the work: each video that starts comes into view
 # v0.0.23: A dropped file that is no video, or an add without videos, gives no message
@@ -915,10 +916,11 @@ def test_no_row_is_selected_during_a_run(qtbot: QtBot, tmp_path: Path, monkeypat
     window.queue.setCurrentItem(window.queue_items()[1])
     assert window.queue.selectedItems()
     try:
+        window.queue.setFocus()
         window.start_button.click()
-        assert window.running() and not window.queue.selectedItems()
+        assert window.running() and not window.queue.selectedItems() and window.queue.currentItem() is None
         click_cell(window, 0, mainwindow.FILE)
-        assert not window.queue.selectedItems()
+        assert not window.queue.selectedItems() and not window.queue.hasFocus()  # no frame: the list has no keyboard focus
     finally:
         release.set()
     qtbot.waitUntil(lambda: not window.running(), timeout=10000)

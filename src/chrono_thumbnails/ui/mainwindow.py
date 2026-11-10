@@ -23,9 +23,10 @@ from chrono_thumbnails.ui.sheet import clock
 from chrono_thumbnails.ui.sheetjob import SheetResult, make_sheet, not_yet_working
 
 # --- Version ------------------------------------------------------------
-__version__ = "mainwindow.py 0.0.27"
+__version__ = "mainwindow.py 0.0.28"
 
 # --- Version history ----------------------------------------------------
+# v0.0.28: During a run no current-row frame either: the current row is cleared and the list takes no keyboard focus (D-018)
 # v0.0.27: No row is selected during a run: Start clears the selection, and selecting works again when the run ends (D-018)
 # v0.0.25: During a run the list scrolls just far enough that the row of each video that starts is in view (D-018)
 # v0.0.23: The message under the list shows only real errors: no line for a dropped file that is no video, none for an add without videos
@@ -107,6 +108,7 @@ class MainWindow(QMainWindow):
         self.queue.setAlternatingRowColors(True)
         self.queue.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)  # the columns always fill the width exactly
         self.queue.setSelectionMode(QAbstractItemView.SelectionMode.ExtendedSelection)
+        self._list_focus = self.queue.focusPolicy()  # the list's own, back after a run
         self.queue.setTextElideMode(Qt.TextElideMode.ElideMiddle)  # a long path keeps the file name in view
         metrics = self.queue.fontMetrics()
         header = self.queue.header()
@@ -468,6 +470,11 @@ class MainWindow(QMainWindow):
         self._run.all_done.connect(self.run_finished)
         self.queue.clearSelection()  # during a run nothing can be done with a selection, and it would hide a row's progress (D-018)
         self.queue.setSelectionMode(QAbstractItemView.SelectionMode.NoSelection)
+        selection = self.queue.selectionModel()
+        if selection is not None:
+            selection.clearCurrentIndex()  # no current-row frame either, which looks like a selection
+        self.queue.setFocusPolicy(Qt.FocusPolicy.NoFocus)  # without the keyboard focus, a clicked row gets no frame
+        self.queue.clearFocus()
         self.update_buttons()
         self._run.start()
 
@@ -514,6 +521,7 @@ class MainWindow(QMainWindow):
     def run_finished(self) -> None:
         self._run = None
         self.queue.setSelectionMode(QAbstractItemView.SelectionMode.ExtendedSelection)
+        self.queue.setFocusPolicy(self._list_focus)
         for item in self.queue_items():  # a video a cancel kept from starting is back as before the start
             if item.text(SIZE) == READY or self.queue.itemWidget(item, SIZE) is not None:
                 self.show_in_size_cell(item, str(item.data(SIZE, SIZE_ROLE)))

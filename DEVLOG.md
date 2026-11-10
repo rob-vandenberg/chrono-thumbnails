@@ -146,3 +146,8 @@ Open: the owner's test.
 Landed: Start clears the selection of the item list, and no row can be selected until the run ends (D-018).
 Seen: the known "Signal source has been deleted" (P18) showed once in a test run, in a background thread; no test failed.
 Open: the owner's test.
+
+## 2026-11-10: No current-row frame during a run, version 0.0.28
+Landed: the owner saw a frame around a row during a run: Qt's current-row frame, not a selection. Start now clears the current
+row too, and the list takes no keyboard focus until the run ends (D-018).
+Open: the owner's test.
