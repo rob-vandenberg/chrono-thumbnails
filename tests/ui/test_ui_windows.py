@@ -23,9 +23,10 @@ from tests.conftest import VideoSamples
 from tests.ui.test_ui_sheet import fast_profile
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_windows.py 0.0.17"
+__version__ = "test_ui_windows.py 0.0.18"
 
 # --- Version history ----------------------------------------------------
+# v0.0.18: Clear All; Clear Completed is always shown, greyed out when unusable; the button bar keeps its width
 # v0.0.17: As much space above "Items: N" as between it and the list
 # v0.0.16: "Items: N" is inside the list's border, above the list
 # v0.0.15: A row with a progress bar is as high as a row with text
@@ -680,7 +681,8 @@ def test_the_item_list_shows_mark_length_full_path_size_and_a_remove_mark(qtbot:
     assert item.text(mainwindow.FILE) == str(test_videos.plain)
     assert item.text(mainwindow.SIZE) == mainwindow.size_text(test_videos.plain.stat().st_size)
     assert (item.text(mainwindow.MARK), item.text(mainwindow.REMOVE)) == ("", mainwindow.REMOVE_MARK)
-    assert window.clear_completed_button.isHidden()
+    assert window.clear_button.text() == "Clear All"
+    assert not window.clear_completed_button.isHidden() and not window.clear_completed_button.isEnabled()
 
 
 def test_the_size_cell_shows_ready_then_the_frames_then_the_size_again(qtbot: QtBot, tmp_path: Path, test_videos: VideoSamples, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -768,14 +770,19 @@ def test_clear_completed_removes_only_finished_rows_and_start_skips_them(qtbot: 
         videos.append(tmp_path / name)
         videos[-1].write_bytes(b"")
     window = window_with_videos(qtbot, videos)
+    window.show()
+    qtbot.waitExposed(window)
+    bar_width = window.clear_button.width()
     window.start_button.click()
     qtbot.waitUntil(lambda: not window.running(), timeout=10000)
-    assert not window.clear_completed_button.isHidden() and window.start_button.isEnabled()
+    QApplication.processEvents()
+    assert window.clear_completed_button.isEnabled() and window.start_button.isEnabled()
+    assert window.clear_button.width() == bar_width  # the button bar is as wide from the start as after the first finished video
     window.start_button.click()  # the failed video runs again, the finished one is not made twice
     qtbot.waitUntil(lambda: not window.running(), timeout=10000)
     assert sorted(made) == ["bad.mp4", "bad.mp4", "good.mp4"]
     window.clear_completed_button.click()
-    assert window.queued_paths() == [videos[1]] and window.clear_completed_button.isHidden()
+    assert window.queued_paths() == [videos[1]] and not window.clear_completed_button.isEnabled()
 
 
 def column_widths(window: MainWindow) -> list[int]:

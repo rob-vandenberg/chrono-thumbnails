@@ -23,9 +23,10 @@ from chrono_thumbnails.ui.sheet import clock
 from chrono_thumbnails.ui.sheetjob import SheetResult, make_sheet, not_yet_working
 
 # --- Version ------------------------------------------------------------
-__version__ = "mainwindow.py 0.0.17"
+__version__ = "mainwindow.py 0.0.18"
 
 # --- Version history ----------------------------------------------------
+# v0.0.18: "Clear All"; Clear Completed is always shown and greyed out when it cannot be used, so the button bar keeps its width (D-018)
 # v0.0.17: No empty strip above "Items: N": the box's own top space is its only distance to the border (D-018)
 # v0.0.16: "Items: N" is text inside the list's border, above the list, like Done (D-018)
 # v0.0.15: Every row has the height of a progress bar, so no row changes height during a run (D-018)
@@ -121,10 +122,10 @@ class MainWindow(QMainWindow):
         self.down_button = QPushButton("↓")
         self.down_button.setToolTip("Move down")
         self.remove_button = QPushButton("Remove")
-        self.clear_button = QPushButton("Clear")
+        self.clear_button = QPushButton("Clear All")
+        self.clear_button.setToolTip("Remove every video from the list")
         self.clear_completed_button = QPushButton("Clear Completed")
         self.clear_completed_button.setToolTip("Remove the videos marked " + DONE_MARK)
-        self.clear_completed_button.setVisible(False)
         arrows = QVBoxLayout()
         for button in (self.up_button, self.down_button, self.remove_button, self.clear_button, self.clear_completed_button):
             arrows.addWidget(button)
@@ -424,13 +425,12 @@ class MainWindow(QMainWindow):
         has_rows = self.queue.topLevelItemCount() > 0
         selected = bool(self.queue.selectedItems())
         completed = [is_completed(item) for item in self.queue_items()]
-        self.clear_completed_button.setVisible(any(completed))
         for button, usable in ((self.add_folders_button, not running), (self.add_files_button, not running), (self.subfolders_box, not running),
                                (self.remove_button, selected and not running), (self.clear_button, has_rows and not running),
                                (self.up_button, selected and not running), (self.down_button, selected and not running),
                                (self.profile_box, not running), (self.profiles_button, not running), (self.environment_button, not running),
                                (self.settings_button, not running), (self.parallel_box, not running),
-                               (self.clear_completed_button, not running),
+                               (self.clear_completed_button, any(completed) and not running),
                                (self.start_button, not all(completed) and not running), (self.cancel_button, running)):
             button.setEnabled(usable)
         self.items_label.setText(f"Items: {self.queue.topLevelItemCount()}")

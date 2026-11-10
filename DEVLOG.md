@@ -91,3 +91,8 @@ Open: the owner's test.
 Landed: "Items: N" has 6 px above it, as much as between it and the list (was 15 px); the list keeps its distance to the
 sides (D-018).
 Open: the owner's test.
+
+## 2026-11-10: Clear All, Clear Completed always shown, version 0.0.18
+Landed: Clear is called Clear All; Clear Completed is always shown and greyed out when it cannot be used, so the button bar no
+longer widens when the first video is finished (D-018).
+Open: the owner's test.
