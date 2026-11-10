@@ -24,3 +24,4 @@ through a Proceed. A changed decision keeps its number; its older wording moves 
 | [D-017](decisions/D-017.md) | Profiles, Environment and Settings |
 | [D-018](decisions/D-018.md) | The item list before, during and after a run |
 | [D-019](decisions/D-019.md) | One Chrono Thumbnails at a time |
+| [D-020](decisions/D-020.md) | The header is a text the person types |

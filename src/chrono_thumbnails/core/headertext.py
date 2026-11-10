@@ -1,0 +1,64 @@
+"""The header of a sheet as the person types it (decision D-020): a text with variables such as %filename%, each replaced by that detail
+of the video. Text that is no variable stays exactly as typed, so labels, colons and spaces are the person's own. Pure: no Qt here."""
+import re
+from pathlib import Path
+
+from chrono_thumbnails.core.videoinfo import VideoInfo
+
+# --- Version ------------------------------------------------------------
+__version__ = "headertext.py 0.0.20"
+
+# --- Version history ----------------------------------------------------
+# v0.0.20: Initial: the header template with its variables; replaces the tick boxes of the header
+
+VARIABLES: tuple[tuple[str, str], ...] = (  # (variable, what it shows), in the order of the legend beside the text box
+    ("%folder%", "Folder"),
+    ("%filename%", "File name"),
+    ("%filesize_gb%", "File size in GB"),
+    ("%filesize_mb%", "File size in MB"),
+    ("%filesize_b%", "File size in bytes"),
+    ("%resolution%", "Resolution"),
+    ("%fps%", "FPS"),
+    ("%duration%", "Duration"),
+    ("%bitrate%", "Bitrate"),
+    ("%videotech%", "Video tech"),
+    ("%audiotech%", "Audio tech"),
+    ("%subtitles%", "Subtitles"),
+)
+DEFAULT_TEMPLATE: str = "File Name  : %filename%\nResolution : %resolution%\nDuration   : %duration%"
+_VARIABLE = re.compile(r"%[a-z_]+%")
+
+
+def clock(seconds: float) -> str:
+    whole = max(0, int(seconds))
+    return f"{whole // 3600:02d}:{whole % 3600 // 60:02d}:{whole % 60:02d}"
+
+
+def variable_values(path: Path, info: VideoInfo) -> dict[str, str]:
+    """Every variable's text for this video; a detail the file does not hold is an empty text."""
+    size = info.file_size_bytes
+    fps = info.frames_per_second
+    bitrate = info.bitrate_bits_per_second
+    return {
+        "%folder%": str(path.parent),
+        "%filename%": path.name,
+        "%filesize_gb%": "" if size is None else f"{size / 1024 ** 3:.2f} GB",
+        "%filesize_mb%": "" if size is None else f"{round(size / 1024 ** 2)} MB",
+        "%filesize_b%": "" if size is None else f"{size} bytes",
+        "%resolution%": f"{info.display_width}x{info.display_height}",
+        "%fps%": f"{fps:.3g} fps" if fps else "",
+        "%duration%": clock(info.duration_seconds),
+        "%bitrate%": "" if bitrate is None else f"{bitrate / 1_000_000:.2f} Mb/s",
+        "%videotech%": info.video_codec,
+        "%audiotech%": info.audio_codec or "none",
+        "%subtitles%": "yes" if info.has_subtitles else "no",
+    }
+
+
+def filled_lines(template: str, values: dict[str, str]) -> list[str]:
+    """The header's lines: every line of the template with its variables replaced in one pass, so a file name that holds a variable's
+    text stays as it is. Empty lines inside the text stay; empty lines at the end are dropped, and a blank template gives no header."""
+    typed = template.replace("\r\n", "\n").replace("\r", "\n").split("\n")
+    while typed and not typed[-1].strip():
+        typed.pop()
+    return [_VARIABLE.sub(lambda found: values.get(found.group(0), found.group(0)), line) for line in typed]

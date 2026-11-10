@@ -9,69 +9,29 @@ from PySide6.QtGui import QColor, QFont, QFontMetrics, QImage, QPainter, QPainte
 
 from chrono_thumbnails.config.profile import Profile
 from chrono_thumbnails.core.autogrid import AutoGridRules, Grid, GridError, sheet_size
+from chrono_thumbnails.core.headertext import clock, filled_lines, variable_values
 from chrono_thumbnails.core.videoinfo import VideoInfo
 from chrono_thumbnails.engine.grab import Frame
 
 # --- Version ------------------------------------------------------------
-__version__ = "sheet.py 0.0.4"
+__version__ = "sheet.py 0.0.20"
 
 # --- Version history ----------------------------------------------------
+# v0.0.20: The header is the profile's header text with its variables filled in (D-020)
 # v0.0.4: The project is called Chrono Thumbnails
 # v0.0.3: The contour has its own on and off, and Contour 1, 2 or 3
 # v0.0.2: A sheet too large to make gives an error, never an empty picture
 # v0.0.1: Initial
 
+__all__ = ["SheetLayout", "clock", "draw_sheet", "header_font", "header_height", "header_lines", "time_font"]
+
 CONTOUR_WIDTH: dict[str, float] = {"contour_1": 2.0, "contour_2": 3.5, "contour_3": 5.0}  # pen width; half of it shows outside the letters
 TIME_TEXT_INSET: int = 3  # pixels between the time text and the thumbnail's edges
 
 
-def clock(seconds: float) -> str:
-    whole = max(0, int(seconds))
-    return f"{whole // 3600:02d}:{whole % 3600 // 60:02d}:{whole % 60:02d}"
-
-
-def _size_text(size: int, unit: str) -> str:
-    match unit:
-        case "gb":
-            return f"{size / 1024 ** 3:.2f} GB"
-        case "mb":
-            return f"{round(size / 1024 ** 2)} MB"
-        case _:
-            return f"{size} bytes"
-
-
 def header_lines(path: Path, info: VideoInfo, profile: Profile) -> list[str]:
-    """The header's lines of text, each detail only when the profile shows it."""
-    if not profile.flag("header_on"):
-        return []
-    lines: list[str] = []
-    name = str(path) if profile.flag("show_folder") else path.name
-    if profile.flag("show_file_name") or profile.flag("show_folder"):
-        lines.append(name if profile.flag("show_file_name") else str(path.parent))
-    details: list[str] = []
-    unit = profile.text("size_unit")
-    if unit != "none" and info.file_size_bytes is not None:
-        details.append(f"Size: {_size_text(info.file_size_bytes, unit)}")
-    if profile.flag("show_resolution"):
-        details.append(f"Resolution: {info.display_width}x{info.display_height}")
-    if profile.flag("show_fps") and info.frames_per_second:
-        details.append(f"{info.frames_per_second:.3g} fps")
-    if profile.flag("show_duration"):
-        details.append(f"Length: {clock(info.duration_seconds)}")
-    if profile.flag("show_bitrate") and info.bitrate_bits_per_second is not None:
-        details.append(f"Bitrate: {info.bitrate_bits_per_second / 1_000_000:.2f} Mb/s")
-    if details:
-        lines.append("   ".join(details))
-    technical: list[str] = []
-    if profile.flag("show_video_details") and info.video_codec:
-        technical.append(f"Video: {info.video_codec}")
-    if profile.flag("show_audio_details"):
-        technical.append(f"Audio: {info.audio_codec or 'none'}")
-    if profile.flag("show_subtitles"):
-        technical.append(f"Subtitles: {'yes' if info.has_subtitles else 'no'}")
-    if technical:
-        lines.append("   ".join(technical))
-    return lines
+    """The header's lines: the profile's header text with each variable replaced by the video's detail (D-020)."""
+    return filled_lines(profile.text("header_template"), variable_values(path, info))
 
 
 def header_font(profile: Profile) -> QFont:

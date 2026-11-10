@@ -10,16 +10,17 @@ from chrono_thumbnails.config.settings import ProgramSettings
 from chrono_thumbnails.core.autogrid import AutoGridRules, Grid, GridError, sheet_size
 from chrono_thumbnails.core.videoinfo import parse_ffprobe_json
 from chrono_thumbnails.engine.grab import Frame
-from chrono_thumbnails.ui.sheet import SheetLayout, clock, draw_sheet, header_lines, time_font
+from chrono_thumbnails.ui.sheet import SheetLayout, clock, draw_sheet, header_font, header_height, header_lines, time_font
 from chrono_thumbnails.core.positions import Cut, CutUnit
 from chrono_thumbnails.ui import sheetjob
 from chrono_thumbnails.ui.sheetjob import make_sheet, make_sheet_image, not_yet_working, output_path
 from tests.conftest import VideoSamples
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_sheet.py 0.0.5"
+__version__ = "test_ui_sheet.py 0.0.20"
 
 # --- Version history ----------------------------------------------------
+# v0.0.20: The header is the header text with its variables filled in (D-020)
 # v0.0.5: The place, name, skip and picture format come from the program's settings (D-017)
 # v0.0.4: The project is called Chrono Thumbnails
 # v0.0.3: The fields of the reference program: Cut first and Cut last, the contour, another output folder
@@ -38,16 +39,24 @@ def fast_profile() -> Profile:
     return profile
 
 
-def test_the_header_shows_only_the_chosen_details(qtbot: QtBot) -> None:
+def test_the_header_is_the_header_text_with_the_details_of_the_video(qtbot: QtBot) -> None:
+    # D-020: the person's own text; each variable becomes that detail of the video
     profile = Profile("x")
-    profile.set("size_unit", "mb")
-    assert header_lines(Path("/videos/clip.mp4"), INFO, profile) == ["clip.mp4", "Size: 100 MB   Resolution: 1920x1080   Length: 00:20:00   Bitrate: 4.00 Mb/s"]
-    profile.set("show_audio_details", True)
-    profile.set("size_unit", "none")
-    profile.set("show_bitrate", False)
-    assert header_lines(Path("/videos/clip.mp4"), INFO, profile)[1:] == ["Resolution: 1920x1080   Length: 00:20:00", "Audio: aac"]
-    profile.set("header_on", False)
-    assert header_lines(Path("/videos/clip.mp4"), INFO, profile) == []
+    video = Path("/videos/clip.mp4")
+    assert header_lines(video, INFO, profile) == ["File Name  : clip.mp4", "Resolution : 1920x1080", "Duration   : 00:20:00"]
+    profile.set("header_template", "%folder% | %filesize_gb% | %filesize_mb% | %filesize_b%\n\n%fps% %bitrate%\n"
+                                   "%videotech%/%audiotech%/%subtitles% %unknown% 100%\n\n")
+    assert header_lines(video, INFO, profile) == ["/videos | 0.10 GB | 100 MB | 104857600 bytes", "", "25 fps 4.00 Mb/s",
+                                                  "h264/aac/no %unknown% 100%"]
+    profile.set("header_template", " \n")
+    assert header_lines(video, INFO, profile) == []
+
+
+def test_the_header_takes_the_height_of_its_lines_and_none_without_text(qtbot: QtBot) -> None:
+    # D-020: an empty header text means no header, so the thumbnails take its room
+    profile = fast_profile()
+    assert header_height(["one", "", "three"], profile) == 3 * QFontMetrics(header_font(profile)).lineSpacing() + profile.whole("margin")
+    assert header_height([], profile) == 0
 
 
 def test_the_time_text_keeps_its_size_until_it_would_be_too_wide(qtbot: QtBot) -> None:

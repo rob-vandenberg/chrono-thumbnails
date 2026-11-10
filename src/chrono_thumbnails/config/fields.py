@@ -4,10 +4,13 @@ No field has a minimum or maximum of the program's own (D-007)."""
 from dataclasses import dataclass, replace
 from enum import Enum
 
+from chrono_thumbnails.core.headertext import DEFAULT_TEMPLATE
+
 # --- Version ------------------------------------------------------------
-__version__ = "fields.py 0.0.3"
+__version__ = "fields.py 0.0.20"
 
 # --- Version history ----------------------------------------------------
+# v0.0.20: The header is one text with variables, in Roboto Mono; its tick boxes, Stamp Details, File size and Comment are gone (D-020)
 # v0.0.3: The Settings window holds the ten former Quick Settings, the Environment window the rest; both belong to the program (D-017)
 # v0.0.2: The labels, groups, windows and defaults of the reference program (D-015); the options it has that were missing
 # v0.0.1: Initial: every option of FEATURES.md
@@ -39,7 +42,7 @@ class Field:
     choices: tuple[tuple[str, str], ...] = ()  # (value in the file, text in the editor)
     step: int = WORKING_STEP
     hover: str = ""
-    style: str = ""  # for a choice: "radio" or "menu"; otherwise a list
+    style: str = ""  # for a choice: "radio" or "menu", otherwise a list; for a text: "template", otherwise one line
     shown: bool = True  # False for the size and bold of a font: the font's "Choose font" sets them
     parts: tuple[str, ...] = ()  # for a font: the keys of its size and its bold
     program: bool = False  # True for a setting of the program, kept in settings.json and the same for every profile (D-017)
@@ -54,6 +57,7 @@ CUT_UNITS = (("percent", "%"), ("seconds", "sec"))
 DENSITY = (("oftener", "times oftener"), ("rarely", "times rarely"), ("each", "each"))
 B, I, F, T, C, COL, FONT, P = Kind.BOOL, Kind.INT, Kind.FLOAT, Kind.TEXT, Kind.CHOICE, Kind.COLOUR, Kind.FONT, Kind.PATH
 RADIO, MENU = "radio", "menu"  # a choice shown as radio buttons, or as a "Change" button with a menu
+TEMPLATE = "template"  # a text of several lines with the legend of its variables beside it (D-020)
 
 
 SETTINGS = "Settings"  # the window of the ten former Quick Settings, which belong to the program (D-017)
@@ -97,24 +101,13 @@ def _fields() -> list[Field]:
         Field("simple_as_original", o, "Layout", "As Original", B, False, step=4),
         Field("simple_force_16_9", o, "Layout", "Force 16:9", B, False, step=4),
 
-        Field("header_on", o, "Technical details", "Stamp Details", B, True),
-        Field("header_font", o, "Technical details", "Choose font", FONT, "Arial", parts=("header_font_size", "header_bold")),
+        Field("header_template", o, "Technical details", "Header text", T, DEFAULT_TEMPLATE, style=TEMPLATE,
+              hover="Each line is a line of the header; a click on a variable in the list puts it where the cursor is. Empty: no header"),
+        Field("header_font", o, "Technical details", "Choose font", FONT, "Roboto Mono", parts=("header_font_size", "header_bold")),
         Field("header_font_size", o, "Technical details", "Font size", I, 20, shown=False),
         Field("header_bold", o, "Technical details", "Bold", B, True, shown=False),
         Field("header_colour", o, "Technical details", "Color", COL, "#ffffff"),
         Field("header_position", o, "Technical details", "Position", C, "top_left", CORNERS, style=MENU),
-        Field("show_folder", o, "Technical details", "Folder", B, False),
-        Field("show_file_name", o, "Technical details", "File name", B, True),
-        Field("size_unit", o, "Technical details", "File size", C, "none", (("none", "None"), ("gb", "GB"), ("mb", "MB"), ("b", "B")), style=RADIO),
-        Field("show_resolution", o, "Technical details", "Resolution", B, True),
-        Field("show_fps", o, "Technical details", "FPS", B, False),
-        Field("show_duration", o, "Technical details", "Duration", B, True),
-        Field("show_video_details", o, "Technical details", "Video Tech", B, False),
-        Field("show_bitrate", o, "Technical details", "Mb/s", B, True),
-        Field("show_audio_details", o, "Technical details", "Audio Tech", B, False),
-        Field("show_subtitles", o, "Technical details", "Subtitles", B, False),
-        Field("comment_on", o, "Technical details", "Comment", B, False, step=5),
-        Field("comment_text", o, "Technical details", "Comment text", T, "", step=5),
 
         Field("white_border_on", o, "Other Effects", "Draw a White Border around each tile", B, False, step=5),
         Field("white_border_px", o, "Other Effects", "pixels", I, 5, step=5),

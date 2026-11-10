@@ -6,15 +6,18 @@ from collections.abc import Callable
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QAction, QColor, QFont
 from PySide6.QtWidgets import (QButtonGroup, QCheckBox, QColorDialog, QComboBox, QDialog, QDoubleSpinBox, QFileDialog, QFontDialog,
-                               QGroupBox, QHBoxLayout, QLabel, QLineEdit, QMenu, QPushButton, QRadioButton, QSpinBox, QVBoxLayout, QWidget)
+                               QGroupBox, QHBoxLayout, QLabel, QLineEdit, QListWidget, QListWidgetItem, QMenu, QPlainTextEdit, QPushButton,
+                               QRadioButton, QSpinBox, QVBoxLayout, QWidget)
 
-from chrono_thumbnails.config.fields import ENVIRONMENT, FIELDS, MENU, RADIO, SETTINGS, Field, FieldValue, Kind
+from chrono_thumbnails.config.fields import ENVIRONMENT, FIELDS, MENU, RADIO, SETTINGS, TEMPLATE, Field, FieldValue, Kind
+from chrono_thumbnails.core.headertext import VARIABLES
 from chrono_thumbnails.config.settings import Settings, save_settings
 
 # --- Version ------------------------------------------------------------
-__version__ = "optionwindows.py 0.0.3"
+__version__ = "optionwindows.py 0.0.20"
 
 # --- Version history ----------------------------------------------------
+# v0.0.20: The header text: a text box of several lines with the legend of its variables; a click puts one at the cursor (D-020)
 # v0.0.3: The Settings and Environment windows: the program's own settings, each its own fields, saved at once (D-017)
 # v0.0.2: The project is called Chrono Thumbnails
 # v0.0.1: Initial: the field widgets, moved from the profile editor, with radio buttons, Change menus and Choose font; the smaller windows
@@ -116,6 +119,8 @@ class FieldEditor:
                 self.widget, self._show = button, show_colour
             case Kind.FONT:
                 self.widget, self._show = self._font(spec, on_change, current)
+            case Kind.TEXT if spec.style == TEMPLATE:
+                self.widget, self._show = self._template(changed)
             case Kind.TEXT | Kind.PATH:
                 line = QLineEdit()
                 line.textChanged.connect(changed)
@@ -223,6 +228,42 @@ class FieldEditor:
         button.clicked.connect(choose)
         return row, show_font
 
+    @staticmethod
+    def _template(changed: Callable[[FieldValue], None]) -> tuple[QWidget, Callable[[FieldValue], None]]:
+        """The text box and, beside it, the legend: a click on a variable puts it where the cursor is (D-020). Tab moves on to the
+        next field, as everywhere else."""
+        row = QWidget()
+        layout = QHBoxLayout(row)
+        layout.setContentsMargins(0, 0, 0, 0)
+        text = QPlainTextEdit()
+        text.setTabChangesFocus(True)
+        text.setLineWrapMode(QPlainTextEdit.LineWrapMode.NoWrap)  # a line of the box is a line of the header
+        text.setMinimumWidth(TEMPLATE_WIDTH)
+        typing_font = QFont(EDITING_FONT)
+        typing_font.setStyleHint(QFont.StyleHint.Monospace)  # a stand-in is fixed-width too
+        text.setFont(typing_font)  # fixed-width as the default header font, so what lines up here lines up on the sheet
+        legend = QListWidget()
+        for variable, meaning in VARIABLES:
+            item = QListWidgetItem(f"{meaning} ({variable})")
+            item.setData(Qt.ItemDataRole.UserRole, variable)
+            legend.addItem(item)
+        legend.setToolTip("Click a variable to put it where the cursor is in the header text")
+        legend.setFixedWidth(legend.sizeHintForColumn(0) + 2 * legend.frameWidth() + LEGEND_EXTRA)
+        layout.addWidget(text, 1)
+        layout.addWidget(legend)
+        text.textChanged.connect(lambda: changed(text.toPlainText()))
+
+        def insert(item: QListWidgetItem) -> None:
+            text.insertPlainText(str(item.data(Qt.ItemDataRole.UserRole)))
+            text.setFocus()
+
+        legend.itemClicked.connect(insert)
+
+        def show_template(value: FieldValue) -> None:
+            text.setPlainText(str(value))
+
+        return row, show_template
+
     def _browse(self, line: QLineEdit) -> None:
         name, _ = QFileDialog.getOpenFileName(self.widget, "Choose image", line.text(), "Pictures (*.png *.jpg *.jpeg *.bmp *.webp);;All files (*)")
         if name:
@@ -242,7 +283,7 @@ class FieldEditor:
 
 BESIDE: frozenset[str] = frozenset({  # fields shown on the same line as the field before them, as in the reference program
     "sheet_max_height", "smallest_thumbnail_height", "simple_rows", "simple_fit_screen", "simple_force_16_9", "header_position",
-    "show_file_name", "show_fps", "show_bitrate", "show_subtitles", "comment_text", "white_border_px", "outside_border_colour",
+    "white_border_px", "outside_border_colour",
     "time_colour", "time_contour_colour", "time_contour", "time_corner", "outline_colour", "shadow_colour", "shadow_contour",
     "shadow_offset", "background_image", "watermark_image", "watermark_position", "background_for_16_9", "gap_height",
     "specific_step_seconds", "main_screenlist", "randomize_percent", "cut_start_unit", "cut_start_percent", "cut_start_seconds",
@@ -253,6 +294,9 @@ BESIDE: frozenset[str] = frozenset({  # fields shown on the same line as the fie
 })
 NUMBER_WIDTH = 80  # pixels: a number box is as wide as its number, not as its column
 TEXT_WIDTH = 170
+TEMPLATE_WIDTH = 260  # pixels: room for a header line next to the legend
+LEGEND_EXTRA = 24  # pixels: room for the legend's scroll bar
+EDITING_FONT = "Roboto Mono"  # the header text is typed in the default header font, which comes with the program (D-020)
 
 
 def _compact(editor: FieldEditor) -> None:

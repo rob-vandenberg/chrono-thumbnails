@@ -4,14 +4,15 @@ from pathlib import Path
 
 import pytest
 from PySide6.QtCore import QEvent, QMimeData, QPoint, QPointF, Qt, QUrl
-from PySide6.QtGui import QDragEnterEvent, QDragLeaveEvent, QDropEvent, QFont
+from PySide6.QtGui import QDragEnterEvent, QDragLeaveEvent, QDropEvent, QFont, QFontInfo
 from PySide6.QtTest import QTest
-from PySide6.QtWidgets import (QApplication, QCheckBox, QDialog, QFontDialog, QMessageBox, QProgressBar, QPushButton, QRadioButton, QSpinBox, QStyle,
-                               QWidget)
+from PySide6.QtWidgets import (QApplication, QCheckBox, QDialog, QFontDialog, QListWidget, QMessageBox, QPlainTextEdit, QProgressBar, QPushButton,
+                               QRadioButton, QSpinBox, QStyle, QWidget)
 from pytestqt.qtbot import QtBot
 
 from chrono_thumbnails.config.fields import FIELDS, PROFILE_FIELDS, PROGRAM_FIELDS
 from chrono_thumbnails.config.profile import Profile, file_of, list_profiles, load_profile, save_profile
+from chrono_thumbnails.core.headertext import DEFAULT_TEMPLATE, VARIABLES
 from chrono_thumbnails.config.settings import ProgramSettings, Settings, load_settings
 from chrono_thumbnails.engine.jobs import Cancelled
 from chrono_thumbnails.ui import mainwindow, profileeditor
@@ -23,9 +24,10 @@ from tests.conftest import VideoSamples
 from tests.ui.test_ui_sheet import fast_profile
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_windows.py 0.0.18"
+__version__ = "test_ui_windows.py 0.0.20"
 
 # --- Version history ----------------------------------------------------
+# v0.0.20: The header text with its legend; the default header font is Roboto Mono (D-020)
 # v0.0.18: Clear All; Clear Completed is always shown, greyed out when unusable; the button bar keeps its width
 # v0.0.17: As much space above "Items: N" as between it and the list
 # v0.0.16: "Items: N" is inside the list's border, above the list
@@ -170,12 +172,12 @@ def test_an_edit_is_saved_and_a_switch_with_changes_asks(qtbot: QtBot, monkeypat
     assert editor.save_button.isEnabled()
     editor.save_button.click()
     assert load_profile("A").profile.values["margin"] == 12
-    header = editor.editors["header_on"].widget
-    assert isinstance(header, QCheckBox)
-    header.setChecked(False)
+    time_text = editor.editors["time_on"].widget
+    assert isinstance(time_text, QCheckBox)
+    time_text.setChecked(False)
     editor.names.setCurrentRow(1)
     assert len(answers.shown) == 1 and editor.current_name() == "B"
-    assert load_profile("A").profile.values["header_on"] is True
+    assert load_profile("A").profile.values["time_on"] is True
 
 
 def test_new_copy_rename_and_delete(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -523,9 +525,9 @@ def test_ok_without_a_change_keeps_the_font_and_closing_closes_the_preview(qtbot
     editor.show()
 
     choose_font = [button for button in editor.editors["header_font"].widget.findChildren(QPushButton)][0]
-    monkeypatch.setattr(QFontDialog, "exec", font_dialog_answer(None))  # OK on what the dialog shows, a stand-in when Arial is not installed
+    monkeypatch.setattr(QFontDialog, "exec", font_dialog_answer(None))  # OK on what the dialog shows, a stand-in when the font is not there
     choose_font.click()
-    assert not editor.dirty and editor.current("header_font") == "Arial" and editor.current("header_bold") is True
+    assert not editor.dirty and editor.current("header_font") == "Roboto Mono" and editor.current("header_bold") is True
     shown: list[QFont] = []
 
     def pick_the_shown_font(dialog: QFontDialog) -> None:
@@ -575,13 +577,37 @@ def test_radio_buttons_a_change_menu_and_choose_font_edit_the_profile(qtbot: QtB
     assert (values["header_font"], values["header_font_size"], values["header_bold"]) == ("Liberation Serif", 31, False)
 
 
+def test_a_click_on_a_variable_puts_it_at_the_cursor_and_tab_moves_on(qtbot: QtBot) -> None:
+    # D-020: the header is one text; the legend beside it puts a variable where the cursor is, and Tab goes to the next field
+    save_profile(Profile("A"))
+    editor = ProfileEditor("A", Settings())
+    qtbot.addWidget(editor)
+    editor.show()
+    field = editor.editors["header_template"].widget
+    text = field.findChildren(QPlainTextEdit)[0]
+    legend = field.findChildren(QListWidget)[0]
+    assert text.toPlainText() == DEFAULT_TEMPLATE and text.tabChangesFocus()
+    assert QFontInfo(text.font()).fixedPitch()  # what lines up while typing lines up on the sheet
+    assert [item.text() for item in legend.findItems("(%", Qt.MatchFlag.MatchContains)] == [f"{meaning} ({variable})" for variable, meaning in VARIABLES]
+    cursor = text.textCursor()
+    cursor.setPosition(len("File Name  : "))
+    text.setTextCursor(cursor)
+    fps = legend.findItems("FPS (%fps%)", Qt.MatchFlag.MatchExactly)[0]
+    legend.scrollToItem(fps)
+    QTest.mouseClick(legend.viewport(), Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier, legend.visualItemRect(fps).center())
+    assert editor.dirty and editor.current("header_template") == DEFAULT_TEMPLATE.replace("File Name  : ", "File Name  : %fps%", 1)
+    editor.save_button.click()
+    assert load_profile("A").profile.values["header_template"] == editor.current("header_template")
+
+
 def test_a_new_profile_has_the_owners_values_of_the_reference_program() -> None:
     values = Profile("new").values
     program = Settings().program.values  # D-017: the Environment and Settings values belong to the program
     assert (program["remove_video_extension"], program["skip_existing"], values["outline_on"]) == (False, False, True)
-    assert (values["first_frame_at_start"], values["last_frame_at_end"], values["size_unit"]) == (True, True, "none")
+    assert (values["first_frame_at_start"], values["last_frame_at_end"]) == (True, True)
     assert (values["simple_columns"], values["simple_rows"], values["simple_tile_width"], values["timeline_flow"]) == (8, 7, 278, "column_by_column")
-    assert (values["header_font"], values["header_font_size"], values["header_bold"]) == ("Arial", 20, True)
+    assert (values["header_font"], values["header_font_size"], values["header_bold"]) == ("Roboto Mono", 20, True)  # D-020
+    assert values["header_template"] == "File Name  : %filename%\nResolution : %resolution%\nDuration   : %duration%"
 
 
 def test_the_settings_window_holds_every_program_setting_and_saves_it_for_every_profile(qtbot: QtBot, test_videos: VideoSamples) -> None:

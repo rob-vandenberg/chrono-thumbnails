@@ -9,9 +9,10 @@ from chrono_thumbnails.config.profile import (Profile, delete_profile, file_of, 
 from chrono_thumbnails.config.settings import Settings, load_settings, save_settings, settings_file
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_profile.py 0.0.13"
+__version__ = "test_profile.py 0.0.20"
 
 # --- Version history ----------------------------------------------------
+# v0.0.20: The header fields that left for the header text are kept unread in an older profile (D-020)
 # v0.0.13: Damaged widths of the item list's columns give the program's own (D-018)
 # v0.0.4: Program settings live in settings.json; a profile holds none (D-017)
 # v0.0.3: The project is called Chrono Thumbnails
@@ -50,7 +51,17 @@ def test_an_older_file_gets_defaults_and_a_newer_field_is_kept() -> None:
     assert json.loads(profile_to_json(loaded.profile))["values"]["a_field_of_a_newer_version"] == [1, 2]
 
 
-@pytest.mark.parametrize(("key", "value"), [("margin", "5"), ("margin", True), ("margin", 2.5), ("header_on", 1), ("grid_mode", "spiral"),
+def test_the_header_fields_of_an_older_profile_are_kept_unread_and_the_header_text_gets_its_default() -> None:
+    # D-020: the tick boxes, Stamp Details, File size and Comment became the header text; an older profile still loads cleanly
+    old = {"header_on": False, "show_fps": True, "size_unit": "mb", "comment_text": "mine", "margin": 7}
+    loaded = profile_from_json("Old", json.dumps({"format": 1, "values": old}))
+    assert loaded.problems == [] and loaded.profile.values["margin"] == 7
+    assert loaded.profile.values["header_template"] == BY_KEY["header_template"].default
+    assert all(key not in loaded.profile.values for key in ("header_on", "show_fps", "size_unit", "comment_text"))
+    assert {key: value for key, value in json.loads(profile_to_json(loaded.profile))["values"].items() if key in old} == old
+
+
+@pytest.mark.parametrize(("key", "value"), [("margin", "5"), ("margin", True), ("margin", 2.5), ("time_on", 1), ("grid_mode", "spiral"),
                                             ("header_colour", "red"), ("max_seconds_between_frames", "inf"), ("header_font", None)])
 def test_a_value_of_the_wrong_kind_falls_back_to_its_default_with_a_problem(key: str, value: object) -> None:
     loaded = profile_from_json("Odd", json.dumps({"values": {key: value}}))

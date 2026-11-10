@@ -101,3 +101,10 @@ Open: the owner's test.
 Landed: a second start of Chrono Thumbnails brings the running copy to the front and ends, as in the other Chrono programs
 (D-019).
 Open: the owner tests whether dragging files into the list works again.
+
+## 2026-11-10: The header is a text with variables, version 0.0.20
+Landed: the header is one text the person types, with variables such as %filename% and a legend beside it whose click puts a
+variable at the cursor; the tick boxes, Stamp Details, File size and Comment are gone. The default header font is Roboto Mono,
+which comes with the program; the default text is the owner's header (D-020). Dragging from network shares works again since
+chrono-share's fix; Chrono Thumbnails needed no change for it.
+Open: the owner's test.
