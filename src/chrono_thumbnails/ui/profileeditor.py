@@ -11,7 +11,7 @@ from PySide6.QtGui import QCloseEvent, QPixmap, QShowEvent
 from PySide6.QtWidgets import (QApplication, QDialog, QFileDialog, QGridLayout, QGroupBox, QHBoxLayout, QInputDialog, QLabel, QListWidget, QMessageBox,
                                QPushButton, QScrollArea, QVBoxLayout, QWidget)
 
-from chrono_thumbnails.config.fields import BY_KEY, ENVIRONMENT, FIELDS, HEADER_FONT, HEADER_TEXT, SETTINGS, TABS, FieldValue
+from chrono_thumbnails.config.fields import BY_KEY, EFFECTS, ENVIRONMENT, FIELDS, HEADER_FONT, HEADER_TEXT, LAYOUT, SETTINGS, TABS, FieldValue
 from chrono_thumbnails.config.profile import (Profile, delete_profile, file_of, list_profiles, load_profile, rename_profile, save_profile,
                                                    valid_name)
 from chrono_thumbnails.config.settings import Settings
@@ -21,9 +21,10 @@ from chrono_thumbnails.ui.runner import BackgroundRun
 from chrono_thumbnails.ui.sheetjob import Sheet, make_sheet_image, not_yet_working
 
 # --- Version ------------------------------------------------------------
-__version__ = "profileeditor.py 0.0.29"
+__version__ = "profileeditor.py 0.0.30"
 
 # --- Version history ----------------------------------------------------
+# v0.0.30: One column of groups; Layout and Effects open by buttons; three buttons get the owner's short names (D-015)
 # v0.0.29: The Options groups in 2 rows of 2 columns by topic, each group at its own size; the window opens at its natural size
 #          (its size is kept under a new name, so the old near-full-screen size is not used again) (D-015)
 # v0.0.21: The header's two sections take the place of Technical details, one under the other (D-020)
@@ -36,19 +37,22 @@ __version__ = "profileeditor.py 0.0.29"
 __all__ = ["LATER_HOVER", "ProfileEditor"]
 
 OPTIONS = "Options"
+WINDOW_LAYOUT = 2  # raised whenever the arrangement of the profile window changes: 2 is the one column of 0.0.30 (D-015)
 LAYOUT_ROUNDS = 10  # more than the depth of nested layouts in the Options window
-OPTIONS_CELLS: list[list[list[str]]] = [  # the Options window in 2 rows of 2 columns, each cell its groups from top to bottom (D-015)
-    [["Matrix Type", "Automatic Matrix"], ["Layout", "Gaps"]],  # the grid
-    [[HEADER_TEXT, HEADER_FONT, "Background"], ["Tile Effects", "Other Effects"]],  # what is drawn on the sheet
+OPTIONS_CELLS: list[list[list[str]]] = [  # the Options window: one column of groups from top to bottom; the rest open by buttons (D-015)
+    [["Matrix Type", "Automatic Matrix", HEADER_TEXT, HEADER_FONT, "Background"]],
 ]
 WINDOW_COLUMNS: dict[str, list[list[str]]] = {  # the groups of each smaller window, column by column
+    LAYOUT: [["Layout", "Gaps"]],
+    EFFECTS: [["Tile Effects", "Other Effects"]],
     "Advanced Timeline Control": [["Specific timestep", "Randomize", "Cut first", "Cut last", "Density: Intro", "Density: Outro", "Frames"]],
     "Special Matrix": [["Timeline Flow", "Slots for your Sets"], ["Construction Set", "Presets"]],
     "Non-16:9 Adjustments": [["Non-16:9 Adjustments"]],
     "Miscellaneous": [["Miscellaneous"]],
 }
-WINDOW_BUTTONS: dict[str, str] = {"Special Matrix": "Special Matrix: Change", "Advanced Timeline Control": "Advanced Timeline Control",
-                                  "Non-16:9 Adjustments": "Non-16:9 Adjustments", "Miscellaneous": "Miscellaneous"}
+WINDOW_BUTTONS: dict[str, str] = {LAYOUT: "Layout", EFFECTS: "Effects", "Advanced Timeline Control": "Timeline Control",  # the owner's
+                                  "Special Matrix": "Special Matrix", "Non-16:9 Adjustments": "Aspect Ratio",              # short names
+                                  "Miscellaneous": "Miscellaneous"}
 
 
 class PreviewDialog(QDialog):
@@ -102,9 +106,10 @@ class ProfileEditor(QDialog):
             for column, titles in enumerate(cells):
                 grid.addLayout(self._cell([boxes.pop(title) for title in titles if title in boxes]), row, column)
         if boxes:  # a group without a place still shows, in a row of its own
-            grid.addLayout(self._cell(list(boxes.values())), len(OPTIONS_CELLS), 0, 1, 2)
+            grid.addLayout(self._cell(list(boxes.values())), len(OPTIONS_CELLS), 0, 1, max(len(cells) for cells in OPTIONS_CELLS))
         grid.setRowStretch(grid.rowCount(), 1)  # spare room stays below and to the right: every group keeps its own size
-        grid.setColumnStretch(3, 1)
+        option_columns = max(len(cells) for cells in OPTIONS_CELLS)
+        grid.setColumnStretch(option_columns + 1, 1)
         side = QVBoxLayout()
         self.windows: dict[str, OptionWindow] = {}
         self.window_buttons: dict[str, QPushButton] = {}
@@ -120,7 +125,7 @@ class ProfileEditor(QDialog):
             self.window_buttons[window] = button
             side.addWidget(button)
         side.addStretch()
-        grid.addLayout(side, 0, 2, len(OPTIONS_CELLS), 1)  # as wide as its widest button
+        grid.addLayout(side, 0, option_columns, len(OPTIONS_CELLS), 1)  # as wide as its widest button
         self.options_scroll = QScrollArea()
         self.options_scroll.setWidgetResizable(True)
         self.options_scroll.setWidget(self.options)
@@ -155,9 +160,10 @@ class ProfileEditor(QDialog):
         self.names.currentTextChanged.connect(self.switch_to)
 
         self.fill_names(chosen)  # first: the profile's values, such as a font's name, set the width of their lines
-        self._natural_on_show = not settings.profile_window_geometry  # sized when first shown: styles widen buttons only then
-        if settings.profile_window_geometry:
-            self.restoreGeometry(QByteArray.fromBase64(settings.profile_window_geometry.encode()))
+        saved = settings.profile_window_geometry if settings.profile_window_layout == WINDOW_LAYOUT else ""  # a size of another layout is not used
+        self._natural_on_show = not saved  # sized when first shown: styles widen buttons only then
+        if saved:
+            self.restoreGeometry(QByteArray.fromBase64(saved.encode()))
 
     def current(self, key: str) -> FieldValue:
         return self.profile.values[key] if self.profile is not None else BY_KEY[key].default
@@ -428,6 +434,7 @@ class ProfileEditor(QDialog):
             self._preview.cancel()
             self._preview.wait(10)
         self.settings.profile_window_geometry = bytes(self.saveGeometry().toBase64().data()).decode()
+        self.settings.profile_window_layout = WINDOW_LAYOUT
         event.accept()
 
     @override

@@ -10,9 +10,10 @@ from chrono_thumbnails.config.fields import BY_KEY, ENVIRONMENT, PROGRAM_FIELDS,
 from chrono_thumbnails.config.profile import FieldValues, checked, config_folder
 
 # --- Version ------------------------------------------------------------
-__version__ = "settings.py 0.0.29"
+__version__ = "settings.py 0.0.30"
 
 # --- Version history ----------------------------------------------------
+# v0.0.30: The profile window's size is kept with the layout it belongs to, so a new layout opens at its own natural size (D-015)
 # v0.0.29: The profile window's size is kept as profile_window_geometry; the old editor_window_geometry is kept unread (D-015)
 # v0.0.13: The widths of the item list's columns (D-018)
 # v0.0.4: The fields of the Settings window under "program", those of the Environment window under "environment" (D-017)
@@ -40,6 +41,7 @@ class Settings:
     parallel_videos: int = field(default_factory=default_parallel)
     main_window_geometry: str = ""  # Qt's saved geometry, as base64
     profile_window_geometry: str = ""  # editor_window_geometry before 0.0.29, kept unread: the window opens once at its natural size
+    profile_window_layout: int = 0  # the layout of the profile window that size belongs to; a size of another layout is not used
     item_columns: list[int] = field(default_factory=list)  # the widths of the item list's columns; empty gives the program's own
     program: ProgramSettings = field(default_factory=ProgramSettings)
     problems: list[str] = field(default_factory=list)  # one line per program setting that fell back to its default; never saved
@@ -48,7 +50,7 @@ class Settings:
     unknown_environment: dict[str, object] = field(default_factory=dict)  # Environment settings of a newer version, kept unchanged
 
 
-KNOWN: tuple[str, ...] = ("last_folder", "include_subfolders", "last_profile", "parallel_videos", "main_window_geometry", "profile_window_geometry",
+KNOWN: tuple[str, ...] = ("last_folder", "include_subfolders", "last_profile", "parallel_videos", "main_window_geometry", "profile_window_geometry", "profile_window_layout",
                          "item_columns")
 ITEM_COLUMNS = 5
 

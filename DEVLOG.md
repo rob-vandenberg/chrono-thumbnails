@@ -157,3 +157,10 @@ Landed: the Options groups sit in 2 rows of 2 columns by topic, each at its own 
 1460 x 830) once, because its size is now saved under a new name (D-015). Found on the way: the groups reach their shown sizes only
 after Qt's pending layout updates, and scroll bars shown at the first size stayed; both are handled when the window first shows.
 Open: the owner's test.
+
+## 2026-11-10: Layout and Effects windows, version 0.0.30
+Landed: Layout and Gaps moved to a Layout window, Tile Effects and Other Effects to an Effects window, both opened by buttons; the
+Options window keeps one column and opens at about 900 x 830. "Advanced Timeline Control", "Special Matrix: Change" and
+"Non-16:9 Adjustments" are now the buttons "Timeline Control", "Special Matrix" and "Aspect Ratio" (D-015). The saved window
+size now carries the layout it belongs to, so the 0.0.29 size (about 1460 wide) is not used for the new layout.
+Open: the owner's test.

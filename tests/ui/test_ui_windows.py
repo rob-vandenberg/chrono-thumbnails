@@ -25,9 +25,10 @@ from tests.conftest import VideoSamples
 from tests.ui.test_ui_sheet import fast_profile
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_windows.py 0.0.29"
+__version__ = "test_ui_windows.py 0.0.30"
 
 # --- Version history ----------------------------------------------------
+# v0.0.30: One column of groups; Layout and Effects windows; the owner's short button names
 # v0.0.29: The Options window in 2 rows of 2 columns, at its natural size; the old window size is not used again
 # v0.0.28: No current-row frame during a run either
 # v0.0.27: No row is selected during a run
@@ -646,9 +647,9 @@ def screen_of(monkeypatch: pytest.MonkeyPatch, width: int, height: int) -> None:
     monkeypatch.setattr(QScreen, "availableGeometry", available)
 
 
-def test_the_options_are_two_rows_of_two_columns_at_their_own_size_in_a_window_that_needs_no_scrolling(qtbot: QtBot,
-                                                                                                         monkeypatch: pytest.MonkeyPatch) -> None:
-    # D-015: the grid in the top row, what is drawn in the bottom row; the window opens at its natural size, small enough for 1920 x 1080
+def test_the_options_are_one_column_at_their_own_size_and_the_other_groups_open_by_buttons(qtbot: QtBot,
+                                                                                         monkeypatch: pytest.MonkeyPatch) -> None:
+    # D-015: one column of groups in a window that needs no scrolling; Layout and Effects open by buttons; the owner's short names
     screen_of(monkeypatch, 1920, 1040)
     save_profile(Profile("A"))
     editor = ProfileEditor("A", Settings())
@@ -656,22 +657,59 @@ def test_the_options_are_two_rows_of_two_columns_at_their_own_size_in_a_window_t
     editor.show()
     qtbot.waitExposed(editor)
     boxes = {box.title(): box for box in editor.options.findChildren(QGroupBox)}
-
-    def place(title: str) -> tuple[int, int]:
-        corner = boxes[title].mapTo(editor.options, boxes[title].rect().topLeft())
-        return corner.x(), corner.y()
-
-    left, right = place("Matrix Type")[0], place("Layout")[0]
-    assert left < right and place("Header text")[0] == left and place("Tile Effects")[0] == right
-    assert place("Automatic Matrix")[0] == left and place("Gaps")[0] == right and place("Background")[0] == left and place("Other Effects")[0] == right
-    assert max(place("Automatic Matrix")[1], place("Gaps")[1]) < min(place("Header text")[1], place("Tile Effects")[1])
+    order = ["Matrix Type", "Automatic Matrix", "Header text", "", "Background"]
+    assert sorted(boxes) == sorted(order)
+    corners = [boxes[title].mapTo(editor.options, boxes[title].rect().topLeft()) for title in order]
+    assert len({corner.x() for corner in corners}) == 1 and [corner.y() for corner in corners] == sorted(corner.y() for corner in corners)
     for title, box in boxes.items():
         assert box.height() == box.sizeHint().height(), title  # no group is stretched
     scroll = editor.options_scroll
     assert not scroll.horizontalScrollBar().isVisible() and not scroll.verticalScrollBar().isVisible()
-    assert editor.size() == editor.natural_size() and editor.width() <= 1900 and editor.height() <= 1000
+    assert editor.size() == editor.natural_size() and editor.width() <= 1000 and editor.height() <= 1000
+    assert [button.text() for button in editor.window_buttons.values()] == ["Layout", "Effects", "Timeline Control", "Special Matrix",
+                                                                             "Aspect Ratio", "Miscellaneous"]
     widths = {button.width() for button in editor.window_buttons.values()}
     assert widths == {max(button.sizeHint().width() for button in editor.window_buttons.values())}
+    for window, groups in (("Layout", ["Layout", "Gaps"]), ("Effects", ["Tile Effects", "Other Effects"])):
+        assert [box.title() for box in editor.windows[window].findChildren(QGroupBox)] == groups
+
+
+def test_a_size_saved_for_another_layout_of_the_profile_window_is_not_used(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch) -> None:
+    # D-015: the 0.0.29 window was about 1460 wide; the one column of 0.0.30 opens at its own natural size
+    screen_of(monkeypatch, 1920, 1040)
+    save_profile(Profile("A"))
+    first = ProfileEditor("A", Settings())
+    qtbot.addWidget(first)
+    first.show()
+    qtbot.waitExposed(first)
+    first.resize(780, 700)
+    settings = Settings()
+    first.settings = settings
+    first.close()
+    assert settings.profile_window_layout == profileeditor.WINDOW_LAYOUT
+    settings.profile_window_layout = profileeditor.WINDOW_LAYOUT - 1  # as saved by the layout before
+    editor = ProfileEditor("A", settings)
+    qtbot.addWidget(editor)
+    editor.show()
+    qtbot.waitExposed(editor)
+    assert editor.size() == editor.natural_size() != QSize(780, 700)
+
+
+def test_an_edit_in_the_layout_and_effects_windows_is_a_change_of_the_profile(qtbot: QtBot) -> None:
+    # D-015: the new windows edit the same profile, so Save saves what was changed in them
+    save_profile(Profile("A"))
+    editor = ProfileEditor("A", Settings())
+    qtbot.addWidget(editor)
+    gap = editor.editors["gap_width"].widget
+    time_text = editor.editors["time_on"].widget
+    assert isinstance(gap, QSpinBox) and isinstance(time_text, QCheckBox)
+    assert editor.windows["Layout"].isAncestorOf(gap) and editor.windows["Effects"].isAncestorOf(time_text)
+    gap.setValue(9)
+    time_text.setChecked(False)
+    assert editor.dirty
+    editor.save_button.click()
+    values = load_profile("A").profile.values
+    assert (values["gap_width"], values["time_on"]) == (9, False)
 
 
 def test_on_a_small_screen_the_profile_window_fits_and_its_groups_scroll(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch) -> None:

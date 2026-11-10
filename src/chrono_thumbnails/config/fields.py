@@ -7,9 +7,10 @@ from enum import Enum
 from chrono_thumbnails.core.headertext import DEFAULT_TEMPLATE
 
 # --- Version ------------------------------------------------------------
-__version__ = "fields.py 0.0.26"
+__version__ = "fields.py 0.0.30"
 
 # --- Version history ----------------------------------------------------
+# v0.0.30: Layout and Gaps in a Layout window, Tile Effects and Other Effects in an Effects window (D-015)
 # v0.0.26: Largest tile width replaces Fewest frames per sheet (D-003)
 # v0.0.24: Extra column from (% of a tile left over), for the row-by-row grid (D-003)
 # v0.0.21: Technical details became two sections: Header text, and below it the header's font, color and position (D-020)
@@ -64,6 +65,8 @@ TEMPLATE = "template"  # a text of several lines with the clickable variables be
 HEADER_TEXT, HEADER_FONT = "Header text", "Header font"  # the two sections of the header; the second shows no title (D-020)
 
 
+LAYOUT = "Layout"  # the window of the Simple Matrix layout and the gaps, opened by a button of the profile editor (D-015)
+EFFECTS = "Effects"  # the window of the tile effects and the other effects (D-015)
 SETTINGS = "Settings"  # the window of the ten former Quick Settings, which belong to the program (D-017)
 ENVIRONMENT = "Environment"  # the window of the Environment settings, which belong to the program too (D-017)
 
@@ -100,13 +103,13 @@ def _fields() -> list[Field]:
         Field("extra_column_percent", o, "Automatic Matrix", "Extra column from (% of a tile left over)", I, 25,
               hover="When at least this share of a tile's width would stay empty, a column more is taken and the tiles get a bit smaller"),
 
-        Field("simple_columns", o, "Layout", "X Tiles", I, 8, step=4),
-        Field("simple_rows", o, "Layout", "Y Tiles", I, 7, step=4),
-        Field("simple_tile_width", o, "Layout", "Tile Width", I, 278, step=4),
-        Field("simple_auto_height", o, "Layout", "Auto Height", B, True, step=4),
-        Field("simple_fit_screen", o, "Layout", "Fit Screen", B, False, step=4),
-        Field("simple_as_original", o, "Layout", "As Original", B, False, step=4),
-        Field("simple_force_16_9", o, "Layout", "Force 16:9", B, False, step=4),
+        Field("simple_columns", LAYOUT, "Layout", "X Tiles", I, 8, step=4),
+        Field("simple_rows", LAYOUT, "Layout", "Y Tiles", I, 7, step=4),
+        Field("simple_tile_width", LAYOUT, "Layout", "Tile Width", I, 278, step=4),
+        Field("simple_auto_height", LAYOUT, "Layout", "Auto Height", B, True, step=4),
+        Field("simple_fit_screen", LAYOUT, "Layout", "Fit Screen", B, False, step=4),
+        Field("simple_as_original", LAYOUT, "Layout", "As Original", B, False, step=4),
+        Field("simple_force_16_9", LAYOUT, "Layout", "Force 16:9", B, False, step=4),
 
         Field("header_template", o, HEADER_TEXT, "Header text", T, DEFAULT_TEMPLATE, style=TEMPLATE,
               hover="Each line is a line of the header; a click on a variable in the list puts it where the cursor is. Empty: no header"),
@@ -116,33 +119,33 @@ def _fields() -> list[Field]:
         Field("header_colour", o, HEADER_FONT, "Color", COL, "#ffffff"),
         Field("header_position", o, HEADER_FONT, "Position", C, "top_left", CORNERS, style=MENU),
 
-        Field("white_border_on", o, "Other Effects", "Draw a White Border around each tile", B, False, step=5),
-        Field("white_border_px", o, "Other Effects", "pixels", I, 5, step=5),
-        Field("greyscale", o, "Other Effects", "Gray Scale Tiles", B, False, step=5),
-        Field("outside_border_on", o, "Other Effects", "Outside border", B, False, step=5),
-        Field("outside_border_colour", o, "Other Effects", "Color", COL, "#ffffff", step=5),
-        Field("cut_corners", o, "Other Effects", "Cut Corners", B, False, step=5),
+        Field("white_border_on", EFFECTS, "Other Effects", "Draw a White Border around each tile", B, False, step=5),
+        Field("white_border_px", EFFECTS, "Other Effects", "pixels", I, 5, step=5),
+        Field("greyscale", EFFECTS, "Other Effects", "Gray Scale Tiles", B, False, step=5),
+        Field("outside_border_on", EFFECTS, "Other Effects", "Outside border", B, False, step=5),
+        Field("outside_border_colour", EFFECTS, "Other Effects", "Color", COL, "#ffffff", step=5),
+        Field("cut_corners", EFFECTS, "Other Effects", "Cut Corners", B, False, step=5),
 
-        Field("time_on", o, "Tile Effects", "Timestamp (00:00:00)", B, True),
-        Field("time_font", o, "Tile Effects", "Choose font", FONT, "Arial", parts=("time_font_size", "time_bold"),
+        Field("time_on", EFFECTS, "Tile Effects", "Timestamp (00:00:00)", B, True),
+        Field("time_font", EFFECTS, "Tile Effects", "Choose font", FONT, "Arial", parts=("time_font_size", "time_bold"),
               hover="The largest font size; a wider time text gets a smaller font"),
-        Field("time_font_size", o, "Tile Effects", "Font size", I, 14, shown=False),
-        Field("time_bold", o, "Tile Effects", "Bold", B, False, shown=False),
-        Field("time_colour", o, "Tile Effects", "Color", COL, "#ffffff"),
-        Field("time_contour_on", o, "Tile Effects", "Contour", B, True),
-        Field("time_contour_colour", o, "Tile Effects", "Contour color", COL, "#000000"),
-        Field("time_contour", o, "Tile Effects", "Contour width", C, "contour_1",
+        Field("time_font_size", EFFECTS, "Tile Effects", "Font size", I, 14, shown=False),
+        Field("time_bold", EFFECTS, "Tile Effects", "Bold", B, False, shown=False),
+        Field("time_colour", EFFECTS, "Tile Effects", "Color", COL, "#ffffff"),
+        Field("time_contour_on", EFFECTS, "Tile Effects", "Contour", B, True),
+        Field("time_contour_colour", EFFECTS, "Tile Effects", "Contour color", COL, "#000000"),
+        Field("time_contour", EFFECTS, "Tile Effects", "Contour width", C, "contour_1",
               (("contour_1", "Contour 1"), ("contour_2", "Contour 2"), ("contour_3", "Contour 3")), style=MENU),
-        Field("time_opacity", o, "Tile Effects", "Opacity", I, 100),
-        Field("time_corner", o, "Tile Effects", "Position", C, "bottom_right", CORNERS, style=MENU),
-        Field("time_max_width_percent", o, "Tile Effects", "Widest share of the tile (%)", I, 50, hover="A wider time text gets a smaller font"),
-        Field("outline_on", o, "Tile Effects", "Tile outlines", B, True, step=5),
-        Field("outline_colour", o, "Tile Effects", "Outline color", COL, "#000000", step=5),
-        Field("shadow_on", o, "Tile Effects", "Drop Shadow", B, False, step=5),
-        Field("shadow_colour", o, "Tile Effects", "Shadow color", COL, "#000000", step=5),
-        Field("shadow_contour", o, "Tile Effects", "Shadow contour", B, False, step=5),
-        Field("shadow_opacity", o, "Tile Effects", "Shadow opacity", I, 100, step=5),
-        Field("shadow_offset", o, "Tile Effects", "Offset", I, 3, step=5),
+        Field("time_opacity", EFFECTS, "Tile Effects", "Opacity", I, 100),
+        Field("time_corner", EFFECTS, "Tile Effects", "Position", C, "bottom_right", CORNERS, style=MENU),
+        Field("time_max_width_percent", EFFECTS, "Tile Effects", "Widest share of the tile (%)", I, 50, hover="A wider time text gets a smaller font"),
+        Field("outline_on", EFFECTS, "Tile Effects", "Tile outlines", B, True, step=5),
+        Field("outline_colour", EFFECTS, "Tile Effects", "Outline color", COL, "#000000", step=5),
+        Field("shadow_on", EFFECTS, "Tile Effects", "Drop Shadow", B, False, step=5),
+        Field("shadow_colour", EFFECTS, "Tile Effects", "Shadow color", COL, "#000000", step=5),
+        Field("shadow_contour", EFFECTS, "Tile Effects", "Shadow contour", B, False, step=5),
+        Field("shadow_opacity", EFFECTS, "Tile Effects", "Shadow opacity", I, 100, step=5),
+        Field("shadow_offset", EFFECTS, "Tile Effects", "Offset", I, 3, step=5),
 
         Field("background_image_on", o, "Background", "Your background", B, False, step=5),
         Field("background_image", o, "Background", "Choose image", P, "", step=5),
@@ -154,9 +157,9 @@ def _fields() -> list[Field]:
         Field("background_colour", o, "Background", "Background color", COL, "#000000"),
         Field("background_for_16_9", o, "Background", "Use it for 16:9", B, False, step=5),
 
-        Field("gap_width", o, "Gaps", "Gap Width", I, 5),
-        Field("gap_height", o, "Gaps", "Gap Height", I, 5),
-        Field("margin", o, "Gaps", "Margin", I, 5, hover="Around the whole sheet"),
+        Field("gap_width", LAYOUT, "Gaps", "Gap Width", I, 5),
+        Field("gap_height", LAYOUT, "Gaps", "Gap Height", I, 5),
+        Field("margin", LAYOUT, "Gaps", "Margin", I, 5, hover="Around the whole sheet"),
 
         Field("specific_step_on", tl, "Specific timestep", "Use \"Specific timestep\" instead of dividing timeline evenly", B, False, step=5),
         Field("specific_step_seconds", tl, "Specific timestep", "sec", F, 150.0, step=5),
