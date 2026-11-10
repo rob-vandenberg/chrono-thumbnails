@@ -1,164 +1,49 @@
-"""The profile editor (decision D-008): the list of profiles with New, Copy, Rename and Delete, and every field of fields.py on tabs,
-built from that list. A field that takes effect in a later version says so in its hover text. Preview makes the sheet of one video
+"""The profile editor (decisions D-008, D-015): the list of profiles with New, Copy, Rename and Delete, and the Options window of the
+reference program with its groups; buttons open the smaller windows. Everything is built from fields.py. A field that takes effect in
+a later version says so in its label and its hover text. Preview makes the sheet of one video
 with the settings on screen, saved or not."""
 import threading
-from collections.abc import Callable
 from pathlib import Path
 from typing import override
 
 from PySide6.QtCore import QByteArray, Qt
-from PySide6.QtGui import QCloseEvent, QColor, QFont, QPixmap
-from PySide6.QtWidgets import (QCheckBox, QColorDialog, QComboBox, QDialog, QDoubleSpinBox, QFileDialog, QFontComboBox, QFormLayout, QGroupBox,
-                               QHBoxLayout, QInputDialog, QLabel, QLineEdit, QListWidget, QMessageBox, QPushButton, QScrollArea, QSpinBox,
-                               QTabWidget, QVBoxLayout, QWidget)
+from PySide6.QtGui import QCloseEvent, QPixmap
+from PySide6.QtWidgets import (QDialog, QFileDialog, QGridLayout, QHBoxLayout, QInputDialog, QLabel, QListWidget, QMessageBox, QPushButton,
+                               QScrollArea, QVBoxLayout, QWidget)
 
-from chrono_thumbnail_maker.config.fields import FIELDS, TABS, Field, FieldValue, Kind
+from chrono_thumbnail_maker.config.fields import BY_KEY, FIELDS, TABS, FieldValue
 from chrono_thumbnail_maker.config.profile import (Profile, delete_profile, file_of, list_profiles, load_profile, rename_profile, save_profile,
                                                    valid_name)
 from chrono_thumbnail_maker.config.settings import Settings
 from chrono_thumbnail_maker.engine.filelist import VIDEO_SUFFIXES
+from chrono_thumbnail_maker.ui.optionwindows import LATER_HOVER, FieldEditor, OptionWindow, group_box, groups_of
 from chrono_thumbnail_maker.ui.runner import BackgroundRun
 from chrono_thumbnail_maker.ui.sheetjob import Sheet, make_sheet_image, not_yet_working
 
 # --- Version ------------------------------------------------------------
-__version__ = "profileeditor.py 0.0.2"
+__version__ = "profileeditor.py 0.0.3"
 
 # --- Version history ----------------------------------------------------
+# v0.0.3: The Options window of the reference program with its groups and smaller windows; the field widgets moved to optionwindows.py
 # v0.0.2: Discard really goes back to the saved profile; the main window's profile is followed through renames and deletes; no preview after closing
 # v0.0.1: Initial
 
-LATER_HOVER = "Takes effect in a later version."
-WIDE = 1_000_000_000  # the spin boxes' range: the program sets no limits of its own (D-007)
+__all__ = ["LATER_HOVER", "ProfileEditor"]
 
-
-class ColourButton(QPushButton):
-    def __init__(self, on_change: Callable[[str], None]) -> None:
-        super().__init__()
-        self._colour = "#000000"
-        self._on_change = on_change
-        self.clicked.connect(self.choose)
-
-    def set_colour(self, colour: str) -> None:
-        self._colour = colour
-        self.setText(colour)
-        self.setStyleSheet(f"background-color: {colour}; color: {'#000000' if QColor(colour).lightness() > 127 else '#ffffff'};")
-
-    def colour(self) -> str:
-        return self._colour
-
-    def choose(self) -> None:
-        chosen = QColorDialog.getColor(QColor(self._colour), self, "Choose a colour")
-        if chosen.isValid():
-            self.set_colour(chosen.name())
-            self._on_change(self._colour)
-
-
-class FieldEditor:
-    """One field's widget, with a way to show a value and to report a change."""
-
-    def __init__(self, spec: Field, on_change: Callable[[str, FieldValue], None]) -> None:
-        self.spec = spec
-        self.widget: QWidget
-        self._show: Callable[[FieldValue], None]
-        def changed(value: FieldValue) -> None:
-            on_change(spec.key, value)
-
-        match spec.kind:
-            case Kind.BOOL:
-                box = QCheckBox()
-                box.toggled.connect(changed)
-
-                def show_bool(value: FieldValue) -> None:
-                    box.setChecked(bool(value))
-
-                self.widget, self._show = box, show_bool
-            case Kind.INT:
-                spin = QSpinBox()
-                spin.setRange(-WIDE, WIDE)
-                spin.valueChanged.connect(changed)
-
-                def show_int(value: FieldValue) -> None:
-                    spin.setValue(int(value))
-
-                self.widget, self._show = spin, show_int
-            case Kind.FLOAT:
-                number = QDoubleSpinBox()
-                number.setRange(-WIDE, WIDE)
-                number.setDecimals(2)
-                number.valueChanged.connect(changed)
-
-                def show_float(value: FieldValue) -> None:
-                    number.setValue(float(value))
-
-                self.widget, self._show = number, show_float
-            case Kind.CHOICE:
-                combo = QComboBox()
-                for value, text in spec.choices:
-                    combo.addItem(text, value)
-
-                def chosen(index: int) -> None:
-                    changed(str(combo.itemData(index)))
-
-                def show_choice(value: FieldValue) -> None:
-                    combo.setCurrentIndex(max(0, combo.findData(value)))
-
-                combo.currentIndexChanged.connect(chosen)
-                self.widget, self._show = combo, show_choice
-            case Kind.COLOUR:
-                button = ColourButton(changed)
-
-                def show_colour(value: FieldValue) -> None:
-                    button.set_colour(str(value))
-
-                self.widget, self._show = button, show_colour
-            case Kind.FONT:
-                fonts = QFontComboBox()
-
-                def font_chosen(font: QFont) -> None:
-                    changed(font.family())
-
-                def show_font(value: FieldValue) -> None:
-                    fonts.setCurrentFont(QFont(str(value)))
-
-                fonts.currentFontChanged.connect(font_chosen)
-                self.widget, self._show = fonts, show_font
-            case Kind.TEXT | Kind.PATH:
-                line = QLineEdit()
-                line.textChanged.connect(changed)
-
-                def show_text(value: FieldValue) -> None:
-                    line.setText(str(value))
-
-                self._show = show_text
-                if spec.kind is Kind.TEXT:
-                    self.widget = line
-                else:
-                    browse = QPushButton("Browse…")
-                    browse.clicked.connect(lambda: self._browse(line))
-                    row = QWidget()
-                    layout = QHBoxLayout(row)
-                    layout.setContentsMargins(0, 0, 0, 0)
-                    layout.addWidget(line)
-                    layout.addWidget(browse)
-                    self.widget = row
-        hover = " ".join(part for part in (spec.hover, "" if spec.takes_effect else LATER_HOVER) if part)
-        self.widget.setToolTip(hover)
-
-    def _browse(self, line: QLineEdit) -> None:
-        name, _ = QFileDialog.getOpenFileName(self.widget, "Choose a picture", line.text(), "Pictures (*.png *.jpg *.jpeg *.bmp *.webp);;All files (*)")
-        if name:
-            line.setText(name)
-
-    def show(self, value: FieldValue) -> None:
-        self.widget.blockSignals(True)
-        for child in self.widget.findChildren(QWidget):
-            child.blockSignals(True)
-        try:
-            self._show(value)
-        finally:
-            self.widget.blockSignals(False)
-            for child in self.widget.findChildren(QWidget):
-                child.blockSignals(False)
+OPTIONS = "Options"
+OPTIONS_PLACES: dict[str, tuple[int, int, int, int]] = {  # group: (row, column, rows, columns) in the Options window, as in the reference
+    "Matrix Type": (0, 0, 1, 2), "Layout": (1, 0, 1, 1), "Automatic Matrix": (1, 1, 1, 1), "Technical details": (2, 0, 1, 1),
+    "Other Effects": (2, 1, 1, 1), "Tile Effects": (3, 0, 1, 1), "Background": (3, 1, 1, 1), "Gaps": (3, 2, 1, 1),
+}
+WINDOW_COLUMNS: dict[str, list[list[str]]] = {  # the groups of each smaller window, column by column
+    "Advanced Timeline Control": [["Specific timestep", "Randomize", "Cut first", "Density: Intro", "Frames"], ["Cut last", "Density: Outro"]],
+    "Special Matrix": [["Timeline Flow", "Slots for your Sets"], ["Construction Set", "Presets"]],
+    "Non-16:9 Adjustments": [["Non-16:9 Adjustments"]],
+    "Miscellaneous": [["Miscellaneous"]],
+    "Environment": [["Frame captures", "Combine", "File naming scheme"], ["Output folder", "Date and time", "Skip", "Picture"]],
+}
+WINDOW_BUTTONS: dict[str, str] = {"Special Matrix": "Special Matrix: Change", "Advanced Timeline Control": "Advanced Timeline Control",
+                                  "Non-16:9 Adjustments": "Non-16:9 Adjustments", "Miscellaneous": "Miscellaneous", "Environment": "Environment"}
 
 
 class PreviewDialog(QDialog):
@@ -204,27 +89,31 @@ class ProfileEditor(QDialog):
             buttons.addWidget(button)
         left.addLayout(buttons)
 
-        self.tabs = QTabWidget()
         self.editors: dict[str, FieldEditor] = {}
-        for tab in TABS:
-            page = QWidget()
-            page_layout = QVBoxLayout(page)
-            groups: dict[str, QFormLayout] = {}
-            for spec in (spec for spec in FIELDS if spec.tab == tab):
-                if spec.group not in groups:
-                    box = QGroupBox(spec.group)
-                    groups[spec.group] = QFormLayout(box)
-                    page_layout.addWidget(box)
-                editor = FieldEditor(spec, self.field_changed)
-                label = QLabel(spec.label + ("" if spec.takes_effect else " (later version)"))
-                label.setToolTip(editor.widget.toolTip())
-                groups[spec.group].addRow(label, editor.widget)
-                self.editors[spec.key] = editor
-            page_layout.addStretch()
-            scroll = QScrollArea()
-            scroll.setWidgetResizable(True)
-            scroll.setWidget(page)
-            self.tabs.addTab(scroll, tab)
+        self.options = QWidget()
+        grid = QGridLayout(self.options)
+        for title, specs in groups_of(FIELDS, OPTIONS).items():
+            row, column, rows, columns = OPTIONS_PLACES.get(title, (grid.rowCount(), 0, 1, 2))
+            grid.addWidget(group_box(title, specs, self.editors, self.field_changed, self.current), row, column, rows, columns)
+        side = QVBoxLayout()
+        self.windows: dict[str, OptionWindow] = {}
+        self.window_buttons: dict[str, QPushButton] = {}
+        for window in TABS[1:]:
+            groups = groups_of(FIELDS, window)
+            placed = [title for column in WINDOW_COLUMNS.get(window, []) for title in column]
+            columns = [[name for name in column if name in groups] for column in WINDOW_COLUMNS.get(window, [])]
+            columns = [*columns, [title for title in groups if title not in placed]]  # a group without a place still shows
+            boxes = [[group_box(title, groups[title], self.editors, self.field_changed, self.current) for title in column] for column in columns if column]
+            self.windows[window] = OptionWindow(window, boxes, self)
+            button = QPushButton(WINDOW_BUTTONS.get(window, window))
+            button.clicked.connect(lambda checked=False, window=window: self.open_window(window))
+            self.window_buttons[window] = button
+            side.addWidget(button)
+        side.addStretch()
+        grid.addLayout(side, 0, 2, 3, 1)
+        self.options_scroll = QScrollArea()
+        self.options_scroll.setWidgetResizable(True)
+        self.options_scroll.setWidget(self.options)
 
         self.problems = QLabel()
         self.problems.setWordWrap(True)
@@ -238,12 +127,12 @@ class ProfileEditor(QDialog):
         bottom.addWidget(self.save_button)
         bottom.addWidget(self.close_button)
         right = QVBoxLayout()
-        right.addWidget(self.tabs)
+        right.addWidget(self.options_scroll)
         right.addWidget(self.problems)
         right.addLayout(bottom)
         layout = QHBoxLayout(self)
         layout.addLayout(left, 1)
-        layout.addLayout(right, 4)
+        layout.addLayout(right, 6)
 
         self.new_button.clicked.connect(self.new_profile)
         self.copy_button.clicked.connect(self.copy_profile)
@@ -259,6 +148,15 @@ class ProfileEditor(QDialog):
         else:
             self.resize(1100, 750)
         self.fill_names(chosen)
+
+    def current(self, key: str) -> FieldValue:
+        return self.profile.values[key] if self.profile is not None else BY_KEY[key].default
+
+    def open_window(self, window: str) -> None:
+        shown = self.windows[window]
+        shown.show()
+        shown.raise_()
+        shown.activateWindow()
 
     # --- the list -----------------------------------------------------------------------------------------------------------------
 
@@ -396,8 +294,9 @@ class ProfileEditor(QDialog):
 
     def update_buttons(self) -> None:
         has = self.profile is not None
-        for button in (self.copy_button, self.rename_button, self.delete_button, self.preview_button, self.tabs):
-            button.setEnabled(has)
+        for widget in (self.copy_button, self.rename_button, self.delete_button, self.preview_button, self.options,
+                       *(window.content for window in self.windows.values()), *self.window_buttons.values()):
+            widget.setEnabled(has)
         self.save_button.setEnabled(has and self.dirty)
         self.preview_button.setEnabled(has and self._preview is None)
 
@@ -465,6 +364,10 @@ class ProfileEditor(QDialog):
         if not self.settle_changes():
             event.ignore()
             return
+        for window in self.windows.values():
+            window.close()  # a smaller window is a window of its own: it would stay open, editing a profile nobody saves
+        if self.last_preview is not None:
+            self.last_preview.close()
         if self._preview is not None:
             self._preview.cancel()
             self._preview.wait(10)

@@ -19,3 +19,4 @@ through a Proceed. A changed decision keeps its number; its older wording moves 
 | [D-012](decisions/D-012.md) | Profiles are JSON files in the settings folder |
 | [D-013](decisions/D-013.md) | Where a sheet is saved and when a run does not start |
 | [D-014](decisions/D-014.md) | Adding videos by dropping them on the window |
+| [D-015](decisions/D-015.md) | The windows, labels and values of the reference program |

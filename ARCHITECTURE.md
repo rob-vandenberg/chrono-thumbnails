@@ -36,5 +36,6 @@ A module imports only from its own layer or a lower one; only `ui` imports PySid
 | `ui/sheetjob.py` | The work for one video: grid, frames, drawing, saving (D-013) |
 | `ui/runner.py` | Runs work in the background and reports to the window through Qt signals |
 | `ui/mainwindow.py` | The queue, the profile for the run, Start and Cancel |
-| `ui/profileeditor.py` | The profiles, every field on tabs, the preview |
+| `ui/profileeditor.py` | The profiles, the Options window with its groups, the buttons of the smaller windows, the preview (D-015) |
+| `ui/optionwindows.py` | The widget of every field kind and the smaller option windows (D-015) |
 | `ui/app.py` | Starts the program (`chrono-thumbnail-maker`) |

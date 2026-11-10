@@ -5,9 +5,10 @@ from dataclasses import dataclass
 from enum import Enum
 
 # --- Version ------------------------------------------------------------
-__version__ = "fields.py 0.0.1"
+__version__ = "fields.py 0.0.2"
 
 # --- Version history ----------------------------------------------------
+# v0.0.2: The labels, groups, windows and defaults of the reference program (D-015); the options it has that were missing
 # v0.0.1: Initial: every option of FEATURES.md
 
 type FieldValue = bool | int | float | str
@@ -29,7 +30,7 @@ class Kind(Enum):
 @dataclass(frozen=True)
 class Field:
     key: str
-    tab: str
+    tab: str  # the window the field sits in
     group: str
     label: str
     kind: Kind
@@ -37,154 +38,196 @@ class Field:
     choices: tuple[tuple[str, str], ...] = ()  # (value in the file, text in the editor)
     step: int = WORKING_STEP
     hover: str = ""
+    style: str = ""  # for a choice: "radio" or "menu"; otherwise a list
+    shown: bool = True  # False for the size and bold of a font: the font's "Choose font" sets them
+    parts: tuple[str, ...] = ()  # for a font: the keys of its size and its bold
 
     @property
     def takes_effect(self) -> bool:
         return self.step <= WORKING_STEP
 
 
-CORNERS = (("top_left", "Top left"), ("top_right", "Top right"), ("bottom_left", "Bottom left"), ("bottom_right", "Bottom right"))
-CUT_UNITS = (("seconds", "seconds"), ("percent", "% of the video"))
-DENSITY = (("more", "times more often"), ("fewer", "times less often"), ("every", "one every so many seconds"))
+CORNERS = (("top_left", "Top Left"), ("top_right", "Top Right"), ("bottom_right", "Bottom Right"), ("bottom_left", "Bottom Left"))
+CUT_UNITS = (("percent", "%"), ("seconds", "sec"))
+DENSITY = (("oftener", "times oftener"), ("rarely", "times rarely"), ("each", "each"))
 B, I, F, T, C, COL, FONT, P = Kind.BOOL, Kind.INT, Kind.FLOAT, Kind.TEXT, Kind.CHOICE, Kind.COLOUR, Kind.FONT, Kind.PATH
+RADIO, MENU = "radio", "menu"  # a choice shown as radio buttons, or as a "Change" button with a menu
 
 
 def _fields() -> list[Field]:
-    g = "Grid"
-    t = "Time positions"
-    h = "Header"
-    tt = "Time text"
-    e = "Thumbnail effects"
-    bg = "Background"
-    o = "Output"
+    """The labels, groups and windows are those of the reference program; the defaults are the owner's values in it (D-015)."""
+    o = "Options"
+    tl = "Advanced Timeline Control"
+    sm = "Special Matrix"
+    ns = "Non-16:9 Adjustments"
+    mi = "Miscellaneous"
+    en = "Environment"
+    later_place = "Next to the video takes effect now; this choice in a later version"
     return [
-        Field("grid_mode", g, "Grid", "Grid mode", C, "automatic", (("automatic", "Automatic"), ("simple", "Simple matrix"), ("special", "Special matrix")),
-              hover="Automatic works out the grid per video from its length and shape"),
-        Field("sheet_max_width", g, "Automatic", "Largest sheet width (px)", I, 1920),
-        Field("sheet_max_height", g, "Automatic", "Largest sheet height (px)", I, 1080),
-        Field("max_seconds_between_frames", g, "Automatic", "Longest time between frames (s)", F, 60.0),
-        Field("smallest_frame_count", g, "Automatic", "Fewest frames per sheet", I, 20, hover="A short video still gets this many frames"),
-        Field("smallest_thumbnail_width", g, "Automatic", "Smallest thumbnail width (px)", I, 162,
+        Field("grid_mode", o, "Matrix Type", "Matrix Type", C, "automatic",
+              (("automatic", "Automatic Matrix"), ("simple", "Simple Matrix"), ("special", "Special Matrix")), style=RADIO,
+              hover="Automatic Matrix works out the grid per video from its length and shape; the others take effect in a later version"),
+
+        Field("sheet_max_width", o, "Automatic Matrix", "Largest sheet width (px)", I, 1920),
+        Field("sheet_max_height", o, "Automatic Matrix", "Largest sheet height (px)", I, 1080),
+        Field("max_seconds_between_frames", o, "Automatic Matrix", "Longest time between frames (sec)", F, 60.0),
+        Field("smallest_frame_count", o, "Automatic Matrix", "Fewest frames per sheet", I, 20, hover="A short video still gets this many frames"),
+        Field("smallest_thumbnail_width", o, "Automatic Matrix", "Smallest tile width (px)", I, 162,
               hover="Below this size a long video gets fewer frames, further apart"),
-        Field("smallest_thumbnail_height", g, "Automatic", "Smallest thumbnail height (px)", I, 92,
+        Field("smallest_thumbnail_height", o, "Automatic Matrix", "Smallest tile height (px)", I, 92,
               hover="Below this size a long video gets fewer frames, further apart"),
-        Field("margin", g, "Spacing", "Margin around the sheet (px)", I, 5),
-        Field("gap_width", g, "Spacing", "Gap between columns (px)", I, 5),
-        Field("gap_height", g, "Spacing", "Gap between rows (px)", I, 5),
-        Field("simple_columns", g, "Simple matrix", "Columns", I, 5, step=4),
-        Field("simple_rows", g, "Simple matrix", "Rows", I, 4, step=4),
-        Field("simple_tile_width", g, "Simple matrix", "Tile width (px)", I, 400, step=4),
-        Field("simple_height_mode", g, "Simple matrix", "Tile height", C, "auto",
-              (("auto", "Automatic"), ("fit_screen", "Fit the screen"), ("as_original", "As the original"), ("force_16_9", "Forced 16:9")), step=4),
-        Field("simple_fit_screen_shape", g, "Simple matrix", "Fit the matrix to the screen's shape", B, False, step=4,
-              hover="For videos that are not 16:9"),
-        Field("simple_swap_for_vertical", g, "Simple matrix", "Swap tile width and height for vertical videos", B, True, step=4),
-        Field("special_preset", g, "Special matrix", "Preset", I, 1, step=4),
-        Field("special_layout", g, "Special matrix", "Own layout", T, "", step=4, hover="Made with the construction set"),
-        Field("timeline_flow", g, "Order", "Order of the frames", C, "row_by_row",
-              (("row_by_row", "Row by row"), ("column_by_column", "Column by column"), ("shuffle", "Shuffled")), step=5),
 
-        Field("cut_start_amount", t, "Cuts", "Skip at the start", F, 1.0),
-        Field("cut_start_unit", t, "Cuts", "Unit of the start", C, "seconds", CUT_UNITS),
-        Field("cut_end_amount", t, "Cuts", "Skip at the end", F, 5.0),
-        Field("cut_end_unit", t, "Cuts", "Unit of the end", C, "seconds", CUT_UNITS),
-        Field("first_frame_at_start", t, "Cuts", "Take the first frame at the very start", B, False, step=5),
-        Field("last_frame_at_end", t, "Cuts", "Take the last frame at the very end", B, False, step=5),
-        Field("specific_step_on", t, "Specific time step", "Use a fixed time step instead of an even spread", B, False, step=5),
-        Field("specific_step_seconds", t, "Specific time step", "Time step (s)", F, 150.0, step=5),
-        Field("specific_step_extend", t, "Specific time step", "Extend the matrix", B, False, step=5),
-        Field("randomize_on", t, "Randomize", "Randomize the positions", B, False, step=5),
-        Field("randomize_percent", t, "Randomize", "By this % of the time step", I, 10, step=5),
-        Field("intro_on", t, "Intro", "Treat the start as an intro", B, False, step=5),
-        Field("intro_amount", t, "Intro", "Intro length", F, 30.0, step=5),
-        Field("intro_unit", t, "Intro", "Unit of the intro", C, "seconds", CUT_UNITS, step=5),
-        Field("intro_density", t, "Intro", "Frames in the intro", C, "fewer", DENSITY, step=5),
-        Field("intro_factor", t, "Intro", "Times", I, 5, step=5),
-        Field("intro_every_seconds", t, "Intro", "Every (s)", F, 10.0, step=5),
-        Field("outro_on", t, "Outro", "Treat the end as an outro", B, False, step=5),
-        Field("outro_amount", t, "Outro", "Outro length", F, 30.0, step=5),
-        Field("outro_unit", t, "Outro", "Unit of the outro", C, "seconds", CUT_UNITS, step=5),
-        Field("outro_density", t, "Outro", "Frames in the outro", C, "fewer", DENSITY, step=5),
-        Field("outro_factor", t, "Outro", "Times", I, 5, step=5),
-        Field("outro_every_seconds", t, "Outro", "Every (s)", F, 10.0, step=5),
-        Field("replace_single_colour_frames", t, "Frames", "Replace a single-colour frame by a nearby one", B, False, step=5),
+        Field("simple_columns", o, "Layout", "X Tiles", I, 8, step=4),
+        Field("simple_rows", o, "Layout", "Y Tiles", I, 7, step=4),
+        Field("simple_tile_width", o, "Layout", "Tile Width", I, 278, step=4),
+        Field("simple_auto_height", o, "Layout", "Auto Height", B, True, step=4),
+        Field("simple_fit_screen", o, "Layout", "Fit Screen", B, False, step=4),
+        Field("simple_as_original", o, "Layout", "As Original", B, False, step=4),
+        Field("simple_force_16_9", o, "Layout", "Force 16:9", B, False, step=4),
 
-        Field("header_on", h, "Header", "Show the header", B, True),
-        Field("header_font", h, "Header", "Font", FONT, "DejaVu Sans"),
-        Field("header_font_size", h, "Header", "Font size (px)", I, 20),
-        Field("header_bold", h, "Header", "Bold", B, True),
-        Field("header_colour", h, "Header", "Text colour", COL, "#ffffff"),
-        Field("header_position", h, "Header", "Position", C, "top_left", CORNERS),
-        Field("show_folder", h, "Details", "Folder", B, False),
-        Field("show_file_name", h, "Details", "File name", B, True),
-        Field("size_unit", h, "Details", "File size", C, "mb", (("none", "Not shown"), ("gb", "GB"), ("mb", "MB"), ("b", "Bytes"))),
-        Field("show_resolution", h, "Details", "Resolution", B, True),
-        Field("show_fps", h, "Details", "Frames per second", B, False),
-        Field("show_duration", h, "Details", "Length", B, True),
-        Field("show_video_details", h, "Details", "Video details", B, False),
-        Field("show_bitrate", h, "Details", "Bitrate (Mb/s)", B, True),
-        Field("show_audio_details", h, "Details", "Audio details", B, False),
-        Field("show_subtitles", h, "Details", "Subtitles", B, False),
-        Field("comment_on", h, "Comment", "Show a comment", B, False, step=5),
-        Field("comment_text", h, "Comment", "Comment", T, "", step=5),
-        Field("thousands_with_spaces", h, "Numbers", "Separate thousands with spaces (2 324 MB)", B, True, step=5),
+        Field("header_on", o, "Technical details", "Stamp Details", B, True),
+        Field("header_font", o, "Technical details", "Choose font", FONT, "Arial", parts=("header_font_size", "header_bold")),
+        Field("header_font_size", o, "Technical details", "Font size", I, 20, shown=False),
+        Field("header_bold", o, "Technical details", "Bold", B, True, shown=False),
+        Field("header_colour", o, "Technical details", "Color", COL, "#ffffff"),
+        Field("header_position", o, "Technical details", "Position", C, "top_left", CORNERS, style=MENU),
+        Field("show_folder", o, "Technical details", "Folder", B, False),
+        Field("show_file_name", o, "Technical details", "File name", B, True),
+        Field("size_unit", o, "Technical details", "File size", C, "none", (("none", "None"), ("gb", "GB"), ("mb", "MB"), ("b", "B")), style=RADIO),
+        Field("show_resolution", o, "Technical details", "Resolution", B, True),
+        Field("show_fps", o, "Technical details", "FPS", B, False),
+        Field("show_duration", o, "Technical details", "Duration", B, True),
+        Field("show_video_details", o, "Technical details", "Video Tech", B, False),
+        Field("show_bitrate", o, "Technical details", "Mb/s", B, True),
+        Field("show_audio_details", o, "Technical details", "Audio Tech", B, False),
+        Field("show_subtitles", o, "Technical details", "Subtitles", B, False),
+        Field("comment_on", o, "Technical details", "Comment", B, False, step=5),
+        Field("comment_text", o, "Technical details", "Comment text", T, "", step=5),
 
-        Field("time_on", tt, "Time text", "Show the time in each thumbnail", B, True),
-        Field("time_font", tt, "Time text", "Font", FONT, "DejaVu Sans"),
-        Field("time_font_size", tt, "Time text", "Largest font size (px)", I, 14),
-        Field("time_bold", tt, "Time text", "Bold", B, False),
-        Field("time_max_width_percent", tt, "Time text", "Widest share of the thumbnail (%)", I, 50,
-              hover="A wider time text gets a smaller font"),
-        Field("time_colour", tt, "Time text", "Colour", COL, "#ffffff"),
-        Field("time_contour", tt, "Time text", "Contour", C, "thin", (("none", "None"), ("thin", "Thin"), ("medium", "Medium"), ("thick", "Thick"))),
-        Field("time_contour_colour", tt, "Time text", "Contour colour", COL, "#000000"),
-        Field("time_opacity", tt, "Time text", "Opacity (%)", I, 100),
-        Field("time_corner", tt, "Time text", "Corner", C, "bottom_right", CORNERS),
+        Field("white_border_on", o, "Other Effects", "Draw a White Border around each tile", B, False, step=5),
+        Field("white_border_px", o, "Other Effects", "pixels", I, 5, step=5),
+        Field("greyscale", o, "Other Effects", "Gray Scale Tiles", B, False, step=5),
+        Field("outside_border_on", o, "Other Effects", "Outside border", B, False, step=5),
+        Field("outside_border_colour", o, "Other Effects", "Color", COL, "#ffffff", step=5),
+        Field("cut_corners", o, "Other Effects", "Cut Corners", B, False, step=5),
 
-        Field("outline_on", e, "Outline", "Outline around each thumbnail", B, False, step=5),
-        Field("outline_colour", e, "Outline", "Outline colour", COL, "#000000", step=5),
-        Field("shadow_on", e, "Drop shadow", "Drop shadow", B, False, step=5),
-        Field("shadow_colour", e, "Drop shadow", "Shadow colour", COL, "#000000", step=5),
-        Field("shadow_contour", e, "Drop shadow", "Shadow contour", B, False, step=5),
-        Field("shadow_opacity", e, "Drop shadow", "Shadow opacity (%)", I, 100, step=5),
-        Field("shadow_offset", e, "Drop shadow", "Shadow offset (px)", I, 3, step=5),
-        Field("white_border_on", e, "Borders", "White border around each thumbnail", B, False, step=5),
-        Field("white_border_px", e, "Borders", "White border width (px)", I, 5, step=5),
-        Field("outside_border_on", e, "Borders", "Border around the sheet", B, False, step=5),
-        Field("outside_border_colour", e, "Borders", "Sheet border colour", COL, "#ffffff", step=5),
-        Field("greyscale", e, "Look", "Greyscale thumbnails", B, False, step=5),
-        Field("cut_corners", e, "Look", "Cut corners", B, False, step=5),
+        Field("time_on", o, "Tile Effects", "Timestamp (00:00:00)", B, True),
+        Field("time_font", o, "Tile Effects", "Choose font", FONT, "Arial", parts=("time_font_size", "time_bold"),
+              hover="The largest font size; a wider time text gets a smaller font"),
+        Field("time_font_size", o, "Tile Effects", "Font size", I, 14, shown=False),
+        Field("time_bold", o, "Tile Effects", "Bold", B, False, shown=False),
+        Field("time_colour", o, "Tile Effects", "Color", COL, "#ffffff"),
+        Field("time_contour_on", o, "Tile Effects", "Contour", B, True),
+        Field("time_contour_colour", o, "Tile Effects", "Contour color", COL, "#000000"),
+        Field("time_contour", o, "Tile Effects", "Contour width", C, "contour_1",
+              (("contour_1", "Contour 1"), ("contour_2", "Contour 2"), ("contour_3", "Contour 3")), style=MENU),
+        Field("time_opacity", o, "Tile Effects", "Opacity", I, 100),
+        Field("time_corner", o, "Tile Effects", "Position", C, "bottom_right", CORNERS, style=MENU),
+        Field("time_max_width_percent", o, "Tile Effects", "Widest share of the tile (%)", I, 50, hover="A wider time text gets a smaller font"),
+        Field("outline_on", o, "Tile Effects", "Tile outlines", B, True, step=5),
+        Field("outline_colour", o, "Tile Effects", "Outline color", COL, "#000000", step=5),
+        Field("shadow_on", o, "Tile Effects", "Drop Shadow", B, False, step=5),
+        Field("shadow_colour", o, "Tile Effects", "Shadow color", COL, "#000000", step=5),
+        Field("shadow_contour", o, "Tile Effects", "Shadow contour", B, False, step=5),
+        Field("shadow_opacity", o, "Tile Effects", "Shadow opacity", I, 100, step=5),
+        Field("shadow_offset", o, "Tile Effects", "Offset", I, 3, step=5),
 
-        Field("background_colour", bg, "Background", "Background colour", COL, "#000000"),
-        Field("background_image_on", bg, "Background", "Own background image", B, False, step=5),
-        Field("background_image", bg, "Background", "Background image", P, "", step=5),
-        Field("watermark_on", bg, "Watermark", "Watermark", B, False, step=5),
-        Field("watermark_image", bg, "Watermark", "Watermark image", P, "", step=5),
-        Field("watermark_transparent_colour", bg, "Watermark", "Transparent colour", COL, "#ffffff", step=5),
-        Field("watermark_opacity", bg, "Watermark", "Watermark opacity (%)", I, 20, step=5),
-        Field("watermark_position", bg, "Watermark", "Watermark position", C, "bottom_right", CORNERS, step=5),
-        Field("zoom_small_pictures", bg, "Watermark", "Zoom small imported pictures to fit the tile", B, False, step=5),
+        Field("background_image_on", o, "Background", "Your background", B, False, step=5),
+        Field("background_image", o, "Background", "Choose image", P, "", step=5),
+        Field("watermark_on", o, "Background", "Watermark", B, False, step=5),
+        Field("watermark_image", o, "Background", "Watermark image", P, "", step=5),
+        Field("watermark_transparent_colour", o, "Background", "Transparency Color", COL, "#ffffff", step=5),
+        Field("watermark_opacity", o, "Background", "Opacity", I, 20, step=5),
+        Field("watermark_position", o, "Background", "Position", C, "bottom_right", CORNERS, style=MENU, step=5),
+        Field("background_colour", o, "Background", "Background color", COL, "#000000"),
+        Field("background_for_16_9", o, "Background", "Use it for 16:9", B, False, step=5),
 
-        Field("output_format", o, "Picture", "Picture format", C, "jpg", (("jpg", "JPEG"), ("png", "PNG"))),
-        Field("jpeg_quality", o, "Picture", "JPEG quality", I, 90),
-        Field("output_place", o, "Place", "Save the sheet", C, "video_folder",
-              (("video_folder", "Next to the video"), ("one_level_up", "One folder up"), ("named_folder", "In a named folder one level up")),
-              hover="Next to the video takes effect now; the others in a later version"),
-        Field("named_folder", o, "Place", "Named folder", T, "", step=5),
-        Field("folder_per_job", o, "Place", "A folder per video, named after it", B, False, step=5),
-        Field("folder_per_run", o, "Place", "A new folder for each run", B, False, step=5),
-        Field("keep_original_date", o, "Place", "Give the sheet the video's date and time", B, False, step=5),
-        Field("skip_existing", o, "Place", "Skip a video whose sheet already exists", B, True),
-        Field("naming", o, "Name", "File name", C, "default",
-              (("default", "The video's name"), ("folder_name", "The folder's name"), ("folder_and_file", "Folder and video name")),
-              hover="The video's name takes effect now; the others in a later version"),
-        Field("remove_video_extension", o, "Name", "Leave out the video's extension", B, True),
-        Field("prevent_collisions", o, "Name", "Never overwrite another sheet", B, False, step=5),
-        Field("numbered_names", o, "Name", "Numbered file names", B, False, step=5),
-        Field("custom_suffix", o, "Name", "Own suffix", T, "", step=5),
+        Field("gap_width", o, "Gaps", "Gap Width", I, 5),
+        Field("gap_height", o, "Gaps", "Gap Height", I, 5),
+        Field("margin", o, "Gaps", "Margin", I, 5, hover="Around the whole sheet"),
+
+        Field("specific_step_on", tl, "Specific timestep", "Use \"Specific timestep\" instead of dividing timeline evenly", B, False, step=5),
+        Field("specific_step_seconds", tl, "Specific timestep", "sec", F, 150.0, step=5),
+        Field("specific_step_extend", tl, "Specific timestep", "Extend Matrix", B, False, step=5),
+        Field("multi_files_on", tl, "Specific timestep", "Multi-Files for the \"Specific timestep\"", B, False, step=5),
+        Field("main_screenlist", tl, "Specific timestep", "Create the Main Screenlist", B, False, step=5),
+        Field("randomize_on", tl, "Randomize", "Randomize actual positions at the rate of", B, False, step=5),
+        Field("randomize_percent", tl, "Randomize", "% of the current time step", I, 10, step=5),
+        Field("cut_start_on", tl, "Cut first", "Cut first", B, True),
+        Field("cut_start_unit", tl, "Cut first", "of the video in", C, "seconds", CUT_UNITS, style=RADIO),
+        Field("cut_start_percent", tl, "Cut first", "%", F, 10.0),
+        Field("cut_start_seconds", tl, "Cut first", "sec", F, 1.0),
+        Field("cut_end_on", tl, "Cut last", "Cut last", B, True),
+        Field("cut_end_unit", tl, "Cut last", "of the video in", C, "seconds", CUT_UNITS, style=RADIO),
+        Field("cut_end_percent", tl, "Cut last", "%", F, 10.0),
+        Field("cut_end_seconds", tl, "Cut last", "sec", F, 5.0),
+        Field("first_frame_at_start", tl, "Cut first", "Capture the first frame at the very start", B, True, step=5),
+        Field("last_frame_at_end", tl, "Cut last", "Capture the last frame at the very end", B, True, step=5),
+        Field("intro_on", tl, "Density: Intro", "Consider first", B, False, step=5),
+        Field("intro_unit", tl, "Density: Intro", "of the video as Intro, in", C, "seconds", CUT_UNITS, style=RADIO, step=5),
+        Field("intro_percent", tl, "Density: Intro", "%", F, 10.0, step=5),
+        Field("intro_seconds", tl, "Density: Intro", "sec", F, 30.0, step=5),
+        Field("intro_density", tl, "Density: Intro", "and take shots", C, "rarely", DENSITY, style=RADIO, step=5),
+        Field("intro_oftener", tl, "Density: Intro", "times oftener", I, 5, step=5),
+        Field("intro_rarely", tl, "Density: Intro", "times rarely", I, 5, step=5),
+        Field("intro_every_seconds", tl, "Density: Intro", "each (sec)", F, 10.0, step=5),
+        Field("outro_on", tl, "Density: Outro", "Consider last", B, False, step=5),
+        Field("outro_unit", tl, "Density: Outro", "of the video as Outro, in", C, "seconds", CUT_UNITS, style=RADIO, step=5),
+        Field("outro_percent", tl, "Density: Outro", "%", F, 10.0, step=5),
+        Field("outro_seconds", tl, "Density: Outro", "sec", F, 30.0, step=5),
+        Field("outro_density", tl, "Density: Outro", "and take shots", C, "rarely", DENSITY, style=RADIO, step=5),
+        Field("outro_oftener", tl, "Density: Outro", "times oftener", I, 5, step=5),
+        Field("outro_rarely", tl, "Density: Outro", "times rarely", I, 5, step=5),
+        Field("outro_every_seconds", tl, "Density: Outro", "each (sec)", F, 10.0, step=5),
+        Field("replace_single_colour_frames", tl, "Frames", "Try substituting for any color frames", B, False, step=5),
+
+        Field("timeline_flow", sm, "Timeline Flow", "Timeline Flow", C, "column_by_column",
+              (("row_by_row", "Row by Row (default)"), ("column_by_column", "Column by Column"), ("shuffle", "Shuffle times")), style=RADIO, step=5),
+        Field("special_preset", sm, "Presets", "Preset", I, 1, step=4),
+        Field("special_layout", sm, "Construction Set", "Construction Set", T, "", step=4),
+        Field("special_slot_1", sm, "Slots for your Sets", "Slot 1", T, "", step=4),
+        Field("special_slot_2", sm, "Slots for your Sets", "Slot 2", T, "", step=4),
+        Field("special_slot_3", sm, "Slots for your Sets", "Slot 3", T, "", step=4),
+
+        Field("simple_fit_screen_shape", ns, "Non-16:9 Adjustments", "Adjust Simple Matrix to fit your Screen's Aspect Ratio", B, False, step=4,
+              hover="For videos that are not 16:9; only with Simple Matrix, Auto Height on and Force 16:9 off"),
+        Field("simple_swap_for_vertical", ns, "Non-16:9 Adjustments", "Swap Tile Width and Height for Vertical Videos", B, True, step=4,
+              hover="Tile Width 400 gives 224x400 instead of 400x224 for a vertical video"),
+
+        Field("thousands_with_spaces", mi, "Miscellaneous", "Separate thousands by spaces (2 324 MB vs 2324 MB)", B, True, step=5),
+        Field("zoom_small_pictures", mi, "Miscellaneous", "Zoom-in small imported pictures to fit the Tile frame", B, False, step=5),
+
+        Field("frame_files_on", en, "Frame captures", "Save each frame capture as a separate output file", B, False, step=5),
+        Field("frame_files_effects", en, "Frame captures", "Apply effects on shot", B, False, step=5),
+        Field("frame_files_watermark", en, "Frame captures", "Apply watermark on shot", B, False, step=5),
+        Field("frame_files_original_size", en, "Frame captures", "Keep original frame size", B, False, step=5),
+        Field("frame_files_time_in_name", en, "Frame captures", "Add time to filename", B, False, step=5),
+        Field("combine_on", en, "Combine", "Combine all files into one picture", B, False, step=5),
+        Field("combine_horizontally", en, "Combine", "Horizontally", B, False, step=5),
+        Field("combine_pack", en, "Combine", "in pack", T, "All", step=5),
+        Field("own_folder_on", en, "Output folder", "Save thumbnails to your folder", B, False, hover=later_place),
+        Field("own_folder", en, "Output folder", "Your folder", P, "", step=5),
+        Field("one_level_up", en, "Output folder", "One Level Up", B, False, hover=later_place),
+        Field("one_level_up_folder_on", en, "Output folder", "One Level Up Folder", B, False, hover=later_place),
+        Field("named_folder", en, "Output folder", "Folder name", T, "", step=5),
+        Field("folder_per_job", en, "Output folder", "Save each job in a separate folder named after the file", B, False, step=5),
+        Field("folder_per_run", en, "Output folder", "Create a new folder for each run", B, False, step=5),
+        Field("keep_original_date", en, "Date and time", "Save files with the original Date/Time", B, False, step=5),
+        Field("skip_existing", en, "Skip", "Skip the video file if ALL output files already EXIST on the disk (Warning! The content is NOT checked!)",
+              B, False),
+        Field("naming", en, "File naming scheme", "File naming scheme", C, "default",
+              (("default", "Default"), ("folder_name", "Based on the Folder name"), ("folder_and_file", "Folder name + File name")), style=RADIO,
+              hover="Default takes effect now; the others in a later version"),
+        Field("prevent_collisions", en, "File naming scheme", "Prevent collisions", B, False, step=5),
+        Field("remove_video_extension", en, "File naming scheme", "Remove video extension", B, False),
+        Field("numbered_names", en, "File naming scheme", "Incremental filenames", B, False, step=5),
+        Field("custom_suffix_on", en, "File naming scheme", "Add custom suffix to filenames:", B, False, step=5),
+        Field("custom_suffix", en, "File naming scheme", "Suffix", T, "", step=5),
+        Field("output_format", en, "Picture", "Picture format", C, "jpg", (("jpg", "JPEG"), ("png", "PNG"))),
+        Field("jpeg_quality", en, "Picture", "JPEG quality", I, 90),
     ]
 
 
 FIELDS: tuple[Field, ...] = tuple(_fields())
 BY_KEY: dict[str, Field] = {field.key: field for field in FIELDS}
-TABS: tuple[str, ...] = tuple(dict.fromkeys(field.tab for field in FIELDS))
+TABS: tuple[str, ...] = tuple(dict.fromkeys(field.tab for field in FIELDS))  # the windows, the Options window first

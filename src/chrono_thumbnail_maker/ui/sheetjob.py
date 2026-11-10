@@ -19,15 +19,17 @@ from chrono_thumbnail_maker.engine.probe import probe_video
 from chrono_thumbnail_maker.ui.sheet import SheetLayout, draw_sheet, header_height, header_lines
 
 # --- Version ------------------------------------------------------------
-__version__ = "sheetjob.py 0.0.2"
+__version__ = "sheetjob.py 0.0.3"
 
 # --- Version history ----------------------------------------------------
+# v0.0.3: Cut first and Cut last with their own on, % and sec; another output folder starts no run yet
 # v0.0.2: The temporary file has a short name, so a long video name still gets its sheet
 # v0.0.1: Initial
 
 type Progress = Callable[[Path, int, int], None]  # (video, frames taken, frames in all)
 
-LATER: dict[str, str] = {"grid_mode": "automatic", "output_place": "video_folder", "naming": "default"}  # the values that take effect now
+LATER: dict[str, str] = {"grid_mode": "automatic", "naming": "default"}  # the values that take effect now
+LATER_FLAGS: tuple[str, ...] = ("own_folder_on", "one_level_up", "one_level_up_folder_on")  # another place for the sheet: a later version
 
 
 def not_yet_working(profile: Profile) -> list[str]:
@@ -38,6 +40,9 @@ def not_yet_working(profile: Profile) -> list[str]:
         if value != working:
             text = dict(BY_KEY[key].choices).get(value, value)
             found.append(f"{BY_KEY[key].label}: \"{text}\" takes effect in a later version")
+    for key in LATER_FLAGS:
+        if profile.flag(key):
+            found.append(f"{BY_KEY[key].label}: takes effect in a later version")
     return found
 
 
@@ -47,7 +52,12 @@ def output_path(video: Path, profile: Profile) -> Path:
 
 
 def _cut(profile: Profile, prefix: str) -> Cut:
-    return Cut(profile.number(f"{prefix}_amount"), CutUnit.PERCENT if profile.text(f"{prefix}_unit") == "percent" else CutUnit.SECONDS)
+    """Cut first or Cut last: off cuts nothing; on cuts the % or the sec value, whichever is chosen."""
+    if not profile.flag(f"{prefix}_on"):
+        return Cut(0.0, CutUnit.SECONDS)
+    if profile.text(f"{prefix}_unit") == "percent":
+        return Cut(profile.number(f"{prefix}_percent"), CutUnit.PERCENT)
+    return Cut(profile.number(f"{prefix}_seconds"), CutUnit.SECONDS)
 
 
 @dataclass(frozen=True)

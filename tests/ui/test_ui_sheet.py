@@ -10,13 +10,16 @@ from chrono_thumbnail_maker.core.autogrid import AutoGridRules, Grid, GridError,
 from chrono_thumbnail_maker.core.videoinfo import parse_ffprobe_json
 from chrono_thumbnail_maker.engine.grab import Frame
 from chrono_thumbnail_maker.ui.sheet import SheetLayout, clock, draw_sheet, header_lines, time_font
+from chrono_thumbnail_maker.core.positions import Cut, CutUnit
+from chrono_thumbnail_maker.ui import sheetjob
 from chrono_thumbnail_maker.ui.sheetjob import make_sheet, make_sheet_image, not_yet_working, output_path
 from tests.conftest import VideoSamples
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_sheet.py 0.0.2"
+__version__ = "test_ui_sheet.py 0.0.3"
 
 # --- Version history ----------------------------------------------------
+# v0.0.3: The fields of the reference program: Cut first and Cut last, the contour, another output folder
 # v0.0.2: A long video name, a sheet too large to make
 # v0.0.1: Initial
 
@@ -27,13 +30,14 @@ INFO = parse_ffprobe_json('{"streams": [{"codec_type": "video", "codec_name": "h
 def fast_profile() -> Profile:
     profile = Profile("fast")
     for key, value in (("sheet_max_width", 400), ("sheet_max_height", 300), ("smallest_frame_count", 4), ("smallest_thumbnail_width", 10),
-                       ("smallest_thumbnail_height", 10), ("cut_start_amount", 0.0), ("cut_end_amount", 0.0)):
+                       ("smallest_thumbnail_height", 10), ("cut_start_on", False), ("cut_end_on", False)):
         profile.set(key, value)
     return profile
 
 
 def test_the_header_shows_only_the_chosen_details(qtbot: QtBot) -> None:
     profile = Profile("x")
+    profile.set("size_unit", "mb")
     assert header_lines(Path("/videos/clip.mp4"), INFO, profile) == ["clip.mp4", "Size: 100 MB   Resolution: 1920x1080   Length: 00:20:00   Bitrate: 4.00 Mb/s"]
     profile.set("show_audio_details", True)
     profile.set("size_unit", "none")
@@ -77,10 +81,13 @@ def test_a_sheet_of_a_real_video_is_made_and_saved(qtbot: QtBot, test_videos: Vi
     video = folder / "clip.mp4"
     video.write_bytes(test_videos.plain.read_bytes())
     result = make_sheet(video, fast_profile(), threading.Event())
-    assert (result.output, result.skipped) == (folder / "clip.jpg", False)
+    assert (result.output, result.skipped) == (folder / "clip.mp4.jpg", False)
     assert not QImage(str(result.output)).isNull()
-    assert sorted(path.name for path in folder.iterdir()) == ["clip.jpg", "clip.mp4"]  # no temporary file is left behind
-    assert make_sheet(video, fast_profile(), threading.Event()).skipped
+    assert sorted(path.name for path in folder.iterdir()) == ["clip.mp4", "clip.mp4.jpg"]  # no temporary file is left behind
+    assert not make_sheet(video, fast_profile(), threading.Event()).skipped  # D-015: Skip ... already EXIST is off by default
+    skipping = fast_profile()
+    skipping.set("skip_existing", True)
+    assert make_sheet(video, skipping, threading.Event()).skipped
 
 
 def test_a_rotated_video_gives_an_upright_sheet(qtbot: QtBot, test_videos: VideoSamples) -> None:
@@ -91,14 +98,16 @@ def test_a_rotated_video_gives_an_upright_sheet(qtbot: QtBot, test_videos: Video
 
 def test_the_output_is_named_after_the_video() -> None:
     profile = Profile("x")
+    assert output_path(Path("/v/clip.mp4"), profile) == Path("/v/clip.mp4.jpg")  # D-015: the extension stays, so clip.mkv never collides
+    profile.set("remove_video_extension", True)
     assert output_path(Path("/v/clip.final.mp4"), profile) == Path("/v/clip.final.jpg")
-    profile.set("remove_video_extension", False)
     profile.set("output_format", "png")
-    assert output_path(Path("/v/clip.mp4"), profile) == Path("/v/clip.mp4.png")
+    assert output_path(Path("/v/clip.mp4"), profile) == Path("/v/clip.png")
 
 
-@pytest.mark.parametrize(("key", "value"), [("grid_mode", "simple"), ("output_place", "one_level_up"), ("naming", "folder_name")])
-def test_choices_of_a_later_version_are_named(key: str, value: str) -> None:
+@pytest.mark.parametrize(("key", "value"), [("grid_mode", "simple"), ("own_folder_on", True), ("one_level_up", True), ("one_level_up_folder_on", True),
+                                            ("naming", "folder_name")])
+def test_choices_of_a_later_version_are_named(key: str, value: str | bool) -> None:
     profile = Profile("x")
     assert not_yet_working(profile) == []
     profile.set(key, value)
@@ -108,9 +117,36 @@ def test_choices_of_a_later_version_are_named(key: str, value: str) -> None:
 def test_a_long_video_name_still_gets_its_sheet(qtbot: QtBot, test_videos: VideoSamples, tmp_path: Path) -> None:
     video = tmp_path / ("v" * 240 + ".mp4")
     video.write_bytes(test_videos.plain.read_bytes())
-    assert make_sheet(video, fast_profile(), threading.Event()).output == tmp_path / ("v" * 240 + ".jpg")
+    assert make_sheet(video, fast_profile(), threading.Event()).output == tmp_path / ("v" * 240 + ".mp4.jpg")
 
 
 def test_a_sheet_too_large_to_make_gives_an_error(qtbot: QtBot) -> None:
     with pytest.raises(GridError):
         draw_sheet(SheetLayout(Grid(1, 1, 100000, 100000), AutoGridRules(100000, 100000, 0, 0, 0, 0, 60, 1, 1, 1), []), [], Profile("x"))
+
+
+@pytest.mark.parametrize(("on", "unit", "expected"), [(False, "seconds", Cut(0.0, CutUnit.SECONDS)), (True, "seconds", Cut(1.0, CutUnit.SECONDS)),
+                                                     (True, "percent", Cut(10.0, CutUnit.PERCENT))])
+def test_cut_first_cuts_the_chosen_value_only_when_on(on: bool, unit: str, expected: Cut) -> None:
+    # D-015: Cut first keeps both a % and a sec value, as in the reference program
+    profile = Profile("x")
+    profile.set("cut_start_on", on)
+    profile.set("cut_start_unit", unit)
+    assert sheetjob._cut(profile, "cut_start") == expected
+
+
+def test_the_contour_is_drawn_only_when_on(qtbot: QtBot) -> None:
+    profile = Profile("x")
+    profile.set("time_colour", "#ffffff")
+    profile.set("time_contour_colour", "#ff0000")
+    profile.set("time_contour", "contour_3")
+    layout = SheetLayout(Grid(1, 1, 200, 100), AutoGridRules(400, 300, 5, 0, 5, 5, 60, 1, 1, 1), [])
+    frames = [Frame(61.0, 200, 100, bytes([0, 0, 255]) * 20000)]  # blue, so only the contour is red
+
+    def red_pixels() -> int:
+        image = draw_sheet(layout, frames, profile)
+        return sum(1 for x in range(image.width()) for y in range(image.height()) if image.pixelColor(x, y).red() > 200 > image.pixelColor(x, y).green())
+
+    assert red_pixels() > 0
+    profile.set("time_contour_on", False)
+    assert red_pixels() == 0

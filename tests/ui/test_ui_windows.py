@@ -1,14 +1,15 @@
 import threading
+from collections.abc import Callable
 from pathlib import Path
 
 import pytest
 from PySide6.QtCore import QEvent, QMimeData, QPointF, Qt, QUrl
-from PySide6.QtGui import QDragEnterEvent, QDragLeaveEvent, QDropEvent
-from PySide6.QtWidgets import QApplication, QCheckBox, QMessageBox, QSpinBox, QWidget
+from PySide6.QtGui import QDragEnterEvent, QDragLeaveEvent, QDropEvent, QFont
+from PySide6.QtWidgets import QApplication, QCheckBox, QDialog, QFontDialog, QMessageBox, QPushButton, QRadioButton, QSpinBox, QWidget
 from pytestqt.qtbot import QtBot
 
 from chrono_thumbnail_maker.config.fields import FIELDS
-from chrono_thumbnail_maker.config.profile import Profile, list_profiles, load_profile, save_profile
+from chrono_thumbnail_maker.config.profile import Profile, file_of, list_profiles, load_profile, save_profile
 from chrono_thumbnail_maker.config.settings import Settings
 from chrono_thumbnail_maker.engine.jobs import Cancelled
 from chrono_thumbnail_maker.ui import mainwindow, profileeditor
@@ -19,9 +20,10 @@ from tests.conftest import VideoSamples
 from tests.ui.test_ui_sheet import fast_profile
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_windows.py 0.0.3"
+__version__ = "test_ui_windows.py 0.0.4"
 
 # --- Version history ----------------------------------------------------
+# v0.0.4: The windows of the reference program: smaller windows, radio buttons, Change menus, Choose font, Quick Settings, Items: N
 # v0.0.3: Dropping files and folders: subfolders, skipped files, each video once, nothing during a run, the drop mark
 # v0.0.2: The chosen profile through renames, re-created names and deletes; lengths of every add, moving separate rows, copy after discard, the chosen profile after editing, no late preview
 # v0.0.1: Initial
@@ -75,9 +77,9 @@ def test_a_run_makes_a_sheet_per_video_and_a_bad_video_fails_alone(qtbot: QtBot,
     assert window.cancel_button.isEnabled() and not window.start_button.isEnabled()
     qtbot.waitUntil(lambda: not window.running(), timeout=15000)
     statuses = [window._items[str(path)].text(mainwindow.STATUS) for path in videos]
-    assert statuses[:2] == ["Done: a.jpg", "Done: b.jpg"]
+    assert statuses[:2] == ["Done: a.mp4.jpg", "Done: b.mp4.jpg"]
     assert statuses[2].startswith("Failed: ")
-    assert (tmp_path / "a.jpg").exists() and (tmp_path / "b.jpg").exists() and not (tmp_path / "c.jpg").exists()
+    assert (tmp_path / "a.mp4.jpg").exists() and (tmp_path / "b.mp4.jpg").exists() and not (tmp_path / "c.mp4.jpg").exists()
     assert window.progress.value() == 3 and answers.shown == []
 
 
@@ -136,8 +138,9 @@ def test_the_editor_has_every_field_and_marks_the_later_ones(qtbot: QtBot) -> No
     save_profile(Profile("Mine"))
     editor = ProfileEditor("Mine", Settings())
     qtbot.addWidget(editor)
-    assert set(editor.editors) == {spec.key for spec in FIELDS}
-    for spec in FIELDS:
+    shown = [spec for spec in FIELDS if spec.shown]
+    assert set(editor.editors) == {spec.key for spec in shown}
+    for spec in shown:
         assert (LATER_HOVER in editor.editors[spec.key].widget.toolTip()) == (not spec.takes_effect)
 
 
@@ -458,3 +461,144 @@ def test_the_drop_mark_shows_while_dragging_and_goes_away(qtbot: QtBot, test_vid
     assert not drag_enter(window, no_path).isAccepted()
     assert window.queue.styleSheet() == ""
     lengths_read(qtbot, window)
+
+
+# --- the windows of the reference program (D-015) -----------------------------------------------------------------------------
+
+
+def test_every_smaller_window_opens_from_its_button_and_holds_its_fields(qtbot: QtBot) -> None:
+    save_profile(Profile("A"))
+    editor = ProfileEditor("A", Settings())
+    qtbot.addWidget(editor)
+    for window, button in editor.window_buttons.items():
+        button.click()
+        assert editor.windows[window].isVisible()
+        for spec in (spec for spec in FIELDS if spec.tab == window and spec.shown):
+            assert editor.windows[window].isAncestorOf(editor.editors[spec.key].widget)
+        editor.windows[window].close()
+
+
+def test_closing_the_editor_closes_its_smaller_windows(qtbot: QtBot) -> None:
+    save_profile(Profile("A"))
+    editor = ProfileEditor("A", Settings())
+    qtbot.addWidget(editor)
+    editor.show()
+    editor.window_buttons["Environment"].click()
+    assert editor.windows["Environment"].isVisible()
+    editor.close()
+    assert not any(window.isVisible() for window in editor.windows.values())
+
+
+def font_dialog_answer(change: Callable[[QFontDialog], None] | None) -> Callable[[QFontDialog], int]:
+    """Stands in for the person in the font dialog: makes the change, if any, and presses OK."""
+
+    def answer(dialog: QFontDialog) -> int:
+        if change is not None:
+            change(dialog)
+        return QDialog.DialogCode.Accepted.value
+
+    return answer
+
+
+def test_ok_without_a_change_keeps_the_font_and_closing_closes_the_preview(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch, test_videos: VideoSamples,
+                                                                          tmp_path: Path) -> None:
+    Answers(monkeypatch, QMessageBox.StandardButton.Discard)  # a failure leaves changes: closing then asks, and is answered
+    save_profile(Profile("A"))
+    editor = ProfileEditor("A", Settings())
+    qtbot.addWidget(editor)
+    editor.show()
+
+    choose_font = [button for button in editor.editors["header_font"].widget.findChildren(QPushButton)][0]
+    monkeypatch.setattr(QFontDialog, "exec", font_dialog_answer(None))  # OK on what the dialog shows, a stand-in when Arial is not installed
+    choose_font.click()
+    assert not editor.dirty and editor.current("header_font") == "Arial" and editor.current("header_bold") is True
+    shown: list[QFont] = []
+
+    def pick_the_shown_font(dialog: QFontDialog) -> None:
+        shown.append(dialog.currentFont())
+        dialog.setCurrentFont(QFont("Liberation Serif"))
+        dialog.setCurrentFont(shown[0])  # chosen on purpose, after looking at another: it is saved, also when it is the stand-in
+
+    monkeypatch.setattr(QFontDialog, "exec", font_dialog_answer(pick_the_shown_font))
+    choose_font.click()
+    assert editor.dirty and (editor.current("header_font"), editor.current("header_bold")) == (shown[0].family(), shown[0].bold())
+    editor.show_profile("A")  # back to the saved profile, so closing asks nothing
+    folder = tmp_path / "videos"
+    folder.mkdir()
+    video = folder / "clip.mp4"
+    video.write_bytes(test_videos.plain.read_bytes())
+    editor.preview(video)
+    qtbot.waitUntil(lambda: editor.last_preview is not None and editor.last_preview.isVisible(), timeout=15000)
+    qtbot.waitUntil(lambda: editor._preview is None, timeout=5000)
+    editor.close()
+    assert editor.last_preview is not None and not editor.last_preview.isVisible()
+
+
+def test_radio_buttons_a_change_menu_and_choose_font_edit_the_profile(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch) -> None:
+    save_profile(Profile("A"))
+    editor = ProfileEditor("A", Settings())
+    qtbot.addWidget(editor)
+    special = [radio for radio in editor.editors["grid_mode"].widget.findChildren(QRadioButton) if radio.text() == "Special Matrix"]
+    special[0].click()
+    corner = editor.editors["time_corner"].widget
+    assert isinstance(corner, QPushButton) and corner.text() == "Change (Bottom Right)"
+    menu = corner.menu()
+    assert menu is not None
+    [action for action in menu.actions() if action.text() == "Top Left"][0].trigger()
+    assert corner.text() == "Change (Top Left)"
+    chosen = QFont("Liberation Serif")
+    chosen.setPointSize(31)
+    chosen.setBold(False)
+
+    def pick(dialog: QFontDialog) -> None:
+        dialog.setCurrentFont(chosen)
+
+    monkeypatch.setattr(QFontDialog, "exec", font_dialog_answer(pick))
+    [button for button in editor.editors["header_font"].widget.findChildren(QPushButton)][0].click()
+    editor.save_button.click()
+    values = load_profile("A").profile.values
+    assert (values["grid_mode"], values["time_corner"]) == ("special", "top_left")
+    assert (values["header_font"], values["header_font_size"], values["header_bold"]) == ("Liberation Serif", 31, False)
+
+
+def test_a_new_profile_has_the_owners_values_of_the_reference_program() -> None:
+    values = Profile("new").values
+    assert (values["remove_video_extension"], values["skip_existing"], values["outline_on"]) == (False, False, True)
+    assert (values["first_frame_at_start"], values["last_frame_at_end"], values["size_unit"]) == (True, True, "none")
+    assert (values["simple_columns"], values["simple_rows"], values["simple_tile_width"], values["timeline_flow"]) == (8, 7, 278, "column_by_column")
+    assert (values["header_font"], values["header_font_size"], values["header_bold"]) == ("Arial", 20, True)
+
+
+def test_a_quick_setting_is_saved_in_the_chosen_profile_and_items_are_counted(qtbot: QtBot, test_videos: VideoSamples) -> None:
+    window = window_with_videos(qtbot, [test_videos.plain, test_videos.rotated[90]])
+    assert window.items_box.title() == "Items: 2"
+    window.quick_boxes["skip_existing"].setChecked(True)
+    assert load_profile("fast").profile.flag("skip_existing")
+    window.quick_boxes["skip_existing"].setChecked(False)
+    assert not load_profile("fast").profile.flag("skip_existing")
+    lengths_read(qtbot, window)
+
+
+def test_a_quick_setting_never_writes_over_a_profile_it_cannot_read(qtbot: QtBot) -> None:
+    window = window_with_videos(qtbot, [])
+    damaged = file_of("fast")
+    damaged.write_text("{not json")
+    window.quick_boxes["numbered_names"].setChecked(True)
+    assert damaged.read_text() == "{not json"
+    assert not window.quick_boxes["numbered_names"].isChecked()
+    assert window.message.text().startswith("The setting was not saved")
+
+
+def test_environment_opens_the_editor_with_its_environment_window(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch) -> None:
+    seen: list[bool] = []
+
+    def run_editor(editor: ProfileEditor) -> int:
+        qtbot.waitUntil(lambda: editor.windows["Environment"].isVisible(), timeout=5000)
+        seen.append(True)
+        editor.windows["Environment"].close()
+        return 0
+
+    monkeypatch.setattr(ProfileEditor, "exec", run_editor)
+    window = window_with_videos(qtbot, [])
+    window.environment_button.click()
+    assert seen == [True]

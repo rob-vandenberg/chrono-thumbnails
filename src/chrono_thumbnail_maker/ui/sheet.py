@@ -13,13 +13,14 @@ from chrono_thumbnail_maker.core.videoinfo import VideoInfo
 from chrono_thumbnail_maker.engine.grab import Frame
 
 # --- Version ------------------------------------------------------------
-__version__ = "sheet.py 0.0.2"
+__version__ = "sheet.py 0.0.3"
 
 # --- Version history ----------------------------------------------------
+# v0.0.3: The contour has its own on and off, and Contour 1, 2 or 3
 # v0.0.2: A sheet too large to make gives an error, never an empty picture
 # v0.0.1: Initial
 
-CONTOUR_WIDTH: dict[str, float] = {"none": 0.0, "thin": 2.0, "medium": 3.5, "thick": 5.0}  # pen width; half of it shows outside the letters
+CONTOUR_WIDTH: dict[str, float] = {"contour_1": 2.0, "contour_2": 3.5, "contour_3": 5.0}  # pen width; half of it shows outside the letters
 TIME_TEXT_INSET: int = 3  # pixels between the time text and the thumbnail's edges
 
 
@@ -120,7 +121,7 @@ def _draw_time(painter: QPainter, profile: Profile, left: int, top: int, width: 
     painter.save()
     painter.setClipRect(left, top, width, height)
     painter.setOpacity(max(0, min(100, profile.whole("time_opacity"))) / 100)
-    contour = CONTOUR_WIDTH.get(profile.text("time_contour"), 0.0)
+    contour = CONTOUR_WIDTH.get(profile.text("time_contour"), 0.0) if profile.flag("time_contour_on") else 0.0
     if contour > 0:
         painter.strokePath(path, QPen(QColor(profile.text("time_contour_colour")), contour, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap, Qt.PenJoinStyle.RoundJoin))
     painter.fillPath(path, QColor(profile.text("time_colour")))

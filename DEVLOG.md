@@ -17,3 +17,10 @@ Open: the owner's test; steps 4 and 5.
 Landed: files and folders dropped on the main window are added to the queue (D-014); files without a video name are skipped and
 named; a drop during a run is not taken; the list shows a border while a drop would be taken.
 Open: the owner's test.
+
+## 2026-11-10: The windows of the reference program, version 0.0.4
+Landed: every label, group and window follows the reference program, and a new profile gets the owner's values in it (D-015); the
+Options window with buttons for the smaller windows; the main window with Done, Items, arrows and Quick Settings; Cut first and Cut
+last with their own on, % and sec; the contour with its own on and Contour 1 to 3; the options that were missing, as later versions.
+The owner's Default profile was replaced by one with the new values.
+Open: the owner's test.
