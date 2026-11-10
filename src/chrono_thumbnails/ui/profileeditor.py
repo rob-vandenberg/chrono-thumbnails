@@ -9,7 +9,7 @@ from typing import override
 from PySide6.QtCore import QByteArray, QEvent, QMargins, QSize, Qt
 from PySide6.QtGui import QCloseEvent, QPixmap, QShowEvent
 from PySide6.QtWidgets import (QApplication, QDialog, QFileDialog, QGridLayout, QGroupBox, QHBoxLayout, QInputDialog, QLabel, QListWidget, QMessageBox,
-                               QPushButton, QScrollArea, QVBoxLayout, QWidget)
+                               QPushButton, QScrollArea, QSizePolicy, QVBoxLayout, QWidget)
 
 from chrono_thumbnails.config.fields import BY_KEY, EFFECTS, ENVIRONMENT, FIELDS, HEADER_FONT, HEADER_TEXT, LAYOUT, SETTINGS, TABS, FieldValue
 from chrono_thumbnails.config.profile import (Profile, delete_profile, file_of, list_profiles, load_profile, rename_profile, save_profile,
@@ -21,9 +21,10 @@ from chrono_thumbnails.ui.runner import BackgroundRun
 from chrono_thumbnails.ui.sheetjob import Sheet, make_sheet_image, not_yet_working
 
 # --- Version ------------------------------------------------------------
-__version__ = "profileeditor.py 0.0.31"
+__version__ = "profileeditor.py 0.0.32"
 
 # --- Version history ----------------------------------------------------
+# v0.0.32: The button bar sits outside the scroll area at the right edge, so it is never scrolled out of view (D-015)
 # v0.0.31: Spare width goes to the groups, so the button bar stays at the right edge at its own width (D-015)
 # v0.0.30: One column of groups; Layout and Effects open by buttons; three buttons get the owner's short names (D-015)
 # v0.0.29: The Options groups in 2 rows of 2 columns by topic, each group at its own size; the window opens at its natural size
@@ -111,7 +112,7 @@ class ProfileEditor(QDialog):
         grid.setRowStretch(grid.rowCount(), 1)  # spare height stays below the groups: every group keeps its own height
         option_columns = max(len(cells) for cells in OPTIONS_CELLS)
         for column in range(option_columns):
-            grid.setColumnStretch(column, 1)  # spare width goes to the groups; the button bar keeps its width at the right edge
+            grid.setColumnStretch(column, 1)  # spare width goes to the groups
         side = QVBoxLayout()
         self.windows: dict[str, OptionWindow] = {}
         self.window_buttons: dict[str, QPushButton] = {}
@@ -127,7 +128,10 @@ class ProfileEditor(QDialog):
             self.window_buttons[window] = button
             side.addWidget(button)
         side.addStretch()
-        grid.addLayout(side, 0, option_columns, len(OPTIONS_CELLS), 1)  # as wide as its widest button
+        self.button_bar = QWidget()  # outside the scroll area, so it is never scrolled out of view (D-015)
+        self.button_bar.setLayout(side)
+        side.setContentsMargins(0, 0, 0, 0)
+        self.button_bar.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Preferred)  # as wide as its widest button, once styled
         self.options_scroll = QScrollArea()
         self.options_scroll.setWidgetResizable(True)
         self.options_scroll.setWidget(self.options)
@@ -144,7 +148,10 @@ class ProfileEditor(QDialog):
         bottom.addWidget(self.save_button)
         bottom.addWidget(self.close_button)
         right = QVBoxLayout()
-        right.addWidget(self.options_scroll)
+        middle = QHBoxLayout()
+        middle.addWidget(self.options_scroll, 1)  # the groups take the spare width; only they scroll
+        middle.addWidget(self.button_bar)
+        right.addLayout(middle)
         right.addWidget(self.problems)
         right.addLayout(bottom)
         layout = QHBoxLayout(self)
@@ -185,7 +192,7 @@ class ProfileEditor(QDialog):
         below = self.problems.sizeHint().height() + self.save_button.sizeHint().height() + 2 * spacing
         left_item = layout.itemAt(0) if layout is not None else None  # the profile list with its buttons, as wide as they need
         left = left_item.sizeHint().width() if left_item is not None else self.names.maximumWidth()
-        width = margins.left() + left + spacing + content.width() + frame + margins.right()
+        width = margins.left() + left + spacing + content.width() + frame + spacing + self.button_bar.sizeHint().width() + margins.right()
         height = margins.top() + content.height() + frame + below + margins.bottom()
         return QSize(width, height)
 

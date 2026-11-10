@@ -169,3 +169,8 @@ Open: the owner's test.
 Landed: in a wider profile window the spare width went to the right of the button bar; it now goes to the groups, and the button
 bar keeps its own width at the right edge, as the owner asked for 0.0.29 (D-015).
 Open: the owner's test.
+
+## 2026-11-11: The button bar always in view, version 0.0.32
+Landed: the profile window's button bar sat inside the scrolling part, so a narrow window scrolled it out of view; it now sits
+beside it at the right edge, and only the groups scroll (D-015).
+Open: the owner's test.

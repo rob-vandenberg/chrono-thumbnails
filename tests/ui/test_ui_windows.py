@@ -25,9 +25,10 @@ from tests.conftest import VideoSamples
 from tests.ui.test_ui_sheet import fast_profile
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_windows.py 0.0.31"
+__version__ = "test_ui_windows.py 0.0.32"
 
 # --- Version history ----------------------------------------------------
+# v0.0.32: In a narrow window the groups scroll and the button bar stays in view
 # v0.0.31: In a wider window the groups widen and the button bar keeps its width at the right edge
 # v0.0.30: One column of groups; Layout and Effects windows; the owner's short button names
 # v0.0.29: The Options window in 2 rows of 2 columns, at its natural size; the old window size is not used again
@@ -691,10 +692,28 @@ def test_in_a_wider_profile_window_the_groups_widen_and_the_buttons_keep_their_w
     editor.resize(editor.width() + 300, editor.height())
     QApplication.processEvents()
     assert group.width() == narrow + 300 and all(button.width() == width for button in buttons)
-    right_edge = buttons[0].mapTo(editor.options, buttons[0].rect().topRight()).x()
-    layout = editor.options.layout()
+    layout = editor.layout()
     assert layout is not None
-    assert editor.options.width() - 1 - right_edge == layout.contentsMargins().right()
+    right_edge = buttons[0].mapTo(editor, buttons[0].rect().topRight()).x()
+    assert editor.width() - 1 - right_edge == layout.contentsMargins().right()
+
+
+def test_in_a_narrow_profile_window_the_groups_scroll_and_the_buttons_stay_in_view(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch) -> None:
+    # D-015: the button bar is never scrolled out of view, whatever the window's width
+    screen_of(monkeypatch, 1920, 1040)
+    save_profile(Profile("A"))
+    editor = ProfileEditor("A", Settings())
+    qtbot.addWidget(editor)
+    editor.show()
+    qtbot.waitExposed(editor)
+    width = editor.button_bar.width()
+    editor.resize(editor.width() - 300, editor.height())
+    QApplication.processEvents()
+    assert editor.options_scroll.horizontalScrollBar().isVisible()
+    assert not editor.options_scroll.isAncestorOf(editor.button_bar) and editor.button_bar.width() == width
+    for corner in (editor.button_bar.rect().topRight(), editor.button_bar.rect().bottomLeft()):
+        assert editor.rect().contains(editor.button_bar.mapTo(editor, corner))
+    assert all(button.width() >= button.sizeHint().width() for button in editor.window_buttons.values())  # no caption is cut
 
 
 def test_a_size_saved_for_another_layout_of_the_profile_window_is_not_used(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch) -> None:
