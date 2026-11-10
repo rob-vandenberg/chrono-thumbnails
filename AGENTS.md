@@ -43,6 +43,7 @@ The program whose options served as the model is called "the reference program" 
 2. **Type checking:** Pyrefly in **strict** mode. Zero type errors is a hard gate.
 3. **GUI:** Qt 6 through **PySide6**; only the `ui` layer imports it.
 4. **Video:** `ffprobe` and `ffmpeg`, called as processes (D-011).
+5. **License:** AGPL-3.0 only. Every dependency must be license-compatible.
 
 ## 4. Golden rules
 

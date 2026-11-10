@@ -6,3 +6,5 @@ frames. It works through whole folders and works out the grid per video from its
 Status: in development; not yet usable.
 
 Needs Python 3.14, PySide6, ffmpeg and ffprobe.
+
+Licence: AGPL-3.0-only.

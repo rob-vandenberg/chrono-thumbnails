@@ -8,5 +8,4 @@ file list and several videos at the same time, with tests. The project is set up
 Step 2: the dialogs with every field of every planned option (FEATURES.md, private), all stored in the profile file.
 
 ## Open questions
-1. The licence of the program.
-2. The draft `OWNER-RULES.md` awaits the owner's approval.
+1. The draft `OWNER-RULES.md` awaits the owner's approval.
