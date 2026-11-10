@@ -9,19 +9,20 @@ from pathlib import Path
 from PySide6.QtCore import QByteArray
 from PySide6.QtGui import QImage, QImageWriter
 
-from chrono_thumbnail_maker.config.fields import BY_KEY
-from chrono_thumbnail_maker.config.profile import Profile
-from chrono_thumbnail_maker.core.autogrid import AutoGridRules, automatic_grid
-from chrono_thumbnail_maker.core.positions import Cut, CutUnit, frame_positions
-from chrono_thumbnail_maker.engine.grab import Frame, grab_frame
-from chrono_thumbnail_maker.engine.jobs import Cancelled
-from chrono_thumbnail_maker.engine.probe import probe_video
-from chrono_thumbnail_maker.ui.sheet import SheetLayout, draw_sheet, header_height, header_lines
+from chrono_thumbnails.config.fields import BY_KEY
+from chrono_thumbnails.config.profile import Profile
+from chrono_thumbnails.core.autogrid import AutoGridRules, automatic_grid
+from chrono_thumbnails.core.positions import Cut, CutUnit, frame_positions
+from chrono_thumbnails.engine.grab import Frame, grab_frame
+from chrono_thumbnails.engine.jobs import Cancelled
+from chrono_thumbnails.engine.probe import probe_video
+from chrono_thumbnails.ui.sheet import SheetLayout, draw_sheet, header_height, header_lines
 
 # --- Version ------------------------------------------------------------
-__version__ = "sheetjob.py 0.0.3"
+__version__ = "sheetjob.py 0.0.4"
 
 # --- Version history ----------------------------------------------------
+# v0.0.4: The project is called Chrono Thumbnails
 # v0.0.3: Cut first and Cut last with their own on, % and sec; another output folder starts no run yet
 # v0.0.2: The temporary file has a short name, so a long video name still gets its sheet
 # v0.0.1: Initial
@@ -111,7 +112,7 @@ def make_sheet(video: Path, profile: Profile, cancelled: threading.Event, progre
         return SheetResult(output, True)
     sheet = make_sheet_image(video, profile, cancelled, progress)
     file_format = profile.text("output_format")
-    temporary = output.with_name(f".ctm-{os.getpid()}-{threading.get_ident()}.saving")  # short, whatever the video's name; normal permissions
+    temporary = output.with_name(f".chrono-thumbnails-{os.getpid()}-{threading.get_ident()}.saving")  # short, whatever the video's name; normal permissions
     try:
         writer = QImageWriter(str(temporary), QByteArray(file_format.encode()))
         if file_format == "jpg":

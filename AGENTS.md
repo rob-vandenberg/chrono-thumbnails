@@ -1,6 +1,6 @@
 # AGENTS.md: guide for AI agents and contributors
 
-Chrono Thumbnail Maker is an open-source desktop program for Linux that makes thumbnail sheets of video files, written in Python with a
+Chrono Thumbnails is an open-source desktop program for Linux that makes thumbnail sheets of video files, written in Python with a
 Qt 6 user interface through PySide6. Per video it reads the length and the shape and works out the grid itself (D-003).
 
 ## 0. The basic rule
@@ -29,11 +29,10 @@ Every changelist says how it keeps this rule. What the rule does not settle is a
 
 | Context | Form |
 |---|---|
-| Project name, user-facing text | **Chrono Thumbnail Maker** |
-| Short form | **CTM** |
-| Project identifier, repository name, release file names | `chrono-thumbnail-maker` |
-| Python package, module names | `chrono_thumbnail_maker` |
-| Release and delivery file names (PY-1) | `chrono-thumbnail-maker_x.y.z.ext` |
+| Project name, user-facing text | **Chrono Thumbnails** |
+| Project identifier, repository name, release file names | `chrono-thumbnails` |
+| Python package, module names | `chrono_thumbnails` |
+| Release and delivery file names (PY-1) | `chrono-thumbnails_x.y.z.ext` |
 
 The program whose options served as the model is called "the reference program" everywhere; its name never appears in the repository.
 

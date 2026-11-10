@@ -3,15 +3,16 @@ from pathlib import Path
 
 import pytest
 
-from chrono_thumbnail_maker.config.fields import BY_KEY, FIELDS, Kind
-from chrono_thumbnail_maker.config.profile import (Profile, delete_profile, file_of, list_profiles, load_profile, profile_folder, profile_from_json,
+from chrono_thumbnails.config.fields import BY_KEY, FIELDS, Kind
+from chrono_thumbnails.config.profile import (Profile, delete_profile, file_of, list_profiles, load_profile, profile_folder, profile_from_json,
                                                    profile_to_json, rename_profile, save_profile, valid_name)
-from chrono_thumbnail_maker.config.settings import Settings, load_settings, save_settings, settings_file
+from chrono_thumbnails.config.settings import Settings, load_settings, save_settings, settings_file
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_profile.py 0.0.2"
+__version__ = "test_profile.py 0.0.3"
 
 # --- Version history ----------------------------------------------------
+# v0.0.3: The project is called Chrono Thumbnails
 # v0.0.2: Numbers too long or too large, leftover temporary files
 # v0.0.1: Initial
 
@@ -35,7 +36,7 @@ def test_a_profile_comes_back_as_it_was_saved(settings_folder_of_the_test: Path)
     loaded = load_profile("Mine")
     assert loaded.problems == []
     assert loaded.profile.values == {**Profile("x").values, "sheet_max_width": 2560, "cut_end_unit": "percent", "header_colour": "#abcdef"}
-    assert file_of("Mine").parent == settings_folder_of_the_test / "chrono-thumbnail-maker" / "profiles"
+    assert file_of("Mine").parent == settings_folder_of_the_test / "chrono-thumbnails" / "profiles"
 
 
 def test_an_older_file_gets_defaults_and_a_newer_field_is_kept() -> None:

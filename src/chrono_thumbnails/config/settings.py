@@ -5,12 +5,13 @@ import os
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
-from chrono_thumbnail_maker.config.profile import config_folder
+from chrono_thumbnails.config.profile import config_folder
 
 # --- Version ------------------------------------------------------------
-__version__ = "settings.py 0.0.2"
+__version__ = "settings.py 0.0.3"
 
 # --- Version history ----------------------------------------------------
+# v0.0.3: The project is called Chrono Thumbnails
 # v0.0.2: A number too long to read gives the defaults
 # v0.0.1: Initial
 

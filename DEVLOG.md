@@ -24,3 +24,9 @@ Options window with buttons for the smaller windows; the main window with Done, 
 last with their own on, % and sec; the contour with its own on and Contour 1 to 3; the options that were missing, as later versions.
 The owner's Default profile was replaced by one with the new values.
 Open: the owner's test.
+
+## 2026-11-10: The name Chrono Thumbnails, version 0.0.5
+Landed: the project was copied from the folder chrono-thumbnail-maker to chrono-thumbnails and renamed everywhere: the program
+name, the identifier, the package, the files, the scripts and the documents (D-016); its own virtual environment, private folder,
+settings folder and menu entry. The old folder stays as it was.
+Open: the owner's test.

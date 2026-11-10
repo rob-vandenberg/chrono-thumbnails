@@ -5,20 +5,21 @@ import pytest
 from PySide6.QtGui import QColor, QFontMetrics, QImage
 from pytestqt.qtbot import QtBot
 
-from chrono_thumbnail_maker.config.profile import Profile
-from chrono_thumbnail_maker.core.autogrid import AutoGridRules, Grid, GridError, sheet_size
-from chrono_thumbnail_maker.core.videoinfo import parse_ffprobe_json
-from chrono_thumbnail_maker.engine.grab import Frame
-from chrono_thumbnail_maker.ui.sheet import SheetLayout, clock, draw_sheet, header_lines, time_font
-from chrono_thumbnail_maker.core.positions import Cut, CutUnit
-from chrono_thumbnail_maker.ui import sheetjob
-from chrono_thumbnail_maker.ui.sheetjob import make_sheet, make_sheet_image, not_yet_working, output_path
+from chrono_thumbnails.config.profile import Profile
+from chrono_thumbnails.core.autogrid import AutoGridRules, Grid, GridError, sheet_size
+from chrono_thumbnails.core.videoinfo import parse_ffprobe_json
+from chrono_thumbnails.engine.grab import Frame
+from chrono_thumbnails.ui.sheet import SheetLayout, clock, draw_sheet, header_lines, time_font
+from chrono_thumbnails.core.positions import Cut, CutUnit
+from chrono_thumbnails.ui import sheetjob
+from chrono_thumbnails.ui.sheetjob import make_sheet, make_sheet_image, not_yet_working, output_path
 from tests.conftest import VideoSamples
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_sheet.py 0.0.3"
+__version__ = "test_ui_sheet.py 0.0.4"
 
 # --- Version history ----------------------------------------------------
+# v0.0.4: The project is called Chrono Thumbnails
 # v0.0.3: The fields of the reference program: Cut first and Cut last, the contour, another output folder
 # v0.0.2: A long video name, a sheet too large to make
 # v0.0.1: Initial

@@ -6,12 +6,13 @@ from pathlib import Path
 
 from PySide6.QtCore import QObject, Signal
 
-from chrono_thumbnail_maker.engine.jobs import run_jobs
+from chrono_thumbnails.engine.jobs import run_jobs
 
 # --- Version ------------------------------------------------------------
-__version__ = "runner.py 0.0.1"
+__version__ = "runner.py 0.0.2"
 
 # --- Version history ----------------------------------------------------
+# v0.0.2: The project is called Chrono Thumbnails
 # v0.0.1: Initial
 
 type Work = Callable[[Path, threading.Event, "BackgroundRun"], object]

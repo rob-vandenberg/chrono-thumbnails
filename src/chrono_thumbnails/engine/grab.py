@@ -8,12 +8,13 @@ import math
 from dataclasses import dataclass
 from pathlib import Path
 
-from chrono_thumbnail_maker.engine.tools import ToolError, input_argument, run_tool
+from chrono_thumbnails.engine.tools import ToolError, input_argument, run_tool
 
 # --- Version ------------------------------------------------------------
-__version__ = "grab.py 0.0.2"
+__version__ = "grab.py 0.0.3"
 
 # --- Version history ----------------------------------------------------
+# v0.0.3: The project is called Chrono Thumbnails
 # v0.0.2: The position is rounded down to a millisecond, so the last one never passes the last frame
 # v0.0.1: Initial: one frame as raw RGB, upright, at the asked size
 

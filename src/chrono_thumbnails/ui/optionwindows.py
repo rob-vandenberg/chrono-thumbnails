@@ -8,12 +8,13 @@ from PySide6.QtGui import QAction, QColor, QFont
 from PySide6.QtWidgets import (QButtonGroup, QCheckBox, QColorDialog, QComboBox, QDialog, QDoubleSpinBox, QFileDialog, QFontDialog, QFormLayout,
                                QGroupBox, QHBoxLayout, QLabel, QLineEdit, QMenu, QPushButton, QRadioButton, QSpinBox, QVBoxLayout, QWidget)
 
-from chrono_thumbnail_maker.config.fields import MENU, RADIO, Field, FieldValue, Kind
+from chrono_thumbnails.config.fields import MENU, RADIO, Field, FieldValue, Kind
 
 # --- Version ------------------------------------------------------------
-__version__ = "optionwindows.py 0.0.1"
+__version__ = "optionwindows.py 0.0.2"
 
 # --- Version history ----------------------------------------------------
+# v0.0.2: The project is called Chrono Thumbnails
 # v0.0.1: Initial: the field widgets, moved from the profile editor, with radio buttons, Change menus and Choose font; the smaller windows
 
 LATER_HOVER = "Takes effect in a later version."

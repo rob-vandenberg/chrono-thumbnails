@@ -38,4 +38,4 @@ A module imports only from its own layer or a lower one; only `ui` imports PySid
 | `ui/mainwindow.py` | The queue, the profile for the run, Start and Cancel |
 | `ui/profileeditor.py` | The profiles, the Options window with its groups, the buttons of the smaller windows, the preview (D-015) |
 | `ui/optionwindows.py` | The widget of every field kind and the smaller option windows (D-015) |
-| `ui/app.py` | Starts the program (`chrono-thumbnail-maker`) |
+| `ui/app.py` | Starts the program (`chrono-thumbnails`) |

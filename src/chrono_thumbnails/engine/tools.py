@@ -5,9 +5,10 @@ import subprocess
 from pathlib import Path
 
 # --- Version ------------------------------------------------------------
-__version__ = "tools.py 0.0.1"
+__version__ = "tools.py 0.0.2"
 
 # --- Version history ----------------------------------------------------
+# v0.0.2: The project is called Chrono Thumbnails
 # v0.0.1: Initial: one call of ffprobe or ffmpeg with a time limit, its output as bytes
 
 TIME_LIMIT_SECONDS: float = 60.0  # one probe or one frame of a healthy file takes well under a second
@@ -20,7 +21,7 @@ class ToolError(Exception):
 def tool_path(name: str) -> str:
     found = shutil.which(name)
     if found is None:
-        raise ToolError(f"{name} is not installed; Chrono Thumbnail Maker needs it to read videos")
+        raise ToolError(f"{name} is not installed; Chrono Thumbnails needs it to read videos")
     return found
 
 

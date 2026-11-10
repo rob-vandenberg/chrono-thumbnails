@@ -7,15 +7,16 @@ from pathlib import Path
 from PySide6.QtCore import QPointF, Qt
 from PySide6.QtGui import QColor, QFont, QFontMetrics, QImage, QPainter, QPainterPath, QPen
 
-from chrono_thumbnail_maker.config.profile import Profile
-from chrono_thumbnail_maker.core.autogrid import AutoGridRules, Grid, GridError, sheet_size
-from chrono_thumbnail_maker.core.videoinfo import VideoInfo
-from chrono_thumbnail_maker.engine.grab import Frame
+from chrono_thumbnails.config.profile import Profile
+from chrono_thumbnails.core.autogrid import AutoGridRules, Grid, GridError, sheet_size
+from chrono_thumbnails.core.videoinfo import VideoInfo
+from chrono_thumbnails.engine.grab import Frame
 
 # --- Version ------------------------------------------------------------
-__version__ = "sheet.py 0.0.3"
+__version__ = "sheet.py 0.0.4"
 
 # --- Version history ----------------------------------------------------
+# v0.0.4: The project is called Chrono Thumbnails
 # v0.0.3: The contour has its own on and off, and Contour 1, 2 or 3
 # v0.0.2: A sheet too large to make gives an error, never an empty picture
 # v0.0.1: Initial

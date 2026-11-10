@@ -9,21 +9,22 @@ from PySide6.QtGui import QCloseEvent, QDragEnterEvent, QDragLeaveEvent, QDropEv
 from PySide6.QtWidgets import (QAbstractItemView, QCheckBox, QComboBox, QFileDialog, QGridLayout, QGroupBox, QHBoxLayout, QHeaderView, QLabel,
                                QMainWindow, QMessageBox, QProgressBar, QPushButton, QSpinBox, QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget)
 
-from chrono_thumbnail_maker.config.fields import BY_KEY
-from chrono_thumbnail_maker.config.profile import Profile, list_profiles, load_profile, save_profile
-from chrono_thumbnail_maker.config.settings import Settings, load_settings, save_settings
-from chrono_thumbnail_maker.core.videoinfo import VideoInfo
-from chrono_thumbnail_maker.engine.filelist import VIDEO_SUFFIXES, collect_videos, is_video_name
-from chrono_thumbnail_maker.engine.probe import probe_video
-from chrono_thumbnail_maker.ui.profileeditor import ProfileEditor
-from chrono_thumbnail_maker.ui.runner import BackgroundRun
-from chrono_thumbnail_maker.ui.sheet import clock
-from chrono_thumbnail_maker.ui.sheetjob import SheetResult, make_sheet, not_yet_working
+from chrono_thumbnails.config.fields import BY_KEY
+from chrono_thumbnails.config.profile import Profile, list_profiles, load_profile, save_profile
+from chrono_thumbnails.config.settings import Settings, load_settings, save_settings
+from chrono_thumbnails.core.videoinfo import VideoInfo
+from chrono_thumbnails.engine.filelist import VIDEO_SUFFIXES, collect_videos, is_video_name
+from chrono_thumbnails.engine.probe import probe_video
+from chrono_thumbnails.ui.profileeditor import ProfileEditor
+from chrono_thumbnails.ui.runner import BackgroundRun
+from chrono_thumbnails.ui.sheet import clock
+from chrono_thumbnails.ui.sheetjob import SheetResult, make_sheet, not_yet_working
 
 # --- Version ------------------------------------------------------------
-__version__ = "mainwindow.py 0.0.4"
+__version__ = "mainwindow.py 0.0.5"
 
 # --- Version history ----------------------------------------------------
+# v0.0.5: The project is called Chrono Thumbnails
 # v0.0.4: The layout of the reference program, with Options, Environment, the Done box, Items: N and the Quick Settings
 # v0.0.3: Files and folders dropped on the window are added; a drop during a run is not taken
 # v0.0.2: Every add reads its lengths to the end; separate selected rows move correctly; the chosen profile stays after editing
@@ -48,7 +49,7 @@ def size_text(size: int) -> str:
 class MainWindow(QMainWindow):
     def __init__(self) -> None:
         super().__init__()
-        self.setWindowTitle("Chrono Thumbnail Maker")
+        self.setWindowTitle("Chrono Thumbnails")
         self.settings: Settings = load_settings()
         self._run: BackgroundRun | None = None
         self._length_runs: list[BackgroundRun] = []  # one per add; none stops another, so every added video gets its length

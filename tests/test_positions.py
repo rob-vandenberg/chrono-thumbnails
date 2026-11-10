@@ -1,11 +1,12 @@
 import pytest
 
-from chrono_thumbnail_maker.core.positions import Cut, CutUnit, frame_positions
+from chrono_thumbnails.core.positions import Cut, CutUnit, frame_positions
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_positions.py 0.0.2"
+__version__ = "test_positions.py 0.0.3"
 
 # --- Version history ----------------------------------------------------
+# v0.0.3: The project is called Chrono Thumbnails
 # v0.0.2: Lengths and cuts that are not finite numbers are refused
 # v0.0.1: Initial
 

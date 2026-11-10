@@ -3,12 +3,13 @@ from fractions import Fraction
 
 import pytest
 
-from chrono_thumbnail_maker.core.videoinfo import VideoInfoError, parse_ffprobe_json
+from chrono_thumbnails.core.videoinfo import VideoInfoError, parse_ffprobe_json
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_videoinfo.py 0.0.2"
+__version__ = "test_videoinfo.py 0.0.3"
 
 # --- Version history ----------------------------------------------------
+# v0.0.3: The project is called Chrono Thumbnails
 # v0.0.2: The stream length wins over the file length
 # v0.0.1: Initial
 

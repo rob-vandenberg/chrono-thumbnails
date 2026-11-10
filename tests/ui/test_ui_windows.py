@@ -8,21 +8,22 @@ from PySide6.QtGui import QDragEnterEvent, QDragLeaveEvent, QDropEvent, QFont
 from PySide6.QtWidgets import QApplication, QCheckBox, QDialog, QFontDialog, QMessageBox, QPushButton, QRadioButton, QSpinBox, QWidget
 from pytestqt.qtbot import QtBot
 
-from chrono_thumbnail_maker.config.fields import FIELDS
-from chrono_thumbnail_maker.config.profile import Profile, file_of, list_profiles, load_profile, save_profile
-from chrono_thumbnail_maker.config.settings import Settings
-from chrono_thumbnail_maker.engine.jobs import Cancelled
-from chrono_thumbnail_maker.ui import mainwindow, profileeditor
-from chrono_thumbnail_maker.ui.mainwindow import MainWindow
-from chrono_thumbnail_maker.ui.profileeditor import LATER_HOVER, ProfileEditor
-from chrono_thumbnail_maker.ui.sheetjob import SheetResult
+from chrono_thumbnails.config.fields import FIELDS
+from chrono_thumbnails.config.profile import Profile, file_of, list_profiles, load_profile, save_profile
+from chrono_thumbnails.config.settings import Settings
+from chrono_thumbnails.engine.jobs import Cancelled
+from chrono_thumbnails.ui import mainwindow, profileeditor
+from chrono_thumbnails.ui.mainwindow import MainWindow
+from chrono_thumbnails.ui.profileeditor import LATER_HOVER, ProfileEditor
+from chrono_thumbnails.ui.sheetjob import SheetResult
 from tests.conftest import VideoSamples
 from tests.ui.test_ui_sheet import fast_profile
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_windows.py 0.0.4"
+__version__ = "test_ui_windows.py 0.0.5"
 
 # --- Version history ----------------------------------------------------
+# v0.0.5: The project is called Chrono Thumbnails
 # v0.0.4: The windows of the reference program: smaller windows, radio buttons, Change menus, Choose font, Quick Settings, Items: N
 # v0.0.3: Dropping files and folders: subfolders, skipped files, each video once, nothing during a run, the drop mark
 # v0.0.2: The chosen profile through renames, re-created names and deletes; lengths of every add, moving separate rows, copy after discard, the chosen profile after editing, no late preview

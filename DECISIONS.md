@@ -5,7 +5,7 @@ through a Proceed. A changed decision keeps its number; its older wording moves 
 
 | Number | Decision |
 |---|---|
-| [D-001](decisions/D-001.md) | What Chrono Thumbnail Maker is |
+| [D-001](decisions/D-001.md) | What Chrono Thumbnails is |
 | [D-002](decisions/D-002.md) | Three grid modes: Simple, Special, Automatic |
 | [D-003](decisions/D-003.md) | The Automatic grid |
 | [D-004](decisions/D-004.md) | The time text in each thumbnail |
@@ -20,3 +20,4 @@ through a Proceed. A changed decision keeps its number; its older wording moves 
 | [D-013](decisions/D-013.md) | Where a sheet is saved and when a run does not start |
 | [D-014](decisions/D-014.md) | Adding videos by dropping them on the window |
 | [D-015](decisions/D-015.md) | The windows, labels and values of the reference program |
+| [D-016](decisions/D-016.md) | The program is called Chrono Thumbnails |

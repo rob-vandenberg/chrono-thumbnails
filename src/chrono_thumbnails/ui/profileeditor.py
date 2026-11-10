@@ -11,19 +11,20 @@ from PySide6.QtGui import QCloseEvent, QPixmap
 from PySide6.QtWidgets import (QDialog, QFileDialog, QGridLayout, QHBoxLayout, QInputDialog, QLabel, QListWidget, QMessageBox, QPushButton,
                                QScrollArea, QVBoxLayout, QWidget)
 
-from chrono_thumbnail_maker.config.fields import BY_KEY, FIELDS, TABS, FieldValue
-from chrono_thumbnail_maker.config.profile import (Profile, delete_profile, file_of, list_profiles, load_profile, rename_profile, save_profile,
+from chrono_thumbnails.config.fields import BY_KEY, FIELDS, TABS, FieldValue
+from chrono_thumbnails.config.profile import (Profile, delete_profile, file_of, list_profiles, load_profile, rename_profile, save_profile,
                                                    valid_name)
-from chrono_thumbnail_maker.config.settings import Settings
-from chrono_thumbnail_maker.engine.filelist import VIDEO_SUFFIXES
-from chrono_thumbnail_maker.ui.optionwindows import LATER_HOVER, FieldEditor, OptionWindow, group_box, groups_of
-from chrono_thumbnail_maker.ui.runner import BackgroundRun
-from chrono_thumbnail_maker.ui.sheetjob import Sheet, make_sheet_image, not_yet_working
+from chrono_thumbnails.config.settings import Settings
+from chrono_thumbnails.engine.filelist import VIDEO_SUFFIXES
+from chrono_thumbnails.ui.optionwindows import LATER_HOVER, FieldEditor, OptionWindow, group_box, groups_of
+from chrono_thumbnails.ui.runner import BackgroundRun
+from chrono_thumbnails.ui.sheetjob import Sheet, make_sheet_image, not_yet_working
 
 # --- Version ------------------------------------------------------------
-__version__ = "profileeditor.py 0.0.3"
+__version__ = "profileeditor.py 0.0.4"
 
 # --- Version history ----------------------------------------------------
+# v0.0.4: The project is called Chrono Thumbnails
 # v0.0.3: The Options window of the reference program with its groups and smaller windows; the field widgets moved to optionwindows.py
 # v0.0.2: Discard really goes back to the saved profile; the main window's profile is followed through renames and deletes; no preview after closing
 # v0.0.1: Initial

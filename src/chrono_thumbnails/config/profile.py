@@ -11,12 +11,13 @@ import tempfile
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from chrono_thumbnail_maker.config.fields import BY_KEY, FIELDS, Field, FieldValue, Kind
+from chrono_thumbnails.config.fields import BY_KEY, FIELDS, Field, FieldValue, Kind
 
 # --- Version ------------------------------------------------------------
-__version__ = "profile.py 0.0.2"
+__version__ = "profile.py 0.0.3"
 
 # --- Version history ----------------------------------------------------
+# v0.0.3: The project is called Chrono Thumbnails
 # v0.0.2: Numbers too large for Qt or too long to read fall back to their default; a leftover temporary file is no profile
 # v0.0.1: Initial
 
@@ -28,7 +29,7 @@ QT_INT_LIMIT: int = 2**31 - 1
 
 def config_folder() -> Path:
     base = os.environ.get("XDG_CONFIG_HOME") or str(Path.home() / ".config")
-    return Path(base) / "chrono-thumbnail-maker"
+    return Path(base) / "chrono-thumbnails"
 
 
 def profile_folder() -> Path:

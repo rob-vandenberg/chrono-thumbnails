@@ -5,21 +5,22 @@ from pathlib import Path
 
 import pytest
 
-from chrono_thumbnail_maker.core.positions import Cut
-from chrono_thumbnail_maker.core.videoinfo import VideoInfoError
-from chrono_thumbnail_maker.engine import tools
-from chrono_thumbnail_maker.engine.filelist import collect_videos
-from chrono_thumbnail_maker.engine.grab import Frame, grab_frame
-from chrono_thumbnail_maker.engine.jobs import Cancelled, run_jobs
-from chrono_thumbnail_maker.engine.probe import probe_video
-from chrono_thumbnail_maker.engine.tools import ToolError
-from chrono_thumbnail_maker.engine.videoframes import grab_video_frames
+from chrono_thumbnails.core.positions import Cut
+from chrono_thumbnails.core.videoinfo import VideoInfoError
+from chrono_thumbnails.engine import tools
+from chrono_thumbnails.engine.filelist import collect_videos
+from chrono_thumbnails.engine.grab import Frame, grab_frame
+from chrono_thumbnails.engine.jobs import Cancelled, run_jobs
+from chrono_thumbnails.engine.probe import probe_video
+from chrono_thumbnails.engine.tools import ToolError
+from chrono_thumbnails.engine.videoframes import grab_video_frames
 from tests.conftest import VideoSamples
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_engine.py 0.0.2"
+__version__ = "test_engine.py 0.0.3"
 
 # --- Version history ----------------------------------------------------
+# v0.0.3: The project is called Chrono Thumbnails
 # v0.0.2: The last frame at 30 and 29.97 frames per second, sound longer than picture, one file in two spellings, cancel with two running
 # v0.0.1: Initial
 

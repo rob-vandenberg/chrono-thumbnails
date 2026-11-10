@@ -3,16 +3,17 @@ import threading
 from dataclasses import dataclass
 from pathlib import Path
 
-from chrono_thumbnail_maker.core.positions import Cut, frame_positions
-from chrono_thumbnail_maker.core.videoinfo import VideoInfo
-from chrono_thumbnail_maker.engine.grab import Frame, grab_frame
-from chrono_thumbnail_maker.engine.jobs import Cancelled
-from chrono_thumbnail_maker.engine.probe import probe_video
+from chrono_thumbnails.core.positions import Cut, frame_positions
+from chrono_thumbnails.core.videoinfo import VideoInfo
+from chrono_thumbnails.engine.grab import Frame, grab_frame
+from chrono_thumbnails.engine.jobs import Cancelled
+from chrono_thumbnails.engine.probe import probe_video
 
 # --- Version ------------------------------------------------------------
-__version__ = "videoframes.py 0.0.1"
+__version__ = "videoframes.py 0.0.2"
 
 # --- Version history ----------------------------------------------------
+# v0.0.2: The project is called Chrono Thumbnails
 # v0.0.1: Initial
 
 

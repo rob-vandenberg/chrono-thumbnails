@@ -4,12 +4,13 @@ import time
 
 import pytest
 
-from chrono_thumbnail_maker.core.autogrid import AutoGridRules, GridError, automatic_grid, best_grid, frames_needed, sheet_size
+from chrono_thumbnails.core.autogrid import AutoGridRules, GridError, automatic_grid, best_grid, frames_needed, sheet_size
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_autogrid.py 0.0.3"
+__version__ = "test_autogrid.py 0.0.4"
 
 # --- Version history ----------------------------------------------------
+# v0.0.4: The project is called Chrono Thumbnails
 # v0.0.3: The quick search matches the full search; an enormous sheet is quick
 # v0.0.2: Absurd frame counts finish quickly
 # v0.0.1: Initial
