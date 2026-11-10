@@ -20,9 +20,10 @@ from chrono_thumbnails.engine.probe import probe_video
 from chrono_thumbnails.ui.sheet import SheetLayout, draw_sheet, header_height, header_lines
 
 # --- Version ------------------------------------------------------------
-__version__ = "sheetjob.py 0.0.24"
+__version__ = "sheetjob.py 0.0.26"
 
 # --- Version history ----------------------------------------------------
+# v0.0.26: The grid gets the profile's Largest tile width instead of the fewest frames (D-003)
 # v0.0.24: The grid gets the profile's Extra column from (D-003)
 # v0.0.5: The name, format, skip and output folder choices come from the Environment and Settings windows (D-017)
 # v0.0.4: The project is called Chrono Thumbnails
@@ -85,7 +86,7 @@ def make_sheet_image(video: Path, profile: Profile, cancelled: threading.Event, 
         gap_width=profile.whole("gap_width"),
         gap_height=profile.whole("gap_height"),
         max_seconds_between_frames=profile.number("max_seconds_between_frames"),
-        smallest_frame_count=profile.whole("smallest_frame_count"),
+        largest_thumbnail_width=profile.whole("largest_thumbnail_width"),
         smallest_thumbnail_width=profile.whole("smallest_thumbnail_width"),
         smallest_thumbnail_height=profile.whole("smallest_thumbnail_height"),
         extra_column_percent=profile.number("extra_column_percent"),

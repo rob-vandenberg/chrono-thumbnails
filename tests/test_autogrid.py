@@ -7,9 +7,10 @@ import pytest
 from chrono_thumbnails.core.autogrid import AutoGridRules, GridError, automatic_grid, frames_needed, grid_of_rows, row_grid, sheet_size
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_autogrid.py 0.0.24"
+__version__ = "test_autogrid.py 0.0.26"
 
 # --- Version history ----------------------------------------------------
+# v0.0.26: The smallest grid per shape comes from the largest tile width
 # v0.0.24: The row-by-row grid: the owner's grids, the extra column, a portrait video; the column search test is gone
 # v0.0.4: The project is called Chrono Thumbnails
 # v0.0.3: The quick search matches the full search; an enormous sheet is quick
@@ -17,8 +18,10 @@ __version__ = "test_autogrid.py 0.0.24"
 # v0.0.1: Initial
 
 RULES = AutoGridRules(sheet_max_width=1920, sheet_max_height=1080, margin=5, header_height=60, gap_width=5, gap_height=5,
-                      max_seconds_between_frames=60, smallest_frame_count=20, smallest_thumbnail_width=162, smallest_thumbnail_height=92)
+                      max_seconds_between_frames=60, largest_thumbnail_width=510, smallest_thumbnail_width=162, smallest_thumbnail_height=92)
 WIDE = 16 / 9
+NOMACS = AutoGridRules(sheet_max_width=2560, sheet_max_height=1290, margin=5, header_height=71, gap_width=5, gap_height=5,
+                       max_seconds_between_frames=60, largest_thumbnail_width=510, smallest_thumbnail_width=162, smallest_thumbnail_height=92)
 
 
 def test_a_twenty_minute_wide_video_gets_five_by_four() -> None:
@@ -34,8 +37,11 @@ def test_longer_wide_videos_get_larger_grids_with_one_frame_a_minute(minutes: in
     assert (result.columns, result.rows) == grid
 
 
-def test_a_short_video_still_gets_the_fewest_frames() -> None:
-    assert automatic_grid(3 * 60, WIDE, RULES).frames >= 20
+@pytest.mark.parametrize(("aspect", "grid"), [(16 / 9, (5, 4)), (10 / 16, (7, 2)), (9 / 16, (8, 2)), (4 / 3, (5, 3))])
+def test_a_short_video_gets_the_smallest_grid_of_its_shape(aspect: float, grid: tuple[int, int]) -> None:
+    # D-003: rows until the tiles are at most the largest tile width (510 px), whatever the shape
+    result = automatic_grid(3 * 60 - 6, aspect, dataclasses.replace(NOMACS, sheet_max_height=1280))
+    assert (result.columns, result.rows) == grid and result.thumbnail_width <= 510
 
 
 def test_a_vertical_video_gets_a_wide_low_grid() -> None:
@@ -64,9 +70,9 @@ def test_the_sheet_is_as_large_as_its_content() -> None:
     assert sheet_size(grid, RULES) == (2 * 5 + 5 * 378 + 4 * 5, 2 * 5 + 60 + 4 * 212 + 3 * 5)
 
 
-def test_frames_needed_is_one_a_minute_and_at_least_the_fewest() -> None:
+def test_frames_needed_is_one_a_minute_and_at_least_one() -> None:
     assert frames_needed(61 * 60 + 1, RULES) == 62
-    assert frames_needed(0, dataclasses.replace(RULES, smallest_frame_count=0)) == 1
+    assert frames_needed(0, RULES) == 1
 
 
 @pytest.mark.parametrize("rules", [dataclasses.replace(RULES, margin=1000), dataclasses.replace(RULES, header_height=1100),
@@ -86,14 +92,10 @@ def test_an_unknown_shape_gives_an_error(aspect: float) -> None:
 def test_absurd_frame_counts_finish_quickly() -> None:
     # a profile value could make the search run for minutes
     started = time.monotonic()
-    grid = automatic_grid(3600, WIDE, dataclasses.replace(RULES, smallest_frame_count=10**9))
+    grid = automatic_grid(3600, WIDE, dataclasses.replace(RULES, largest_thumbnail_width=1))  # the floor asks for 1-pixel tiles
     also = automatic_grid(3600, WIDE, dataclasses.replace(RULES, max_seconds_between_frames=0.0001, smallest_thumbnail_width=1, smallest_thumbnail_height=1))
     assert time.monotonic() - started < 2
     assert grid.thumbnail_width >= 162 and also.thumbnail_width >= 1
-
-
-NOMACS = AutoGridRules(sheet_max_width=2560, sheet_max_height=1290, margin=5, header_height=71, gap_width=5, gap_height=5,
-                       max_seconds_between_frames=60, smallest_frame_count=1, smallest_thumbnail_width=162, smallest_thumbnail_height=92)
 
 
 @pytest.mark.parametrize(("frames", "grid"), [(20, (5, 4)), (30, (6, 5)), (42, (7, 6)), (63, (9, 7)), (80, (10, 8)), (99, (11, 9)),
@@ -125,6 +127,12 @@ def test_a_short_portrait_video_gets_a_wide_low_grid() -> None:
 
 def test_an_enormous_sheet_with_no_gaps_is_quick() -> None:
     started = time.monotonic()
-    huge = AutoGridRules(2**31 - 1, 2**31 - 1, 0, 0, 0, 0, 0.001, 1, 1, 1)
+    huge = AutoGridRules(2**31 - 1, 2**31 - 1, 0, 0, 0, 0, 0.001, largest_thumbnail_width=1, smallest_thumbnail_width=1, smallest_thumbnail_height=1)
     automatic_grid(1_000_000, WIDE, huge)
     assert time.monotonic() - started < 2
+
+
+def test_a_largest_tile_width_below_the_smallest_tile_size_keeps_the_smallest_size() -> None:
+    # D-003, OR-4: two profile values that contradict each other give a grid, never a crash; the smallest tile size wins
+    grid = automatic_grid(600, WIDE, dataclasses.replace(NOMACS, largest_thumbnail_width=100))
+    assert grid.thumbnail_width >= 162 and grid.thumbnail_height >= 92

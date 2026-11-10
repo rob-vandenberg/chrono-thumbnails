@@ -1,7 +1,8 @@
 # Status
 
 ## Now
-Version 0.0.25 is the testable version: during a run the list follows the work (D-018). Since 0.0.24, for the owner to test
+Version 0.0.26 is the testable version: the smallest grid comes from "Largest tile width" (510) instead of 20 frames, so it
+suits every shape: 5x4 for 16:9, 8x2 for 9:16 (D-003). Since 0.0.25: during a run the list follows the work (D-018). Since 0.0.24, for the owner to test
 the grid: row by row, the thumbnails fill the height and the
 columns are rounded up from 25% of a tile left over (D-003, new field "Extra column from"). Open: the lower limit per shape and
 the minutes in the rule. Since 0.0.23: The message under the list shows only real errors: a dropped file that is no video is

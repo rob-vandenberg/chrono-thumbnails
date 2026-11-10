@@ -6,9 +6,10 @@ import math
 from dataclasses import dataclass
 
 # --- Version ------------------------------------------------------------
-__version__ = "autogrid.py 0.0.24"
+__version__ = "autogrid.py 0.0.26"
 
 # --- Version history ----------------------------------------------------
+# v0.0.26: The smallest grid comes from the largest tile width instead of the fewest frames, so it suits every shape (D-003)
 # v0.0.24: Row by row: the thumbnails fill the height, the columns that fit are rounded up from the profile's share of a tile
 #          left over; the first grid that holds the frames wins (D-003)
 # v0.0.3: One try per number of rows instead of per number of columns, so even an absurd profile is quick
@@ -29,7 +30,7 @@ class AutoGridRules:
     gap_width: int
     gap_height: int
     max_seconds_between_frames: float
-    smallest_frame_count: int
+    largest_thumbnail_width: int  # the shortest video gets rows until its tiles are at most this wide
     smallest_thumbnail_width: int
     smallest_thumbnail_height: int
     extra_column_percent: float = 25.0  # a column more when at least this share of a tile's width is left over
@@ -111,11 +112,24 @@ def _filled(grid: Grid, rules: AutoGridRules) -> Grid:
 
 
 def frames_needed(span_seconds: float, rules: AutoGridRules) -> int:
-    """One frame per longest time between frames, at least the fewest frames of the profile, and at least one."""
+    """One frame per longest time between frames, and at least one."""
     if rules.max_seconds_between_frames <= 0 or not math.isfinite(rules.max_seconds_between_frames):
         raise GridError("the longest time between frames must be above zero")
     by_length = math.ceil(max(0.0, span_seconds) / rules.max_seconds_between_frames)
-    return max(1, rules.smallest_frame_count, by_length)
+    return max(1, by_length)
+
+
+def fewest_rows(aspect: float, rules: AutoGridRules) -> int:
+    """The smallest grid for any video (D-003): the fewest rows whose tiles are at most the profile's largest tile width. Tiles only
+    get narrower as rows grow, so the rows are found by halving; the most rows when even they give wider tiles."""
+    low, high = 1, max(1, _most_places(rules)[1])
+    while low < high:
+        middle = (low + high) // 2
+        if grid_of_rows(middle, aspect, rules).thumbnail_width <= rules.largest_thumbnail_width:
+            high = middle
+        else:
+            low = middle + 1
+    return low
 
 
 def automatic_grid(span_seconds: float, aspect: float, rules: AutoGridRules) -> Grid:
@@ -128,6 +142,7 @@ def automatic_grid(span_seconds: float, aspect: float, rules: AutoGridRules) -> 
         raise GridError("a gap, the margin or the header is below zero")
     most_columns, most_rows = _most_places(rules)
     count = min(frames_needed(span_seconds, rules), most_columns * most_rows)  # more frames than 1-pixel places never fit
+    count = max(count, grid_of_rows(fewest_rows(aspect, rules), aspect, rules).frames)  # a short video gets the smallest grid
     grid = row_grid(count, aspect, rules)
     if grid.thumbnail_width < rules.smallest_thumbnail_width or grid.thumbnail_height < rules.smallest_thumbnail_height:
         low, high = 1, count  # the most frames whose grid still meets the smallest size; the size only shrinks as frames grow

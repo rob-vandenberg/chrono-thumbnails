@@ -136,3 +136,8 @@ Open: the lower limit per shape (portrait 10 minutes: 7x2 wanted, 8x2 given), th
 ## 2026-11-10: The list follows the work, version 0.0.25
 Landed: during a run, each video that starts scrolls the list just far enough that its row is in view (D-018).
 Open: the owner's test with a large batch, also of the grid rule of 0.0.24.
+
+## 2026-11-10: The smallest grid per shape, version 0.0.26
+Landed: "Fewest frames per sheet" is replaced by "Largest tile width (px)", default 510: a short video gets rows until its tiles
+are at most that wide, so the smallest grid suits its shape (5x4 for 16:9, 5x3 for 4:3, 7x2 for 10:16, 8x2 for 9:16) (D-003).
+Open: the owner's test.

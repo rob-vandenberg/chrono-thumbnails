@@ -7,9 +7,10 @@ from enum import Enum
 from chrono_thumbnails.core.headertext import DEFAULT_TEMPLATE
 
 # --- Version ------------------------------------------------------------
-__version__ = "fields.py 0.0.24"
+__version__ = "fields.py 0.0.26"
 
 # --- Version history ----------------------------------------------------
+# v0.0.26: Largest tile width replaces Fewest frames per sheet (D-003)
 # v0.0.24: Extra column from (% of a tile left over), for the row-by-row grid (D-003)
 # v0.0.21: Technical details became two sections: Header text, and below it the header's font, color and position (D-020)
 # v0.0.20: The header is one text with variables, in Roboto Mono; its tick boxes, Stamp Details, File size and Comment are gone (D-020)
@@ -90,7 +91,8 @@ def _fields() -> list[Field]:
         Field("sheet_max_width", o, "Automatic Matrix", "Largest sheet width (px)", I, 1920),
         Field("sheet_max_height", o, "Automatic Matrix", "Largest sheet height (px)", I, 1080),
         Field("max_seconds_between_frames", o, "Automatic Matrix", "Longest time between frames (sec)", F, 60.0),
-        Field("smallest_frame_count", o, "Automatic Matrix", "Fewest frames per sheet", I, 20, hover="A short video still gets this many frames"),
+        Field("largest_thumbnail_width", o, "Automatic Matrix", "Largest tile width (px)", I, 510,
+              hover="A short video gets rows until its tiles are at most this wide: 5x4 for 16:9, 8x2 for a portrait video"),
         Field("smallest_thumbnail_width", o, "Automatic Matrix", "Smallest tile width (px)", I, 162,
               hover="Below this size a long video gets fewer frames, further apart"),
         Field("smallest_thumbnail_height", o, "Automatic Matrix", "Smallest tile height (px)", I, 92,
