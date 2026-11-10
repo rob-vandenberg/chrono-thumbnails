@@ -4,11 +4,13 @@ import sys
 from PySide6.QtWidgets import QApplication
 
 from chrono_thumbnails.ui.mainwindow import MainWindow
+from chrono_thumbnails.ui.singlecopy import SingleCopy, socket_name, tell_running_copy
 
 # --- Version ------------------------------------------------------------
-__version__ = "app.py 0.0.2"
+__version__ = "app.py 0.0.19"
 
 # --- Version history ----------------------------------------------------
+# v0.0.19: One copy at a time: a second start brings the running copy to the front and ends (D-019)
 # v0.0.2: The project is called Chrono Thumbnails
 # v0.0.1: Initial
 
@@ -18,9 +20,14 @@ def main() -> int:
     application.setApplicationName("chrono-thumbnails")
     application.setApplicationDisplayName("Chrono Thumbnails")
     application.setDesktopFileName("chrono-thumbnails")
+    if tell_running_copy(socket_name()):
+        return 0  # the running Chrono Thumbnails comes to the front instead
     window = MainWindow()
+    single_copy = SingleCopy(socket_name(), window.come_forward, application)
     window.show()
-    return application.exec()
+    result = application.exec()
+    single_copy.close()
+    return result
 
 
 if __name__ == "__main__":

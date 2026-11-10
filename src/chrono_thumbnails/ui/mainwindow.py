@@ -23,9 +23,10 @@ from chrono_thumbnails.ui.sheet import clock
 from chrono_thumbnails.ui.sheetjob import SheetResult, make_sheet, not_yet_working
 
 # --- Version ------------------------------------------------------------
-__version__ = "mainwindow.py 0.0.18"
+__version__ = "mainwindow.py 0.0.19"
 
 # --- Version history ----------------------------------------------------
+# v0.0.19: come_forward: another start of the program brings this window to the front (D-019)
 # v0.0.18: "Clear All"; Clear Completed is always shown and greyed out when it cannot be used, so the button bar keeps its width (D-018)
 # v0.0.17: No empty strip above "Items: N": the box's own top space is its only distance to the border (D-018)
 # v0.0.16: "Items: N" is text inside the list's border, above the list, like Done (D-018)
@@ -520,6 +521,13 @@ class MainWindow(QMainWindow):
         if self._run is not None:
             self._run.cancel()
             self.cancel_button.setEnabled(False)
+
+    def come_forward(self) -> None:
+        """Another start of Chrono Thumbnails: this window comes to the front instead (D-019)."""
+        if self.isMinimized():
+            self.showNormal()
+        self.raise_()
+        self.activateWindow()
 
     # --- closing ------------------------------------------------------------------------------------------------------------------
 

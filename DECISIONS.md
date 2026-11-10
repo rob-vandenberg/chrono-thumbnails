@@ -23,3 +23,4 @@ through a Proceed. A changed decision keeps its number; its older wording moves 
 | [D-016](decisions/D-016.md) | The program is called Chrono Thumbnails |
 | [D-017](decisions/D-017.md) | Profiles, Environment and Settings |
 | [D-018](decisions/D-018.md) | The item list before, during and after a run |
+| [D-019](decisions/D-019.md) | One Chrono Thumbnails at a time |

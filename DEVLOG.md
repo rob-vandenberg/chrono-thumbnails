@@ -96,3 +96,8 @@ Open: the owner's test.
 Landed: Clear is called Clear All; Clear Completed is always shown and greyed out when it cannot be used, so the button bar no
 longer widens when the first video is finished (D-018).
 Open: the owner's test.
+
+## 2026-11-10: One copy at a time, version 0.0.19
+Landed: a second start of Chrono Thumbnails brings the running copy to the front and ends, as in the other Chrono programs
+(D-019).
+Open: the owner tests whether dragging files into the list works again.

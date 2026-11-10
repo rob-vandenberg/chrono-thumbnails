@@ -38,4 +38,5 @@ A module imports only from its own layer or a lower one; only `ui` imports PySid
 | `ui/mainwindow.py` | Profiles, Environment and Settings, the queue, the profile for the run, Start and Cancel (D-017) |
 | `ui/profileeditor.py` | The profiles, the Options window with its groups, the buttons of the smaller windows, the preview (D-015) |
 | `ui/optionwindows.py` | The widget of every field kind, the smaller option windows, and the Environment and Settings windows (D-015, D-017) |
-| `ui/app.py` | Starts the program (`chrono-thumbnails`) |
+| `ui/singlecopy.py` | One copy at a time: a second start brings the running copy to the front (D-019) |
+| `ui/app.py` | Starts the program (`chrono-thumbnails`); a second start ends at once (D-019) |

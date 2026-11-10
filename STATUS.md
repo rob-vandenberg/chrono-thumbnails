@@ -1,7 +1,8 @@
 # Status
 
 ## Now
-Version 0.0.18 is the testable version. "Clear All"; "Clear Completed" is always shown, greyed out when unusable. "Items: N" sits inside the list's border, without an empty strip above it. Every row is as high as a row with a progress bar. Length and Size are centered. The item list has its headers again; every column can be resized, the columns
+Version 0.0.19 is the testable version. Only one copy runs at a time: a second start brings the running copy to the front
+(D-019). Open: dragging files into the list was refused while two copies ran; the owner tests whether that is gone. "Clear All"; "Clear Completed" is always shown, greyed out when unusable. "Items: N" sits inside the list's border, without an empty strip above it. Every row is as high as a row with a progress bar. Length and Size are centered. The item list has its headers again; every column can be resized, the columns
 always fill the width without a horizontal scroll bar, and the widths are saved. Since 0.0.12: The item list shows per row a mark, the Length, the full path, the Size that
 turns into the progress during a run, and ✕ to remove the row; "Clear Completed" removes the finished rows, and Start skips
 them (D-018). The progress bar has no box of its own: it sits under the list in the Items section,
@@ -14,7 +15,7 @@ planned option; the fields of steps 4 and 5 are stored but take effect later (th
 `.venv/bin/chrono-thumbnails` or from the menu.
 
 ## Next
-The owner tests 0.0.18 and gives further changes to the item list. Then step 4: the Simple and Special matrix.
+The owner tests 0.0.19 and gives further changes to the item list. Then step 4: the Simple and Special matrix.
 
 ## Open questions
 1. P5: a mirrored rotation, or one that is not a quarter turn, is turned to the nearest quarter turn.
