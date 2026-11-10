@@ -1,0 +1,114 @@
+"""The work for one video: read it, work out its grid, take its frames, draw its sheet and save it next to the video. Runs in a job's
+thread (engine/jobs.py); reports its progress through a callback."""
+import os
+import threading
+from collections.abc import Callable
+from dataclasses import dataclass
+from pathlib import Path
+
+from PySide6.QtCore import QByteArray
+from PySide6.QtGui import QImage, QImageWriter
+
+from chrono_thumbnail_maker.config.fields import BY_KEY
+from chrono_thumbnail_maker.config.profile import Profile
+from chrono_thumbnail_maker.core.autogrid import AutoGridRules, automatic_grid
+from chrono_thumbnail_maker.core.positions import Cut, CutUnit, frame_positions
+from chrono_thumbnail_maker.engine.grab import Frame, grab_frame
+from chrono_thumbnail_maker.engine.jobs import Cancelled
+from chrono_thumbnail_maker.engine.probe import probe_video
+from chrono_thumbnail_maker.ui.sheet import SheetLayout, draw_sheet, header_height, header_lines
+
+# --- Version ------------------------------------------------------------
+__version__ = "sheetjob.py 0.0.2"
+
+# --- Version history ----------------------------------------------------
+# v0.0.2: The temporary file has a short name, so a long video name still gets its sheet
+# v0.0.1: Initial
+
+type Progress = Callable[[Path, int, int], None]  # (video, frames taken, frames in all)
+
+LATER: dict[str, str] = {"grid_mode": "automatic", "output_place": "video_folder", "naming": "default"}  # the values that take effect now
+
+
+def not_yet_working(profile: Profile) -> list[str]:
+    """The profile's choices that take effect only in a later version; a run with any of them is not started."""
+    found: list[str] = []
+    for key, working in LATER.items():
+        value = profile.text(key)
+        if value != working:
+            text = dict(BY_KEY[key].choices).get(value, value)
+            found.append(f"{BY_KEY[key].label}: \"{text}\" takes effect in a later version")
+    return found
+
+
+def output_path(video: Path, profile: Profile) -> Path:
+    name = video.stem if profile.flag("remove_video_extension") else video.name
+    return video.with_name(f"{name}.{profile.text('output_format')}")
+
+
+def _cut(profile: Profile, prefix: str) -> Cut:
+    return Cut(profile.number(f"{prefix}_amount"), CutUnit.PERCENT if profile.text(f"{prefix}_unit") == "percent" else CutUnit.SECONDS)
+
+
+@dataclass(frozen=True)
+class Sheet:
+    image: QImage
+    layout: SheetLayout
+
+
+def make_sheet_image(video: Path, profile: Profile, cancelled: threading.Event, progress: Progress | None = None) -> Sheet:
+    """The drawn sheet of one video. Raises ToolError, VideoInfoError, GridError or ValueError when it cannot be made, Cancelled when
+    the run was cancelled between two frames."""
+    info = probe_video(video)
+    lines = header_lines(video, info, profile)
+    rules = AutoGridRules(
+        sheet_max_width=profile.whole("sheet_max_width"),
+        sheet_max_height=profile.whole("sheet_max_height"),
+        margin=profile.whole("margin"),
+        header_height=header_height(lines, profile),
+        gap_width=profile.whole("gap_width"),
+        gap_height=profile.whole("gap_height"),
+        max_seconds_between_frames=profile.number("max_seconds_between_frames"),
+        smallest_frame_count=profile.whole("smallest_frame_count"),
+        smallest_thumbnail_width=profile.whole("smallest_thumbnail_width"),
+        smallest_thumbnail_height=profile.whole("smallest_thumbnail_height"),
+    )
+    cut_start, cut_end = _cut(profile, "cut_start"), _cut(profile, "cut_end")
+    span = info.duration_seconds - cut_start.seconds_of(info.duration_seconds) - cut_end.seconds_of(info.duration_seconds)
+    grid = automatic_grid(span if span > 0 else info.duration_seconds, info.display_width / info.display_height, rules)
+    positions = frame_positions(info.duration_seconds, info.frame_seconds, grid.frames, cut_start, cut_end)
+    frames: list[Frame] = []
+    for position in positions:
+        if cancelled.is_set():
+            raise Cancelled
+        frames.append(grab_frame(video, info.stream_index, position, grid.thumbnail_width, grid.thumbnail_height))
+        if progress is not None:
+            progress(video, len(frames), len(positions))
+    layout = SheetLayout(grid, rules, lines)
+    return Sheet(draw_sheet(layout, frames, profile), layout)
+
+
+@dataclass(frozen=True)
+class SheetResult:
+    output: Path
+    skipped: bool  # the sheet already existed and the profile skips such videos
+
+
+def make_sheet(video: Path, profile: Profile, cancelled: threading.Event, progress: Progress | None = None) -> SheetResult:
+    """Makes and saves the sheet of one video. Raises as make_sheet_image does, and OSError when the sheet cannot be saved."""
+    output = output_path(video, profile)
+    if profile.flag("skip_existing") and output.exists():
+        return SheetResult(output, True)
+    sheet = make_sheet_image(video, profile, cancelled, progress)
+    file_format = profile.text("output_format")
+    temporary = output.with_name(f".ctm-{os.getpid()}-{threading.get_ident()}.saving")  # short, whatever the video's name; normal permissions
+    try:
+        writer = QImageWriter(str(temporary), QByteArray(file_format.encode()))
+        if file_format == "jpg":
+            writer.setQuality(profile.whole("jpeg_quality"))
+        if not writer.write(sheet.image):
+            raise OSError(f"the sheet could not be saved in {output.parent} ({writer.errorString()})")
+        os.replace(temporary, output)
+    finally:
+        Path(temporary).unlink(missing_ok=True)
+    return SheetResult(output, False)

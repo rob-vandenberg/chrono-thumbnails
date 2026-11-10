@@ -1,0 +1,179 @@
+"""A profile: a name and a value for every field of fields.py, kept as one JSON file in the profile folder (decision D-012).
+
+A profile file is input that may be old, new or damaged: a field it lacks gets its default, a field this version does not know is
+kept as it is and written back, and a value of the wrong kind falls back to its default with a problem line for the person (D-007).
+"""
+import json
+import math
+import os
+import re
+import tempfile
+from dataclasses import dataclass, field
+from pathlib import Path
+
+from chrono_thumbnail_maker.config.fields import BY_KEY, FIELDS, Field, FieldValue, Kind
+
+# --- Version ------------------------------------------------------------
+__version__ = "profile.py 0.0.2"
+
+# --- Version history ----------------------------------------------------
+# v0.0.2: Numbers too large for Qt or too long to read fall back to their default; a leftover temporary file is no profile
+# v0.0.1: Initial
+
+FORMAT_VERSION: int = 1
+SUFFIX: str = ".json"
+COLOUR = re.compile(r"#[0-9a-fA-F]{6}")
+QT_INT_LIMIT: int = 2**31 - 1
+
+
+def config_folder() -> Path:
+    base = os.environ.get("XDG_CONFIG_HOME") or str(Path.home() / ".config")
+    return Path(base) / "chrono-thumbnail-maker"
+
+
+def profile_folder() -> Path:
+    return config_folder() / "profiles"
+
+
+def checked(spec: Field, value: object) -> FieldValue | None:
+    """The value when it fits the field's kind, else None."""
+    match spec.kind:
+        case Kind.BOOL:
+            return value if isinstance(value, bool) else None
+        case Kind.INT:  # Qt takes whole numbers of 32 bits: a larger one cannot be drawn or shown
+            return value if isinstance(value, int) and not isinstance(value, bool) and -QT_INT_LIMIT <= value <= QT_INT_LIMIT else None
+        case Kind.FLOAT:
+            if isinstance(value, (int, float)) and not isinstance(value, bool):
+                try:
+                    number = float(value)
+                except OverflowError:
+                    return None
+                return number if math.isfinite(number) else None
+            return None
+        case Kind.CHOICE:
+            return value if isinstance(value, str) and value in {choice for choice, _ in spec.choices} else None
+        case Kind.COLOUR:
+            return value.lower() if isinstance(value, str) and COLOUR.fullmatch(value) else None
+        case Kind.TEXT | Kind.FONT | Kind.PATH:
+            return value if isinstance(value, str) else None
+
+
+@dataclass
+class Profile:
+    name: str
+    values: dict[str, FieldValue] = field(default_factory=lambda: {spec.key: spec.default for spec in FIELDS})
+    unknown: dict[str, object] = field(default_factory=dict)  # fields of a newer version, kept unchanged
+
+    def set(self, key: str, value: FieldValue) -> None:
+        good = checked(BY_KEY[key], value)
+        if good is None:
+            raise ValueError(f"{value!r} does not fit the field {key}")
+        self.values[key] = good
+
+    def flag(self, key: str) -> bool:
+        value = self.values[key]
+        return value if isinstance(value, bool) else bool(BY_KEY[key].default)
+
+    def whole(self, key: str) -> int:
+        value = self.values[key]
+        return value if isinstance(value, int) and not isinstance(value, bool) else int(BY_KEY[key].default)
+
+    def number(self, key: str) -> float:
+        value = self.values[key]
+        return float(value) if isinstance(value, (int, float)) and not isinstance(value, bool) else float(BY_KEY[key].default)
+
+    def text(self, key: str) -> str:
+        value = self.values[key]
+        return value if isinstance(value, str) else str(BY_KEY[key].default)
+
+    def copy(self, name: str) -> "Profile":
+        return Profile(name, dict(self.values), dict(self.unknown))
+
+
+@dataclass(frozen=True)
+class LoadedProfile:
+    profile: Profile
+    problems: list[str]  # one line per value that fell back to its default, for the person
+
+
+def profile_from_json(name: str, text: str) -> LoadedProfile:
+    profile = Profile(name)
+    try:
+        data = json.loads(text)
+    except (ValueError, RecursionError):  # ValueError also covers a number too long to read
+        return LoadedProfile(profile, [f"{name}: the profile file is damaged; every value is back at its default"])
+    stored = data.get("values") if isinstance(data, dict) else None
+    if not isinstance(stored, dict):
+        return LoadedProfile(profile, [f"{name}: the profile file holds no values; every value is back at its default"])
+    problems: list[str] = []
+    for key, value in stored.items():
+        key = str(key)
+        spec = BY_KEY.get(key)
+        if spec is None:
+            profile.unknown[key] = value
+            continue
+        good = checked(spec, value)
+        if good is None:
+            problems.append(f"{name}: {spec.label} had an unusable value; it is back at its default")
+        else:
+            profile.values[key] = good
+    return LoadedProfile(profile, problems)
+
+
+def profile_to_json(profile: Profile) -> str:
+    values: dict[str, object] = {**profile.unknown, **profile.values}
+    return json.dumps({"format": FORMAT_VERSION, "name": profile.name, "values": values}, indent=2, ensure_ascii=False) + "\n"
+
+
+def file_of(name: str) -> Path:
+    return profile_folder() / (name + SUFFIX)
+
+
+def valid_name(name: str) -> bool:
+    """A name that can be a file name of its own: not empty, no slash, no leading dot, no zero byte."""
+    stripped = name.strip()
+    return bool(stripped) and stripped == name and "/" not in name and "\0" not in name and not name.startswith(".") and len(name.encode()) <= 200
+
+
+def list_profiles() -> list[str]:
+    folder = profile_folder()
+    try:
+        return sorted((path.stem for path in folder.iterdir() if path.suffix == SUFFIX and path.is_file() and valid_name(path.stem)), key=str.casefold)
+    except OSError:
+        return []
+
+
+def load_profile(name: str) -> LoadedProfile:
+    try:
+        text = file_of(name).read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError) as error:
+        return LoadedProfile(Profile(name), [f"{name}: the profile could not be read ({type(error).__name__}); every value is at its default"])
+    return profile_from_json(name, text)
+
+
+def save_profile(profile: Profile) -> None:
+    """Written to a temporary file first and then put in place, so a crash never leaves half a profile. Raises OSError."""
+    if not valid_name(profile.name):
+        raise ValueError(f"{profile.name!r} cannot be a profile name")
+    folder = profile_folder()
+    folder.mkdir(parents=True, exist_ok=True)
+    handle, temporary = tempfile.mkstemp(dir=folder, prefix=".saving-", suffix=SUFFIX)
+    try:
+        with os.fdopen(handle, "w", encoding="utf-8") as stream:
+            stream.write(profile_to_json(profile))
+        os.replace(temporary, file_of(profile.name))
+    except BaseException:
+        Path(temporary).unlink(missing_ok=True)
+        raise
+
+
+def delete_profile(name: str) -> None:
+    file_of(name).unlink(missing_ok=True)
+
+
+def rename_profile(old: str, new: str) -> None:
+    if not valid_name(new):
+        raise ValueError(f"{new!r} cannot be a profile name")
+    if file_of(new).exists():
+        raise FileExistsError(f"a profile named {new} already exists")
+    os.rename(file_of(old), file_of(new))

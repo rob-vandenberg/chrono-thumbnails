@@ -1,0 +1,116 @@
+import threading
+from pathlib import Path
+
+import pytest
+from PySide6.QtGui import QColor, QFontMetrics, QImage
+from pytestqt.qtbot import QtBot
+
+from chrono_thumbnail_maker.config.profile import Profile
+from chrono_thumbnail_maker.core.autogrid import AutoGridRules, Grid, GridError, sheet_size
+from chrono_thumbnail_maker.core.videoinfo import parse_ffprobe_json
+from chrono_thumbnail_maker.engine.grab import Frame
+from chrono_thumbnail_maker.ui.sheet import SheetLayout, clock, draw_sheet, header_lines, time_font
+from chrono_thumbnail_maker.ui.sheetjob import make_sheet, make_sheet_image, not_yet_working, output_path
+from tests.conftest import VideoSamples
+
+# --- Version ------------------------------------------------------------
+__version__ = "test_ui_sheet.py 0.0.2"
+
+# --- Version history ----------------------------------------------------
+# v0.0.2: A long video name, a sheet too large to make
+# v0.0.1: Initial
+
+INFO = parse_ffprobe_json('{"streams": [{"codec_type": "video", "codec_name": "h264", "width": 1920, "height": 1080, "avg_frame_rate": "25/1"},'
+                          ' {"codec_type": "audio", "codec_name": "aac"}], "format": {"duration": "1200", "size": "104857600", "bit_rate": "4000000"}}')
+
+
+def fast_profile() -> Profile:
+    profile = Profile("fast")
+    for key, value in (("sheet_max_width", 400), ("sheet_max_height", 300), ("smallest_frame_count", 4), ("smallest_thumbnail_width", 10),
+                       ("smallest_thumbnail_height", 10), ("cut_start_amount", 0.0), ("cut_end_amount", 0.0)):
+        profile.set(key, value)
+    return profile
+
+
+def test_the_header_shows_only_the_chosen_details(qtbot: QtBot) -> None:
+    profile = Profile("x")
+    assert header_lines(Path("/videos/clip.mp4"), INFO, profile) == ["clip.mp4", "Size: 100 MB   Resolution: 1920x1080   Length: 00:20:00   Bitrate: 4.00 Mb/s"]
+    profile.set("show_audio_details", True)
+    profile.set("size_unit", "none")
+    profile.set("show_bitrate", False)
+    assert header_lines(Path("/videos/clip.mp4"), INFO, profile)[1:] == ["Resolution: 1920x1080   Length: 00:20:00", "Audio: aac"]
+    profile.set("header_on", False)
+    assert header_lines(Path("/videos/clip.mp4"), INFO, profile) == []
+
+
+def test_the_time_text_keeps_its_size_until_it_would_be_too_wide(qtbot: QtBot) -> None:
+    # decision D-004
+    profile = Profile("x")
+    wide = time_font(profile, 1000, "00:20:00")
+    assert wide is not None and wide.pixelSize() == 14
+    narrow = time_font(profile, 60, "00:20:00")
+    assert narrow is not None and narrow.pixelSize() < 14
+    assert QFontMetrics(narrow).horizontalAdvance("00:20:00") <= 30
+    assert time_font(profile, 1, "00:20:00") is None
+
+
+def test_the_sheet_is_drawn_at_its_content_size_on_its_background(qtbot: QtBot) -> None:
+    rules = AutoGridRules(400, 300, 5, 0, 5, 5, 60, 4, 1, 1)
+    grid = Grid(2, 2, 20, 10)
+    frame = Frame(1.0, 20, 10, bytes([255, 0, 0]) * 200)
+    profile = Profile("x")
+    profile.set("time_on", False)
+    image = draw_sheet(SheetLayout(grid, rules, []), [frame] * 3, profile)
+    assert (image.width(), image.height()) == sheet_size(grid, rules) == (55, 35)
+    assert image.pixelColor(10, 10) == QColor(255, 0, 0)  # a thumbnail
+    assert image.pixelColor(2, 2) == QColor(0, 0, 0)  # the margin
+    assert image.pixelColor(40, 25) == QColor(0, 0, 0)  # the fourth place has no frame
+
+
+def test_clock_shows_hours_minutes_and_seconds() -> None:
+    assert [clock(seconds) for seconds in (0, 59.9, 61, 3725, -3)] == ["00:00:00", "00:00:59", "00:01:01", "01:02:05", "00:00:00"]
+
+
+def test_a_sheet_of_a_real_video_is_made_and_saved(qtbot: QtBot, test_videos: VideoSamples, tmp_path: Path) -> None:
+    folder = tmp_path / "videos"
+    folder.mkdir()
+    video = folder / "clip.mp4"
+    video.write_bytes(test_videos.plain.read_bytes())
+    result = make_sheet(video, fast_profile(), threading.Event())
+    assert (result.output, result.skipped) == (folder / "clip.jpg", False)
+    assert not QImage(str(result.output)).isNull()
+    assert sorted(path.name for path in folder.iterdir()) == ["clip.jpg", "clip.mp4"]  # no temporary file is left behind
+    assert make_sheet(video, fast_profile(), threading.Event()).skipped
+
+
+def test_a_rotated_video_gives_an_upright_sheet(qtbot: QtBot, test_videos: VideoSamples) -> None:
+    # decision D-005: a quarter turn makes the thumbnails tall
+    sheet = make_sheet_image(test_videos.rotated[90], fast_profile(), threading.Event())
+    assert sheet.layout.grid.thumbnail_height > sheet.layout.grid.thumbnail_width
+
+
+def test_the_output_is_named_after_the_video() -> None:
+    profile = Profile("x")
+    assert output_path(Path("/v/clip.final.mp4"), profile) == Path("/v/clip.final.jpg")
+    profile.set("remove_video_extension", False)
+    profile.set("output_format", "png")
+    assert output_path(Path("/v/clip.mp4"), profile) == Path("/v/clip.mp4.png")
+
+
+@pytest.mark.parametrize(("key", "value"), [("grid_mode", "simple"), ("output_place", "one_level_up"), ("naming", "folder_name")])
+def test_choices_of_a_later_version_are_named(key: str, value: str) -> None:
+    profile = Profile("x")
+    assert not_yet_working(profile) == []
+    profile.set(key, value)
+    assert len(not_yet_working(profile)) == 1
+
+
+def test_a_long_video_name_still_gets_its_sheet(qtbot: QtBot, test_videos: VideoSamples, tmp_path: Path) -> None:
+    video = tmp_path / ("v" * 240 + ".mp4")
+    video.write_bytes(test_videos.plain.read_bytes())
+    assert make_sheet(video, fast_profile(), threading.Event()).output == tmp_path / ("v" * 240 + ".jpg")
+
+
+def test_a_sheet_too_large_to_make_gives_an_error(qtbot: QtBot) -> None:
+    with pytest.raises(GridError):
+        draw_sheet(SheetLayout(Grid(1, 1, 100000, 100000), AutoGridRules(100000, 100000, 0, 0, 0, 0, 60, 1, 1, 1), []), [], Profile("x"))

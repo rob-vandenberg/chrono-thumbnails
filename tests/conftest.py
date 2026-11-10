@@ -1,3 +1,4 @@
+import os
 import signal
 import subprocess
 import sys
@@ -8,10 +9,14 @@ from types import FrameType
 
 import pytest
 
+# Qt runs without a screen in the tests; set before anything creates the application object.
+os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+
 # --- Version ------------------------------------------------------------
-__version__ = "conftest.py 0.0.2"
+__version__ = "conftest.py 0.0.3"
 
 # --- Version history ----------------------------------------------------
+# v0.0.3: Qt without a screen; every test has a settings folder of its own, never the real one
 # v0.0.2: Videos at 30 and 29.97 frames per second, and one whose sound runs longer than its picture
 # v0.0.1: Initial: no test may take longer than 20 seconds (AGENTS.md 4.4.4); small test videos made by ffmpeg once per run
 
@@ -81,3 +86,11 @@ def test_videos(tmp_path_factory: pytest.TempPathFactory) -> VideoSamples:
     long_sound = folder / "long_sound.mp4"
     ffmpeg("-f", "lavfi", "-i", "testsrc=size=64x36:rate=10:duration=2", "-f", "lavfi", "-i", "sine=duration=5", "-pix_fmt", "yuv420p", "-c:a", "aac", str(long_sound))
     return VideoSamples(folder, plain, rotated, with_cover, broken, not_a_video, by_rate, long_sound)
+
+
+@pytest.fixture(autouse=True)
+def settings_folder_of_the_test(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Path:
+    """No test reads or writes the real settings and profiles of Chrono Thumbnail Maker."""
+    folder = tmp_path / "config"
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(folder))
+    return folder

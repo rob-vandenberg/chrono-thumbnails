@@ -1,11 +1,13 @@
 # Status
 
 ## Now
-Step 1, the engine, is done: video properties (with rotation in both stored ways), frame positions, upright frames at any size, the
-file list and several videos at the same time, with tests. The project is set up: layers, type check, push guard.
+Version 0.0.2 is the first testable version: steps 1 to 3 are done. The main window takes folders and files, makes a sheet per video
+with the Automatic grid, several at the same time, and saves it next to the video. The profile editor holds every field of every
+planned option; the fields of steps 4 and 5 are stored but take effect later (their hover text says so). Start it with
+`.venv/bin/chrono-thumbnail-maker` or from the menu.
 
 ## Next
-Step 2: the dialogs with every field of every planned option (FEATURES.md, private), all stored in the profile file.
+The owner tests 0.0.2. Then step 4: the Simple and Special matrix.
 
 ## Open questions
 None.

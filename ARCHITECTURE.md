@@ -11,9 +11,9 @@ A module imports only from its own layer or a lower one; only `ui` imports PySid
 
 | Layer | Holds |
 |---|---|
-| `ui` | The windows: the file list, the queue, the profile editor, the preview (step 2 onwards) |
+| `ui` | The windows, the drawing of the sheet and the work per video (both draw with Qt) |
 | `engine` | Everything that starts a process or touches files: ffprobe, ffmpeg, the file list, the parallel jobs |
-| `config` | The profile file (step 2) |
+| `config` | The fields of a profile, the profile files, the program's settings |
 | `core` | Pure logic without processes or files: the properties of a video, the frame positions, later the grid |
 
 ## 3. Modules
@@ -28,3 +28,13 @@ A module imports only from its own layer or a lower one; only `ui` imports PySid
 | `engine/videoframes.py` | All frames of one video: probe, positions, frames |
 | `engine/filelist.py` | The video files of chosen files and folders |
 | `engine/jobs.py` | Several videos at the same time, each failure alone, cancel |
+| `core/autogrid.py` | The Automatic grid (D-003) and the size of the sheet (D-006) |
+| `config/fields.py` | Every field of a profile: key, tab, kind, default, the step it takes effect in; the editor is built from it |
+| `config/profile.py` | Profile files: read, write, list, rename, delete; old, new and damaged files (D-007, D-012) |
+| `config/settings.py` | The program's own settings |
+| `ui/sheet.py` | Draws the sheet: header, thumbnails, time text (D-004) |
+| `ui/sheetjob.py` | The work for one video: grid, frames, drawing, saving (D-013) |
+| `ui/runner.py` | Runs work in the background and reports to the window through Qt signals |
+| `ui/mainwindow.py` | The queue, the profile for the run, Start and Cancel |
+| `ui/profileeditor.py` | The profiles, every field on tabs, the preview |
+| `ui/app.py` | Starts the program (`chrono-thumbnail-maker`) |

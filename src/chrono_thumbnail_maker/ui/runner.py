@@ -1,0 +1,58 @@
+"""Runs work on many videos in the background and tells the window through Qt signals, which Qt delivers in the window's thread.
+Used for making sheets and for reading the lengths of the videos in the queue."""
+import threading
+from collections.abc import Callable
+from pathlib import Path
+
+from PySide6.QtCore import QObject, Signal
+
+from chrono_thumbnail_maker.engine.jobs import run_jobs
+
+# --- Version ------------------------------------------------------------
+__version__ = "runner.py 0.0.1"
+
+# --- Version history ----------------------------------------------------
+# v0.0.1: Initial
+
+type Work = Callable[[Path, threading.Event, "BackgroundRun"], object]
+
+
+class BackgroundRun(QObject):
+    """One run over a list of videos. `work` gets the video, the cancel signal and this run, so it can report progress."""
+    started = Signal(str)  # video
+    progress = Signal(str, int, int)  # video, done, in all
+    finished = Signal(str, object, str)  # video, the work's result (None on failure), the reason of a failure ("" on success)
+    all_done = Signal()
+
+    def __init__(self, paths: list[Path], work: Work, parallel: int) -> None:
+        super().__init__()  # owned by no window: its thread keeps it alive until the run ends, also when the window is gone
+        self._paths = paths
+        self._work = work
+        self._parallel = parallel
+        self.cancelled = threading.Event()
+        self._thread: threading.Thread | None = None
+
+    def start(self) -> None:
+        self._thread = threading.Thread(target=self._run, name="background-run", daemon=True)
+        self._thread.start()
+
+    def cancel(self) -> None:
+        self.cancelled.set()
+
+    def wait(self, seconds: float) -> bool:
+        """True when the run ended within the time."""
+        if self._thread is not None:
+            self._thread.join(seconds)
+            return not self._thread.is_alive()
+        return True
+
+    def _one(self, path: Path, cancelled: threading.Event) -> object:
+        self.started.emit(str(path))
+        return self._work(path, cancelled, self)
+
+    def _run(self) -> None:
+        try:
+            for result in run_jobs(self._paths, self._one, self._parallel, self.cancelled):
+                self.finished.emit(str(result.path), result.value, result.error or "")
+        finally:
+            self.all_done.emit()

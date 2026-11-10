@@ -6,3 +6,9 @@ Append-only: one entry per completed task.
 Landed: the project skeleton with four layers, the type check and layer check, the push guard; the engine with video properties,
 frame positions, upright frames, the file list and parallel jobs, with tests on videos made by ffmpeg during the run.
 Later the same day: licence AGPL-3.0-only; the owner approved the owner rules.
+
+## 2026-11-10: Steps 2 and 3, version 0.0.2
+Landed: every profile field in one list, profile files that survive old, new and damaged contents, the program's settings; the
+Automatic grid; the drawing of the sheet with header and time text; the main window with queue, profile, Start, Cancel and progress;
+the profile editor with New, Copy, Rename, Delete and a preview; the program launcher and a menu entry.
+Open: the owner's test; steps 4 and 5.
