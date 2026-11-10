@@ -141,3 +141,8 @@ Open: the owner's test with a large batch, also of the grid rule of 0.0.24.
 Landed: "Fewest frames per sheet" is replaced by "Largest tile width (px)", default 510: a short video gets rows until its tiles
 are at most that wide, so the smallest grid suits its shape (5x4 for 16:9, 5x3 for 4:3, 7x2 for 10:16, 8x2 for 9:16) (D-003).
 Open: the owner's test.
+
+## 2026-11-10: No selection during a run, version 0.0.27
+Landed: Start clears the selection of the item list, and no row can be selected until the run ends (D-018).
+Seen: the known "Signal source has been deleted" (P18) showed once in a test run, in a background thread; no test failed.
+Open: the owner's test.

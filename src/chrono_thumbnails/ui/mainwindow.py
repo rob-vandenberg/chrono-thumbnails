@@ -23,9 +23,10 @@ from chrono_thumbnails.ui.sheet import clock
 from chrono_thumbnails.ui.sheetjob import SheetResult, make_sheet, not_yet_working
 
 # --- Version ------------------------------------------------------------
-__version__ = "mainwindow.py 0.0.25"
+__version__ = "mainwindow.py 0.0.27"
 
 # --- Version history ----------------------------------------------------
+# v0.0.27: No row is selected during a run: Start clears the selection, and selecting works again when the run ends (D-018)
 # v0.0.25: During a run the list scrolls just far enough that the row of each video that starts is in view (D-018)
 # v0.0.23: The message under the list shows only real errors: no line for a dropped file that is no video, none for an add without videos
 # v0.0.22: Start makes every row again, finished ones too, and can be used whenever the list has rows; "Done" is called "Progress" (D-018)
@@ -465,6 +466,8 @@ class MainWindow(QMainWindow):
         self._run.progress.connect(self.video_progress)
         self._run.finished.connect(self.video_finished)
         self._run.all_done.connect(self.run_finished)
+        self.queue.clearSelection()  # during a run nothing can be done with a selection, and it would hide a row's progress (D-018)
+        self.queue.setSelectionMode(QAbstractItemView.SelectionMode.NoSelection)
         self.update_buttons()
         self._run.start()
 
@@ -510,6 +513,7 @@ class MainWindow(QMainWindow):
 
     def run_finished(self) -> None:
         self._run = None
+        self.queue.setSelectionMode(QAbstractItemView.SelectionMode.ExtendedSelection)
         for item in self.queue_items():  # a video a cancel kept from starting is back as before the start
             if item.text(SIZE) == READY or self.queue.itemWidget(item, SIZE) is not None:
                 self.show_in_size_cell(item, str(item.data(SIZE, SIZE_ROLE)))

@@ -1,7 +1,7 @@
 # Status
 
 ## Now
-Version 0.0.26 is the testable version: the smallest grid comes from "Largest tile width" (510) instead of 20 frames, so it
+Version 0.0.27 is the testable version: no row is selected during a run (D-018). Since 0.0.26: the smallest grid comes from "Largest tile width" (510) instead of 20 frames, so it
 suits every shape: 5x4 for 16:9, 8x2 for 9:16 (D-003). Since 0.0.25: during a run the list follows the work (D-018). Since 0.0.24, for the owner to test
 the grid: row by row, the thumbnails fill the height and the
 columns are rounded up from 25% of a tile left over (D-003, new field "Extra column from"). Open: the lower limit per shape and

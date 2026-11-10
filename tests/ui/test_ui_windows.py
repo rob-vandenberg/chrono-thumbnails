@@ -24,9 +24,10 @@ from tests.conftest import VideoSamples
 from tests.ui.test_ui_sheet import fast_profile
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_windows.py 0.0.25"
+__version__ = "test_ui_windows.py 0.0.27"
 
 # --- Version history ----------------------------------------------------
+# v0.0.27: No row is selected during a run
 # v0.0.25: The list follows the work: each video that starts comes into view
 # v0.0.23: A dropped file that is no video, or an add without videos, gives no message
 # v0.0.22: Start makes every row again and stays usable when every row is finished; "Progress" above the bar
@@ -892,6 +893,37 @@ def test_the_list_follows_the_work_during_a_run(qtbot: QtBot, tmp_path: Path, mo
     window.video_started(str(videos[0]))
     rect = window.queue.visualItemRect(first)
     assert 0 <= rect.top() and rect.bottom() <= window.queue.viewport().height()
+
+
+def test_no_row_is_selected_during_a_run(qtbot: QtBot, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    # D-018: a selection is of no use during a run and would hide a row's progress; after the run selecting works again
+    Answers(monkeypatch, QMessageBox.StandardButton.Yes)  # a failing test may close the window during its run: the question is answered
+    release = threading.Event()
+
+    def sheet(video: Path, profile: Profile, program: ProgramSettings, cancelled: threading.Event, progress: object = None) -> SheetResult:
+        release.wait(10)
+        return SheetResult(video.with_name(video.name + ".jpg"), False)
+
+    monkeypatch.setattr(mainwindow, "make_sheet", sheet)
+    videos = []
+    for name in ("a.mp4", "b.mp4"):
+        videos.append(tmp_path / name)
+        videos[-1].write_bytes(b"")
+    window = window_with_videos(qtbot, videos)
+    window.show()
+    qtbot.waitExposed(window)
+    window.queue.setCurrentItem(window.queue_items()[1])
+    assert window.queue.selectedItems()
+    try:
+        window.start_button.click()
+        assert window.running() and not window.queue.selectedItems()
+        click_cell(window, 0, mainwindow.FILE)
+        assert not window.queue.selectedItems()
+    finally:
+        release.set()
+    qtbot.waitUntil(lambda: not window.running(), timeout=10000)
+    click_cell(window, 0, mainwindow.FILE)
+    assert window.queue.selectedItems() == [window.queue_items()[0]]
 
 
 def column_widths(window: MainWindow) -> list[int]:
