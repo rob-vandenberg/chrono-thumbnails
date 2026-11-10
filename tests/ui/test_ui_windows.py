@@ -23,9 +23,10 @@ from tests.conftest import VideoSamples
 from tests.ui.test_ui_sheet import fast_profile
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_windows.py 0.0.14"
+__version__ = "test_ui_windows.py 0.0.15"
 
 # --- Version history ----------------------------------------------------
+# v0.0.15: A row with a progress bar is as high as a row with text
 # v0.0.14: Length and Size are centered, their headers too
 # v0.0.13: The item list's headers, columns that fill the width while each can be resized, their saved widths (D-018)
 # v0.0.12: The item list: its columns, the progress in the Size cell, ✕ per row, Clear Completed, Start skips ✔ rows (D-018)
@@ -689,6 +690,8 @@ def test_the_size_cell_shows_ready_then_the_frames_then_the_size_again(qtbot: Qt
         videos.append(tmp_path / name)
         videos[-1].write_bytes(test_videos.plain.read_bytes())
     window = window_with_videos(qtbot, videos)
+    window.show()
+    qtbot.waitExposed(window)
     window.parallel_box.setValue(1)
     window.start_button.click()
     first, second = window._items[str(videos[0])], window._items[str(videos[1])]
@@ -699,6 +702,8 @@ def test_the_size_cell_shows_ready_then_the_frames_then_the_size_again(qtbot: Qt
 
     try:
         qtbot.waitUntil(first_shows_its_frames, timeout=5000)
+        QApplication.processEvents()
+        assert window.queue.visualItemRect(first).height() == window.queue.visualItemRect(second).height() > 0
         assert second.text(mainwindow.SIZE) == mainwindow.READY
     finally:
         release.set()

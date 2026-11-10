@@ -77,3 +77,8 @@ Open: the owner's test.
 ## 2026-11-10: Length and Size centered, version 0.0.14
 Landed: the Length and Size cells and their headers are centered (D-018).
 Open: the owner's test.
+
+## 2026-11-10: Every row equally high, version 0.0.15
+Landed: every row of the item list has the height of a row with a progress bar, so rows no longer jump in height during a run
+(D-018).
+Open: the owner's test.

@@ -5,7 +5,7 @@ import threading
 from pathlib import Path
 from typing import override
 
-from PySide6.QtCore import QByteArray, QEvent, QObject, Qt
+from PySide6.QtCore import QByteArray, QEvent, QObject, QSize, Qt
 from PySide6.QtGui import QCloseEvent, QDragEnterEvent, QDragLeaveEvent, QDropEvent
 from PySide6.QtWidgets import (QAbstractItemView, QCheckBox, QComboBox, QFileDialog, QGridLayout, QGroupBox, QHBoxLayout, QHeaderView, QLabel,
                                QMainWindow, QMessageBox, QProgressBar, QPushButton, QSpinBox, QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget)
@@ -23,9 +23,10 @@ from chrono_thumbnails.ui.sheet import clock
 from chrono_thumbnails.ui.sheetjob import SheetResult, make_sheet, not_yet_working
 
 # --- Version ------------------------------------------------------------
-__version__ = "mainwindow.py 0.0.14"
+__version__ = "mainwindow.py 0.0.15"
 
 # --- Version history ----------------------------------------------------
+# v0.0.15: Every row has the height of a progress bar, so no row changes height during a run (D-018)
 # v0.0.14: Length and Size are centered, their headers too (D-018)
 # v0.0.13: The item list has its headers again; every column can be resized, the columns always fill the list's width, no horizontal
 #          scroll bar, alternating row shading; the widths are saved (D-018)
@@ -110,6 +111,7 @@ class MainWindow(QMainWindow):
         for column, width in own.items():
             self.queue.setColumnWidth(column, saved[column] if saved else width)
         self._fitting = False
+        self._row_height = QProgressBar().sizeHint().height()  # every row as high as a row with its progress bar
         header.sectionResized.connect(self.fit_columns)
         self.queue.viewport().installEventFilter(self)
         self.up_button = QPushButton("↑")
@@ -247,6 +249,7 @@ class MainWindow(QMainWindow):
             item = QTreeWidgetItem(["", "", str(path), size, REMOVE_MARK])
             item.setData(FILE, PATH_ROLE, str(path))
             item.setData(SIZE, SIZE_ROLE, size)
+            item.setSizeHint(SIZE, QSize(0, self._row_height))
             for column in (MARK, LENGTH, SIZE):
                 item.setTextAlignment(column, Qt.AlignmentFlag.AlignCenter)
             item.setTextAlignment(REMOVE, Qt.AlignmentFlag.AlignCenter)
