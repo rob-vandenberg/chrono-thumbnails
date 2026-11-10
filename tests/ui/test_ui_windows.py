@@ -24,9 +24,10 @@ from tests.conftest import VideoSamples
 from tests.ui.test_ui_sheet import fast_profile
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_windows.py 0.0.22"
+__version__ = "test_ui_windows.py 0.0.23"
 
 # --- Version history ----------------------------------------------------
+# v0.0.23: A dropped file that is no video, or an add without videos, gives no message
 # v0.0.22: Start makes every row again and stays usable when every row is finished; "Progress" above the bar
 # v0.0.21: The header text and its font are two sections; the variables are links below the text box
 # v0.0.20: The header text with its legend; the default header font is Roboto Mono (D-020)
@@ -413,14 +414,24 @@ def test_a_dropped_folder_follows_include_subfolders(qtbot: QtBot, test_videos: 
     lengths_read(qtbot, window)
 
 
-def test_dropped_files_add_the_videos_and_name_the_skipped_files(qtbot: QtBot, test_videos: VideoSamples, tmp_path: Path) -> None:
+def test_dropped_files_add_the_videos_and_leave_other_files_out_silently(qtbot: QtBot, test_videos: VideoSamples, tmp_path: Path) -> None:
+    # D-014: the message under the list is only for real errors; a file that is no video, or an add without videos, is none
     folder = drop_folder(tmp_path, test_videos)
     window = window_with_videos(qtbot, [])
     drop(window, dragged([folder / "notes.txt", folder / "a.mp4"]))
     assert [path.name for path in window.queued_paths()] == ["a.mp4"]
-    assert window.message.text() == "notes.txt: not a video"
+    assert window.message.text() == "" and window.message.isHidden()
     assert window.settings.last_folder == str(folder)
+    drop(window, dragged([folder / "notes.txt"]))
+    assert window.message.text() == "" and window.message.isHidden()
+    empty = tmp_path / "empty"
+    empty.mkdir()
+    window.add_videos([], [empty])
+    assert window.message.text() == "" and window.message.isHidden()
     drop(window, dragged([tmp_path / "gone" / "missing.mp4"]))
+    assert window.message.text() == f"{tmp_path / 'gone' / 'missing.mp4'}: not found"  # a real error is still reported
+    drop(window, dragged([folder / "notes.txt"]))
+    assert window.message.text() == "" and window.message.isHidden()  # the next add without errors clears it
     assert window.settings.last_folder == str(folder)  # a file that does not exist sets no folder
     lengths_read(qtbot, window)
 

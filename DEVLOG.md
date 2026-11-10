@@ -120,3 +120,8 @@ Landed: Start makes every row of the list, finished rows too, and is usable when
 a list can run again after a change to the profile; "Clear Completed" takes out the rows that should not. "Done" above the
 progress bar is now "Progress" (D-018).
 Open: the owner's test.
+
+## 2026-11-10: Only real errors under the list, version 0.0.23
+Landed: a dropped file that is no video is left out silently, and an add that finds no videos says nothing; the message under
+the list now shows only real errors (D-014).
+Open: the owner's test.

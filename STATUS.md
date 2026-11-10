@@ -1,7 +1,8 @@
 # Status
 
 ## Now
-Version 0.0.22 is the testable version. Start makes every row of the list again, finished rows too, and can be used whenever the
+Version 0.0.23 is the testable version. The message under the list shows only real errors: a dropped file that is no video is
+left out silently, and an add without videos says nothing (D-014). Since 0.0.22: Start makes every row of the list again, finished rows too, and can be used whenever the
 list has rows; the bar's label is "Progress" (D-018). Since 0.0.21: The header is a text the person types in the section "Header text", with the variables
 as links below it; a click on a variable puts it at the cursor. Font, color and position sit in a section of their own below it. The default header font is Roboto Mono, which
 comes with the program (D-020). Dragging from network shares works again since chrono-share's fix. Since 0.0.19: Only one copy runs at a time: a second start brings the running copy to the front
@@ -18,7 +19,7 @@ planned option; the fields of steps 4 and 5 are stored but take effect later (th
 `.venv/bin/chrono-thumbnails` or from the menu.
 
 ## Next
-The owner tests 0.0.22 (the header text, Start running a list again) and gives further changes. Then step 4: the Simple and Special matrix.
+The owner tests 0.0.23 (the header text, Start running a list again, the message line) and gives further changes. Then step 4: the Simple and Special matrix.
 
 ## Open questions
 1. P5: a mirrored rotation, or one that is not a quarter turn, is turned to the nearest quarter turn.

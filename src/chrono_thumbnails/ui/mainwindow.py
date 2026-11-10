@@ -23,9 +23,10 @@ from chrono_thumbnails.ui.sheet import clock
 from chrono_thumbnails.ui.sheetjob import SheetResult, make_sheet, not_yet_working
 
 # --- Version ------------------------------------------------------------
-__version__ = "mainwindow.py 0.0.22"
+__version__ = "mainwindow.py 0.0.23"
 
 # --- Version history ----------------------------------------------------
+# v0.0.23: The message under the list shows only real errors: no line for a dropped file that is no video, none for an add without videos
 # v0.0.22: Start makes every row again, finished ones too, and can be used whenever the list has rows; "Done" is called "Progress" (D-018)
 # v0.0.19: come_forward: another start of the program brings this window to the front (D-019)
 # v0.0.18: "Clear All"; Clear Completed is always shown and greyed out when it cannot be used, so the button bar keeps its width (D-018)
@@ -246,7 +247,7 @@ class MainWindow(QMainWindow):
             self.settings.last_folder = str(Path(files[0]).parent)
             self.add_videos([Path(name) for name in files], [])
 
-    def add_videos(self, files: list[Path], folders: list[Path], skipped: tuple[str, ...] = ()) -> None:
+    def add_videos(self, files: list[Path], folders: list[Path]) -> None:
         found = collect_videos(files, folders, self.subfolders_box.isChecked())
         added: list[Path] = []
         for path in found.videos:
@@ -267,8 +268,7 @@ class MainWindow(QMainWindow):
             self.queue.addTopLevelItem(item)
             self._items[str(path)] = item
             added.append(path)
-        problems = [*skipped, *found.problems] or ([] if found.videos else ["No videos were found there."])
-        self.show_message("\n".join(problems))
+        self.show_message("\n".join(found.problems))  # only real errors: a file that is no video, or no video at all, is no error
         self.read_lengths(added)
         self.update_buttons()
 
@@ -404,11 +404,10 @@ class MainWindow(QMainWindow):
         event.acceptProposedAction()
         folders = [path for path in paths if path.is_dir()]
         files = [path for path in paths if not path.is_dir() and is_video_name(path)]
-        skipped = tuple(f"{path.name}: not a video" for path in paths if not path.is_dir() and not is_video_name(path))
         existing = next((path for path in paths if path.exists()), None)  # a missing file or a link to nowhere is no place to open next
         if existing is not None:
             self.settings.last_folder = str(existing if existing.is_dir() else existing.parent)
-        self.add_videos(files, folders, skipped)
+        self.add_videos(files, folders)  # a dropped file that is no video is left out silently, as in a folder
 
     # --- the run ------------------------------------------------------------------------------------------------------------------
 
