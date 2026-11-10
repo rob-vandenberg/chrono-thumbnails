@@ -1,5 +1,5 @@
-"""The settings of the program itself, apart from the profiles: the last folder and profile, the window sizes, and the fields of the
-Settings window, the same for every profile (D-017). A missing or damaged file gives the defaults; it never stops the program, and a
+"""The settings of the program itself, apart from the profiles: the last folder and profile, the number of videos at the same time,
+the window sizes, and the ten fields of the Settings window, the same for every profile (D-017). A missing or damaged file gives the defaults; it never stops the program, and a
 bad value falls back to its default with a problem line for the person."""
 import json
 import os
@@ -19,6 +19,10 @@ __version__ = "settings.py 0.0.4"
 # v0.0.1: Initial
 
 
+def default_parallel() -> int:
+    return max(1, os.cpu_count() or 1)
+
+
 @dataclass
 class ProgramSettings(FieldValues):
     """The fields of the Settings window."""
@@ -31,6 +35,7 @@ class Settings:
     last_folder: str = ""
     include_subfolders: bool = True
     last_profile: str = ""
+    parallel_videos: int = field(default_factory=default_parallel)
     main_window_geometry: str = ""  # Qt's saved geometry, as base64
     editor_window_geometry: str = ""
     program: ProgramSettings = field(default_factory=ProgramSettings)
@@ -39,7 +44,7 @@ class Settings:
     unknown_program: dict[str, object] = field(default_factory=dict)  # program settings of a newer version, kept unchanged
 
 
-KNOWN: tuple[str, ...] = ("last_folder", "include_subfolders", "last_profile", "main_window_geometry", "editor_window_geometry")
+KNOWN: tuple[str, ...] = ("last_folder", "include_subfolders", "last_profile", "parallel_videos", "main_window_geometry", "editor_window_geometry")
 
 
 def settings_file() -> Path:
@@ -58,7 +63,9 @@ def load_settings() -> Settings:
         value = data.get(name)
         if type(value) is type(getattr(settings, name)):
             setattr(settings, name, value)
-    settings.unknown = {str(name): value for name, value in data.items() if name not in (*KNOWN, "program", "parallel_videos")}
+    settings.unknown = {str(name): value for name, value in data.items() if name not in (*KNOWN, "program")}
+    if settings.parallel_videos < 1:
+        settings.parallel_videos = default_parallel()
     stored = data.get("program")
     if isinstance(stored, dict):
         for key, value in stored.items():

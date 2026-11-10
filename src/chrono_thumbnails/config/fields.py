@@ -3,13 +3,12 @@ default, and the step from which it takes effect. The profile editor is built fr
 No field has a minimum or maximum of the program's own (D-007)."""
 from dataclasses import dataclass, replace
 from enum import Enum
-import os
 
 # --- Version ------------------------------------------------------------
 __version__ = "fields.py 0.0.3"
 
 # --- Version history ----------------------------------------------------
-# v0.0.3: The Settings window holds the program's own settings, Videos at the same time and Multi-Files among them (D-017)
+# v0.0.3: The Settings window holds the ten former Quick Settings, the same for every profile (D-017)
 # v0.0.2: The labels, groups, windows and defaults of the reference program (D-015); the options it has that were missing
 # v0.0.1: Initial: every option of FEATURES.md
 
@@ -57,11 +56,11 @@ B, I, F, T, C, COL, FONT, P = Kind.BOOL, Kind.INT, Kind.FLOAT, Kind.TEXT, Kind.C
 RADIO, MENU = "radio", "menu"  # a choice shown as radio buttons, or as a "Change" button with a menu
 
 
-SETTINGS = "Settings"  # the window of the program's own settings (D-017)
+SETTINGS = "Settings"  # the window of the ten former Quick Settings, which belong to the program (D-017)
 
 
 def _mark_program(fields: list[Field]) -> list[Field]:
-    """Every field of the Settings window is a setting of the program, not of a profile."""
+    """Every field of the Settings window is a setting of the program, not of a profile (D-017)."""
     return [replace(spec, program=True) if spec.tab == SETTINGS else spec for spec in fields]
 
 
@@ -72,7 +71,8 @@ def _fields() -> list[Field]:
     sm = "Special Matrix"
     ns = "Non-16:9 Adjustments"
     mi = "Miscellaneous"
-    en = SETTINGS
+    en = "Environment"
+    st = SETTINGS
     later_place = "Next to the video takes effect now; this choice in a later version"
     return [
         Field("grid_mode", o, "Matrix Type", "Matrix Type", C, "automatic",
@@ -207,37 +207,35 @@ def _fields() -> list[Field]:
         Field("thousands_with_spaces", mi, "Miscellaneous", "Separate thousands by spaces (2 324 MB vs 2324 MB)", B, True, step=5),
         Field("zoom_small_pictures", mi, "Miscellaneous", "Zoom-in small imported pictures to fit the Tile frame", B, False, step=5),
 
-        Field("parallel_videos", en, "Work", "Videos at the same time", I, max(1, os.cpu_count() or 1),
-              hover="How many videos are worked on at the same time"),
-        Field("multi_files_on", en, "Specific timestep", "Multi-Files for the \"Specific timestep\"", B, False, step=5),
-        Field("frame_files_on", en, "Frame captures", "Save each frame capture as a separate output file", B, False, step=5),
         Field("frame_files_effects", en, "Frame captures", "Apply effects on shot", B, False, step=5),
         Field("frame_files_watermark", en, "Frame captures", "Apply watermark on shot", B, False, step=5),
         Field("frame_files_original_size", en, "Frame captures", "Keep original frame size", B, False, step=5),
         Field("frame_files_time_in_name", en, "Frame captures", "Add time to filename", B, False, step=5),
-        Field("combine_on", en, "Combine", "Combine all files into one picture", B, False, step=5),
         Field("combine_horizontally", en, "Combine", "Horizontally", B, False, step=5),
         Field("combine_pack", en, "Combine", "in pack", T, "All", step=5),
-        Field("own_folder_on", en, "Output folder", "Save thumbnails to your folder", B, False, hover=later_place),
         Field("own_folder", en, "Output folder", "Your folder", P, "", step=5),
-        Field("one_level_up", en, "Output folder", "One Level Up", B, False, hover=later_place),
-        Field("one_level_up_folder_on", en, "Output folder", "One Level Up Folder", B, False, hover=later_place),
         Field("named_folder", en, "Output folder", "Folder name", T, "", step=5),
-        Field("folder_per_job", en, "Output folder", "Save each job in a separate folder named after the file", B, False, step=5),
-        Field("folder_per_run", en, "Output folder", "Create a new folder for each run", B, False, step=5),
         Field("keep_original_date", en, "Date and time", "Save files with the original Date/Time", B, False, step=5),
-        Field("skip_existing", en, "Skip", "Skip the video file if ALL output files already EXIST on the disk (Warning! The content is NOT checked!)",
-              B, False),
         Field("naming", en, "File naming scheme", "File naming scheme", C, "default",
               (("default", "Default"), ("folder_name", "Based on the Folder name"), ("folder_and_file", "Folder name + File name")), style=RADIO,
               hover="Default takes effect now; the others in a later version"),
         Field("prevent_collisions", en, "File naming scheme", "Prevent collisions", B, False, step=5),
         Field("remove_video_extension", en, "File naming scheme", "Remove video extension", B, False),
-        Field("numbered_names", en, "File naming scheme", "Incremental filenames", B, False, step=5),
         Field("custom_suffix_on", en, "File naming scheme", "Add custom suffix to filenames:", B, False, step=5),
         Field("custom_suffix", en, "File naming scheme", "Suffix", T, "", step=5),
         Field("output_format", en, "Picture", "Picture format", C, "jpg", (("jpg", "JPEG"), ("png", "PNG"))),
         Field("jpeg_quality", en, "Picture", "JPEG quality", I, 90),
+
+        Field("own_folder_on", st, "Settings", "Output folder", B, False, hover=later_place),
+        Field("one_level_up", st, "Settings", "One Level Up", B, False, hover=later_place),
+        Field("one_level_up_folder_on", st, "Settings", "One Level Up Folder", B, False, hover=later_place),
+        Field("multi_files_on", st, "Settings", "Multi-Files for the \"Specific timestep\"", B, False, step=5),
+        Field("frame_files_on", st, "Settings", "Save each frame capture as a separate output file", B, False, step=5),
+        Field("combine_on", st, "Settings", "Combine all files into one picture", B, False, step=5),
+        Field("numbered_names", st, "Settings", "Incremental filenames", B, False, step=5),
+        Field("folder_per_job", st, "Settings", "Save each job in its own folder", B, False, step=5),
+        Field("folder_per_run", st, "Settings", "Create a new folder for each run", B, False, step=5),
+        Field("skip_existing", st, "Settings", "Skip the video file if ALL output files already EXIST on the disk (content is NOT checked)", B, False),
     ]
 
 

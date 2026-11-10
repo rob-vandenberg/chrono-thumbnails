@@ -24,7 +24,7 @@ from chrono_thumbnails.ui.sheetjob import Sheet, make_sheet_image, not_yet_worki
 __version__ = "profileeditor.py 0.0.5"
 
 # --- Version history ----------------------------------------------------
-# v0.0.5: The Environment window left the profile editor: its settings belong to the program (D-017)
+# v0.0.5: The ten former Quick Settings left the Environment window: they belong to the program (D-017)
 # v0.0.4: The project is called Chrono Thumbnails
 # v0.0.3: The Options window of the reference program with its groups and smaller windows; the field widgets moved to optionwindows.py
 # v0.0.2: Discard really goes back to the saved profile; the main window's profile is followed through renames and deletes; no preview after closing
@@ -38,13 +38,14 @@ OPTIONS_PLACES: dict[str, tuple[int, int, int, int]] = {  # group: (row, column,
     "Other Effects": (2, 1, 1, 1), "Tile Effects": (3, 0, 1, 1), "Background": (3, 1, 1, 1), "Gaps": (3, 2, 1, 1),
 }
 WINDOW_COLUMNS: dict[str, list[list[str]]] = {  # the groups of each smaller window, column by column
-    "Advanced Timeline Control": [["Specific timestep", "Randomize", "Cut first", "Density: Intro", "Frames"], ["Cut last", "Density: Outro"]],
+    "Advanced Timeline Control": [["Specific timestep", "Randomize", "Cut first", "Cut last", "Density: Intro", "Density: Outro", "Frames"]],
     "Special Matrix": [["Timeline Flow", "Slots for your Sets"], ["Construction Set", "Presets"]],
     "Non-16:9 Adjustments": [["Non-16:9 Adjustments"]],
     "Miscellaneous": [["Miscellaneous"]],
+    "Environment": [["Frame captures", "Combine", "File naming scheme"], ["Output folder", "Date and time", "Picture"]],
 }
 WINDOW_BUTTONS: dict[str, str] = {"Special Matrix": "Special Matrix: Change", "Advanced Timeline Control": "Advanced Timeline Control",
-                                  "Non-16:9 Adjustments": "Non-16:9 Adjustments", "Miscellaneous": "Miscellaneous"}
+                                  "Non-16:9 Adjustments": "Non-16:9 Adjustments", "Miscellaneous": "Miscellaneous", "Environment": "Environment"}
 
 
 class PreviewDialog(QDialog):
@@ -85,9 +86,9 @@ class ProfileEditor(QDialog):
         self.delete_button = QPushButton("Delete")
         left = QVBoxLayout()
         left.addWidget(self.names)
-        buttons = QHBoxLayout()
-        for button in (self.new_button, self.copy_button, self.rename_button, self.delete_button):
-            buttons.addWidget(button)
+        buttons = QGridLayout()  # two by two, so the profile list stays narrow
+        for place, button in enumerate((self.new_button, self.copy_button, self.rename_button, self.delete_button)):
+            buttons.addWidget(button, place // 2, place % 2)
         left.addLayout(buttons)
 
         self.editors: dict[str, FieldEditor] = {}
@@ -132,8 +133,9 @@ class ProfileEditor(QDialog):
         right.addWidget(self.problems)
         right.addLayout(bottom)
         layout = QHBoxLayout(self)
-        layout.addLayout(left, 1)
-        layout.addLayout(right, 6)
+        self.names.setMaximumWidth(200)  # profile names are short: the room goes to the options
+        layout.addLayout(left)
+        layout.addLayout(right, 1)
 
         self.new_button.clicked.connect(self.new_profile)
         self.copy_button.clicked.connect(self.copy_profile)

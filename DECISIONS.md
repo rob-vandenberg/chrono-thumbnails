@@ -21,4 +21,4 @@ through a Proceed. A changed decision keeps its number; its older wording moves 
 | [D-014](decisions/D-014.md) | Adding videos by dropping them on the window |
 | [D-015](decisions/D-015.md) | The windows, labels and values of the reference program |
 | [D-016](decisions/D-016.md) | The program is called Chrono Thumbnails |
-| [D-017](decisions/D-017.md) | The Environment settings belong to the program |
+| [D-017](decisions/D-017.md) | Profiles, Environment and Settings |

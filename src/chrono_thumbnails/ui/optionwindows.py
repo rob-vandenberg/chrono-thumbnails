@@ -5,7 +5,7 @@ from collections.abc import Callable
 
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QAction, QColor, QFont
-from PySide6.QtWidgets import (QButtonGroup, QCheckBox, QColorDialog, QComboBox, QDialog, QDoubleSpinBox, QFileDialog, QFontDialog, QFormLayout,
+from PySide6.QtWidgets import (QButtonGroup, QCheckBox, QColorDialog, QComboBox, QDialog, QDoubleSpinBox, QFileDialog, QFontDialog,
                                QGroupBox, QHBoxLayout, QLabel, QLineEdit, QMenu, QPushButton, QRadioButton, QSpinBox, QVBoxLayout, QWidget)
 
 from chrono_thumbnails.config.fields import FIELDS, MENU, RADIO, SETTINGS, Field, FieldValue, Kind
@@ -20,7 +20,6 @@ __version__ = "optionwindows.py 0.0.3"
 # v0.0.1: Initial: the field widgets, moved from the profile editor, with radio buttons, Change menus and Choose font; the smaller windows
 
 LATER_HOVER = "Takes effect in a later version."
-LATER_SUFFIX = " (later version)"
 WIDE = 1_000_000_000  # the spin boxes' range: the program sets no limits of its own (D-007)
 
 type Changed = Callable[[str, FieldValue], None]  # (key, new value)
@@ -59,14 +58,13 @@ class FieldEditor:
         self.spec = spec
         self.widget: QWidget
         self._show: Callable[[FieldValue], None]
-        later = "" if spec.takes_effect else LATER_SUFFIX
 
         def changed(value: FieldValue) -> None:
             on_change(spec.key, value)
 
         match spec.kind:
             case Kind.BOOL:
-                box = QCheckBox(spec.label + later)
+                box = QCheckBox(spec.label)
                 box.toggled.connect(changed)
 
                 def show_bool(value: FieldValue) -> None:
@@ -242,21 +240,62 @@ class FieldEditor:
                 child.blockSignals(False)
 
 
+BESIDE: frozenset[str] = frozenset({  # fields shown on the same line as the field before them, as in the reference program
+    "sheet_max_height", "smallest_thumbnail_height", "simple_rows", "simple_fit_screen", "simple_force_16_9", "header_position",
+    "show_file_name", "show_fps", "show_bitrate", "show_subtitles", "comment_text", "white_border_px", "outside_border_colour",
+    "time_colour", "time_contour_colour", "time_contour", "time_corner", "outline_colour", "shadow_colour", "shadow_contour",
+    "shadow_offset", "background_image", "watermark_image", "watermark_position", "background_for_16_9", "gap_height",
+    "specific_step_seconds", "main_screenlist", "randomize_percent", "cut_start_unit", "cut_start_percent", "cut_start_seconds",
+    "cut_end_unit", "cut_end_percent", "cut_end_seconds", "intro_unit", "intro_percent", "intro_seconds", "intro_oftener", "intro_rarely",
+    "intro_every_seconds", "outro_unit", "outro_percent", "outro_seconds", "outro_oftener", "outro_rarely", "outro_every_seconds",
+    "special_slot_2", "special_slot_3", "frame_files_watermark", "frame_files_time_in_name", "combine_horizontally", "combine_pack",
+    "own_folder", "named_folder", "custom_suffix", "jpeg_quality", "one_level_up", "multi_files_on", "folder_per_job", "folder_per_run",
+})
+NUMBER_WIDTH = 80  # pixels: a number box is as wide as its number, not as its column
+TEXT_WIDTH = 170
+
+
+def _compact(editor: FieldEditor) -> None:
+    """The widget keeps the size of its content, as in the reference program; a field of a later version is greyed out."""
+    widget = editor.widget
+    if isinstance(widget, (QSpinBox, QDoubleSpinBox)):
+        widget.setMaximumWidth(NUMBER_WIDTH)
+    elif isinstance(widget, QComboBox):
+        widget.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToContents)
+    for line in [widget] if isinstance(widget, QLineEdit) else widget.findChildren(QLineEdit):
+        line.setMaximumWidth(TEXT_WIDTH)
+    widget.setEnabled(editor.spec.takes_effect)
+
+
 def group_box(title: str, specs: list[Field], editors: dict[str, FieldEditor], on_change: Changed, current: Current) -> QGroupBox:
-    """One group of fields: a checkbox and a font button on a row of their own, every other field after its label."""
+    """One group of fields in compact lines: a checkbox carries its own label, every other field follows its label, and a field
+    of BESIDE shares the line of the field before it. A field of a later version is greyed out and says so in its hover text."""
     box = QGroupBox(title)
-    form = QFormLayout(box)
+    lines = QVBoxLayout(box)
+    lines.setSpacing(2)
+    lines.setContentsMargins(6, 4, 6, 4)
+    line: QHBoxLayout | None = None
     for spec in specs:
         if not spec.shown:
             continue
         editor = FieldEditor(spec, on_change, current)
         editors[spec.key] = editor
-        if spec.kind is Kind.BOOL or spec.kind is Kind.FONT:
-            form.addRow(editor.widget)
-        else:
-            label = QLabel(spec.label + ("" if spec.takes_effect else LATER_SUFFIX))
+        _compact(editor)
+        if line is None or spec.key not in BESIDE:
+            if line is not None:
+                line.addStretch()
+            line = QHBoxLayout()
+            line.setSpacing(6)
+            lines.addLayout(line)
+        if spec.kind is not Kind.BOOL and spec.kind is not Kind.FONT:
+            label = QLabel(spec.label)
             label.setToolTip(editor.widget.toolTip())
-            form.addRow(label, editor.widget)
+            label.setEnabled(spec.takes_effect)
+            line.addWidget(label)
+        line.addWidget(editor.widget)
+    if line is not None:
+        line.addStretch()
+    lines.addStretch()  # the lines stay together at the top when a neighbouring group is taller
     return box
 
 
@@ -294,12 +333,11 @@ class OptionWindow(QDialog):
         layout.addWidget(ok, alignment=Qt.AlignmentFlag.AlignRight)
 
 
-SETTINGS_COLUMNS: list[list[str]] = [["Work", "Specific timestep", "Frame captures", "Combine", "File naming scheme"],
-                                     ["Output folder", "Date and time", "Skip", "Picture"]]  # the groups of the Settings window
+SETTINGS_COLUMNS: list[list[str]] = [["Settings"]]  # the one group of the Settings window
 
 
 class SettingsWindow(OptionWindow):
-    """The program's own settings (D-017): the same for every profile, each change saved at once."""
+    """The ten former Quick Settings (D-017): the program's own, the same for every profile, each change saved at once."""
 
     def __init__(self, settings: Settings, parent: QWidget) -> None:
         self.settings = settings

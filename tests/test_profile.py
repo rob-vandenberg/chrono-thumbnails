@@ -93,16 +93,15 @@ def test_a_value_that_does_not_fit_cannot_be_set() -> None:
 
 
 def test_settings_come_back_and_damaged_settings_give_defaults() -> None:
-    settings = Settings(last_folder="/videos")
-    settings.program.set("parallel_videos", 3)
+    settings = Settings(last_folder="/videos", parallel_videos=3)
     settings.program.set("skip_existing", True)
     save_settings(settings)
     assert load_settings() == settings
-    settings_file().write_text(json.dumps({"program": {"parallel_videos": "many", "skip_existing": True, "margin": 9}, "last_folder": 5,
-                                           "include_subfolders": False}))
+    settings_file().write_text(json.dumps({"parallel_videos": "many", "program": {"skip_existing": True, "numbered_names": "yes", "margin": 9},
+                                           "last_folder": 5, "include_subfolders": False}))
     loaded = load_settings()
     assert (loaded.last_folder, loaded.include_subfolders) == ("", False)
-    assert (loaded.program.whole("parallel_videos"), loaded.program.flag("skip_existing")) == (Settings().program.whole("parallel_videos"), True)
+    assert (loaded.parallel_videos, loaded.program.flag("skip_existing")) == (Settings().parallel_videos, True)
     assert "margin" not in loaded.program.values and len(loaded.problems) == 1  # a profile field is no program setting
     settings_file().write_text(json.dumps({"program": {"a_newer_setting": [1]}, "a_newer_entry": "x"}))
     save_settings(load_settings())

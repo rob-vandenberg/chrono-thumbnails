@@ -23,7 +23,7 @@ from chrono_thumbnails.ui.sheet import SheetLayout, draw_sheet, header_height, h
 __version__ = "sheetjob.py 0.0.5"
 
 # --- Version history ----------------------------------------------------
-# v0.0.5: The name, place, skip and picture format of a sheet come from the program's settings (D-017)
+# v0.0.5: Skip and the output folder choices come from the program's settings (D-017)
 # v0.0.4: The project is called Chrono Thumbnails
 # v0.0.3: Cut first and Cut last with their own on, % and sec; another output folder starts no run yet
 # v0.0.2: The temporary file has a short name, so a long video name still gets its sheet
@@ -31,29 +31,27 @@ __version__ = "sheetjob.py 0.0.5"
 
 type Progress = Callable[[Path, int, int], None]  # (video, frames taken, frames in all)
 
-LATER: dict[str, str] = {"grid_mode": "automatic"}  # the profile's values that take effect now
-LATER_PROGRAM: dict[str, str] = {"naming": "default"}  # the same for the program's settings
+LATER: dict[str, str] = {"grid_mode": "automatic", "naming": "default"}  # the profile's values that take effect now
 LATER_FLAGS: tuple[str, ...] = ("own_folder_on", "one_level_up", "one_level_up_folder_on")  # another place for the sheet: a later version
 
 
 def not_yet_working(profile: Profile, program: ProgramSettings) -> list[str]:
     """The choices in the profile and the Settings that take effect only in a later version; a run with any of them is not started."""
     found: list[str] = []
-    for values, later in ((profile, LATER), (program, LATER_PROGRAM)):
-        for key, working in later.items():
-            value = values.text(key)
-            if value != working:
-                text = dict(BY_KEY[key].choices).get(value, value)
-                found.append(f"{BY_KEY[key].label}: \"{text}\" takes effect in a later version")
+    for key, working in LATER.items():
+        value = profile.text(key)
+        if value != working:
+            text = dict(BY_KEY[key].choices).get(value, value)
+            found.append(f"{BY_KEY[key].label}: \"{text}\" takes effect in a later version")
     for key in LATER_FLAGS:
         if program.flag(key):
             found.append(f"{BY_KEY[key].label}: takes effect in a later version")
     return found
 
 
-def output_path(video: Path, program: ProgramSettings) -> Path:
-    name = video.stem if program.flag("remove_video_extension") else video.name
-    return video.with_name(f"{name}.{program.text('output_format')}")
+def output_path(video: Path, profile: Profile) -> Path:
+    name = video.stem if profile.flag("remove_video_extension") else video.name
+    return video.with_name(f"{name}.{profile.text('output_format')}")
 
 
 def _cut(profile: Profile, prefix: str) -> Cut:
@@ -110,18 +108,18 @@ class SheetResult:
 
 
 def make_sheet(video: Path, profile: Profile, program: ProgramSettings, cancelled: threading.Event, progress: Progress | None = None) -> SheetResult:
-    """Makes and saves the sheet of one video with the profile's look and the program's place, name and picture format. Raises as
-    make_sheet_image does, and OSError when the sheet cannot be saved."""
-    output = output_path(video, program)
+    """Makes and saves the sheet of one video; Skip comes from the program's settings. Raises as make_sheet_image does, and OSError
+    when the sheet cannot be saved."""
+    output = output_path(video, profile)
     if program.flag("skip_existing") and output.exists():
         return SheetResult(output, True)
     sheet = make_sheet_image(video, profile, cancelled, progress)
-    file_format = program.text("output_format")
+    file_format = profile.text("output_format")
     temporary = output.with_name(f".chrono-thumbnails-{os.getpid()}-{threading.get_ident()}.saving")  # short, whatever the video's name; normal permissions
     try:
         writer = QImageWriter(str(temporary), QByteArray(file_format.encode()))
         if file_format == "jpg":
-            writer.setQuality(program.whole("jpeg_quality"))
+            writer.setQuality(profile.whole("jpeg_quality"))
         if not writer.write(sheet.image):
             raise OSError(f"the sheet could not be saved in {output.parent} ({writer.errorString()})")
         os.replace(temporary, output)

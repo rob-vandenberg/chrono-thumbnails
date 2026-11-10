@@ -36,3 +36,10 @@ Landed: the Environment settings and Videos at the same time belong to the progr
 saves each change at once (OR-2 changed by the owner, D-017); the main window has Profiles and Settings on the left, no Quick
 Settings, and the Add row below the list; the owner's values moved from the Default profile into settings.json.
 Open: the owner's test.
+
+## 2026-11-10: Profiles, Environment and Settings, version 0.0.7
+Landed: version 0.0.6 merged the Environment window into Settings, which the owner had not asked for; undone. The left bar has
+Profiles, Environment and Settings; Settings holds only the ten former Quick Settings, global; the Environment window and Videos at
+the same time are back as in 0.0.5; OR-2 is back to the owner's wording. The option windows are compact: related fields share a
+line, boxes are as wide as their content, later fields are greyed with the reason in their hover text (D-017).
+Open: the owner's test.

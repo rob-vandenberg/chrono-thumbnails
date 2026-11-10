@@ -31,11 +31,11 @@ A module imports only from its own layer or a lower one; only `ui` imports PySid
 | `core/autogrid.py` | The Automatic grid (D-003) and the size of the sheet (D-006) |
 | `config/fields.py` | Every field of a profile: key, tab, kind, default, the step it takes effect in; the editor is built from it |
 | `config/profile.py` | Profile files: read, write, list, rename, delete; old, new and damaged files (D-007, D-012) |
-| `config/settings.py` | The program's own settings, the fields of the Settings window among them (D-017) |
+| `config/settings.py` | The program's own settings, the ten fields of the Settings window among them (D-017) |
 | `ui/sheet.py` | Draws the sheet: header, thumbnails, time text (D-004) |
 | `ui/sheetjob.py` | The work for one video: grid, frames, drawing, saving (D-013) |
 | `ui/runner.py` | Runs work in the background and reports to the window through Qt signals |
-| `ui/mainwindow.py` | Profiles and Settings, the queue, the profile for the run, Start and Cancel (D-017) |
+| `ui/mainwindow.py` | Profiles, Environment and Settings, the queue, the profile for the run, Start and Cancel (D-017) |
 | `ui/profileeditor.py` | The profiles, the Options window with its groups, the buttons of the smaller windows, the preview (D-015) |
 | `ui/optionwindows.py` | The widget of every field kind, the smaller option windows and the Settings window (D-015, D-017) |
 | `ui/app.py` | Starts the program (`chrono-thumbnails`) |

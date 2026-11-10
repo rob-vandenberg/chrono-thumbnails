@@ -100,7 +100,7 @@ def test_a_rotated_video_gives_an_upright_sheet(qtbot: QtBot, test_videos: Video
 
 
 def test_the_output_is_named_after_the_video() -> None:
-    profile = ProgramSettings()
+    profile = Profile("x")
     assert output_path(Path("/v/clip.mp4"), profile) == Path("/v/clip.mp4.jpg")  # D-015: the extension stays, so clip.mkv never collides
     profile.set("remove_video_extension", True)
     assert output_path(Path("/v/clip.final.mp4"), profile) == Path("/v/clip.final.jpg")
@@ -114,7 +114,7 @@ def test_choices_of_a_later_version_are_named(key: str, value: str | bool) -> No
     profile = Profile("x")
     program = ProgramSettings()
     assert not_yet_working(profile, program) == []
-    (program if key in program.values else profile).set(key, value)
+    (program if key in program.values else profile).set(key, value)  # D-017: the output folder choices are in Settings
     assert len(not_yet_working(profile, program)) == 1
 
 
