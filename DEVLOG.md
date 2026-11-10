@@ -132,3 +132,7 @@ tile is left over (new field "Extra column from"), and the first grid that holds
 owner's table at 2560 x 1290 (5x4, 6x5, 7x6, 9x7, 10x8, 11x9, 12x10, 14x11, 15x12). Tried and dropped: the largest thumbnail
 (gave 5x5 and 7x5), the most area covered (gave tiny thumbnails), one frame more (conflicts with 5x4 for 20 minutes).
 Open: the lower limit per shape (portrait 10 minutes: 7x2 wanted, 8x2 given), the minutes in the rule; the owner's test.
+
+## 2026-11-10: The list follows the work, version 0.0.25
+Landed: during a run, each video that starts scrolls the list just far enough that its row is in view (D-018).
+Open: the owner's test with a large batch, also of the grid rule of 0.0.24.

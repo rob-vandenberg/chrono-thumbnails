@@ -1,7 +1,8 @@
 # Status
 
 ## Now
-Version 0.0.24 is the testable version, for the owner to test the grid: row by row, the thumbnails fill the height and the
+Version 0.0.25 is the testable version: during a run the list follows the work (D-018). Since 0.0.24, for the owner to test
+the grid: row by row, the thumbnails fill the height and the
 columns are rounded up from 25% of a tile left over (D-003, new field "Extra column from"). Open: the lower limit per shape and
 the minutes in the rule. Since 0.0.23: The message under the list shows only real errors: a dropped file that is no video is
 left out silently, and an add without videos says nothing (D-014). Since 0.0.22: Start makes every row of the list again, finished rows too, and can be used whenever the

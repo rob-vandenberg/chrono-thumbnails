@@ -23,9 +23,10 @@ from chrono_thumbnails.ui.sheet import clock
 from chrono_thumbnails.ui.sheetjob import SheetResult, make_sheet, not_yet_working
 
 # --- Version ------------------------------------------------------------
-__version__ = "mainwindow.py 0.0.23"
+__version__ = "mainwindow.py 0.0.25"
 
 # --- Version history ----------------------------------------------------
+# v0.0.25: During a run the list scrolls just far enough that the row of each video that starts is in view (D-018)
 # v0.0.23: The message under the list shows only real errors: no line for a dropped file that is no video, none for an add without videos
 # v0.0.22: Start makes every row again, finished ones too, and can be used whenever the list has rows; "Done" is called "Progress" (D-018)
 # v0.0.19: come_forward: another start of the program brings this window to the front (D-019)
@@ -481,6 +482,7 @@ class MainWindow(QMainWindow):
             bar.setFormat(FRAMES_FORMAT)
             item.setText(SIZE, "")
             self.queue.setItemWidget(item, SIZE, bar)
+            self.queue.scrollToItem(item, QAbstractItemView.ScrollHint.EnsureVisible)  # the list follows the work (D-018)
 
     def video_progress(self, path: str, done: int, total: int) -> None:
         item = self._items.get(path)

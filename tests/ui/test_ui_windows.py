@@ -24,9 +24,10 @@ from tests.conftest import VideoSamples
 from tests.ui.test_ui_sheet import fast_profile
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_windows.py 0.0.23"
+__version__ = "test_ui_windows.py 0.0.25"
 
 # --- Version history ----------------------------------------------------
+# v0.0.25: The list follows the work: each video that starts comes into view
 # v0.0.23: A dropped file that is no video, or an add without videos, gives no message
 # v0.0.22: Start makes every row again and stays usable when every row is finished; "Progress" above the bar
 # v0.0.21: The header text and its font are two sections; the variables are links below the text box
@@ -864,6 +865,33 @@ def test_start_can_run_a_list_again_when_every_row_is_finished(qtbot: QtBot, tmp
     window.start_button.click()
     qtbot.waitUntil(lambda: not window.running(), timeout=10000)
     assert made == ["good.mp4", "good.mp4"] and window.queue_items()[0].text(mainwindow.MARK) == mainwindow.DONE_MARK
+
+
+def test_the_list_follows_the_work_during_a_run(qtbot: QtBot, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    # D-018: each video that starts comes into view, so the rows being worked on are always visible
+    Answers(monkeypatch, QMessageBox.StandardButton.Yes)  # a failing test may close the window during its run: the question is answered
+
+    def sheet(video: Path, profile: Profile, program: ProgramSettings, cancelled: threading.Event, progress: object = None) -> SheetResult:
+        return SheetResult(video.with_name(video.name + ".jpg"), False)
+
+    monkeypatch.setattr(mainwindow, "make_sheet", sheet)
+    videos = []
+    for number in range(40):
+        videos.append(tmp_path / f"v{number:02d}.mp4")
+        videos[-1].write_bytes(b"")
+    window = window_with_videos(qtbot, videos)
+    window.resize(900, 500)
+    window.show()
+    qtbot.waitExposed(window)
+    last = window.queue_items()[-1]
+    assert window.queue.visualItemRect(last).top() >= window.queue.viewport().height()  # out of sight before the run
+    window.video_started(str(videos[-1]))
+    rect = window.queue.visualItemRect(last)
+    assert 0 <= rect.top() and rect.bottom() <= window.queue.viewport().height()
+    first = window.queue_items()[0]
+    window.video_started(str(videos[0]))
+    rect = window.queue.visualItemRect(first)
+    assert 0 <= rect.top() and rect.bottom() <= window.queue.viewport().height()
 
 
 def column_widths(window: MainWindow) -> list[int]:
