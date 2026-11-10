@@ -23,9 +23,10 @@ from tests.conftest import VideoSamples
 from tests.ui.test_ui_sheet import fast_profile
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_windows.py 0.0.15"
+__version__ = "test_ui_windows.py 0.0.16"
 
 # --- Version history ----------------------------------------------------
+# v0.0.16: "Items: N" is inside the list's border, above the list
 # v0.0.15: A row with a progress bar is as high as a row with text
 # v0.0.14: Length and Size are centered, their headers too
 # v0.0.13: The item list's headers, columns that fill the width while each can be resized, their saved widths (D-018)
@@ -584,7 +585,13 @@ def test_a_new_profile_has_the_owners_values_of_the_reference_program() -> None:
 def test_the_settings_window_holds_every_program_setting_and_saves_it_for_every_profile(qtbot: QtBot, test_videos: VideoSamples) -> None:
     # D-017: the Settings window belongs to the program, the same for every profile
     window = window_with_videos(qtbot, [test_videos.plain, test_videos.rotated[90]])
-    assert window.items_box.title() == "Items: 2"
+    assert window.items_label.text() == "Items: 2" and window.items_box.title() == ""
+    window.show()
+    qtbot.waitExposed(window)
+    label = window.items_label.mapTo(window.items_box, window.items_label.rect().topLeft())
+    list_top_left = window.queue.mapTo(window.items_box, window.queue.rect().topLeft())
+    assert window.items_label.parentWidget() is window.items_box and label.x() == list_top_left.x()
+    assert label.y() + window.items_label.height() <= list_top_left.y()  # inside the border, above the list
     settings = SettingsWindow(window.settings, window)
     assert set(settings.editors) == {spec.key for spec in PROGRAM_FIELDS if spec.shown and spec.tab == "Settings"}  # only its own ten
     skip = settings.editors["skip_existing"].widget

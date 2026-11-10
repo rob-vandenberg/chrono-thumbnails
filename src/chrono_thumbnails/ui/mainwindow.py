@@ -23,9 +23,10 @@ from chrono_thumbnails.ui.sheet import clock
 from chrono_thumbnails.ui.sheetjob import SheetResult, make_sheet, not_yet_working
 
 # --- Version ------------------------------------------------------------
-__version__ = "mainwindow.py 0.0.15"
+__version__ = "mainwindow.py 0.0.16"
 
 # --- Version history ----------------------------------------------------
+# v0.0.16: "Items: N" is text inside the list's border, above the list, like Done (D-018)
 # v0.0.15: Every row has the height of a progress bar, so no row changes height during a run (D-018)
 # v0.0.14: Length and Size are centered, their headers too (D-018)
 # v0.0.13: The item list has its headers again; every column can be resized, the columns always fill the list's width, no horizontal
@@ -127,11 +128,13 @@ class MainWindow(QMainWindow):
         for button in (self.up_button, self.down_button, self.remove_button, self.clear_button, self.clear_completed_button):
             arrows.addWidget(button)
         arrows.addStretch()
-        self.items_box = QGroupBox("Items: 0")
+        self.items_label = QLabel("Items: 0")  # inside the border, as Done is; a box title would sit on top of the border
+        self.items_box = QGroupBox()
         items_layout = QGridLayout(self.items_box)  # the progress bar shares the list's column, so both have the same width
-        items_layout.addWidget(self.queue, 0, 0)
-        items_layout.addLayout(arrows, 0, 1)
-        items_layout.addLayout(done_column, 1, 0)
+        items_layout.addWidget(self.items_label, 0, 0)
+        items_layout.addWidget(self.queue, 1, 0)
+        items_layout.addLayout(arrows, 1, 1)
+        items_layout.addLayout(done_column, 2, 0)
 
         self.profiles_button = QPushButton("Profiles")
         self.profiles_button.setToolTip("The profiles and the look of their sheets")
@@ -426,7 +429,7 @@ class MainWindow(QMainWindow):
                                (self.clear_completed_button, not running),
                                (self.start_button, not all(completed) and not running), (self.cancel_button, running)):
             button.setEnabled(usable)
-        self.items_box.setTitle(f"Items: {self.queue.topLevelItemCount()}")
+        self.items_label.setText(f"Items: {self.queue.topLevelItemCount()}")
 
     def show_message(self, text: str) -> None:
         self.message.setText(text)

@@ -82,3 +82,7 @@ Open: the owner's test.
 Landed: every row of the item list has the height of a row with a progress bar, so rows no longer jump in height during a run
 (D-018).
 Open: the owner's test.
+
+## 2026-11-10: Items: N inside the border, version 0.0.16
+Landed: "Items: N" is text inside the list's border, above the list, like Done; the box has no title (D-018).
+Open: the owner's test.
