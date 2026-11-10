@@ -53,3 +53,7 @@ Open: the owner's test.
 ## 2026-11-10: The Done box below the list, version 0.0.9
 Landed: the Done box with the progress sits below the Items list, above the Add row (D-017).
 Open: the owner's test.
+
+## 2026-11-10: The progress as wide as the list, version 0.0.10
+Landed: the Done box sits in the list's column, so the progress bar has exactly the list's width.
+Open: the owner's test.

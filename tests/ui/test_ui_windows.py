@@ -609,7 +609,12 @@ def test_profiles_environment_and_settings_open_their_windows_and_the_add_row_is
     window.settings_button.click()
     assert opened == ["Profiles", "Environment", "Settings"]
     add_row_top = window.add_folders_button.mapTo(window, window.add_folders_button.rect().topLeft()).y()
-    assert window.items_box.geometry().bottom() < window.done_box.geometry().top() < window.done_box.geometry().bottom() < add_row_top
+    done_top = window.done_box.mapTo(window, window.done_box.rect().topLeft()).y()
+    assert window.queue.mapTo(window, window.queue.rect().bottomLeft()).y() < done_top < add_row_top
+    for width in (900, 1400):  # the progress is exactly as wide as the list above it, at any window width
+        window.resize(width, 600)
+        QApplication.processEvents()
+        assert (window.done_box.geometry().left(), window.done_box.geometry().right()) == (window.queue.geometry().left(), window.queue.geometry().right())
     editor = ProfileEditor("fast", Settings())
     qtbot.addWidget(editor)
     assert "Environment" not in editor.windows  # D-017: each button opens only its own window

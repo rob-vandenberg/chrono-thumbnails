@@ -7,7 +7,7 @@ from typing import override
 
 from PySide6.QtCore import QByteArray, Qt
 from PySide6.QtGui import QCloseEvent, QDragEnterEvent, QDragLeaveEvent, QDropEvent
-from PySide6.QtWidgets import (QAbstractItemView, QCheckBox, QComboBox, QFileDialog, QGroupBox, QHBoxLayout, QHeaderView, QLabel,
+from PySide6.QtWidgets import (QAbstractItemView, QCheckBox, QComboBox, QFileDialog, QGridLayout, QGroupBox, QHBoxLayout, QHeaderView, QLabel,
                                QMainWindow, QMessageBox, QProgressBar, QPushButton, QSpinBox, QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget)
 
 from chrono_thumbnails.config.fields import ENVIRONMENT, SETTINGS
@@ -23,10 +23,11 @@ from chrono_thumbnails.ui.sheet import clock
 from chrono_thumbnails.ui.sheetjob import SheetResult, make_sheet, not_yet_working
 
 # --- Version ------------------------------------------------------------
-__version__ = "mainwindow.py 0.0.7"
+__version__ = "mainwindow.py 0.0.8"
 
 # --- Version history ----------------------------------------------------
 # v0.0.5: The project is called Chrono Thumbnails
+# v0.0.8: The Done box has the width of the list, in its column
 # v0.0.7: The Done box sits below the Items list (D-017)
 # v0.0.6: Profiles, Environment and Settings on the left, three separate windows; no Quick Settings; the Add row below the list (D-017)
 # v0.0.4: The layout of the reference program, with Options, Environment, the Done box, Items: N and the Quick Settings
@@ -90,9 +91,10 @@ class MainWindow(QMainWindow):
             arrows.addWidget(button)
         arrows.addStretch()
         self.items_box = QGroupBox("Items: 0")
-        items_layout = QHBoxLayout(self.items_box)
-        items_layout.addWidget(self.queue)
-        items_layout.addLayout(arrows)
+        items_layout = QGridLayout(self.items_box)  # the Done box shares the list's column, so both have the same width
+        items_layout.addWidget(self.queue, 0, 0)
+        items_layout.addLayout(arrows, 0, 1)
+        items_layout.addWidget(self.done_box, 1, 0)
 
         self.profiles_button = QPushButton("Profiles")
         self.profiles_button.setToolTip("The profiles and the look of their sheets")
@@ -123,7 +125,6 @@ class MainWindow(QMainWindow):
 
         main = QVBoxLayout()
         main.addWidget(self.items_box, 1)
-        main.addWidget(self.done_box)  # the progress right below the list it belongs to
         main.addLayout(add_row)
         main.addLayout(bottom)
         layout = QHBoxLayout()
