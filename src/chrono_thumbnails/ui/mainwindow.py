@@ -1,5 +1,5 @@
-"""The main window, laid out as the reference program's (decisions D-015, D-017): Profiles, Environment and Settings on the left, the Done box with
-the progress below the queue of videos with its arrows, Add Folders and Add Files below that, and the profile, the videos at the same time,
+"""The main window, laid out as the reference program's (decisions D-015, D-017): Profiles, Environment and Settings on the left, Done with
+the progress bar below the queue of videos with its arrows, Add Folders and Add Files below that, and the profile, the videos at the same time,
 Start and Cancel."""
 import threading
 from pathlib import Path
@@ -23,9 +23,10 @@ from chrono_thumbnails.ui.sheet import clock
 from chrono_thumbnails.ui.sheetjob import SheetResult, make_sheet, not_yet_working
 
 # --- Version ------------------------------------------------------------
-__version__ = "mainwindow.py 0.0.8"
+__version__ = "mainwindow.py 0.0.11"
 
 # --- Version history ----------------------------------------------------
+# v0.0.11: The progress bar has no box of its own; it sits in the list's column of the Items section, exactly as wide as the list
 # v0.0.5: The project is called Chrono Thumbnails
 # v0.0.8: The Done box has the width of the list, in its column
 # v0.0.7: The Done box sits below the Items list (D-017)
@@ -67,10 +68,12 @@ class MainWindow(QMainWindow):
         self.progress = QProgressBar()
         self.message = QLabel()
         self.message.setWordWrap(True)
-        self.done_box = QGroupBox("Done")
-        done_layout = QVBoxLayout(self.done_box)
-        done_layout.addWidget(self.progress)
-        done_layout.addWidget(self.message)
+        self.done_label = QLabel("Done")
+        done_column = QVBoxLayout()  # no margins of its own, so the bar fills the list's column edge to edge
+        done_column.setContentsMargins(0, 0, 0, 0)
+        done_column.addWidget(self.done_label)
+        done_column.addWidget(self.progress)
+        done_column.addWidget(self.message)
 
         self.queue = QTreeWidget()
         self.queue.setHeaderLabels(["Name", "Folder", "Length", "Size", "Status"])
@@ -91,10 +94,10 @@ class MainWindow(QMainWindow):
             arrows.addWidget(button)
         arrows.addStretch()
         self.items_box = QGroupBox("Items: 0")
-        items_layout = QGridLayout(self.items_box)  # the Done box shares the list's column, so both have the same width
+        items_layout = QGridLayout(self.items_box)  # the progress bar shares the list's column, so both have the same width
         items_layout.addWidget(self.queue, 0, 0)
         items_layout.addLayout(arrows, 0, 1)
-        items_layout.addWidget(self.done_box, 1, 0)
+        items_layout.addLayout(done_column, 1, 0)
 
         self.profiles_button = QPushButton("Profiles")
         self.profiles_button.setToolTip("The profiles and the look of their sheets")

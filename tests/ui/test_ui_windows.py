@@ -609,12 +609,14 @@ def test_profiles_environment_and_settings_open_their_windows_and_the_add_row_is
     window.settings_button.click()
     assert opened == ["Profiles", "Environment", "Settings"]
     add_row_top = window.add_folders_button.mapTo(window, window.add_folders_button.rect().topLeft()).y()
-    done_top = window.done_box.mapTo(window, window.done_box.rect().topLeft()).y()
+    done_top = window.progress.mapTo(window, window.progress.rect().topLeft()).y()
     assert window.queue.mapTo(window, window.queue.rect().bottomLeft()).y() < done_top < add_row_top
     for width in (900, 1400):  # the progress is exactly as wide as the list above it, at any window width
         window.resize(width, 600)
         QApplication.processEvents()
-        assert (window.done_box.geometry().left(), window.done_box.geometry().right()) == (window.queue.geometry().left(), window.queue.geometry().right())
+        bar = (window.progress.mapTo(window, window.progress.rect().topLeft()).x(), window.progress.mapTo(window, window.progress.rect().topRight()).x())
+        items = (window.queue.mapTo(window, window.queue.rect().topLeft()).x(), window.queue.mapTo(window, window.queue.rect().topRight()).x())
+        assert bar == items  # the bar's own edges, not those of a box around it
     editor = ProfileEditor("fast", Settings())
     qtbot.addWidget(editor)
     assert "Environment" not in editor.windows  # D-017: each button opens only its own window

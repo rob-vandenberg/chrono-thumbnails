@@ -57,3 +57,8 @@ Open: the owner's test.
 ## 2026-11-10: The progress as wide as the list, version 0.0.10
 Landed: the Done box sits in the list's column, so the progress bar has exactly the list's width.
 Open: the owner's test.
+
+## 2026-11-10: The progress bar as wide as the list, version 0.0.11
+Landed: the bordered Done box is gone; "Done", the progress bar and the message line sit in the list's column of the Items
+section, so the bar's own edges equal the list's (in 0.0.10 the box's margin made the bar about 11 px narrower on each side).
+Open: the owner's test.
