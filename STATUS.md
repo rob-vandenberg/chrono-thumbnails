@@ -1,14 +1,15 @@
 # Status
 
 ## Now
-Version 0.0.21 is the testable version. The header is a text the person types in the section "Header text", with the variables
+Version 0.0.22 is the testable version. Start makes every row of the list again, finished rows too, and can be used whenever the
+list has rows; the bar's label is "Progress" (D-018). Since 0.0.21: The header is a text the person types in the section "Header text", with the variables
 as links below it; a click on a variable puts it at the cursor. Font, color and position sit in a section of their own below it. The default header font is Roboto Mono, which
 comes with the program (D-020). Dragging from network shares works again since chrono-share's fix. Since 0.0.19: Only one copy runs at a time: a second start brings the running copy to the front
 (D-019). "Clear All"; "Clear Completed" is always shown, greyed out when unusable. "Items: N" sits inside the list's border, without an empty strip above it. Every row is as high as a row with a progress bar. Length and Size are centered. The item list has its headers again; every column can be resized, the columns
 always fill the width without a horizontal scroll bar, and the widths are saved. Since 0.0.12: The item list shows per row a mark, the Length, the full path, the Size that
 turns into the progress during a run, and ✕ to remove the row; "Clear Completed" removes the finished rows, and Start skips
 them (D-018). The progress bar has no box of its own: it sits under the list in the Items section,
-with "Done" as plain text above it, and is exactly as wide as the list. Profiles, Environment and Settings on the left, three separate windows, each editing
+with "Progress" as plain text above it, and is exactly as wide as the list. Profiles, Environment and Settings on the left, three separate windows, each editing
 only its own settings; the option windows are compact (D-017). The program is now called Chrono Thumbnails (D-016) and lives in
 the folder `chrono-thumbnails`: steps 1 to 3 are done. The windows, labels and values follow the reference program (D-015).
 The main window takes folders and files, also dropped on it, makes a sheet per video
@@ -17,7 +18,7 @@ planned option; the fields of steps 4 and 5 are stored but take effect later (th
 `.venv/bin/chrono-thumbnails` or from the menu.
 
 ## Next
-The owner tests 0.0.21 (the header text) and gives further changes. Then step 4: the Simple and Special matrix.
+The owner tests 0.0.22 (the header text, Start running a list again) and gives further changes. Then step 4: the Simple and Special matrix.
 
 ## Open questions
 1. P5: a mirrored rotation, or one that is not a quarter turn, is turned to the nearest quarter turn.

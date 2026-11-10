@@ -24,9 +24,10 @@ from tests.conftest import VideoSamples
 from tests.ui.test_ui_sheet import fast_profile
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_windows.py 0.0.21"
+__version__ = "test_ui_windows.py 0.0.22"
 
 # --- Version history ----------------------------------------------------
+# v0.0.22: Start makes every row again and stays usable when every row is finished; "Progress" above the bar
 # v0.0.21: The header text and its font are two sections; the variables are links below the text box
 # v0.0.20: The header text with its legend; the default header font is Roboto Mono (D-020)
 # v0.0.18: Clear All; Clear Completed is always shown, greyed out when unusable; the button bar keeps its width
@@ -801,7 +802,7 @@ def test_the_remove_mark_removes_its_row_but_not_during_a_run(qtbot: QtBot, tmp_
     qtbot.waitUntil(lambda: not window.running(), timeout=10000)
 
 
-def test_clear_completed_removes_only_finished_rows_and_start_skips_them(qtbot: QtBot, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_clear_completed_removes_only_finished_rows_and_start_makes_every_row_again(qtbot: QtBot, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     Answers(monkeypatch, QMessageBox.StandardButton.Yes)  # a failing test may close the window during its run: the question is answered
     made: list[str] = []
 
@@ -825,11 +826,33 @@ def test_clear_completed_removes_only_finished_rows_and_start_skips_them(qtbot: 
     QApplication.processEvents()
     assert window.clear_completed_button.isEnabled() and window.start_button.isEnabled()
     assert window.clear_button.width() == bar_width  # the button bar is as wide from the start as after the first finished video
-    window.start_button.click()  # the failed video runs again, the finished one is not made twice
+    window.start_button.click()  # D-018: every row is made again, the finished one too
     qtbot.waitUntil(lambda: not window.running(), timeout=10000)
-    assert sorted(made) == ["bad.mp4", "bad.mp4", "good.mp4"]
+    assert sorted(made) == ["bad.mp4", "bad.mp4", "good.mp4", "good.mp4"]
     window.clear_completed_button.click()
     assert window.queued_paths() == [videos[1]] and not window.clear_completed_button.isEnabled()
+
+
+def test_start_can_run_a_list_again_when_every_row_is_finished(qtbot: QtBot, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    # D-018: after a profile change the same list is made again; "Progress" names the bar
+    Answers(monkeypatch, QMessageBox.StandardButton.Yes)  # a failing test may close the window during its run: the question is answered
+    made: list[str] = []
+
+    def sheet(video: Path, profile: Profile, program: ProgramSettings, cancelled: threading.Event, progress: object = None) -> SheetResult:
+        made.append(video.name)
+        return SheetResult(video.with_name(video.name + ".jpg"), False)
+
+    monkeypatch.setattr(mainwindow, "make_sheet", sheet)
+    video = tmp_path / "good.mp4"
+    video.write_bytes(b"")
+    window = window_with_videos(qtbot, [video])
+    assert window.done_label.text() == "Progress"
+    window.start_button.click()
+    qtbot.waitUntil(lambda: not window.running(), timeout=10000)
+    assert window.queue_items()[0].text(mainwindow.MARK) == mainwindow.DONE_MARK and window.start_button.isEnabled()
+    window.start_button.click()
+    qtbot.waitUntil(lambda: not window.running(), timeout=10000)
+    assert made == ["good.mp4", "good.mp4"] and window.queue_items()[0].text(mainwindow.MARK) == mainwindow.DONE_MARK
 
 
 def column_widths(window: MainWindow) -> list[int]:

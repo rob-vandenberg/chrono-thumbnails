@@ -1,4 +1,4 @@
-"""The main window, laid out as the reference program's (decisions D-015, D-017): Profiles, Environment and Settings on the left, Done with
+"""The main window, laid out as the reference program's (decisions D-015, D-017): Profiles, Environment and Settings on the left, Progress with
 the progress bar below the queue of videos with its arrows, Add Folders and Add Files below that, and the profile, the videos at the same time,
 Start and Cancel."""
 import threading
@@ -23,9 +23,10 @@ from chrono_thumbnails.ui.sheet import clock
 from chrono_thumbnails.ui.sheetjob import SheetResult, make_sheet, not_yet_working
 
 # --- Version ------------------------------------------------------------
-__version__ = "mainwindow.py 0.0.19"
+__version__ = "mainwindow.py 0.0.22"
 
 # --- Version history ----------------------------------------------------
+# v0.0.22: Start makes every row again, finished ones too, and can be used whenever the list has rows; "Done" is called "Progress" (D-018)
 # v0.0.19: come_forward: another start of the program brings this window to the front (D-019)
 # v0.0.18: "Clear All"; Clear Completed is always shown and greyed out when it cannot be used, so the button bar keeps its width (D-018)
 # v0.0.17: No empty strip above "Items: N": the box's own top space is its only distance to the border (D-018)
@@ -88,7 +89,7 @@ class MainWindow(QMainWindow):
         self.progress = QProgressBar()
         self.message = QLabel()
         self.message.setWordWrap(True)
-        self.done_label = QLabel("Done")
+        self.done_label = QLabel("Progress")
         done_column = QVBoxLayout()  # no margins of its own, so the bar fills the list's column edge to edge
         done_column.setContentsMargins(0, 0, 0, 0)
         done_column.addWidget(self.done_label)
@@ -131,7 +132,7 @@ class MainWindow(QMainWindow):
         for button in (self.up_button, self.down_button, self.remove_button, self.clear_button, self.clear_completed_button):
             arrows.addWidget(button)
         arrows.addStretch()
-        self.items_label = QLabel("Items: 0")  # inside the border, as Done is; a box title would sit on top of the border
+        self.items_label = QLabel("Items: 0")  # inside the border, as Progress is; a box title would sit on top of the border
         self.items_box = QGroupBox()
         items_layout = QGridLayout(self.items_box)  # the progress bar shares the list's column, so both have the same width
         style = self.items_box.style()  # the margins of a layout inside a window; only the top one changes
@@ -370,10 +371,6 @@ class MainWindow(QMainWindow):
     def queued_paths(self) -> list[Path]:
         return [Path(str(item.data(FILE, PATH_ROLE))) for item in self.queue_items()]
 
-    def paths_to_make(self) -> list[Path]:
-        """Every video in the list without a ✔: a finished sheet is not made twice."""
-        return [Path(str(item.data(FILE, PATH_ROLE))) for item in self.queue_items() if not is_completed(item)]
-
     # --- dropping files and folders ------------------------------------------------------------------------------------------------
 
     def dropped_paths(self, event: QDragEnterEvent | QDropEvent) -> list[Path]:
@@ -432,7 +429,7 @@ class MainWindow(QMainWindow):
                                (self.profile_box, not running), (self.profiles_button, not running), (self.environment_button, not running),
                                (self.settings_button, not running), (self.parallel_box, not running),
                                (self.clear_completed_button, any(completed) and not running),
-                               (self.start_button, not all(completed) and not running), (self.cancel_button, running)):
+                               (self.start_button, has_rows and not running), (self.cancel_button, running)):
             button.setEnabled(usable)
         self.items_label.setText(f"Items: {self.queue.topLevelItemCount()}")
 
@@ -449,7 +446,7 @@ class MainWindow(QMainWindow):
             QMessageBox.information(self, "Not available yet", "These settings take effect in a later version:\n\n" + "\n".join(later)
                                     + "\n\nChoose other settings in Profiles or Settings to make sheets now.")
             return
-        paths = self.paths_to_make()
+        paths = self.queued_paths()  # every row, finished ones too: Clear Completed takes those out (D-018)
         for path in paths:
             item = self._items[str(path)]
             item.setText(MARK, "")

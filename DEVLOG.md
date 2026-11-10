@@ -114,3 +114,9 @@ Landed: the owner's design: Technical details became "Header text" (the text box
 on two lines below it) and, below it, a section without a title for font, color and position (D-020). The links do not wrap
 by themselves: a wrapping text made the Options window squeeze every group below its size; a test guards that.
 Open: the owner's test.
+
+## 2026-11-10: Start runs the whole list again, version 0.0.22
+Landed: Start makes every row of the list, finished rows too, and is usable whenever the list has rows and no run is going, so
+a list can run again after a change to the profile; "Clear Completed" takes out the rows that should not. "Done" above the
+progress bar is now "Progress" (D-018).
+Open: the owner's test.
