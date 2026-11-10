@@ -608,7 +608,8 @@ def test_profiles_environment_and_settings_open_their_windows_and_the_add_row_is
     window.environment_button.click()
     window.settings_button.click()
     assert opened == ["Profiles", "Environment", "Settings"]
-    assert window.items_box.geometry().bottom() < window.add_folders_button.mapTo(window, window.add_folders_button.rect().topLeft()).y()
+    add_row_top = window.add_folders_button.mapTo(window, window.add_folders_button.rect().topLeft()).y()
+    assert window.items_box.geometry().bottom() < window.done_box.geometry().top() < window.done_box.geometry().bottom() < add_row_top
     editor = ProfileEditor("fast", Settings())
     qtbot.addWidget(editor)
     assert "Environment" not in editor.windows  # D-017: each button opens only its own window

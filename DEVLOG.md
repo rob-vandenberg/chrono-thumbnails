@@ -49,3 +49,7 @@ Landed: Profiles, Environment and Settings each open a window of their own that 
 Environment settings left the profiles for their own part of settings.json; the owner's values moved along unchanged; OR-2 now
 names the profile, the Environment and the Settings (changed by the owner).
 Open: the owner's test.
+
+## 2026-11-10: The Done box below the list, version 0.0.9
+Landed: the Done box with the progress sits below the Items list, above the Add row (D-017).
+Open: the owner's test.

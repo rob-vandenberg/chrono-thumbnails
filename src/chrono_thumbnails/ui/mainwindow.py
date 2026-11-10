@@ -1,5 +1,5 @@
 """The main window, laid out as the reference program's (decisions D-015, D-017): Profiles, Environment and Settings on the left, the Done box with
-the progress, the queue of videos with its arrows, Add Folders and Add Files below it, and the profile, the videos at the same time,
+the progress below the queue of videos with its arrows, Add Folders and Add Files below that, and the profile, the videos at the same time,
 Start and Cancel."""
 import threading
 from pathlib import Path
@@ -23,10 +23,11 @@ from chrono_thumbnails.ui.sheet import clock
 from chrono_thumbnails.ui.sheetjob import SheetResult, make_sheet, not_yet_working
 
 # --- Version ------------------------------------------------------------
-__version__ = "mainwindow.py 0.0.6"
+__version__ = "mainwindow.py 0.0.7"
 
 # --- Version history ----------------------------------------------------
 # v0.0.5: The project is called Chrono Thumbnails
+# v0.0.7: The Done box sits below the Items list (D-017)
 # v0.0.6: Profiles, Environment and Settings on the left, three separate windows; no Quick Settings; the Add row below the list (D-017)
 # v0.0.4: The layout of the reference program, with Options, Environment, the Done box, Items: N and the Quick Settings
 # v0.0.3: Files and folders dropped on the window are added; a drop during a run is not taken
@@ -121,8 +122,8 @@ class MainWindow(QMainWindow):
         bottom.addWidget(self.cancel_button)
 
         main = QVBoxLayout()
-        main.addWidget(self.done_box)
         main.addWidget(self.items_box, 1)
+        main.addWidget(self.done_box)  # the progress right below the list it belongs to
         main.addLayout(add_row)
         main.addLayout(bottom)
         layout = QHBoxLayout()
