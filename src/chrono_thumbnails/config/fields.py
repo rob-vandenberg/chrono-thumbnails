@@ -1,13 +1,15 @@
 """Every field of a profile (decisions D-007, D-008): its key in the profile file, where it sits in the profile editor, its kind, its
 default, and the step from which it takes effect. The profile editor is built from this list, so a field exists in exactly one place.
 No field has a minimum or maximum of the program's own (D-007)."""
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from enum import Enum
+import os
 
 # --- Version ------------------------------------------------------------
-__version__ = "fields.py 0.0.2"
+__version__ = "fields.py 0.0.3"
 
 # --- Version history ----------------------------------------------------
+# v0.0.3: The Settings window holds the program's own settings, Videos at the same time and Multi-Files among them (D-017)
 # v0.0.2: The labels, groups, windows and defaults of the reference program (D-015); the options it has that were missing
 # v0.0.1: Initial: every option of FEATURES.md
 
@@ -41,6 +43,7 @@ class Field:
     style: str = ""  # for a choice: "radio" or "menu"; otherwise a list
     shown: bool = True  # False for the size and bold of a font: the font's "Choose font" sets them
     parts: tuple[str, ...] = ()  # for a font: the keys of its size and its bold
+    program: bool = False  # True for a setting of the program, kept in settings.json and the same for every profile (D-017)
 
     @property
     def takes_effect(self) -> bool:
@@ -54,6 +57,14 @@ B, I, F, T, C, COL, FONT, P = Kind.BOOL, Kind.INT, Kind.FLOAT, Kind.TEXT, Kind.C
 RADIO, MENU = "radio", "menu"  # a choice shown as radio buttons, or as a "Change" button with a menu
 
 
+SETTINGS = "Settings"  # the window of the program's own settings (D-017)
+
+
+def _mark_program(fields: list[Field]) -> list[Field]:
+    """Every field of the Settings window is a setting of the program, not of a profile."""
+    return [replace(spec, program=True) if spec.tab == SETTINGS else spec for spec in fields]
+
+
 def _fields() -> list[Field]:
     """The labels, groups and windows are those of the reference program; the defaults are the owner's values in it (D-015)."""
     o = "Options"
@@ -61,7 +72,7 @@ def _fields() -> list[Field]:
     sm = "Special Matrix"
     ns = "Non-16:9 Adjustments"
     mi = "Miscellaneous"
-    en = "Environment"
+    en = SETTINGS
     later_place = "Next to the video takes effect now; this choice in a later version"
     return [
         Field("grid_mode", o, "Matrix Type", "Matrix Type", C, "automatic",
@@ -149,7 +160,6 @@ def _fields() -> list[Field]:
         Field("specific_step_on", tl, "Specific timestep", "Use \"Specific timestep\" instead of dividing timeline evenly", B, False, step=5),
         Field("specific_step_seconds", tl, "Specific timestep", "sec", F, 150.0, step=5),
         Field("specific_step_extend", tl, "Specific timestep", "Extend Matrix", B, False, step=5),
-        Field("multi_files_on", tl, "Specific timestep", "Multi-Files for the \"Specific timestep\"", B, False, step=5),
         Field("main_screenlist", tl, "Specific timestep", "Create the Main Screenlist", B, False, step=5),
         Field("randomize_on", tl, "Randomize", "Randomize actual positions at the rate of", B, False, step=5),
         Field("randomize_percent", tl, "Randomize", "% of the current time step", I, 10, step=5),
@@ -197,6 +207,9 @@ def _fields() -> list[Field]:
         Field("thousands_with_spaces", mi, "Miscellaneous", "Separate thousands by spaces (2 324 MB vs 2324 MB)", B, True, step=5),
         Field("zoom_small_pictures", mi, "Miscellaneous", "Zoom-in small imported pictures to fit the Tile frame", B, False, step=5),
 
+        Field("parallel_videos", en, "Work", "Videos at the same time", I, max(1, os.cpu_count() or 1),
+              hover="How many videos are worked on at the same time"),
+        Field("multi_files_on", en, "Specific timestep", "Multi-Files for the \"Specific timestep\"", B, False, step=5),
         Field("frame_files_on", en, "Frame captures", "Save each frame capture as a separate output file", B, False, step=5),
         Field("frame_files_effects", en, "Frame captures", "Apply effects on shot", B, False, step=5),
         Field("frame_files_watermark", en, "Frame captures", "Apply watermark on shot", B, False, step=5),
@@ -228,6 +241,8 @@ def _fields() -> list[Field]:
     ]
 
 
-FIELDS: tuple[Field, ...] = tuple(_fields())
+FIELDS: tuple[Field, ...] = tuple(_mark_program(_fields()))
 BY_KEY: dict[str, Field] = {field.key: field for field in FIELDS}
 TABS: tuple[str, ...] = tuple(dict.fromkeys(field.tab for field in FIELDS))  # the windows, the Options window first
+PROFILE_FIELDS: tuple[Field, ...] = tuple(field for field in FIELDS if not field.program)
+PROGRAM_FIELDS: tuple[Field, ...] = tuple(field for field in FIELDS if field.program)

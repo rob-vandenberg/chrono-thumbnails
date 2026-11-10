@@ -11,6 +11,7 @@ from PySide6.QtGui import QImage, QImageWriter
 
 from chrono_thumbnails.config.fields import BY_KEY
 from chrono_thumbnails.config.profile import Profile
+from chrono_thumbnails.config.settings import ProgramSettings
 from chrono_thumbnails.core.autogrid import AutoGridRules, automatic_grid
 from chrono_thumbnails.core.positions import Cut, CutUnit, frame_positions
 from chrono_thumbnails.engine.grab import Frame, grab_frame
@@ -19,9 +20,10 @@ from chrono_thumbnails.engine.probe import probe_video
 from chrono_thumbnails.ui.sheet import SheetLayout, draw_sheet, header_height, header_lines
 
 # --- Version ------------------------------------------------------------
-__version__ = "sheetjob.py 0.0.4"
+__version__ = "sheetjob.py 0.0.5"
 
 # --- Version history ----------------------------------------------------
+# v0.0.5: The name, place, skip and picture format of a sheet come from the program's settings (D-017)
 # v0.0.4: The project is called Chrono Thumbnails
 # v0.0.3: Cut first and Cut last with their own on, % and sec; another output folder starts no run yet
 # v0.0.2: The temporary file has a short name, so a long video name still gets its sheet
@@ -29,27 +31,29 @@ __version__ = "sheetjob.py 0.0.4"
 
 type Progress = Callable[[Path, int, int], None]  # (video, frames taken, frames in all)
 
-LATER: dict[str, str] = {"grid_mode": "automatic", "naming": "default"}  # the values that take effect now
+LATER: dict[str, str] = {"grid_mode": "automatic"}  # the profile's values that take effect now
+LATER_PROGRAM: dict[str, str] = {"naming": "default"}  # the same for the program's settings
 LATER_FLAGS: tuple[str, ...] = ("own_folder_on", "one_level_up", "one_level_up_folder_on")  # another place for the sheet: a later version
 
 
-def not_yet_working(profile: Profile) -> list[str]:
-    """The profile's choices that take effect only in a later version; a run with any of them is not started."""
+def not_yet_working(profile: Profile, program: ProgramSettings) -> list[str]:
+    """The choices in the profile and the Settings that take effect only in a later version; a run with any of them is not started."""
     found: list[str] = []
-    for key, working in LATER.items():
-        value = profile.text(key)
-        if value != working:
-            text = dict(BY_KEY[key].choices).get(value, value)
-            found.append(f"{BY_KEY[key].label}: \"{text}\" takes effect in a later version")
+    for values, later in ((profile, LATER), (program, LATER_PROGRAM)):
+        for key, working in later.items():
+            value = values.text(key)
+            if value != working:
+                text = dict(BY_KEY[key].choices).get(value, value)
+                found.append(f"{BY_KEY[key].label}: \"{text}\" takes effect in a later version")
     for key in LATER_FLAGS:
-        if profile.flag(key):
+        if program.flag(key):
             found.append(f"{BY_KEY[key].label}: takes effect in a later version")
     return found
 
 
-def output_path(video: Path, profile: Profile) -> Path:
-    name = video.stem if profile.flag("remove_video_extension") else video.name
-    return video.with_name(f"{name}.{profile.text('output_format')}")
+def output_path(video: Path, program: ProgramSettings) -> Path:
+    name = video.stem if program.flag("remove_video_extension") else video.name
+    return video.with_name(f"{name}.{program.text('output_format')}")
 
 
 def _cut(profile: Profile, prefix: str) -> Cut:
@@ -102,21 +106,22 @@ def make_sheet_image(video: Path, profile: Profile, cancelled: threading.Event, 
 @dataclass(frozen=True)
 class SheetResult:
     output: Path
-    skipped: bool  # the sheet already existed and the profile skips such videos
+    skipped: bool  # the sheet already existed and the Settings skip such videos
 
 
-def make_sheet(video: Path, profile: Profile, cancelled: threading.Event, progress: Progress | None = None) -> SheetResult:
-    """Makes and saves the sheet of one video. Raises as make_sheet_image does, and OSError when the sheet cannot be saved."""
-    output = output_path(video, profile)
-    if profile.flag("skip_existing") and output.exists():
+def make_sheet(video: Path, profile: Profile, program: ProgramSettings, cancelled: threading.Event, progress: Progress | None = None) -> SheetResult:
+    """Makes and saves the sheet of one video with the profile's look and the program's place, name and picture format. Raises as
+    make_sheet_image does, and OSError when the sheet cannot be saved."""
+    output = output_path(video, program)
+    if program.flag("skip_existing") and output.exists():
         return SheetResult(output, True)
     sheet = make_sheet_image(video, profile, cancelled, progress)
-    file_format = profile.text("output_format")
+    file_format = program.text("output_format")
     temporary = output.with_name(f".chrono-thumbnails-{os.getpid()}-{threading.get_ident()}.saving")  # short, whatever the video's name; normal permissions
     try:
         writer = QImageWriter(str(temporary), QByteArray(file_format.encode()))
         if file_format == "jpg":
-            writer.setQuality(profile.whole("jpeg_quality"))
+            writer.setQuality(program.whole("jpeg_quality"))
         if not writer.write(sheet.image):
             raise OSError(f"the sheet could not be saved in {output.parent} ({writer.errorString()})")
         os.replace(temporary, output)

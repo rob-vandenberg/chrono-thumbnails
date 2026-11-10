@@ -11,12 +11,13 @@ import tempfile
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from chrono_thumbnails.config.fields import BY_KEY, FIELDS, Field, FieldValue, Kind
+from chrono_thumbnails.config.fields import BY_KEY, PROFILE_FIELDS, Field, FieldValue, Kind
 
 # --- Version ------------------------------------------------------------
-__version__ = "profile.py 0.0.3"
+__version__ = "profile.py 0.0.4"
 
 # --- Version history ----------------------------------------------------
+# v0.0.4: A profile holds only the values of the sheet; the program's settings in an older profile are kept unread (D-017)
 # v0.0.3: The project is called Chrono Thumbnails
 # v0.0.2: Numbers too large for Qt or too long to read fall back to their default; a leftover temporary file is no profile
 # v0.0.1: Initial
@@ -59,13 +60,14 @@ def checked(spec: Field, value: object) -> FieldValue | None:
             return value if isinstance(value, str) else None
 
 
-@dataclass
-class Profile:
-    name: str
-    values: dict[str, FieldValue] = field(default_factory=lambda: {spec.key: spec.default for spec in FIELDS})
-    unknown: dict[str, object] = field(default_factory=dict)  # fields of a newer version, kept unchanged
+class FieldValues:
+    """Values of fields, read back as the kind of their field; a profile and the program's settings both hold them."""
+
+    values: dict[str, FieldValue]
 
     def set(self, key: str, value: FieldValue) -> None:
+        if key not in self.values:
+            raise KeyError(f"{key} is no field here")
         good = checked(BY_KEY[key], value)
         if good is None:
             raise ValueError(f"{value!r} does not fit the field {key}")
@@ -86,6 +88,16 @@ class Profile:
     def text(self, key: str) -> str:
         value = self.values[key]
         return value if isinstance(value, str) else str(BY_KEY[key].default)
+
+
+
+@dataclass
+class Profile(FieldValues):
+    """The values of the sheet (OR-2): the program's own settings are not part of it (D-017)."""
+
+    name: str
+    values: dict[str, FieldValue] = field(default_factory=lambda: {spec.key: spec.default for spec in PROFILE_FIELDS})
+    unknown: dict[str, object] = field(default_factory=dict)  # fields of a newer version, or settings of the program, kept unchanged
 
     def copy(self, name: str) -> "Profile":
         return Profile(name, dict(self.values), dict(self.unknown))
@@ -110,7 +122,7 @@ def profile_from_json(name: str, text: str) -> LoadedProfile:
     for key, value in stored.items():
         key = str(key)
         spec = BY_KEY.get(key)
-        if spec is None:
+        if spec is None or spec.program:  # a program setting in a profile of version 0.0.5 or older is kept, never read
             profile.unknown[key] = value
             continue
         good = checked(spec, value)

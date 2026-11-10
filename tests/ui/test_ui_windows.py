@@ -8,21 +8,23 @@ from PySide6.QtGui import QDragEnterEvent, QDragLeaveEvent, QDropEvent, QFont
 from PySide6.QtWidgets import QApplication, QCheckBox, QDialog, QFontDialog, QMessageBox, QPushButton, QRadioButton, QSpinBox, QWidget
 from pytestqt.qtbot import QtBot
 
-from chrono_thumbnails.config.fields import FIELDS
+from chrono_thumbnails.config.fields import FIELDS, PROFILE_FIELDS, PROGRAM_FIELDS
 from chrono_thumbnails.config.profile import Profile, file_of, list_profiles, load_profile, save_profile
-from chrono_thumbnails.config.settings import Settings
+from chrono_thumbnails.config.settings import ProgramSettings, Settings, load_settings
 from chrono_thumbnails.engine.jobs import Cancelled
 from chrono_thumbnails.ui import mainwindow, profileeditor
 from chrono_thumbnails.ui.mainwindow import MainWindow
+from chrono_thumbnails.ui.optionwindows import SettingsWindow
 from chrono_thumbnails.ui.profileeditor import LATER_HOVER, ProfileEditor
 from chrono_thumbnails.ui.sheetjob import SheetResult
 from tests.conftest import VideoSamples
 from tests.ui.test_ui_sheet import fast_profile
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_windows.py 0.0.5"
+__version__ = "test_ui_windows.py 0.0.6"
 
 # --- Version history ----------------------------------------------------
+# v0.0.6: Profiles and Settings on the left, the Settings window for the program, the Add row below the list (D-017)
 # v0.0.5: The project is called Chrono Thumbnails
 # v0.0.4: The windows of the reference program: smaller windows, radio buttons, Change menus, Choose font, Quick Settings, Items: N
 # v0.0.3: Dropping files and folders: subfolders, skipped files, each video once, nothing during a run, the drop mark
@@ -117,7 +119,7 @@ def test_closing_during_a_run_asks_first(qtbot: QtBot, test_videos: VideoSamples
     answers = Answers(monkeypatch, QMessageBox.StandardButton.No)
     release = threading.Event()
 
-    def held_sheet(video: Path, profile: Profile, cancelled: threading.Event, progress: object = None) -> SheetResult:
+    def held_sheet(video: Path, profile: Profile, program: ProgramSettings, cancelled: threading.Event, progress: object = None) -> SheetResult:
         release.wait(5)
         raise Cancelled
 
@@ -139,7 +141,7 @@ def test_the_editor_has_every_field_and_marks_the_later_ones(qtbot: QtBot) -> No
     save_profile(Profile("Mine"))
     editor = ProfileEditor("Mine", Settings())
     qtbot.addWidget(editor)
-    shown = [spec for spec in FIELDS if spec.shown]
+    shown = [spec for spec in PROFILE_FIELDS if spec.shown]
     assert set(editor.editors) == {spec.key for spec in shown}
     for spec in shown:
         assert (LATER_HOVER in editor.editors[spec.key].widget.toolTip()) == (not spec.takes_effect)
@@ -206,7 +208,7 @@ def test_a_second_add_does_not_stop_the_lengths_of_the_first(qtbot: QtBot, test_
         first.append(tmp_path / f"{number}.mp4")
         first[-1].write_bytes(test_videos.plain.read_bytes())
     window = window_with_videos(qtbot, first)
-    window.parallel_box.setValue(1)
+    window.settings.program.set("parallel_videos", 1)
     window.add_videos([test_videos.rotated[90]], [])
     qtbot.waitUntil(lambda: all(item.text(mainwindow.LENGTH) for item in window._items.values()), timeout=15000)
 
@@ -422,7 +424,7 @@ def test_a_drop_during_a_run_is_not_taken(qtbot: QtBot, test_videos: VideoSample
     Answers(monkeypatch, QMessageBox.StandardButton.Yes)  # a failure closes the window during the run: its question is answered
     release = threading.Event()
 
-    def held_sheet(video: Path, profile: Profile, cancelled: threading.Event, progress: object = None) -> SheetResult:
+    def held_sheet(video: Path, profile: Profile, program: ProgramSettings, cancelled: threading.Event, progress: object = None) -> SheetResult:
         release.wait(5)
         raise Cancelled
 
@@ -484,8 +486,8 @@ def test_closing_the_editor_closes_its_smaller_windows(qtbot: QtBot) -> None:
     editor = ProfileEditor("A", Settings())
     qtbot.addWidget(editor)
     editor.show()
-    editor.window_buttons["Environment"].click()
-    assert editor.windows["Environment"].isVisible()
+    editor.window_buttons["Miscellaneous"].click()
+    assert editor.windows["Miscellaneous"].isVisible()
     editor.close()
     assert not any(window.isVisible() for window in editor.windows.values())
 
@@ -564,42 +566,63 @@ def test_radio_buttons_a_change_menu_and_choose_font_edit_the_profile(qtbot: QtB
 
 def test_a_new_profile_has_the_owners_values_of_the_reference_program() -> None:
     values = Profile("new").values
-    assert (values["remove_video_extension"], values["skip_existing"], values["outline_on"]) == (False, False, True)
+    program = Settings().program.values  # D-017: the Settings values belong to the program
+    assert (program["remove_video_extension"], program["skip_existing"], values["outline_on"]) == (False, False, True)
     assert (values["first_frame_at_start"], values["last_frame_at_end"], values["size_unit"]) == (True, True, "none")
     assert (values["simple_columns"], values["simple_rows"], values["simple_tile_width"], values["timeline_flow"]) == (8, 7, 278, "column_by_column")
     assert (values["header_font"], values["header_font_size"], values["header_bold"]) == ("Arial", 20, True)
 
 
-def test_a_quick_setting_is_saved_in_the_chosen_profile_and_items_are_counted(qtbot: QtBot, test_videos: VideoSamples) -> None:
+def test_the_settings_window_holds_every_program_setting_and_saves_it_for_every_profile(qtbot: QtBot, test_videos: VideoSamples) -> None:
+    # D-017: the Settings window belongs to the program, the same for every profile
     window = window_with_videos(qtbot, [test_videos.plain, test_videos.rotated[90]])
     assert window.items_box.title() == "Items: 2"
-    window.quick_boxes["skip_existing"].setChecked(True)
-    assert load_profile("fast").profile.flag("skip_existing")
-    window.quick_boxes["skip_existing"].setChecked(False)
-    assert not load_profile("fast").profile.flag("skip_existing")
+    settings = SettingsWindow(window.settings, window)
+    assert set(settings.editors) == {spec.key for spec in PROGRAM_FIELDS if spec.shown}
+    skip = settings.editors["skip_existing"].widget
+    assert isinstance(skip, QCheckBox) and not skip.isChecked()
+    skip.setChecked(True)
+    assert load_settings().program.flag("skip_existing")
+    assert "skip_existing" not in load_profile("fast").profile.values
+    settings.close()
     lengths_read(qtbot, window)
 
 
-def test_a_quick_setting_never_writes_over_a_profile_it_cannot_read(qtbot: QtBot) -> None:
-    window = window_with_videos(qtbot, [])
-    damaged = file_of("fast")
-    damaged.write_text("{not json")
-    window.quick_boxes["numbered_names"].setChecked(True)
-    assert damaged.read_text() == "{not json"
-    assert not window.quick_boxes["numbered_names"].isChecked()
-    assert window.message.text().startswith("The setting was not saved")
-
-
-def test_environment_opens_the_editor_with_its_environment_window(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch) -> None:
-    seen: list[bool] = []
+def test_profiles_and_settings_open_their_windows_and_the_add_row_is_below_the_list(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch) -> None:
+    opened: list[str] = []
 
     def run_editor(editor: ProfileEditor) -> int:
-        qtbot.waitUntil(lambda: editor.windows["Environment"].isVisible(), timeout=5000)
-        seen.append(True)
-        editor.windows["Environment"].close()
+        opened.append("Profiles")
+        return 0
+
+    def run_settings(settings: SettingsWindow) -> int:
+        opened.append(settings.windowTitle())
         return 0
 
     monkeypatch.setattr(ProfileEditor, "exec", run_editor)
+    monkeypatch.setattr(SettingsWindow, "exec", run_settings)
     window = window_with_videos(qtbot, [])
-    window.environment_button.click()
-    assert seen == [True]
+    window.show()
+    assert (window.profiles_button.text(), window.settings_button.text()) == ("Profiles", "Settings")
+    window.profiles_button.click()
+    window.settings_button.click()
+    assert opened == ["Profiles", "Settings"]
+    assert window.items_box.geometry().bottom() < window.add_folders_button.mapTo(window, window.add_folders_button.rect().topLeft()).y()
+    editor = ProfileEditor("fast", Settings())
+    qtbot.addWidget(editor)
+    assert "Environment" not in editor.windows
+
+
+def test_the_settings_window_clears_its_message_after_a_good_save_and_keeps_what_was_typed(qtbot: QtBot) -> None:
+    settings = Settings()
+    settings.problems.append("Settings: JPEG quality had an unusable value; it is back at its default")
+    parent = QWidget()
+    qtbot.addWidget(parent)
+    window = SettingsWindow(settings, parent)
+    assert window.problem.text().startswith("Settings: JPEG quality")
+    parallel = window.editors["parallel_videos"].widget
+    assert isinstance(parallel, QSpinBox)
+    parallel.setValue(0)  # OR-2: no limit of the program's own; the file keeps what the person typed
+    assert window.problem.text() == "" and settings.problems == []  # reopening the window shows no repaired problem
+    assert load_settings().program.whole("parallel_videos") == 0 and load_settings().problems == []
+    window.close()

@@ -8,12 +8,14 @@ from PySide6.QtGui import QAction, QColor, QFont
 from PySide6.QtWidgets import (QButtonGroup, QCheckBox, QColorDialog, QComboBox, QDialog, QDoubleSpinBox, QFileDialog, QFontDialog, QFormLayout,
                                QGroupBox, QHBoxLayout, QLabel, QLineEdit, QMenu, QPushButton, QRadioButton, QSpinBox, QVBoxLayout, QWidget)
 
-from chrono_thumbnails.config.fields import MENU, RADIO, Field, FieldValue, Kind
+from chrono_thumbnails.config.fields import FIELDS, MENU, RADIO, SETTINGS, Field, FieldValue, Kind
+from chrono_thumbnails.config.settings import Settings, save_settings
 
 # --- Version ------------------------------------------------------------
-__version__ = "optionwindows.py 0.0.2"
+__version__ = "optionwindows.py 0.0.3"
 
 # --- Version history ----------------------------------------------------
+# v0.0.3: The Settings window: the program's own settings, saved at once (D-017)
 # v0.0.2: The project is called Chrono Thumbnails
 # v0.0.1: Initial: the field widgets, moved from the profile editor, with radio buttons, Change menus and Choose font; the smaller windows
 
@@ -270,7 +272,7 @@ def groups_of(fields: tuple[Field, ...], window: str) -> dict[str, list[Field]]:
 class OptionWindow(QDialog):
     """A smaller window of the profile editor; it edits the same profile, so closing it keeps the changes."""
 
-    def __init__(self, title: str, columns: list[list[QGroupBox]], parent: QWidget) -> None:
+    def __init__(self, title: str, columns: list[list[QGroupBox]], parent: QWidget, note: str = "Close the form to keep changes") -> None:
         super().__init__(parent)
         self.setWindowTitle(title)
         self.content = QWidget()
@@ -281,11 +283,53 @@ class OptionWindow(QDialog):
                 stack.addWidget(box)
             stack.addStretch()
             row.addLayout(stack)
-        note = QLabel("Close the form to keep changes")
-        note.setAlignment(Qt.AlignmentFlag.AlignRight)
+        note_label = QLabel(note)
+        note_label.setAlignment(Qt.AlignmentFlag.AlignRight)
+        note_label.setVisible(bool(note))
         ok = QPushButton("OK")
         ok.clicked.connect(self.accept)
         layout = QVBoxLayout(self)
-        layout.addWidget(note)
+        layout.addWidget(note_label)
         layout.addWidget(self.content)
         layout.addWidget(ok, alignment=Qt.AlignmentFlag.AlignRight)
+
+
+SETTINGS_COLUMNS: list[list[str]] = [["Work", "Specific timestep", "Frame captures", "Combine", "File naming scheme"],
+                                     ["Output folder", "Date and time", "Skip", "Picture"]]  # the groups of the Settings window
+
+
+class SettingsWindow(OptionWindow):
+    """The program's own settings (D-017): the same for every profile, each change saved at once."""
+
+    def __init__(self, settings: Settings, parent: QWidget) -> None:
+        self.settings = settings
+        self.editors: dict[str, FieldEditor] = {}
+        groups = groups_of(FIELDS, SETTINGS)
+        placed = [title for column in SETTINGS_COLUMNS for title in column]
+        columns = [[title for title in column if title in groups] for column in SETTINGS_COLUMNS]
+        columns.append([title for title in groups if title not in placed])  # a group without a place still shows
+        boxes = [[group_box(title, groups[title], self.editors, self.changed, self.current) for title in column] for column in columns if column]
+        super().__init__(SETTINGS, boxes, parent, note="")  # every change is saved at once: there is nothing to keep on closing
+        self.problem = QLabel()
+        self.problem.setWordWrap(True)
+        self.problem.setText("\n".join(settings.problems))
+        layout = self.layout()
+        if isinstance(layout, QVBoxLayout):
+            layout.insertWidget(layout.count() - 1, self.problem)
+        for key, editor in self.editors.items():
+            editor.show(settings.program.values[key])
+
+    def current(self, key: str) -> FieldValue:
+        return self.settings.program.values[key]
+
+    def changed(self, key: str, value: FieldValue) -> None:
+        try:
+            self.settings.program.set(key, value)
+            save_settings(self.settings)
+        except OSError as error:
+            self.problem.setText(f"The setting could not be saved ({error.strerror or type(error).__name__}); it applies until the program closes.")
+        except ValueError:
+            self.problem.setText("This value cannot be used; the setting keeps its previous value.")
+        else:
+            self.problem.setText("")
+            self.settings.problems.clear()  # the file now holds usable values: the load problems are over

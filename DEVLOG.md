@@ -30,3 +30,9 @@ Landed: the project was copied from the folder chrono-thumbnail-maker to chrono-
 name, the identifier, the package, the files, the scripts and the documents (D-016); its own virtual environment, private folder,
 settings folder and menu entry. The old folder stays as it was.
 Open: the owner's test.
+
+## 2026-11-10: Profiles and Settings, version 0.0.6
+Landed: the Environment settings and Videos at the same time belong to the program, in settings.json and a Settings window that
+saves each change at once (OR-2 changed by the owner, D-017); the main window has Profiles and Settings on the left, no Quick
+Settings, and the Add row below the list; the owner's values moved from the Default profile into settings.json.
+Open: the owner's test.

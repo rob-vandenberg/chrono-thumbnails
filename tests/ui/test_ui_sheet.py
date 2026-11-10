@@ -6,6 +6,7 @@ from PySide6.QtGui import QColor, QFontMetrics, QImage
 from pytestqt.qtbot import QtBot
 
 from chrono_thumbnails.config.profile import Profile
+from chrono_thumbnails.config.settings import ProgramSettings
 from chrono_thumbnails.core.autogrid import AutoGridRules, Grid, GridError, sheet_size
 from chrono_thumbnails.core.videoinfo import parse_ffprobe_json
 from chrono_thumbnails.engine.grab import Frame
@@ -16,9 +17,10 @@ from chrono_thumbnails.ui.sheetjob import make_sheet, make_sheet_image, not_yet_
 from tests.conftest import VideoSamples
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_sheet.py 0.0.4"
+__version__ = "test_ui_sheet.py 0.0.5"
 
 # --- Version history ----------------------------------------------------
+# v0.0.5: The place, name, skip and picture format come from the program's settings (D-017)
 # v0.0.4: The project is called Chrono Thumbnails
 # v0.0.3: The fields of the reference program: Cut first and Cut last, the contour, another output folder
 # v0.0.2: A long video name, a sheet too large to make
@@ -81,14 +83,14 @@ def test_a_sheet_of_a_real_video_is_made_and_saved(qtbot: QtBot, test_videos: Vi
     folder.mkdir()
     video = folder / "clip.mp4"
     video.write_bytes(test_videos.plain.read_bytes())
-    result = make_sheet(video, fast_profile(), threading.Event())
+    result = make_sheet(video, fast_profile(), ProgramSettings(), threading.Event())
     assert (result.output, result.skipped) == (folder / "clip.mp4.jpg", False)
     assert not QImage(str(result.output)).isNull()
     assert sorted(path.name for path in folder.iterdir()) == ["clip.mp4", "clip.mp4.jpg"]  # no temporary file is left behind
-    assert not make_sheet(video, fast_profile(), threading.Event()).skipped  # D-015: Skip ... already EXIST is off by default
-    skipping = fast_profile()
+    assert not make_sheet(video, fast_profile(), ProgramSettings(), threading.Event()).skipped  # D-015: Skip ... already EXIST is off by default
+    skipping = ProgramSettings()
     skipping.set("skip_existing", True)
-    assert make_sheet(video, skipping, threading.Event()).skipped
+    assert make_sheet(video, fast_profile(), skipping, threading.Event()).skipped
 
 
 def test_a_rotated_video_gives_an_upright_sheet(qtbot: QtBot, test_videos: VideoSamples) -> None:
@@ -98,7 +100,7 @@ def test_a_rotated_video_gives_an_upright_sheet(qtbot: QtBot, test_videos: Video
 
 
 def test_the_output_is_named_after_the_video() -> None:
-    profile = Profile("x")
+    profile = ProgramSettings()
     assert output_path(Path("/v/clip.mp4"), profile) == Path("/v/clip.mp4.jpg")  # D-015: the extension stays, so clip.mkv never collides
     profile.set("remove_video_extension", True)
     assert output_path(Path("/v/clip.final.mp4"), profile) == Path("/v/clip.final.jpg")
@@ -110,15 +112,16 @@ def test_the_output_is_named_after_the_video() -> None:
                                             ("naming", "folder_name")])
 def test_choices_of_a_later_version_are_named(key: str, value: str | bool) -> None:
     profile = Profile("x")
-    assert not_yet_working(profile) == []
-    profile.set(key, value)
-    assert len(not_yet_working(profile)) == 1
+    program = ProgramSettings()
+    assert not_yet_working(profile, program) == []
+    (program if key in program.values else profile).set(key, value)
+    assert len(not_yet_working(profile, program)) == 1
 
 
 def test_a_long_video_name_still_gets_its_sheet(qtbot: QtBot, test_videos: VideoSamples, tmp_path: Path) -> None:
     video = tmp_path / ("v" * 240 + ".mp4")
     video.write_bytes(test_videos.plain.read_bytes())
-    assert make_sheet(video, fast_profile(), threading.Event()).output == tmp_path / ("v" * 240 + ".mp4.jpg")
+    assert make_sheet(video, fast_profile(), ProgramSettings(), threading.Event()).output == tmp_path / ("v" * 240 + ".mp4.jpg")
 
 
 def test_a_sheet_too_large_to_make_gives_an_error(qtbot: QtBot) -> None:

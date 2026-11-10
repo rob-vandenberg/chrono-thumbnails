@@ -1,23 +1,29 @@
-"""The settings of the program itself, apart from the profiles: the last folders and profile, the number of videos at the same time
-and the window sizes. A missing or damaged file gives the defaults; it never stops the program."""
+"""The settings of the program itself, apart from the profiles: the last folder and profile, the window sizes, and the fields of the
+Settings window, the same for every profile (D-017). A missing or damaged file gives the defaults; it never stops the program, and a
+bad value falls back to its default with a problem line for the person."""
 import json
 import os
-from dataclasses import asdict, dataclass, field
+from dataclasses import dataclass, field
 from pathlib import Path
 
-from chrono_thumbnails.config.profile import config_folder
+from chrono_thumbnails.config.fields import BY_KEY, PROGRAM_FIELDS, FieldValue
+from chrono_thumbnails.config.profile import FieldValues, checked, config_folder
 
 # --- Version ------------------------------------------------------------
-__version__ = "settings.py 0.0.3"
+__version__ = "settings.py 0.0.4"
 
 # --- Version history ----------------------------------------------------
+# v0.0.4: The fields of the Settings window, Videos at the same time among them, are kept here (D-017)
 # v0.0.3: The project is called Chrono Thumbnails
 # v0.0.2: A number too long to read gives the defaults
 # v0.0.1: Initial
 
 
-def default_parallel() -> int:
-    return max(1, os.cpu_count() or 1)
+@dataclass
+class ProgramSettings(FieldValues):
+    """The fields of the Settings window."""
+
+    values: dict[str, FieldValue] = field(default_factory=lambda: {spec.key: spec.default for spec in PROGRAM_FIELDS})
 
 
 @dataclass
@@ -25,9 +31,15 @@ class Settings:
     last_folder: str = ""
     include_subfolders: bool = True
     last_profile: str = ""
-    parallel_videos: int = field(default_factory=default_parallel)
     main_window_geometry: str = ""  # Qt's saved geometry, as base64
     editor_window_geometry: str = ""
+    program: ProgramSettings = field(default_factory=ProgramSettings)
+    problems: list[str] = field(default_factory=list)  # one line per program setting that fell back to its default; never saved
+    unknown: dict[str, object] = field(default_factory=dict)  # entries of a newer version, kept unchanged
+    unknown_program: dict[str, object] = field(default_factory=dict)  # program settings of a newer version, kept unchanged
+
+
+KNOWN: tuple[str, ...] = ("last_folder", "include_subfolders", "last_profile", "main_window_geometry", "editor_window_geometry")
 
 
 def settings_file() -> Path:
@@ -42,12 +54,25 @@ def load_settings() -> Settings:
         return settings
     if not isinstance(data, dict):
         return settings
-    for name, default in asdict(settings).items():
+    for name in KNOWN:
         value = data.get(name)
-        if type(value) is type(default):
+        if type(value) is type(getattr(settings, name)):
             setattr(settings, name, value)
-    if settings.parallel_videos < 1:
-        settings.parallel_videos = default_parallel()
+    settings.unknown = {str(name): value for name, value in data.items() if name not in (*KNOWN, "program", "parallel_videos")}
+    stored = data.get("program")
+    if isinstance(stored, dict):
+        for key, value in stored.items():
+            spec = BY_KEY.get(str(key))
+            if spec is None:
+                settings.unknown_program[str(key)] = value
+                continue
+            if not spec.program:
+                continue
+            good = checked(spec, value)
+            if good is None:
+                settings.problems.append(f"Settings: {spec.label} had an unusable value; it is back at its default")
+            else:
+                settings.program.values[spec.key] = good
     return settings
 
 
@@ -56,5 +81,7 @@ def save_settings(settings: Settings) -> None:
     path = settings_file()
     path.parent.mkdir(parents=True, exist_ok=True)
     temporary = path.with_name(".settings.saving")
-    temporary.write_text(json.dumps(asdict(settings), indent=2) + "\n", encoding="utf-8")
+    data: dict[str, object] = {**settings.unknown, **{name: getattr(settings, name) for name in KNOWN}}
+    data["program"] = {**settings.unknown_program, **settings.program.values}
+    temporary.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     os.replace(temporary, path)

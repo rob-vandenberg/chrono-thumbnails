@@ -1,30 +1,31 @@
-"""The main window, laid out as the reference program's (decision D-015): Add Folders and Add Files, the Done box with the progress,
-the queue of videos with its arrows, the Quick Settings of the chosen profile, and Start and Cancel."""
+"""The main window, laid out as the reference program's (decisions D-015, D-017): Profiles and Settings on the left, the Done box with
+the progress, the queue of videos with its arrows, Add Folders and Add Files below it, and the profile, Start and Cancel."""
 import threading
 from pathlib import Path
 from typing import override
 
-from PySide6.QtCore import QByteArray, Qt, QTimer
+from PySide6.QtCore import QByteArray, Qt
 from PySide6.QtGui import QCloseEvent, QDragEnterEvent, QDragLeaveEvent, QDropEvent
-from PySide6.QtWidgets import (QAbstractItemView, QCheckBox, QComboBox, QFileDialog, QGridLayout, QGroupBox, QHBoxLayout, QHeaderView, QLabel,
-                               QMainWindow, QMessageBox, QProgressBar, QPushButton, QSpinBox, QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget)
+from PySide6.QtWidgets import (QAbstractItemView, QCheckBox, QComboBox, QFileDialog, QGroupBox, QHBoxLayout, QHeaderView, QLabel,
+                               QMainWindow, QMessageBox, QProgressBar, QPushButton, QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget)
 
-from chrono_thumbnails.config.fields import BY_KEY
 from chrono_thumbnails.config.profile import Profile, list_profiles, load_profile, save_profile
-from chrono_thumbnails.config.settings import Settings, load_settings, save_settings
+from chrono_thumbnails.config.settings import ProgramSettings, Settings, load_settings, save_settings
 from chrono_thumbnails.core.videoinfo import VideoInfo
 from chrono_thumbnails.engine.filelist import VIDEO_SUFFIXES, collect_videos, is_video_name
 from chrono_thumbnails.engine.probe import probe_video
+from chrono_thumbnails.ui.optionwindows import SettingsWindow
 from chrono_thumbnails.ui.profileeditor import ProfileEditor
 from chrono_thumbnails.ui.runner import BackgroundRun
 from chrono_thumbnails.ui.sheet import clock
 from chrono_thumbnails.ui.sheetjob import SheetResult, make_sheet, not_yet_working
 
 # --- Version ------------------------------------------------------------
-__version__ = "mainwindow.py 0.0.5"
+__version__ = "mainwindow.py 0.0.6"
 
 # --- Version history ----------------------------------------------------
 # v0.0.5: The project is called Chrono Thumbnails
+# v0.0.6: Profiles and Settings on the left, no Quick Settings, the Add row below the list (D-017)
 # v0.0.4: The layout of the reference program, with Options, Environment, the Done box, Items: N and the Quick Settings
 # v0.0.3: Files and folders dropped on the window are added; a drop during a run is not taken
 # v0.0.2: Every add reads its lengths to the end; separate selected rows move correctly; the chosen profile stays after editing
@@ -32,13 +33,6 @@ __version__ = "mainwindow.py 0.0.5"
 
 NAME, FOLDER, LENGTH, SIZE, STATUS = range(5)
 DEFAULT_PROFILE = "Default"
-QUICK_SETTINGS: tuple[tuple[str, str, int, int], ...] = (  # (field, label, row, column): the Environment options under the queue
-    ("own_folder_on", "Output folder", 0, 0), ("one_level_up", "One Level Up", 1, 0), ("one_level_up_folder_on", "One Level Up Folder", 2, 0),
-    ("multi_files_on", "Multi-Files for the \"Specific timestep\"", 1, 1), ("frame_files_on", "Save each frame capture as a separate output file", 3, 0),
-    ("combine_on", "Combine all files into one picture", 3, 2), ("numbered_names", "Incremental filenames", 4, 0),
-    ("folder_per_job", "Save each job in its own folder", 4, 1), ("folder_per_run", "Create a new folder for each run", 4, 2),
-    ("skip_existing", "Skip the video file if ALL output files already EXIST on the disk (content is NOT checked)", 5, 0),
-)
 DROP_MARK = "QTreeWidget { border: 2px solid palette(highlight); }"  # the list shows that a drag will be taken
 
 
@@ -61,10 +55,10 @@ class MainWindow(QMainWindow):
         self.subfolders_box = QCheckBox("Include subfolders")
         self.subfolders_box.setChecked(self.settings.include_subfolders)
         self.subfolders_box.setToolTip("Add Folders and dropped folders: also the videos in their subfolders")
-        top = QHBoxLayout()
+        add_row = QHBoxLayout()
         for widget in (self.add_folders_button, self.add_files_button, self.subfolders_box):
-            top.addWidget(widget)
-        top.addStretch()
+            add_row.addWidget(widget)
+        add_row.addStretch()
 
         self.progress = QProgressBar()
         self.message = QLabel()
@@ -97,52 +91,30 @@ class MainWindow(QMainWindow):
         items_layout.addWidget(self.queue)
         items_layout.addLayout(arrows)
 
-        self.quick_boxes: dict[str, QCheckBox] = {}
-        self.quick_box = QGroupBox("Quick Settings")
-        quick_layout = QGridLayout(self.quick_box)
-        for key, label, row, column in QUICK_SETTINGS:
-            later = not BY_KEY[key].takes_effect or bool(BY_KEY[key].hover)  # a hover here says the choice starts no run yet
-            box = QCheckBox(label + (" (later version)" if later else ""))
-            if later:
-                box.setToolTip("Takes effect in a later version.")
-
-            def toggled(checked: bool, key: str = key) -> None:
-                self.quick_changed(key, checked)
-
-            box.toggled.connect(toggled)
-            quick_layout.addWidget(box, row, column)
-            self.quick_boxes[key] = box
-
-        self.options_button = QPushButton("Options")
-        self.options_button.setToolTip("The profiles and all their settings")
-        self.environment_button = QPushButton("Environment")
-        self.environment_button.setToolTip("Where and under what name the sheets are saved")
+        self.profiles_button = QPushButton("Profiles")
+        self.profiles_button.setToolTip("The profiles and the look of their sheets")
+        self.settings_button = QPushButton("Settings")
+        self.settings_button.setToolTip("Where and under what name the sheets are saved, and more; the same for every profile")
         side = QVBoxLayout()
-        side.addWidget(self.options_button)
-        side.addWidget(self.environment_button)
+        side.addWidget(self.profiles_button)
+        side.addWidget(self.settings_button)
         side.addStretch()
 
         self.profile_box = QComboBox()
         self.profile_box.setToolTip("The profile used for every video in the run")
-        self.edit_profiles_button = self.options_button
-        self.parallel_box = QSpinBox()
-        self.parallel_box.setRange(1, 1024)
-        self.parallel_box.setValue(self.settings.parallel_videos)
-        self.parallel_box.setToolTip("How many videos are worked on at the same time")
         self.start_button = QPushButton("Start")
         self.cancel_button = QPushButton("Cancel")
         bottom = QHBoxLayout()
-        for widget in (QLabel("Profile:"), self.profile_box, QLabel("Videos at the same time:"), self.parallel_box):
+        for widget in (QLabel("Profile:"), self.profile_box):
             bottom.addWidget(widget)
         bottom.addStretch()
         bottom.addWidget(self.start_button)
         bottom.addWidget(self.cancel_button)
 
         main = QVBoxLayout()
-        main.addLayout(top)
         main.addWidget(self.done_box)
         main.addWidget(self.items_box, 1)
-        main.addWidget(self.quick_box)
+        main.addLayout(add_row)
         main.addLayout(bottom)
         layout = QHBoxLayout()
         layout.addLayout(side)
@@ -157,9 +129,8 @@ class MainWindow(QMainWindow):
         self.clear_button.clicked.connect(self.clear_queue)
         self.up_button.clicked.connect(lambda: self.move_selected(-1))
         self.down_button.clicked.connect(lambda: self.move_selected(1))
-        self.options_button.clicked.connect(lambda: self.edit_profiles())
-        self.environment_button.clicked.connect(lambda: self.edit_profiles("Environment"))
-        self.profile_box.currentTextChanged.connect(self.fill_quick)
+        self.profiles_button.clicked.connect(self.edit_profiles)
+        self.settings_button.clicked.connect(self.edit_settings)
         self.start_button.clicked.connect(self.start)
         self.cancel_button.clicked.connect(self.cancel)
         self.queue.itemSelectionChanged.connect(self.update_buttons)
@@ -187,42 +158,16 @@ class MainWindow(QMainWindow):
         if chosen in names:
             self.profile_box.setCurrentText(chosen)
 
-    def edit_profiles(self, window: str = "") -> None:
+    def edit_profiles(self) -> None:
         chosen = self.profile_box.currentText()
         editor = ProfileEditor(chosen, self.settings, self)
-        if window:
-            QTimer.singleShot(0, lambda: editor.open_window(window))  # once the editor is on screen, its smaller window on top
         editor.exec()
         self.fill_profiles(editor.followed or "")  # the choice stays and follows a rename; a deleted one gives the first
-        self.fill_quick()
 
-    # --- the quick settings: the Environment options of the chosen profile -------------------------------------------------------
-
-    def fill_quick(self) -> None:
-        name = self.profile_box.currentText()
-        profile = load_profile(name).profile if name else Profile(DEFAULT_PROFILE)
-        for key, box in self.quick_boxes.items():
-            box.blockSignals(True)
-            box.setChecked(profile.flag(key))
-            box.blockSignals(False)
-
-    def quick_changed(self, key: str, checked: bool) -> None:
-        """A quick setting is saved in the chosen profile at once, as the same option in Environment."""
-        name = self.profile_box.currentText()
-        if not name:
-            return
-        loaded = load_profile(name)
-        if loaded.problems:  # saving now would write defaults over what could not be read: the person repairs it in Options first
-            self.show_message("The setting was not saved, because the profile has a problem; open Options to see it.\n" + "\n".join(loaded.problems))
-            self.fill_quick()
-            return
-        profile = loaded.profile
-        profile.set(key, checked)
-        try:
-            save_profile(profile)
-        except OSError as error:
-            self.show_message(f"The setting could not be saved ({error.strerror or type(error).__name__}).")
-            self.fill_quick()
+    def edit_settings(self) -> None:
+        window = SettingsWindow(self.settings, self)
+        window.exec()
+        window.deleteLater()
 
     # --- the queue ----------------------------------------------------------------------------------------------------------------
 
@@ -266,7 +211,7 @@ class MainWindow(QMainWindow):
         def length(path: Path, cancelled: threading.Event, run: BackgroundRun) -> object:
             return probe_video(path)
 
-        run = BackgroundRun(paths, length, max(2, self.parallel_box.value()))
+        run = BackgroundRun(paths, length, max(2, self.parallel_videos()))
         run.finished.connect(self.show_length)
         run.all_done.connect(lambda: self._length_runs.remove(run) if run in self._length_runs else None)
         self._length_runs.append(run)
@@ -361,6 +306,9 @@ class MainWindow(QMainWindow):
 
     # --- the run ------------------------------------------------------------------------------------------------------------------
 
+    def parallel_videos(self) -> int:
+        return max(1, self.settings.program.whole("parallel_videos"))
+
     def running(self) -> bool:
         return self._run is not None
 
@@ -371,8 +319,7 @@ class MainWindow(QMainWindow):
         for button, usable in ((self.add_folders_button, not running), (self.add_files_button, not running), (self.subfolders_box, not running),
                                (self.remove_button, selected and not running), (self.clear_button, has_rows and not running),
                                (self.up_button, selected and not running), (self.down_button, selected and not running),
-                               (self.profile_box, not running), (self.options_button, not running), (self.environment_button, not running),
-                               (self.quick_box, not running), (self.parallel_box, not running),
+                               (self.profile_box, not running), (self.profiles_button, not running), (self.settings_button, not running),
                                (self.start_button, has_rows and not running), (self.cancel_button, running)):
             button.setEnabled(usable)
         self.items_box.setTitle(f"Items: {self.queue.topLevelItemCount()}")
@@ -384,10 +331,11 @@ class MainWindow(QMainWindow):
     def start(self) -> None:
         loaded = load_profile(self.profile_box.currentText())
         profile = loaded.profile
-        later = not_yet_working(profile)
+        program = ProgramSettings(dict(self.settings.program.values))  # a copy: the run keeps its settings while the window may change them
+        later = not_yet_working(profile, program)
         if later:
-            QMessageBox.information(self, "Not available yet", "This profile uses settings that take effect in a later version:\n\n" + "\n".join(later)
-                                    + "\n\nChoose other settings in Options to make sheets now.")
+            QMessageBox.information(self, "Not available yet", "These settings take effect in a later version:\n\n" + "\n".join(later)
+                                    + "\n\nChoose other settings in Profiles or Settings to make sheets now.")
             return
         paths = self.queued_paths()
         for path in paths:
@@ -398,9 +346,9 @@ class MainWindow(QMainWindow):
         self.show_message("\n".join(loaded.problems))
 
         def sheet(path: Path, cancelled: threading.Event, run: BackgroundRun) -> object:
-            return make_sheet(path, profile, cancelled, lambda video, done, total: run.progress.emit(str(video), done, total))
+            return make_sheet(path, profile, program, cancelled, lambda video, done, total: run.progress.emit(str(video), done, total))
 
-        self._run = BackgroundRun(paths, sheet, self.parallel_box.value())
+        self._run = BackgroundRun(paths, sheet, self.parallel_videos())
         self._run.started.connect(self.video_started)
         self._run.progress.connect(self.video_progress)
         self._run.finished.connect(self.video_finished)
@@ -458,7 +406,6 @@ class MainWindow(QMainWindow):
             run.cancel()
         self.settings.include_subfolders = self.subfolders_box.isChecked()
         self.settings.last_profile = self.profile_box.currentText()
-        self.settings.parallel_videos = self.parallel_box.value()
         self.settings.main_window_geometry = bytes(self.saveGeometry().toBase64().data()).decode()
         try:
             save_settings(self.settings)
