@@ -566,8 +566,8 @@ def test_radio_buttons_a_change_menu_and_choose_font_edit_the_profile(qtbot: QtB
 
 def test_a_new_profile_has_the_owners_values_of_the_reference_program() -> None:
     values = Profile("new").values
-    program = Settings().program.values  # D-017: the ten former Quick Settings belong to the program
-    assert (values["remove_video_extension"], program["skip_existing"], values["outline_on"]) == (False, False, True)
+    program = Settings().program.values  # D-017: the Environment and Settings values belong to the program
+    assert (program["remove_video_extension"], program["skip_existing"], values["outline_on"]) == (False, False, True)
     assert (values["first_frame_at_start"], values["last_frame_at_end"], values["size_unit"]) == (True, True, "none")
     assert (values["simple_columns"], values["simple_rows"], values["simple_tile_width"], values["timeline_flow"]) == (8, 7, 278, "column_by_column")
     assert (values["header_font"], values["header_font_size"], values["header_bold"]) == ("Arial", 20, True)
@@ -578,7 +578,7 @@ def test_the_settings_window_holds_every_program_setting_and_saves_it_for_every_
     window = window_with_videos(qtbot, [test_videos.plain, test_videos.rotated[90]])
     assert window.items_box.title() == "Items: 2"
     settings = SettingsWindow(window.settings, window)
-    assert set(settings.editors) == {spec.key for spec in PROGRAM_FIELDS if spec.shown}
+    assert set(settings.editors) == {spec.key for spec in PROGRAM_FIELDS if spec.shown and spec.tab == "Settings"}  # only its own ten
     skip = settings.editors["skip_existing"].widget
     assert isinstance(skip, QCheckBox) and not skip.isChecked()
     skip.setChecked(True)
@@ -592,10 +592,7 @@ def test_profiles_environment_and_settings_open_their_windows_and_the_add_row_is
     opened: list[str] = []
 
     def run_editor(editor: ProfileEditor) -> int:
-        QApplication.processEvents()  # lets the Environment button open its window, as it does once the editor runs
-        opened.append(next((name for name, shown in editor.windows.items() if shown.isVisible()), "Profiles"))
-        for shown in editor.windows.values():
-            shown.close()
+        opened.append("Profiles")
         return 0
 
     def run_settings(settings: SettingsWindow) -> int:
@@ -614,7 +611,11 @@ def test_profiles_environment_and_settings_open_their_windows_and_the_add_row_is
     assert window.items_box.geometry().bottom() < window.add_folders_button.mapTo(window, window.add_folders_button.rect().topLeft()).y()
     editor = ProfileEditor("fast", Settings())
     qtbot.addWidget(editor)
-    assert not any(spec.program for spec in FIELDS if spec.tab == "Environment")  # the ten former Quick Settings live in Settings only
+    assert "Environment" not in editor.windows  # D-017: each button opens only its own window
+    environment = SettingsWindow(Settings(), editor, "Environment")
+    assert set(environment.editors) == {spec.key for spec in FIELDS if spec.tab == "Environment" and spec.shown}
+    assert not set(environment.editors) & set(Profile("x").values)  # a profile holds none of them
+    environment.close()
 
 
 def test_the_settings_window_clears_its_message_after_a_good_save(qtbot: QtBot) -> None:

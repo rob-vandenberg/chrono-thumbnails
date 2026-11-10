@@ -5,11 +5,12 @@ import threading
 from pathlib import Path
 from typing import override
 
-from PySide6.QtCore import QByteArray, Qt, QTimer
+from PySide6.QtCore import QByteArray, Qt
 from PySide6.QtGui import QCloseEvent, QDragEnterEvent, QDragLeaveEvent, QDropEvent
 from PySide6.QtWidgets import (QAbstractItemView, QCheckBox, QComboBox, QFileDialog, QGroupBox, QHBoxLayout, QHeaderView, QLabel,
                                QMainWindow, QMessageBox, QProgressBar, QPushButton, QSpinBox, QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget)
 
+from chrono_thumbnails.config.fields import ENVIRONMENT, SETTINGS
 from chrono_thumbnails.config.profile import Profile, list_profiles, load_profile, save_profile
 from chrono_thumbnails.config.settings import ProgramSettings, Settings, load_settings, save_settings
 from chrono_thumbnails.core.videoinfo import VideoInfo
@@ -26,7 +27,7 @@ __version__ = "mainwindow.py 0.0.6"
 
 # --- Version history ----------------------------------------------------
 # v0.0.5: The project is called Chrono Thumbnails
-# v0.0.6: Profiles, Environment and Settings on the left, no Quick Settings, the Add row below the list (D-017)
+# v0.0.6: Profiles, Environment and Settings on the left, three separate windows; no Quick Settings; the Add row below the list (D-017)
 # v0.0.4: The layout of the reference program, with Options, Environment, the Done box, Items: N and the Quick Settings
 # v0.0.3: Files and folders dropped on the window are added; a drop during a run is not taken
 # v0.0.2: Every add reads its lengths to the end; separate selected rows move correctly; the chosen profile stays after editing
@@ -95,7 +96,7 @@ class MainWindow(QMainWindow):
         self.profiles_button = QPushButton("Profiles")
         self.profiles_button.setToolTip("The profiles and the look of their sheets")
         self.environment_button = QPushButton("Environment")
-        self.environment_button.setToolTip("Where and under what name the sheets are saved, per profile")
+        self.environment_button.setToolTip("Where and under what name the sheets are saved; the same for every profile")
         self.settings_button = QPushButton("Settings")
         self.settings_button.setToolTip("The former Quick Settings; the same for every profile")
         side = QVBoxLayout()
@@ -138,8 +139,8 @@ class MainWindow(QMainWindow):
         self.up_button.clicked.connect(lambda: self.move_selected(-1))
         self.down_button.clicked.connect(lambda: self.move_selected(1))
         self.profiles_button.clicked.connect(lambda: self.edit_profiles())
-        self.environment_button.clicked.connect(lambda: self.edit_profiles("Environment"))
-        self.settings_button.clicked.connect(self.edit_settings)
+        self.environment_button.clicked.connect(lambda: self.edit_settings(ENVIRONMENT))
+        self.settings_button.clicked.connect(lambda: self.edit_settings(SETTINGS))
         self.start_button.clicked.connect(self.start)
         self.cancel_button.clicked.connect(self.cancel)
         self.queue.itemSelectionChanged.connect(self.update_buttons)
@@ -167,16 +168,15 @@ class MainWindow(QMainWindow):
         if chosen in names:
             self.profile_box.setCurrentText(chosen)
 
-    def edit_profiles(self, window: str = "") -> None:
+    def edit_profiles(self) -> None:
         chosen = self.profile_box.currentText()
         editor = ProfileEditor(chosen, self.settings, self)
-        if window:
-            QTimer.singleShot(0, lambda: editor.open_window(window))  # once the editor is on screen, its smaller window on top
         editor.exec()
         self.fill_profiles(editor.followed or "")  # the choice stays and follows a rename; a deleted one gives the first
 
-    def edit_settings(self) -> None:
-        window = SettingsWindow(self.settings, self)
+    def edit_settings(self, which: str) -> None:
+        """Environment or Settings: each window edits only its own settings (D-017)."""
+        window = SettingsWindow(self.settings, self, which)
         window.exec()
         window.deleteLater()
 

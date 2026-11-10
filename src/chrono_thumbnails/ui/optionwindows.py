@@ -8,14 +8,14 @@ from PySide6.QtGui import QAction, QColor, QFont
 from PySide6.QtWidgets import (QButtonGroup, QCheckBox, QColorDialog, QComboBox, QDialog, QDoubleSpinBox, QFileDialog, QFontDialog,
                                QGroupBox, QHBoxLayout, QLabel, QLineEdit, QMenu, QPushButton, QRadioButton, QSpinBox, QVBoxLayout, QWidget)
 
-from chrono_thumbnails.config.fields import FIELDS, MENU, RADIO, SETTINGS, Field, FieldValue, Kind
+from chrono_thumbnails.config.fields import ENVIRONMENT, FIELDS, MENU, RADIO, SETTINGS, Field, FieldValue, Kind
 from chrono_thumbnails.config.settings import Settings, save_settings
 
 # --- Version ------------------------------------------------------------
 __version__ = "optionwindows.py 0.0.3"
 
 # --- Version history ----------------------------------------------------
-# v0.0.3: The Settings window: the program's own settings, saved at once (D-017)
+# v0.0.3: The Settings and Environment windows: the program's own settings, each its own fields, saved at once (D-017)
 # v0.0.2: The project is called Chrono Thumbnails
 # v0.0.1: Initial: the field widgets, moved from the profile editor, with radio buttons, Change menus and Choose font; the smaller windows
 
@@ -333,24 +333,29 @@ class OptionWindow(QDialog):
         layout.addWidget(ok, alignment=Qt.AlignmentFlag.AlignRight)
 
 
-SETTINGS_COLUMNS: list[list[str]] = [["Settings"]]  # the one group of the Settings window
+PROGRAM_COLUMNS: dict[str, list[list[str]]] = {  # the groups of the program's own windows, column by column
+    SETTINGS: [["Settings"]],
+    ENVIRONMENT: [["Frame captures", "Combine", "File naming scheme"], ["Output folder", "Date and time", "Picture"]],
+}
 
 
 class SettingsWindow(OptionWindow):
-    """The ten former Quick Settings (D-017): the program's own, the same for every profile, each change saved at once."""
+    """A window of the program's own settings (D-017): Settings (the ten former Quick Settings) or Environment. It edits only its own
+    fields, the same for every profile, and saves each change at once."""
 
-    def __init__(self, settings: Settings, parent: QWidget) -> None:
+    def __init__(self, settings: Settings, parent: QWidget, window: str = SETTINGS) -> None:
         self.settings = settings
         self.editors: dict[str, FieldEditor] = {}
-        groups = groups_of(FIELDS, SETTINGS)
-        placed = [title for column in SETTINGS_COLUMNS for title in column]
-        columns = [[title for title in column if title in groups] for column in SETTINGS_COLUMNS]
+        groups = groups_of(FIELDS, window)
+        layout_columns = PROGRAM_COLUMNS.get(window, [])
+        placed = [title for column in layout_columns for title in column]
+        columns = [[title for title in column if title in groups] for column in layout_columns]
         columns.append([title for title in groups if title not in placed])  # a group without a place still shows
         boxes = [[group_box(title, groups[title], self.editors, self.changed, self.current) for title in column] for column in columns if column]
-        super().__init__(SETTINGS, boxes, parent, note="")  # every change is saved at once: there is nothing to keep on closing
+        super().__init__(window, boxes, parent, note="")  # every change is saved at once: there is nothing to keep on closing
         self.problem = QLabel()
         self.problem.setWordWrap(True)
-        self.problem.setText("\n".join(settings.problems))
+        self.problem.setText("\n".join(line for line in settings.problems if line.startswith(f"{window}: ")))
         layout = self.layout()
         if isinstance(layout, QVBoxLayout):
             layout.insertWidget(layout.count() - 1, self.problem)
@@ -370,4 +375,4 @@ class SettingsWindow(OptionWindow):
             self.problem.setText("This value cannot be used; the setting keeps its previous value.")
         else:
             self.problem.setText("")
-            self.settings.problems.clear()  # the file now holds usable values: the load problems are over
+            self.settings.problems.clear()  # the whole file was written with usable values: the load problems are over

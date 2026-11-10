@@ -8,7 +8,7 @@ from enum import Enum
 __version__ = "fields.py 0.0.3"
 
 # --- Version history ----------------------------------------------------
-# v0.0.3: The Settings window holds the ten former Quick Settings, the same for every profile (D-017)
+# v0.0.3: The Settings window holds the ten former Quick Settings, the Environment window the rest; both belong to the program (D-017)
 # v0.0.2: The labels, groups, windows and defaults of the reference program (D-015); the options it has that were missing
 # v0.0.1: Initial: every option of FEATURES.md
 
@@ -57,11 +57,12 @@ RADIO, MENU = "radio", "menu"  # a choice shown as radio buttons, or as a "Chang
 
 
 SETTINGS = "Settings"  # the window of the ten former Quick Settings, which belong to the program (D-017)
+ENVIRONMENT = "Environment"  # the window of the Environment settings, which belong to the program too (D-017)
 
 
 def _mark_program(fields: list[Field]) -> list[Field]:
-    """Every field of the Settings window is a setting of the program, not of a profile (D-017)."""
-    return [replace(spec, program=True) if spec.tab == SETTINGS else spec for spec in fields]
+    """Every field of the Settings and the Environment window is a setting of the program, not of a profile (D-017)."""
+    return [replace(spec, program=True) if spec.tab in (SETTINGS, ENVIRONMENT) else spec for spec in fields]
 
 
 def _fields() -> list[Field]:
@@ -71,7 +72,7 @@ def _fields() -> list[Field]:
     sm = "Special Matrix"
     ns = "Non-16:9 Adjustments"
     mi = "Miscellaneous"
-    en = "Environment"
+    en = ENVIRONMENT
     st = SETTINGS
     later_place = "Next to the video takes effect now; this choice in a later version"
     return [

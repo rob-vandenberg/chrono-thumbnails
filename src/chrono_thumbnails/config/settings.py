@@ -6,14 +6,14 @@ import os
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from chrono_thumbnails.config.fields import BY_KEY, PROGRAM_FIELDS, FieldValue
+from chrono_thumbnails.config.fields import BY_KEY, ENVIRONMENT, PROGRAM_FIELDS, FieldValue
 from chrono_thumbnails.config.profile import FieldValues, checked, config_folder
 
 # --- Version ------------------------------------------------------------
 __version__ = "settings.py 0.0.4"
 
 # --- Version history ----------------------------------------------------
-# v0.0.4: The fields of the Settings window, Videos at the same time among them, are kept here (D-017)
+# v0.0.4: The fields of the Settings window under "program", those of the Environment window under "environment" (D-017)
 # v0.0.3: The project is called Chrono Thumbnails
 # v0.0.2: A number too long to read gives the defaults
 # v0.0.1: Initial
@@ -42,6 +42,7 @@ class Settings:
     problems: list[str] = field(default_factory=list)  # one line per program setting that fell back to its default; never saved
     unknown: dict[str, object] = field(default_factory=dict)  # entries of a newer version, kept unchanged
     unknown_program: dict[str, object] = field(default_factory=dict)  # program settings of a newer version, kept unchanged
+    unknown_environment: dict[str, object] = field(default_factory=dict)  # Environment settings of a newer version, kept unchanged
 
 
 KNOWN: tuple[str, ...] = ("last_folder", "include_subfolders", "last_profile", "parallel_videos", "main_window_geometry", "editor_window_geometry")
@@ -63,21 +64,23 @@ def load_settings() -> Settings:
         value = data.get(name)
         if type(value) is type(getattr(settings, name)):
             setattr(settings, name, value)
-    settings.unknown = {str(name): value for name, value in data.items() if name not in (*KNOWN, "program")}
+    settings.unknown = {str(name): value for name, value in data.items() if name not in (*KNOWN, "program", "environment")}
     if settings.parallel_videos < 1:
         settings.parallel_videos = default_parallel()
-    stored = data.get("program")
-    if isinstance(stored, dict):
+    for section, unknown in (("program", settings.unknown_program), ("environment", settings.unknown_environment)):
+        stored = data.get(section)
+        if not isinstance(stored, dict):
+            continue
         for key, value in stored.items():
             spec = BY_KEY.get(str(key))
             if spec is None:
-                settings.unknown_program[str(key)] = value
+                unknown[str(key)] = value
                 continue
-            if not spec.program:
+            if not spec.program or (spec.tab == ENVIRONMENT) != (section == "environment"):
                 continue
             good = checked(spec, value)
             if good is None:
-                settings.problems.append(f"Settings: {spec.label} had an unusable value; it is back at its default")
+                settings.problems.append(f"{spec.tab}: {spec.label} had an unusable value; it is back at its default")
             else:
                 settings.program.values[spec.key] = good
     return settings
@@ -89,6 +92,8 @@ def save_settings(settings: Settings) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     temporary = path.with_name(".settings.saving")
     data: dict[str, object] = {**settings.unknown, **{name: getattr(settings, name) for name in KNOWN}}
-    data["program"] = {**settings.unknown_program, **settings.program.values}
+    environment = {key: value for key, value in settings.program.values.items() if BY_KEY[key].tab == ENVIRONMENT}
+    data["program"] = {**settings.unknown_program, **{key: value for key, value in settings.program.values.items() if key not in environment}}
+    data["environment"] = {**settings.unknown_environment, **environment}  # the Environment settings in a part of their own (D-017)
     temporary.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     os.replace(temporary, path)

@@ -43,3 +43,9 @@ Profiles, Environment and Settings; Settings holds only the ten former Quick Set
 the same time are back as in 0.0.5; OR-2 is back to the owner's wording. The option windows are compact: related fields share a
 line, boxes are as wide as their content, later fields are greyed with the reason in their hover text (D-017).
 Open: the owner's test.
+
+## 2026-11-10: Three separate windows, version 0.0.8
+Landed: Profiles, Environment and Settings each open a window of their own that edits only its own settings (D-017); the
+Environment settings left the profiles for their own part of settings.json; the owner's values moved along unchanged; OR-2 now
+names the profile, the Environment and the Settings (changed by the owner).
+Open: the owner's test.

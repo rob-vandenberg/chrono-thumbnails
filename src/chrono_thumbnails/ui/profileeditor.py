@@ -11,7 +11,7 @@ from PySide6.QtGui import QCloseEvent, QPixmap
 from PySide6.QtWidgets import (QDialog, QFileDialog, QGridLayout, QHBoxLayout, QInputDialog, QLabel, QListWidget, QMessageBox, QPushButton,
                                QScrollArea, QVBoxLayout, QWidget)
 
-from chrono_thumbnails.config.fields import BY_KEY, FIELDS, SETTINGS, TABS, FieldValue
+from chrono_thumbnails.config.fields import BY_KEY, ENVIRONMENT, FIELDS, SETTINGS, TABS, FieldValue
 from chrono_thumbnails.config.profile import (Profile, delete_profile, file_of, list_profiles, load_profile, rename_profile, save_profile,
                                                    valid_name)
 from chrono_thumbnails.config.settings import Settings
@@ -24,7 +24,7 @@ from chrono_thumbnails.ui.sheetjob import Sheet, make_sheet_image, not_yet_worki
 __version__ = "profileeditor.py 0.0.5"
 
 # --- Version history ----------------------------------------------------
-# v0.0.5: The ten former Quick Settings left the Environment window: they belong to the program (D-017)
+# v0.0.5: The Environment window left the profile editor: Profiles, Environment and Settings are separate (D-017)
 # v0.0.4: The project is called Chrono Thumbnails
 # v0.0.3: The Options window of the reference program with its groups and smaller windows; the field widgets moved to optionwindows.py
 # v0.0.2: Discard really goes back to the saved profile; the main window's profile is followed through renames and deletes; no preview after closing
@@ -42,10 +42,9 @@ WINDOW_COLUMNS: dict[str, list[list[str]]] = {  # the groups of each smaller win
     "Special Matrix": [["Timeline Flow", "Slots for your Sets"], ["Construction Set", "Presets"]],
     "Non-16:9 Adjustments": [["Non-16:9 Adjustments"]],
     "Miscellaneous": [["Miscellaneous"]],
-    "Environment": [["Frame captures", "Combine", "File naming scheme"], ["Output folder", "Date and time", "Picture"]],
 }
 WINDOW_BUTTONS: dict[str, str] = {"Special Matrix": "Special Matrix: Change", "Advanced Timeline Control": "Advanced Timeline Control",
-                                  "Non-16:9 Adjustments": "Non-16:9 Adjustments", "Miscellaneous": "Miscellaneous", "Environment": "Environment"}
+                                  "Non-16:9 Adjustments": "Non-16:9 Adjustments", "Miscellaneous": "Miscellaneous"}
 
 
 class PreviewDialog(QDialog):
@@ -100,7 +99,7 @@ class ProfileEditor(QDialog):
         side = QVBoxLayout()
         self.windows: dict[str, OptionWindow] = {}
         self.window_buttons: dict[str, QPushButton] = {}
-        for window in (tab for tab in TABS[1:] if tab != SETTINGS):  # the Settings window belongs to the program (D-017)
+        for window in (tab for tab in TABS[1:] if tab not in (SETTINGS, ENVIRONMENT)):  # those windows belong to the program (D-017)
             groups = groups_of(FIELDS, window)
             placed = [title for column in WINDOW_COLUMNS.get(window, []) for title in column]
             columns = [[name for name in column if name in groups] for column in WINDOW_COLUMNS.get(window, [])]
