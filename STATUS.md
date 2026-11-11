@@ -25,7 +25,7 @@ planned option; the fields of steps 4 and 5 are stored but take effect later (th
 `.venv/bin/chrono-thumbnails` or from the menu.
 
 ## Next
-The owner tests 0.0.24 (the grid rule, with the largest sheet size set to the picture area of nomacs, about 2560 x 1290) and gives further changes. Then step 4: the Simple and Special matrix.
+The owner tests 0.0.32 (the profile window) and the grid rule with portrait (9:16) videos; the grid rule was tested with 98 videos of 16:9 and 4:3, all correct. Then Chrono Thumbnails on Windows, where it has never run. Then step 4: the Simple and Special matrix.
 
 ## Open questions
 1. P5: a mirrored rotation, or one that is not a quarter turn, is turned to the nearest quarter turn.
