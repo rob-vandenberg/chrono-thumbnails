@@ -7,9 +7,10 @@ from enum import Enum
 from chrono_thumbnails.core.headertext import DEFAULT_TEMPLATE
 
 # --- Version ------------------------------------------------------------
-__version__ = "fields.py 0.0.30"
+__version__ = "fields.py 0.0.38"
 
 # --- Version history ----------------------------------------------------
+# v0.0.38: Fewest rows and Most rows of a square video replace the largest and smallest tile sizes in pixels (D-003)
 # v0.0.30: Layout and Gaps in a Layout window, Tile Effects and Other Effects in an Effects window (D-015)
 # v0.0.26: Largest tile width replaces Fewest frames per sheet (D-003)
 # v0.0.24: Extra column from (% of a tile left over), for the row-by-row grid (D-003)
@@ -94,12 +95,12 @@ def _fields() -> list[Field]:
         Field("sheet_max_width", o, "Automatic Matrix", "Largest sheet width (px)", I, 1920),
         Field("sheet_max_height", o, "Automatic Matrix", "Largest sheet height (px)", I, 1080),
         Field("max_seconds_between_frames", o, "Automatic Matrix", "Longest time between frames (sec)", F, 60.0),
-        Field("largest_thumbnail_width", o, "Automatic Matrix", "Largest tile width (px)", I, 510,
-              hover="A short video gets rows until its tiles are at most this wide: 5x4 for 16:9, 8x2 for a portrait video"),
-        Field("smallest_thumbnail_width", o, "Automatic Matrix", "Smallest tile width (px)", I, 162,
-              hover="Below this size a long video gets fewer frames, further apart"),
-        Field("smallest_thumbnail_height", o, "Automatic Matrix", "Smallest tile height (px)", I, 92,
-              hover="Below this size a long video gets fewer frames, further apart"),
+        Field("fewest_rows_square", o, "Automatic Matrix", "Fewest rows (square)", I, 3,
+              hover="The rows of the smallest grid for a square video; other shapes get this times the square root of their shape: "
+                    "3 gives 5x4 for 16:9 and 8x2 for 9:16"),
+        Field("most_rows_square", o, "Automatic Matrix", "Most rows (square)", I, 9,
+              hover="The rows of the largest grid for a square video, the same way: 9 gives 15x12 for 16:9; a longer video gets its "
+                    "frames further apart"),
         Field("extra_column_percent", o, "Automatic Matrix", "Extra column from (% of a tile left over)", I, 25,
               hover="When at least this share of a tile's width would stay empty, a column more is taken and the tiles get a bit smaller"),
 

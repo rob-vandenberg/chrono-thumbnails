@@ -14,9 +14,10 @@ from chrono_thumbnails.core.headertext import VARIABLES
 from chrono_thumbnails.config.settings import Settings, save_settings
 
 # --- Version ------------------------------------------------------------
-__version__ = "optionwindows.py 0.0.21"
+__version__ = "optionwindows.py 0.0.38"
 
 # --- Version history ----------------------------------------------------
+# v0.0.38: Most rows sits beside Fewest rows (D-003)
 # v0.0.21: The header text over the whole width with the variables as links below it; font, color and position in a section of their own (D-020)
 # v0.0.20: The header text: a text box of several lines with the legend of its variables; a click puts one at the cursor (D-020)
 # v0.0.3: The Settings and Environment windows: the program's own settings, each its own fields, saved at once (D-017)
@@ -296,7 +297,7 @@ class FieldEditor:
 
 
 BESIDE: frozenset[str] = frozenset({  # fields shown on the same line as the field before them, as in the reference program
-    "sheet_max_height", "smallest_thumbnail_height", "simple_rows", "simple_fit_screen", "simple_force_16_9", "header_colour", "header_position",
+    "sheet_max_height", "most_rows_square", "simple_rows", "simple_fit_screen", "simple_force_16_9", "header_colour", "header_position",
     "white_border_px", "outside_border_colour",
     "time_colour", "time_contour_colour", "time_contour", "time_corner", "outline_colour", "shadow_colour", "shadow_contour",
     "shadow_offset", "background_image", "watermark_image", "watermark_position", "background_for_16_9", "gap_height",

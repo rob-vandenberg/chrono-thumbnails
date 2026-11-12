@@ -20,9 +20,10 @@ from chrono_thumbnails.engine.probe import probe_video
 from chrono_thumbnails.ui.sheet import SheetLayout, draw_sheet, header_height, header_lines
 
 # --- Version ------------------------------------------------------------
-__version__ = "sheetjob.py 0.0.35"
+__version__ = "sheetjob.py 0.0.38"
 
 # --- Version history ----------------------------------------------------
+# v0.0.38: The grid gets the profile's fewest and most rows instead of tile sizes in pixels (D-003)
 # v0.0.35: The sheet's file is closed before it is renamed, so sheets are saved on Windows too
 # v0.0.26: The grid gets the profile's Largest tile width instead of the fewest frames (D-003)
 # v0.0.24: The grid gets the profile's Extra column from (D-003)
@@ -87,9 +88,8 @@ def make_sheet_image(video: Path, profile: Profile, cancelled: threading.Event, 
         gap_width=profile.whole("gap_width"),
         gap_height=profile.whole("gap_height"),
         max_seconds_between_frames=profile.number("max_seconds_between_frames"),
-        largest_thumbnail_width=profile.whole("largest_thumbnail_width"),
-        smallest_thumbnail_width=profile.whole("smallest_thumbnail_width"),
-        smallest_thumbnail_height=profile.whole("smallest_thumbnail_height"),
+        fewest_rows_square=profile.whole("fewest_rows_square"),
+        most_rows_square=profile.whole("most_rows_square"),
         extra_column_percent=profile.number("extra_column_percent"),
     )
     cut_start, cut_end = _cut(profile, "cut_start"), _cut(profile, "cut_end")

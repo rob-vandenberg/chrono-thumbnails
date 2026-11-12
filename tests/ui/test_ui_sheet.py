@@ -17,9 +17,10 @@ from chrono_thumbnails.ui.sheetjob import make_sheet, make_sheet_image, not_yet_
 from tests.conftest import VideoSamples
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_sheet.py 0.0.35"
+__version__ = "test_ui_sheet.py 0.0.38"
 
 # --- Version history ----------------------------------------------------
+# v0.0.38: The quick profile asks for one row instead of tiny tile sizes
 # v0.0.35: The expected folder is written as the system writes it; a sheet no computer can hold, so the test means the same everywhere
 # v0.0.26: The fast profile no longer sets the fewest frames, which is gone (D-003)
 # v0.0.20: The header is the header text with its variables filled in (D-020)
@@ -35,8 +36,8 @@ INFO = parse_ffprobe_json('{"streams": [{"codec_type": "video", "codec_name": "h
 
 def fast_profile() -> Profile:
     profile = Profile("fast")
-    for key, value in (("sheet_max_width", 400), ("sheet_max_height", 300), ("smallest_thumbnail_width", 10),
-                       ("smallest_thumbnail_height", 10), ("cut_start_on", False), ("cut_end_on", False)):
+    for key, value in (("sheet_max_width", 400), ("sheet_max_height", 300), ("fewest_rows_square", 1), ("cut_start_on", False),
+                       ("cut_end_on", False)):
         profile.set(key, value)
     return profile
 

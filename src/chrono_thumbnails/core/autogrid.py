@@ -1,14 +1,16 @@
 """The Automatic grid (decision D-003): from the space on the sheet, the video's shape and its length, row by row the grid whose
 thumbnails fill the height and whose columns fill the width, the first that holds the frames the length needs; filled so the sheet
-has no empty places. The largest sheet width and height are a maximum and a shape: the viewer fits the sheet on screen. Pure: no
-process is started here."""
+has no empty places. The fewest and most rows come from the profile's rows for a square video and the video's shape. The largest
+sheet width and height are a maximum and a shape: the viewer fits the sheet on screen. Pure: no process is started here."""
 import math
 from dataclasses import dataclass
 
 # --- Version ------------------------------------------------------------
-__version__ = "autogrid.py 0.0.26"
+__version__ = "autogrid.py 0.0.38"
 
 # --- Version history ----------------------------------------------------
+# v0.0.38: The smallest and largest grid come from the fewest and most rows of a square video, times the square root of the
+#          video's shape, instead of tile sizes in pixels, so the limits suit every shape (D-003)
 # v0.0.26: The smallest grid comes from the largest tile width instead of the fewest frames, so it suits every shape (D-003)
 # v0.0.24: Row by row: the thumbnails fill the height, the columns that fit are rounded up from the profile's share of a tile
 #          left over; the first grid that holds the frames wins (D-003)
@@ -30,9 +32,8 @@ class AutoGridRules:
     gap_width: int
     gap_height: int
     max_seconds_between_frames: float
-    largest_thumbnail_width: int  # the shortest video gets rows until its tiles are at most this wide
-    smallest_thumbnail_width: int
-    smallest_thumbnail_height: int
+    fewest_rows_square: int  # the rows of the smallest grid for a square video; a video of another shape gets this times √shape
+    most_rows_square: int  # the rows of the largest grid for a square video; a longer video gets frames further apart
     extra_column_percent: float = 25.0  # a column more when at least this share of a tile's width is left over
 
 
@@ -88,21 +89,6 @@ def grid_of_rows(rows: int, aspect: float, rules: AutoGridRules) -> Grid:
     return Grid(columns, rows, width, thumbnail_height)
 
 
-def row_grid(count: int, aspect: float, rules: AutoGridRules) -> Grid:
-    """The grid for at least `count` frames: the fewest rows whose grid holds them. More rows give more places, so the rows are
-    found by halving; the grid has 0 x 0 thumbnails when even the most rows do not hold the frames."""
-    low, high = 1, max(1, _most_places(rules)[1])
-    if grid_of_rows(high, aspect, rules).frames < count:
-        return Grid(1, high, 0, 0)
-    while low < high:
-        middle = (low + high) // 2
-        if grid_of_rows(middle, aspect, rules).frames >= count:
-            high = middle
-        else:
-            low = middle + 1
-    return grid_of_rows(low, aspect, rules)
-
-
 def _filled(grid: Grid, rules: AutoGridRules) -> Grid:
     """As many thumbnails of this size as fit in the space: the sheet has no empty places."""
     space = _space(rules)
@@ -119,41 +105,48 @@ def frames_needed(span_seconds: float, rules: AutoGridRules) -> int:
     return max(1, by_length)
 
 
-def fewest_rows(aspect: float, rules: AutoGridRules) -> int:
-    """The smallest grid for any video (D-003): the fewest rows whose tiles are at most the profile's largest tile width. Tiles only
-    get narrower as rows grow, so the rows are found by halving; the most rows when even they give wider tiles."""
+def rows_for_shape(square_rows: int, aspect: float) -> int:
+    """The rows for a video of this shape (D-003): the rows of a square video times the square root of the shape (width / height),
+    rounded; so the tiles of every shape have about the same area. A grid has at least one row."""
+    return max(1, math.floor(square_rows * math.sqrt(aspect) + 0.5))
+
+
+def _most_fitting_rows(aspect: float, rules: AutoGridRules) -> int:
+    """The most rows whose grid still holds a thumbnail of at least 1 x 1 pixel; 1 when not even one row does. Tiles only shrink as
+    rows grow, so the rows are found by halving."""
     low, high = 1, max(1, _most_places(rules)[1])
     while low < high:
-        middle = (low + high) // 2
-        if grid_of_rows(middle, aspect, rules).thumbnail_width <= rules.largest_thumbnail_width:
-            high = middle
+        middle = (low + high + 1) // 2
+        if grid_of_rows(middle, aspect, rules).thumbnail_width >= 1:
+            low = middle
         else:
-            low = middle + 1
+            high = middle - 1
     return low
 
 
 def automatic_grid(span_seconds: float, aspect: float, rules: AutoGridRules) -> Grid:
     """The grid for a video whose frames are taken over `span_seconds` and whose upright shape is `aspect` (width / height): row by
-    row, the first grid that holds the frames (D-003). When
-    the thumbnails would be smaller than the profile's smallest size, fewer frames are taken, so the time between them grows."""
+    row from the fewest rows to the most rows for its shape, the first grid that holds the frames (D-003). A longer video gets the
+    grid of the most rows, so the time between its frames grows."""
     if not math.isfinite(aspect) or aspect <= 0:
         raise GridError("the shape of the video is unknown")
     if rules.gap_width < 0 or rules.gap_height < 0 or rules.margin < 0 or rules.header_height < 0:
         raise GridError("a gap, the margin or the header is below zero")
-    most_columns, most_rows = _most_places(rules)
-    count = min(frames_needed(span_seconds, rules), most_columns * most_rows)  # more frames than 1-pixel places never fit
-    count = max(count, grid_of_rows(fewest_rows(aspect, rules), aspect, rules).frames)  # a short video gets the smallest grid
-    grid = row_grid(count, aspect, rules)
-    if grid.thumbnail_width < rules.smallest_thumbnail_width or grid.thumbnail_height < rules.smallest_thumbnail_height:
-        low, high = 1, count  # the most frames whose grid still meets the smallest size; the size only shrinks as frames grow
-        while low < high:
-            middle = (low + high + 1) // 2
-            trial = row_grid(middle, aspect, rules)
-            if trial.thumbnail_width >= rules.smallest_thumbnail_width and trial.thumbnail_height >= rules.smallest_thumbnail_height:
-                low = middle
-            else:
-                high = middle - 1
-        grid = row_grid(low, aspect, rules)
+    if rules.fewest_rows_square < 1:
+        raise GridError("the fewest rows must be at least 1")
+    if rules.most_rows_square < rules.fewest_rows_square:
+        raise GridError("the most rows must be at least the fewest rows")
+    count = frames_needed(span_seconds, rules)
+    fitting = _most_fitting_rows(aspect, rules)
+    low = min(rows_for_shape(rules.fewest_rows_square, aspect), fitting)
+    high = min(max(low, rows_for_shape(rules.most_rows_square, aspect)), fitting)
+    while low < high:  # more rows give more places, so the rows are found by halving
+        middle = (low + high) // 2
+        if grid_of_rows(middle, aspect, rules).frames >= count:
+            high = middle
+        else:
+            low = middle + 1
+    grid = grid_of_rows(low, aspect, rules)
     if grid.thumbnail_width < 1:
         raise GridError("not even one thumbnail fits on a sheet of this size")
     return _filled(grid, rules)
