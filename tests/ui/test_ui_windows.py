@@ -28,9 +28,10 @@ from tests.conftest import VideoSamples
 from tests.ui.test_ui_sheet import fast_profile
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_windows.py 0.0.43"
+__version__ = "test_ui_windows.py 0.0.44"
 
 # --- Version history ----------------------------------------------------
+# v0.0.44: Clear All is the bottom button
 # v0.0.43: The Progress bar's text is centred, so the bar keeps the list's width on Windows too
 # v0.0.42: The progress bar's text is centred, so the bar fills the Size cell on Windows too
 # v0.0.40: The program's display name is the main window's title, so the name shows once
@@ -938,6 +939,8 @@ def test_the_item_list_shows_mark_length_full_path_size_and_a_remove_mark(qtbot:
     assert item.text(mainwindow.SIZE) == mainwindow.size_text(test_videos.plain.stat().st_size)
     assert (item.text(mainwindow.MARK), item.text(mainwindow.REMOVE)) == ("", mainwindow.REMOVE_MARK)
     assert window.clear_button.text() == "Clear All"
+    clear_completed_top = window.clear_completed_button.mapTo(window, window.clear_completed_button.rect().topLeft()).y()
+    assert window.clear_button.mapTo(window, window.clear_button.rect().topLeft()).y() > clear_completed_top  # D-018: Clear All at the bottom
     assert not window.clear_completed_button.isHidden() and not window.clear_completed_button.isEnabled()
 
 
