@@ -17,9 +17,10 @@ from chrono_thumbnails.ui.sheetjob import make_sheet, make_sheet_image, not_yet_
 from tests.conftest import VideoSamples
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_sheet.py 0.0.26"
+__version__ = "test_ui_sheet.py 0.0.35"
 
 # --- Version history ----------------------------------------------------
+# v0.0.35: The expected folder is written as the system writes it; a sheet no computer can hold, so the test means the same everywhere
 # v0.0.26: The fast profile no longer sets the fewest frames, which is gone (D-003)
 # v0.0.20: The header is the header text with its variables filled in (D-020)
 # v0.0.5: The place, name, skip and picture format come from the program's settings (D-017)
@@ -47,7 +48,7 @@ def test_the_header_is_the_header_text_with_the_details_of_the_video(qtbot: QtBo
     assert header_lines(video, INFO, profile) == ["File Name  : clip.mp4", "Resolution : 1920x1080", "Duration   : 00:20:00"]
     profile.set("header_template", "%folder% | %filesize_gb% | %filesize_mb% | %filesize_b%\n\n%fps% %bitrate%\n"
                                    "%videotech%/%audiotech%/%subtitles% %unknown% 100%\n\n")
-    assert header_lines(video, INFO, profile) == ["/videos | 0.10 GB | 100 MB | 104857600 bytes", "", "25 fps 4.00 Mb/s",
+    assert header_lines(video, INFO, profile) == [f"{Path('/videos')} | 0.10 GB | 100 MB | 104857600 bytes", "", "25 fps 4.00 Mb/s",
                                                   "h264/aac/no %unknown% 100%"]
     profile.set("header_template", " \n")
     assert header_lines(video, INFO, profile) == []
@@ -136,7 +137,7 @@ def test_a_long_video_name_still_gets_its_sheet(qtbot: QtBot, test_videos: Video
 
 def test_a_sheet_too_large_to_make_gives_an_error(qtbot: QtBot) -> None:
     with pytest.raises(GridError):
-        draw_sheet(SheetLayout(Grid(1, 1, 100000, 100000), AutoGridRules(100000, 100000, 0, 0, 0, 0, 60, 1, 1, 1), []), [], Profile("x"))
+        draw_sheet(SheetLayout(Grid(1, 1, 1000000, 1000000), AutoGridRules(1000000, 1000000, 0, 0, 0, 0, 60, 1, 1, 1), []), [], Profile("x"))
 
 
 @pytest.mark.parametrize(("on", "unit", "expected"), [(False, "seconds", Cut(0.0, CutUnit.SECONDS)), (True, "seconds", Cut(1.0, CutUnit.SECONDS)),

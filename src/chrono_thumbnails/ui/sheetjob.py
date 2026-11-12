@@ -6,7 +6,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
-from PySide6.QtCore import QByteArray
+from PySide6.QtCore import QByteArray, QFile, QIODevice
 from PySide6.QtGui import QImage, QImageWriter
 
 from chrono_thumbnails.config.fields import BY_KEY
@@ -20,9 +20,10 @@ from chrono_thumbnails.engine.probe import probe_video
 from chrono_thumbnails.ui.sheet import SheetLayout, draw_sheet, header_height, header_lines
 
 # --- Version ------------------------------------------------------------
-__version__ = "sheetjob.py 0.0.26"
+__version__ = "sheetjob.py 0.0.35"
 
 # --- Version history ----------------------------------------------------
+# v0.0.35: The sheet's file is closed before it is renamed, so sheets are saved on Windows too
 # v0.0.26: The grid gets the profile's Largest tile width instead of the fewest frames (D-003)
 # v0.0.24: The grid gets the profile's Extra column from (D-003)
 # v0.0.5: The name, format, skip and output folder choices come from the Environment and Settings windows (D-017)
@@ -121,13 +122,19 @@ def make_sheet(video: Path, profile: Profile, program: ProgramSettings, cancelle
     sheet = make_sheet_image(video, profile, cancelled, progress)
     file_format = program.text("output_format")
     temporary = output.with_name(f".chrono-thumbnails-{os.getpid()}-{threading.get_ident()}.saving")  # short, whatever the video's name; normal permissions
+    file = QFile(str(temporary))
     try:
-        writer = QImageWriter(str(temporary), QByteArray(file_format.encode()))
+        if not file.open(QIODevice.OpenModeFlag.WriteOnly):
+            raise OSError(f"the sheet could not be saved in {output.parent} ({file.errorString()})")
+        writer = QImageWriter(file, QByteArray(file_format.encode()))
         if file_format == "jpg":
             writer.setQuality(program.whole("jpeg_quality"))
-        if not writer.write(sheet.image):
+        written = writer.write(sheet.image)
+        file.close()  # closed before it is renamed: Windows cannot rename a file that is still open
+        if not written:
             raise OSError(f"the sheet could not be saved in {output.parent} ({writer.errorString()})")
         os.replace(temporary, output)
     finally:
+        file.close()
         Path(temporary).unlink(missing_ok=True)
     return SheetResult(output, False)

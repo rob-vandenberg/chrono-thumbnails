@@ -1,4 +1,5 @@
 import shutil
+import sys
 import threading
 import time
 from pathlib import Path
@@ -17,9 +18,10 @@ from chrono_thumbnails.engine.videoframes import grab_video_frames
 from tests.conftest import VideoSamples
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_engine.py 0.0.3"
+__version__ = "test_engine.py 0.0.35"
 
-# --- Version history ----------------------------------------------------
+# --- Version history ----------------------------------------------------# v0.0.35: A line break in a file name only where the system allows it; the hanging tool is Python itself, on every system
+
 # v0.0.3: The project is called Chrono Thumbnails
 # v0.0.2: The last frame at 30 and 29.97 frames per second, sound longer than picture, one file in two spellings, cancel with two running
 # v0.0.1: Initial
@@ -101,7 +103,9 @@ def test_a_missing_file_gives_an_error(tmp_path: Path) -> None:
         probe_video(tmp_path / "gone.mp4")
 
 
-@pytest.mark.parametrize("name", ["-starts with a dash.mp4", "colon: and 'quotes' and \"more\".mp4", "ünïcödé 名前.mp4", "line\nbreak.mp4", "http:not a link.mp4"])
+@pytest.mark.parametrize("name", ["-starts with a dash.mp4", "colon: and 'quotes' and \"more\".mp4", "ünïcödé 名前.mp4",
+                                  pytest.param("line\nbreak.mp4", marks=pytest.mark.skipif(sys.platform == "win32", reason="Windows allows no line break in a file name")),
+                                  "http:not a link.mp4"])
 def test_odd_file_names_are_read(test_videos: VideoSamples, tmp_path: Path, name: str) -> None:
     odd = tmp_path / name
     shutil.copy(test_videos.plain, odd)
@@ -118,12 +122,12 @@ def test_a_missing_tool_gives_an_error(monkeypatch: pytest.MonkeyPatch, test_vid
 
 
 def test_a_hanging_tool_is_stopped(monkeypatch: pytest.MonkeyPatch) -> None:
-    def sleep_path(name: str) -> str:
-        return "/bin/sleep"
+    def python_path(name: str) -> str:
+        return sys.executable  # a program that is there on every system
 
-    monkeypatch.setattr(tools, "tool_path", sleep_path)
+    monkeypatch.setattr(tools, "tool_path", python_path)
     with pytest.raises(ToolError, match="did not finish"):
-        tools.run_tool("sleep", ["5"], time_limit_seconds=0.2)
+        tools.run_tool("python", ["-c", "import time; time.sleep(5)"], time_limit_seconds=0.2)
 
 
 def test_videos_are_worked_on_at_the_same_time(tmp_path: Path) -> None:

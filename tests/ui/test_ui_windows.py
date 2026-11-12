@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 from PySide6.QtCore import QEvent, QMimeData, QPoint, QPointF, QRect, QSize, Qt, QUrl
-from PySide6.QtGui import QDragEnterEvent, QDragLeaveEvent, QDropEvent, QFont, QFontInfo, QScreen
+from PySide6.QtGui import QDragEnterEvent, QDragLeaveEvent, QDropEvent, QFont, QFontDatabase, QFontMetrics, QScreen
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import (QApplication, QCheckBox, QDialog, QFontDialog, QGroupBox, QLabel, QMessageBox, QPlainTextEdit, QProgressBar,
                                QPushButton, QRadioButton, QSpinBox, QStyle, QWidget)
@@ -25,9 +25,10 @@ from tests.conftest import VideoSamples
 from tests.ui.test_ui_sheet import fast_profile
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_windows.py 0.0.32"
+__version__ = "test_ui_windows.py 0.0.35"
 
 # --- Version history ----------------------------------------------------
+# v0.0.35: Another font is one this computer has; the header text box is checked by equal letter widths, as Windows does not flag Roboto Mono fixed-width
 # v0.0.32: In a narrow window the groups scroll and the button bar stays in view
 # v0.0.31: In a wider window the groups widen and the button bar keeps its width at the right edge
 # v0.0.30: One column of groups; Layout and Effects windows; the owner's short button names
@@ -80,6 +81,12 @@ def window_with_videos(qtbot: QtBot, videos: list[Path]) -> MainWindow:
     window.profile_box.setCurrentText("fast")
     window.add_videos(videos, [])
     return window
+
+
+def another_installed_font() -> str:
+    """A font of this computer other than the default header font: Linux and Windows have different fonts."""
+    return [family for family in QFontDatabase.families() if family != "Roboto Mono" and not family.startswith("@")
+            and not QFontDatabase.isPrivateFamily(family)][0]
 
 
 def test_a_first_start_makes_the_default_profile(qtbot: QtBot) -> None:
@@ -553,7 +560,7 @@ def test_ok_without_a_change_keeps_the_font_and_closing_closes_the_preview(qtbot
 
     def pick_the_shown_font(dialog: QFontDialog) -> None:
         shown.append(dialog.currentFont())
-        dialog.setCurrentFont(QFont("Liberation Serif"))
+        dialog.setCurrentFont(QFont(another_installed_font()))
         dialog.setCurrentFont(shown[0])  # chosen on purpose, after looking at another: it is saved, also when it is the stand-in
 
     monkeypatch.setattr(QFontDialog, "exec", font_dialog_answer(pick_the_shown_font))
@@ -583,7 +590,8 @@ def test_radio_buttons_a_change_menu_and_choose_font_edit_the_profile(qtbot: QtB
     assert menu is not None
     [action for action in menu.actions() if action.text() == "Top Left"][0].trigger()
     assert corner.text() == "Change (Top Left)"
-    chosen = QFont("Liberation Serif")
+    other = another_installed_font()
+    chosen = QFont(other)
     chosen.setPointSize(31)
     chosen.setBold(False)
 
@@ -595,7 +603,7 @@ def test_radio_buttons_a_change_menu_and_choose_font_edit_the_profile(qtbot: QtB
     editor.save_button.click()
     values = load_profile("A").profile.values
     assert (values["grid_mode"], values["time_corner"]) == ("special", "top_left")
-    assert (values["header_font"], values["header_font_size"], values["header_bold"]) == ("Liberation Serif", 31, False)
+    assert (values["header_font"], values["header_font_size"], values["header_bold"]) == (other, 31, False)
 
 
 def test_a_click_on_a_variable_puts_it_at_the_cursor_and_tab_moves_on(qtbot: QtBot) -> None:
@@ -608,7 +616,8 @@ def test_a_click_on_a_variable_puts_it_at_the_cursor_and_tab_moves_on(qtbot: QtB
     text = field.findChildren(QPlainTextEdit)[0]
     links = [label for label in field.findChildren(QLabel) if "<a " in label.text()][0]
     assert text.toPlainText() == DEFAULT_TEMPLATE and text.tabChangesFocus()
-    assert QFontInfo(text.font()).fixedPitch()  # what lines up while typing lines up on the sheet
+    typing = QFontMetrics(text.font())
+    assert typing.horizontalAdvance("i") == typing.horizontalAdvance("W")  # what lines up while typing lines up on the sheet
     assert [variable for variable, _ in VARIABLES] == [part.split(">")[1].split("<")[0] for part in links.text().split("<a ")[1:]]
     cursor = text.textCursor()
     cursor.setPosition(len("File Name  : "))

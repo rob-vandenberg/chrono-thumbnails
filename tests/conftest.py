@@ -13,9 +13,10 @@ import pytest
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 # --- Version ------------------------------------------------------------
-__version__ = "conftest.py 0.0.4"
+__version__ = "conftest.py 0.0.35"
 
 # --- Version history ----------------------------------------------------
+# v0.0.35: The test folders as the program sees them: on Windows the temporary folder may differ in case from the real one
 # v0.0.4: The project is called Chrono Thumbnails
 # v0.0.3: Qt without a screen; every test has a settings folder of its own, never the real one
 # v0.0.2: Videos at 30 and 29.97 frames per second, and one whose sound runs longer than its picture
@@ -65,7 +66,7 @@ def ffmpeg(*arguments: str) -> None:
 
 @pytest.fixture(scope="session")
 def test_videos(tmp_path_factory: pytest.TempPathFactory) -> VideoSamples:
-    folder = tmp_path_factory.mktemp("videos")
+    folder = tmp_path_factory.mktemp("videos").resolve()  # as the program sees it (it resolves every path it adds)
     plain = folder / "plain.mp4"
     ffmpeg("-f", "lavfi", "-i", "testsrc=size=64x36:rate=10:duration=3", "-pix_fmt", "yuv420p", str(plain))
     rotated: dict[int, Path] = {}
@@ -87,6 +88,13 @@ def test_videos(tmp_path_factory: pytest.TempPathFactory) -> VideoSamples:
     long_sound = folder / "long_sound.mp4"
     ffmpeg("-f", "lavfi", "-i", "testsrc=size=64x36:rate=10:duration=2", "-f", "lavfi", "-i", "sine=duration=5", "-pix_fmt", "yuv420p", "-c:a", "aac", str(long_sound))
     return VideoSamples(folder, plain, rotated, with_cover, broken, not_a_video, by_rate, long_sound)
+
+
+@pytest.fixture
+def tmp_path(tmp_path: Path) -> Path:
+    """The test's own folder as the program sees it: the program resolves every path it adds, and on Windows the temporary folder's
+    path may differ in case from the real one."""
+    return tmp_path.resolve()
 
 
 @pytest.fixture(autouse=True)
