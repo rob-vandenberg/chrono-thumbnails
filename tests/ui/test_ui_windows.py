@@ -29,6 +29,7 @@ __version__ = "test_ui_windows.py 0.0.35"
 
 # --- Version history ----------------------------------------------------
 # v0.0.35: Another font is one this computer has; the header text box is checked by equal letter widths, as Windows does not flag Roboto Mono fixed-width
+#          the small screen is 600 high: at 728 the groups of Windows fit by squeezing a little, so no scroll bar is needed there
 # v0.0.32: In a narrow window the groups scroll and the button bar stays in view
 # v0.0.31: In a wider window the groups widen and the button bar keeps its width at the right edge
 # v0.0.30: One column of groups; Layout and Effects windows; the owner's short button names
@@ -765,13 +766,13 @@ def test_an_edit_in_the_layout_and_effects_windows_is_a_change_of_the_profile(qt
 
 def test_on_a_small_screen_the_profile_window_fits_and_its_groups_scroll(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch) -> None:
     # G-2: a window larger than the screen would hide Save and Close
-    screen_of(monkeypatch, 1366, 728)
+    screen_of(monkeypatch, 1366, 600)  # too low for the groups even squeezed to their smallest, with the fonts of Linux and of Windows
     save_profile(Profile("A"))
     editor = ProfileEditor("A", Settings())
     qtbot.addWidget(editor)
     editor.show()
     qtbot.waitExposed(editor)
-    assert editor.width() <= 1366 and editor.height() <= 728
+    assert editor.width() <= 1366 and editor.height() <= 600
     assert editor.options_scroll.verticalScrollBar().isVisible()
 
 
