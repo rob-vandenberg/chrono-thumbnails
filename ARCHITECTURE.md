@@ -23,6 +23,7 @@ A module imports only from its own layer or a lower one; only `ui` imports PySid
 | `core/videoinfo.py` | The properties of one video from ffprobe's JSON: length, size, pixel shape, rotation, codecs, bitrate, frame rate |
 | `core/headertext.py` | The header text: its variables and the details of a video that fill them (D-020) |
 | `core/positions.py` | Where the frames are taken (D-003, step 6) |
+| `core/programversion.py` | The program's version from `pyproject.toml`, for the main window's title |
 | `engine/tools.py` | One call of ffprobe or ffmpeg with a time limit; every failure becomes a ToolError |
 | `engine/probe.py` | Reads one video's properties |
 | `engine/grab.py` | Takes one frame, upright, at the asked size, as raw RGB |

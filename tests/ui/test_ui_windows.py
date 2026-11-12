@@ -16,6 +16,7 @@ from chrono_thumbnails.config.profile import Profile, file_of, list_profiles, lo
 from chrono_thumbnails.core.headertext import DEFAULT_TEMPLATE, VARIABLES
 from chrono_thumbnails.config.settings import ProgramSettings, Settings, load_settings, save_settings
 from chrono_thumbnails.engine.jobs import Cancelled
+from chrono_thumbnails.core.programversion import program_version
 from chrono_thumbnails.ui import mainwindow, profileeditor
 from chrono_thumbnails.ui.bundledfonts import register_bundled_fonts
 from chrono_thumbnails.ui.mainwindow import MainWindow
@@ -26,9 +27,10 @@ from tests.conftest import VideoSamples
 from tests.ui.test_ui_sheet import fast_profile
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_windows.py 0.0.37"
+__version__ = "test_ui_windows.py 0.0.39"
 
 # --- Version history ----------------------------------------------------
+# v0.0.39: The title bar shows the version
 # v0.0.37: The header text box test registers Roboto Mono itself, as the program does, so it means the same alone
 # v0.0.35: Another font is one this computer has; the header text box is checked by equal letter widths, as Windows does not flag Roboto Mono fixed-width
 #          the small screen is 600 high: at 728 the groups of Windows fit by squeezing a little, so no scroll bar is needed there
@@ -90,6 +92,13 @@ def another_installed_font() -> str:
     """A font of this computer other than the default header font: Linux and Windows have different fonts."""
     return [family for family in QFontDatabase.families() if family != "Roboto Mono" and not family.startswith("@")
             and not QFontDatabase.isPrivateFamily(family)][0]
+
+
+def test_the_title_bar_shows_the_name_and_the_version(qtbot: QtBot) -> None:
+    # PY-1: the owner sees at a glance which version runs
+    window = MainWindow()
+    qtbot.addWidget(window)
+    assert window.windowTitle() == f"Chrono Thumbnails {program_version()}" and program_version()
 
 
 def test_a_first_start_makes_the_default_profile(qtbot: QtBot) -> None:

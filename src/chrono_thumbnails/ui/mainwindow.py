@@ -13,6 +13,7 @@ from PySide6.QtWidgets import (QAbstractItemView, QCheckBox, QComboBox, QFileDia
 from chrono_thumbnails.config.fields import ENVIRONMENT, SETTINGS
 from chrono_thumbnails.config.profile import Profile, list_profiles, load_profile, save_profile
 from chrono_thumbnails.config.settings import ProgramSettings, Settings, load_settings, save_settings
+from chrono_thumbnails.core.programversion import program_version
 from chrono_thumbnails.core.videoinfo import VideoInfo
 from chrono_thumbnails.engine.filelist import VIDEO_SUFFIXES, collect_videos, is_video_name
 from chrono_thumbnails.engine.probe import probe_video
@@ -23,9 +24,10 @@ from chrono_thumbnails.ui.sheet import clock
 from chrono_thumbnails.ui.sheetjob import SheetResult, make_sheet, not_yet_working
 
 # --- Version ------------------------------------------------------------
-__version__ = "mainwindow.py 0.0.28"
+__version__ = "mainwindow.py 0.0.39"
 
 # --- Version history ----------------------------------------------------
+# v0.0.39: The title bar shows the version after the name
 # v0.0.28: During a run no current-row frame either: the current row is cleared and the list takes no keyboard focus (D-018)
 # v0.0.27: No row is selected during a run: Start clears the selection, and selecting works again when the run ends (D-018)
 # v0.0.25: During a run the list scrolls just far enough that the row of each video that starts is in view (D-018)
@@ -73,7 +75,7 @@ def size_text(size: int) -> str:
 class MainWindow(QMainWindow):
     def __init__(self) -> None:
         super().__init__()
-        self.setWindowTitle("Chrono Thumbnails")
+        self.setWindowTitle(f"Chrono Thumbnails {program_version()}".strip())  # the version shows which code runs (PY-1)
         self.settings: Settings = load_settings()
         self._run: BackgroundRun | None = None
         self._length_runs: list[BackgroundRun] = []  # one per add; none stops another, so every added video gets its length
