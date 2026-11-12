@@ -9,4 +9,5 @@ if not exist "%~dp0.venv\Scripts\chrono-thumbnails.exe" (
     echo Chrono Thumbnails is not installed in %~dp0.venv 1>&2
     exit /b 1
 )
-start "" "%~dp0.venv\Scripts\chrono-thumbnails.exe" %*
+cd /d "%~dp0"
+start "" ".venv\Scripts\chrono-thumbnails.exe" %*
