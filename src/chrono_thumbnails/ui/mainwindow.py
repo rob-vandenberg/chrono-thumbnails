@@ -24,9 +24,10 @@ from chrono_thumbnails.ui.sheet import clock
 from chrono_thumbnails.ui.sheetjob import SheetResult, make_sheet, not_yet_working
 
 # --- Version ------------------------------------------------------------
-__version__ = "mainwindow.py 0.0.40"
+__version__ = "mainwindow.py 0.0.42"
 
 # --- Version history ----------------------------------------------------
+# v0.0.42: The progress bar in the Size cell fills the cell on Windows too, with its text centred on it (D-018)
 # v0.0.40: The title is the program's display name with the version, so the system does not add the name a second time
 # v0.0.39: The title bar shows the version after the name
 # v0.0.28: During a run no current-row frame either: the current row is cleared and the list takes no keyboard focus (D-018)
@@ -498,6 +499,7 @@ class MainWindow(QMainWindow):
             bar = QProgressBar()
             bar.setRange(0, 0)  # busy until the number of frames is known
             bar.setFormat(FRAMES_FORMAT)
+            bar.setAlignment(Qt.AlignmentFlag.AlignCenter)  # the text on the bar: Windows otherwise puts it beside a shorter bar
             item.setText(SIZE, "")
             self.queue.setItemWidget(item, SIZE, bar)
             self.queue.scrollToItem(item, QAbstractItemView.ScrollHint.EnsureVisible)  # the list follows the work (D-018)

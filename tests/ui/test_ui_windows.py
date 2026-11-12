@@ -28,9 +28,10 @@ from tests.conftest import VideoSamples
 from tests.ui.test_ui_sheet import fast_profile
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_windows.py 0.0.40"
+__version__ = "test_ui_windows.py 0.0.42"
 
 # --- Version history ----------------------------------------------------
+# v0.0.42: The progress bar's text is centred, so the bar fills the Size cell on Windows too
 # v0.0.40: The program's display name is the main window's title, so the name shows once
 # v0.0.39: The title bar shows the version
 # v0.0.37: The header text box test registers Roboto Mono itself, as the program does, so it means the same alone
@@ -963,7 +964,9 @@ def test_the_size_cell_shows_ready_then_the_frames_then_the_size_again(qtbot: Qt
 
     def first_shows_its_frames() -> bool:
         bar = window.queue.itemWidget(first, mainwindow.SIZE)
-        return isinstance(bar, QProgressBar) and bar.text() == "1 of 4 frames, 25%"
+        # D-018: the bar fills the cell with its text on it; Windows puts text that is not centred beside a shorter bar
+        return (isinstance(bar, QProgressBar) and bar.text() == "1 of 4 frames, 25%"
+                and bool(bar.alignment() & Qt.AlignmentFlag.AlignHCenter))
 
     try:
         qtbot.waitUntil(first_shows_its_frames, timeout=5000)
