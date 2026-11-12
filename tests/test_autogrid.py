@@ -7,9 +7,10 @@ import pytest
 from chrono_thumbnails.core.autogrid import AutoGridRules, GridError, automatic_grid, frames_needed, grid_of_rows, rows_for_shape, sheet_size
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_autogrid.py 0.0.38"
+__version__ = "test_autogrid.py 0.0.41"
 
 # --- Version history ----------------------------------------------------
+# v0.0.41: The rows for a shape are rounded down: a 3:4 video starts at 6x2
 # v0.0.38: The smallest and largest grid per shape come from the fewest and most rows of a square video
 # v0.0.26: The smallest grid per shape comes from the largest tile width
 # v0.0.24: The row-by-row grid: the owner's grids, the extra column, a portrait video; the column search test is gone
@@ -38,7 +39,7 @@ def test_longer_wide_videos_get_larger_grids_with_one_frame_a_minute(minutes: in
     assert (result.columns, result.rows) == grid
 
 
-@pytest.mark.parametrize(("aspect", "grid"), [(16 / 9, (5, 4)), (10 / 16, (7, 2)), (9 / 16, (8, 2)), (4 / 3, (5, 3))])
+@pytest.mark.parametrize(("aspect", "grid"), [(16 / 9, (5, 4)), (10 / 16, (7, 2)), (9 / 16, (8, 2)), (4 / 3, (5, 3)), (3 / 4, (6, 2))])
 def test_a_short_video_gets_the_smallest_grid_of_its_shape(aspect: float, grid: tuple[int, int]) -> None:
     # D-003: the fewest rows of a square video (3) times the square root of the shape: 4 rows for 16:9, 2 for 9:16
     result = automatic_grid(3 * 60 - 6, aspect, dataclasses.replace(NOMACS, sheet_max_height=1280))
@@ -65,18 +66,18 @@ def test_a_long_video_stops_at_the_most_rows_of_its_shape_and_its_frames_lie_fur
     assert grid.rows == 12 and grid.frames < 600
 
 
-@pytest.mark.parametrize(("aspect", "grid"), [(16 / 9, (15, 12)), (4 / 3, (16, 10)), (9 / 16, (26, 7))])
+@pytest.mark.parametrize(("aspect", "grid"), [(16 / 9, (15, 12)), (4 / 3, (16, 10)), (9 / 16, (22, 6))])
 def test_the_largest_grid_of_each_shape_has_tiles_of_about_the_same_area(aspect: float, grid: tuple[int, int]) -> None:
-    # D-003: a 6-hour video of any shape stops at its most rows; the square root keeps the tile area about equal (165 x 92, 93 x 165)
+    # D-003: a 6-hour video of any shape stops at its most rows; the square root keeps the tile area about equal (165 x 92, 110 x 195)
     result = automatic_grid(6 * 3600, aspect, dataclasses.replace(NOMACS, sheet_max_height=1280))
     assert (result.columns, result.rows) == grid
-    assert 12000 <= result.thumbnail_width * result.thumbnail_height <= 18000
+    assert 12000 <= result.thumbnail_width * result.thumbnail_height <= 22000
 
 
 @pytest.mark.parametrize(("square_rows", "aspect", "rows"), [(3, 16 / 9, 4), (3, 9 / 16, 2), (3, 4 / 3, 3), (3, 1.0, 3), (9, 16 / 9, 12),
-                                                             (9, 9 / 16, 7), (1, 0.01, 1)])
+                                                             (9, 9 / 16, 6), (3, 3 / 4, 2), (3, 21 / 9, 4), (1, 0.01, 1)])
 def test_the_rows_of_a_shape_are_the_square_rows_times_the_root_of_the_shape(square_rows: int, aspect: float, rows: int) -> None:
-    # D-003: one profile for every shape; a grid always has at least one row
+    # D-003: one profile for every shape, rounded down (3:4 gives 2.6, so 2 rows); exactly 4 and 12 for 16:9; at least one row
     assert rows_for_shape(square_rows, aspect) == rows
 
 

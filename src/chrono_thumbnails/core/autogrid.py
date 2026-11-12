@@ -6,9 +6,10 @@ import math
 from dataclasses import dataclass
 
 # --- Version ------------------------------------------------------------
-__version__ = "autogrid.py 0.0.38"
+__version__ = "autogrid.py 0.0.41"
 
 # --- Version history ----------------------------------------------------
+# v0.0.41: The rows for a shape are rounded down instead of to the nearest: a 3:4 video starts at 2 rows (D-003)
 # v0.0.38: The smallest and largest grid come from the fewest and most rows of a square video, times the square root of the
 #          video's shape, instead of tile sizes in pixels, so the limits suit every shape (D-003)
 # v0.0.26: The smallest grid comes from the largest tile width instead of the fewest frames, so it suits every shape (D-003)
@@ -105,10 +106,13 @@ def frames_needed(span_seconds: float, rules: AutoGridRules) -> int:
     return max(1, by_length)
 
 
+ROUNDING_ALLOWANCE: float = 1e-9  # 9 x √(16/9) is exactly 12, but a computer may get 11.999999999: rounded down that would be 11
+
+
 def rows_for_shape(square_rows: int, aspect: float) -> int:
     """The rows for a video of this shape (D-003): the rows of a square video times the square root of the shape (width / height),
-    rounded; so the tiles of every shape have about the same area. A grid has at least one row."""
-    return max(1, math.floor(square_rows * math.sqrt(aspect) + 0.5))
+    rounded down; so the tiles of every shape have about the same area. A grid has at least one row."""
+    return max(1, math.floor(square_rows * math.sqrt(aspect) + ROUNDING_ALLOWANCE))
 
 
 def _most_fitting_rows(aspect: float, rules: AutoGridRules) -> int:
