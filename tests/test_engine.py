@@ -11,6 +11,7 @@ from chrono_thumbnails.core.positions import Cut
 from chrono_thumbnails.core.videoinfo import VideoInfoError
 from chrono_thumbnails.engine import tools
 from chrono_thumbnails.engine.filelist import collect_videos
+from chrono_thumbnails.engine import grab
 from chrono_thumbnails.engine.grab import Frame, grab_frame
 from chrono_thumbnails.engine.jobs import Cancelled, run_jobs
 from chrono_thumbnails.engine.probe import probe_video
@@ -144,6 +145,22 @@ def test_a_ts_video_with_few_keyframes_gives_every_frame(tmp_path: Path, offset:
     frames = [grab_frame(video, 0, position, 16, 9) for position in (0.5, 2.1, 2.5, 3.5)]
     assert all(len(frame.rgb) == 16 * 9 * 3 for frame in frames)
     assert len({frame.rgb for frame in frames}) == 4  # each its own moment, not the same frame four times
+
+
+def test_a_frame_that_does_not_exist_fails_after_a_few_tries(test_videos: VideoSamples, monkeypatch: pytest.MonkeyPatch) -> None:
+    # AGENTS.md 4.2.1: a damaged file longer on paper than in fact fails quickly, never a run that stalls for minutes
+    calls: list[list[str]] = []
+    real_run_tool = grab.run_tool
+
+    def counted(name: str, arguments: list[str], time_limit_seconds: float = tools.TIME_LIMIT_SECONDS) -> bytes:
+        calls.append(arguments)
+        return real_run_tool(name, arguments, time_limit_seconds)
+
+    monkeypatch.setattr(grab, "run_tool", counted)
+    with pytest.raises(ToolError, match="no frame at 3600.0 seconds"):
+        grab_frame(test_videos.plain, 0, 3600, 16, 9)
+    assert len(calls) == 5  # the jump itself, then 10, 20, 40 and 80 s before it
+
 
 def test_a_tool_opens_no_window_on_windows(monkeypatch: pytest.MonkeyPatch) -> None:
     # G-2: on Windows every call of ffprobe or ffmpeg popped up a console window during a run

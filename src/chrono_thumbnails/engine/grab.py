@@ -32,6 +32,8 @@ class Frame:
 
 
 FIRST_STEP_BACK_SECONDS: float = 10.0  # when the jump gives no frame: jump this far before the position, then twice as far, ...
+LAST_STEP_BACK_SECONDS: float = 80.0  # ... up to this far: keyframes further apart are not normal, and a frame that does not exist
+#                                       (a damaged file longer on paper than in fact) then fails after a few quick tries, not minutes
 
 
 def _milliseconds(seconds: float) -> int:
@@ -54,8 +56,8 @@ def grab_frame(path: Path, stream_index: int, position_seconds: float, width: in
     """Raises ToolError when ffmpeg gives no complete frame at that position.
 
     ffmpeg first jumps straight to the position. In some files (an MPEG-TS file with few keyframes) that jump lands just after a
-    keyframe, where no frame can be decoded, and ffmpeg gives nothing. Then it jumps to an earlier point (10 s before, then 20, 40, ...
-    down to the start of the file) and decodes forward to the position, which always starts at a keyframe once it is early enough."""
+    keyframe, where no frame can be decoded, and ffmpeg gives nothing. Then it jumps to an earlier point (10 s before, then 20, 40 and
+    80 s, never before the start of the file) and decodes forward to the position, which starts at a keyframe once it is early enough."""
     if width < 1 or height < 1:
         raise ValueError(f"a frame must be at least 1 x 1 pixels, not {width} x {height}")
     expected = width * height * 3
@@ -63,7 +65,7 @@ def grab_frame(path: Path, stream_index: int, position_seconds: float, width: in
     output = _run_grab(path, stream_index, position, 0, width, height)
     step_back = FIRST_STEP_BACK_SECONDS
     jump = position
-    while len(output) != expected and jump > 0:
+    while len(output) != expected and jump > 0 and step_back <= LAST_STEP_BACK_SECONDS:
         jump = _milliseconds(position / 1000 - step_back)
         output = _run_grab(path, stream_index, jump, position - jump, width, height)
         step_back *= 2
