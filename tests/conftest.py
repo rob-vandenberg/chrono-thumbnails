@@ -11,12 +11,15 @@ import pytest
 
 # Qt runs without a screen in the tests; set before anything creates the application object.
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+if sys.platform == "win32":  # Qt without a screen looks for fonts only in its own folder, which Windows lacks: no font at all
+    os.environ.setdefault("QT_QPA_FONTDIR", os.path.join(os.environ.get("WINDIR", r"C:\Windows"), "Fonts"))
 
 # --- Version ------------------------------------------------------------
 __version__ = "conftest.py 0.0.35"
 
 # --- Version history ----------------------------------------------------
-# v0.0.35: The test folders as the program sees them: on Windows the temporary folder may differ in case from the real one
+# v0.0.35: The test folders as the program sees them: on Windows the temporary folder may differ in case from the real one;
+#          on Windows Qt without a screen gets the Windows fonts
 # v0.0.4: The project is called Chrono Thumbnails
 # v0.0.3: Qt without a screen; every test has a settings folder of its own, never the real one
 # v0.0.2: Videos at 30 and 29.97 frames per second, and one whose sound runs longer than its picture
