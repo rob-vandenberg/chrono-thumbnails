@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import override
 
 from PySide6.QtCore import QByteArray, QEvent, QObject, QSize, Qt
-from PySide6.QtGui import QCloseEvent, QDragEnterEvent, QDragLeaveEvent, QDropEvent
+from PySide6.QtGui import QCloseEvent, QDragEnterEvent, QDragLeaveEvent, QDropEvent, QPalette
 from PySide6.QtWidgets import (QAbstractItemView, QCheckBox, QComboBox, QFileDialog, QGridLayout, QGroupBox, QHBoxLayout, QHeaderView, QLabel,
                                QMainWindow, QMessageBox, QProgressBar, QPushButton, QSpinBox, QStyle, QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget)
 
@@ -24,9 +24,10 @@ from chrono_thumbnails.ui.sheet import clock
 from chrono_thumbnails.ui.sheetjob import SheetResult, make_sheet, not_yet_working
 
 # --- Version ------------------------------------------------------------
-__version__ = "mainwindow.py 0.0.44"
+__version__ = "mainwindow.py 0.0.45"
 
 # --- Version history ----------------------------------------------------
+# v0.0.45: The text on both progress bars keeps the normal text colour past 50 % instead of turning white
 # v0.0.44: Clear All is the bottom button, below Clear Completed, also for Tab (D-018)
 # v0.0.43: The Progress bar under the list keeps its full width on Windows too, with its text centred on it (D-017)
 # v0.0.42: The progress bar in the Size cell fills the cell on Windows too, with its text centred on it (D-018)
@@ -76,6 +77,16 @@ def size_text(size: int) -> str:
     return f"{size / 1024 ** 2:.1f} MB" if size >= 1024 ** 2 else f"{size / 1024:.0f} KB"
 
 
+def centred_bar(bar: QProgressBar) -> QProgressBar:
+    """The text on the bar, in the normal text colour from 0 to 100 %: Windows otherwise puts the text beside a shorter bar, and
+    centred text turns white once the bar passes the middle (the highlighted text colour)."""
+    bar.setAlignment(Qt.AlignmentFlag.AlignCenter)
+    palette = bar.palette()
+    palette.setColor(QPalette.ColorRole.HighlightedText, palette.color(QPalette.ColorRole.Text))
+    bar.setPalette(palette)
+    return bar
+
+
 def program_title() -> str:
     """The name with the version, as the title bar shows it: the version shows which code runs (PY-1)."""
     return f"Chrono Thumbnails {program_version()}".strip()
@@ -102,7 +113,7 @@ class MainWindow(QMainWindow):
         add_row.addStretch()
 
         self.progress = QProgressBar()
-        self.progress.setAlignment(Qt.AlignmentFlag.AlignCenter)  # the text on the bar: Windows otherwise puts it beside a shorter bar
+        centred_bar(self.progress)
         self.message = QLabel()
         self.message.setWordWrap(True)
         self.done_label = QLabel("Progress")
@@ -504,7 +515,7 @@ class MainWindow(QMainWindow):
             bar = QProgressBar()
             bar.setRange(0, 0)  # busy until the number of frames is known
             bar.setFormat(FRAMES_FORMAT)
-            bar.setAlignment(Qt.AlignmentFlag.AlignCenter)  # the text on the bar: Windows otherwise puts it beside a shorter bar
+            centred_bar(bar)
             item.setText(SIZE, "")
             self.queue.setItemWidget(item, SIZE, bar)
             self.queue.scrollToItem(item, QAbstractItemView.ScrollHint.EnsureVisible)  # the list follows the work (D-018)

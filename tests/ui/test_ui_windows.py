@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 from PySide6.QtCore import QEvent, QMimeData, QPoint, QPointF, QRect, QSize, Qt, QUrl
-from PySide6.QtGui import QDragEnterEvent, QDragLeaveEvent, QDropEvent, QFont, QFontDatabase, QFontMetrics, QScreen
+from PySide6.QtGui import QDragEnterEvent, QDragLeaveEvent, QDropEvent, QFont, QFontDatabase, QFontMetrics, QPalette, QScreen
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import (QApplication, QCheckBox, QDialog, QFontDialog, QGroupBox, QLabel, QMessageBox, QPlainTextEdit, QProgressBar,
                                QPushButton, QRadioButton, QSpinBox, QStyle, QWidget)
@@ -28,9 +28,10 @@ from tests.conftest import VideoSamples
 from tests.ui.test_ui_sheet import fast_profile
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_windows.py 0.0.44"
+__version__ = "test_ui_windows.py 0.0.45"
 
 # --- Version history ----------------------------------------------------
+# v0.0.45: The text on both progress bars keeps the normal text colour
 # v0.0.44: Clear All is the bottom button
 # v0.0.43: The Progress bar's text is centred, so the bar keeps the list's width on Windows too
 # v0.0.42: The progress bar's text is centred, so the bar fills the Size cell on Windows too
@@ -91,6 +92,11 @@ def window_with_videos(qtbot: QtBot, videos: list[Path]) -> MainWindow:
     window.profile_box.setCurrentText("fast")
     window.add_videos(videos, [])
     return window
+
+
+def keeps_its_text_colour(bar: QProgressBar) -> bool:
+    """The owner's wish: the text stays in the normal text colour past 50 %, never the white of highlighted text."""
+    return bar.palette().color(QPalette.ColorRole.HighlightedText) == bar.palette().color(QPalette.ColorRole.Text)
 
 
 def another_installed_font() -> str:
@@ -893,6 +899,7 @@ def test_profiles_environment_and_settings_open_their_windows_and_the_add_row_is
         items = (window.queue.mapTo(window, window.queue.rect().topLeft()).x(), window.queue.mapTo(window, window.queue.rect().topRight()).x())
         assert bar == items  # the bar's own edges, not those of a box around it
     assert window.progress.alignment() & Qt.AlignmentFlag.AlignHCenter  # Windows draws text that is not centred beside a shorter bar
+    assert keeps_its_text_colour(window.progress)
     editor = ProfileEditor("fast", Settings())
     qtbot.addWidget(editor)
     assert "Environment" not in editor.windows  # D-017: each button opens only its own window
@@ -975,7 +982,7 @@ def test_the_size_cell_shows_ready_then_the_frames_then_the_size_again(qtbot: Qt
         bar = window.queue.itemWidget(first, mainwindow.SIZE)
         # D-018: the bar fills the cell with its text on it; Windows puts text that is not centred beside a shorter bar
         return (isinstance(bar, QProgressBar) and bar.text() == "1 of 4 frames, 25%"
-                and bool(bar.alignment() & Qt.AlignmentFlag.AlignHCenter))
+                and bool(bar.alignment() & Qt.AlignmentFlag.AlignHCenter) and keeps_its_text_colour(bar))
 
     try:
         qtbot.waitUntil(first_shows_its_frames, timeout=5000)
