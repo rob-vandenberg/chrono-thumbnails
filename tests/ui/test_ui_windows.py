@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 from PySide6.QtCore import QEvent, QMimeData, QPoint, QPointF, QRect, QSize, Qt, QUrl
-from PySide6.QtGui import QDragEnterEvent, QDragLeaveEvent, QDropEvent, QFont, QFontDatabase, QFontMetrics, QPalette, QScreen
+from PySide6.QtGui import QColor, QDragEnterEvent, QDragLeaveEvent, QDropEvent, QFont, QFontDatabase, QFontMetrics, QPalette, QScreen
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import (QApplication, QCheckBox, QDialog, QFontDialog, QGroupBox, QLabel, QMessageBox, QPlainTextEdit, QProgressBar,
                                QPushButton, QRadioButton, QSpinBox, QStyle, QWidget)
@@ -28,9 +28,10 @@ from tests.conftest import VideoSamples
 from tests.ui.test_ui_sheet import fast_profile
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_windows.py 0.0.45"
+__version__ = "test_ui_windows.py 0.0.46"
 
 # --- Version history ----------------------------------------------------
+# v0.0.46: The text on both progress bars is drawn plainly in the normal text colour, no white, no shadow
 # v0.0.45: The text on both progress bars keeps the normal text colour
 # v0.0.44: Clear All is the bottom button
 # v0.0.43: The Progress bar's text is centred, so the bar keeps the list's width on Windows too
@@ -95,8 +96,22 @@ def window_with_videos(qtbot: QtBot, videos: list[Path]) -> MainWindow:
 
 
 def keeps_its_text_colour(bar: QProgressBar) -> bool:
-    """The owner's wish: the text stays in the normal text colour past 50 %, never the white of highlighted text."""
-    return bar.palette().color(QPalette.ColorRole.HighlightedText) == bar.palette().color(QPalette.ColorRole.Text)
+    """The owner's wish: the text stays plain in the normal text colour past 50 %, without the white or the shadow of the system's
+    drawing: at 75 % the text is drawn in exactly one colour, the text colour."""
+    copy = QProgressBar()
+    copy.setStyle(bar.style())
+    copy.setAlignment(bar.alignment())
+    copy.setRange(0, 4)
+    copy.setValue(3)
+    copy.setFormat("WWWW")
+    copy.resize(200, 30)
+    text = copy.palette().color(QPalette.ColorRole.Text)
+    with_text = copy.grab().toImage()
+    copy.setTextVisible(False)
+    without_text = copy.grab().toImage()
+    changed = {with_text.pixelColor(x, y).rgb() for x in range(with_text.width()) for y in range(with_text.height())
+               if with_text.pixelColor(x, y) != without_text.pixelColor(x, y)}
+    return bool(changed) and all(QColor(rgb).lightness() <= text.lightness() + 140 for rgb in changed) and isinstance(bar.style(), mainwindow.PlainProgressText)
 
 
 def another_installed_font() -> str:

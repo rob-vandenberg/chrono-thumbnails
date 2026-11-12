@@ -6,9 +6,10 @@ from pathlib import Path
 from typing import override
 
 from PySide6.QtCore import QByteArray, QEvent, QObject, QSize, Qt
-from PySide6.QtGui import QCloseEvent, QDragEnterEvent, QDragLeaveEvent, QDropEvent, QPalette
+from PySide6.QtGui import QCloseEvent, QDragEnterEvent, QDragLeaveEvent, QDropEvent, QPainter, QPalette
 from PySide6.QtWidgets import (QAbstractItemView, QCheckBox, QComboBox, QFileDialog, QGridLayout, QGroupBox, QHBoxLayout, QHeaderView, QLabel,
-                               QMainWindow, QMessageBox, QProgressBar, QPushButton, QSpinBox, QStyle, QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget)
+                               QMainWindow, QMessageBox, QProgressBar, QProxyStyle, QPushButton, QSpinBox, QStyle, QStyleOption,
+                               QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget)
 
 from chrono_thumbnails.config.fields import ENVIRONMENT, SETTINGS
 from chrono_thumbnails.config.profile import Profile, list_profiles, load_profile, save_profile
@@ -24,9 +25,10 @@ from chrono_thumbnails.ui.sheet import clock
 from chrono_thumbnails.ui.sheetjob import SheetResult, make_sheet, not_yet_working
 
 # --- Version ------------------------------------------------------------
-__version__ = "mainwindow.py 0.0.45"
+__version__ = "mainwindow.py 0.0.46"
 
 # --- Version history ----------------------------------------------------
+# v0.0.46: The text on both progress bars is drawn plainly in the normal text colour, also past 50 %: no white, no shadow
 # v0.0.45: The text on both progress bars keeps the normal text colour past 50 % instead of turning white
 # v0.0.44: Clear All is the bottom button, below Clear Completed, also for Tab (D-018)
 # v0.0.43: The Progress bar under the list keeps its full width on Windows too, with its text centred on it (D-017)
@@ -77,13 +79,31 @@ def size_text(size: int) -> str:
     return f"{size / 1024 ** 2:.1f} MB" if size >= 1024 ** 2 else f"{size / 1024:.0f} KB"
 
 
+class PlainProgressText(QProxyStyle):
+    """The system's own progress bar with its text drawn plainly in the normal text colour: past the middle Windows would draw
+    centred text in the highlighted colour (white) with a shadow, and Linux in two colours."""
+
+    @override
+    def drawControl(self, element: QStyle.ControlElement, option: QStyleOption, painter: QPainter, widget: QWidget | None = None) -> None:
+        if element == QStyle.ControlElement.CE_ProgressBarLabel and isinstance(widget, QProgressBar) and widget.isTextVisible():
+            painter.save()  # the bar's own text, colour and rectangle: centred text has the whole bar as its place
+            painter.setPen(widget.palette().color(QPalette.ColorRole.Text))
+            painter.drawText(widget.rect(), Qt.AlignmentFlag.AlignCenter | Qt.TextFlag.TextSingleLine, widget.text())
+            painter.restore()
+            return
+        super().drawControl(element, option, painter, widget)
+
+
+_plain_progress_text: list[PlainProgressText] = []  # one for every bar, made once the application exists; a widget does not own its style
+
+
 def centred_bar(bar: QProgressBar) -> QProgressBar:
-    """The text on the bar, in the normal text colour from 0 to 100 %: Windows otherwise puts the text beside a shorter bar, and
-    centred text turns white once the bar passes the middle (the highlighted text colour)."""
+    """The text on the bar, plain black from 0 to 100 % (D-018): centred, because Windows otherwise puts the text beside a shorter
+    bar, and drawn by PlainProgressText, without the white or the shadow Windows gives it past the middle."""
     bar.setAlignment(Qt.AlignmentFlag.AlignCenter)
-    palette = bar.palette()
-    palette.setColor(QPalette.ColorRole.HighlightedText, palette.color(QPalette.ColorRole.Text))
-    bar.setPalette(palette)
+    if not _plain_progress_text:
+        _plain_progress_text.append(PlainProgressText())
+    bar.setStyle(_plain_progress_text[0])
     return bar
 
 
