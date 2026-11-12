@@ -19,9 +19,10 @@ from chrono_thumbnails.engine.videoframes import grab_video_frames
 from tests.conftest import VideoSamples
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_engine.py 0.0.37"
+__version__ = "test_engine.py 0.0.47"
 
 # --- Version history ----------------------------------------------------
+# v0.0.47: An MPEG-TS video with few keyframes gives every frame
 # v0.0.37: On Windows ffprobe and ffmpeg open no console window
 # v0.0.35: A line break in a file name only where the system allows it; the hanging tool is Python itself, on every system
 # v0.0.3: The project is called Chrono Thumbnails
@@ -131,6 +132,18 @@ def test_a_hanging_tool_is_stopped(monkeypatch: pytest.MonkeyPatch) -> None:
     with pytest.raises(ToolError, match="did not finish"):
         tools.run_tool("python", ["-c", "import time; time.sleep(5)"], time_limit_seconds=0.2)
 
+
+
+@pytest.mark.parametrize("offset", ["0", "1.4"])
+def test_a_ts_video_with_few_keyframes_gives_every_frame(tmp_path: Path, offset: str) -> None:
+    # OR-4: an MPEG-TS video with a keyframe every 2 s; the jump to 2.1 s and later landed after the keyframe and gave no frame
+    video = tmp_path / "few keyframes.ts"
+    subprocess.run(["ffmpeg", "-v", "error", "-nostdin", "-y", "-f", "lavfi", "-i", "testsrc=size=64x36:rate=30:duration=4",
+                    "-c:v", "libx264", "-g", "60", "-keyint_min", "60", "-sc_threshold", "0", "-pix_fmt", "yuv420p",
+                    "-output_ts_offset", offset, "-f", "mpegts", str(video)], check=True, capture_output=True)
+    frames = [grab_frame(video, 0, position, 16, 9) for position in (0.5, 2.1, 2.5, 3.5)]
+    assert all(len(frame.rgb) == 16 * 9 * 3 for frame in frames)
+    assert len({frame.rgb for frame in frames}) == 4  # each its own moment, not the same frame four times
 
 def test_a_tool_opens_no_window_on_windows(monkeypatch: pytest.MonkeyPatch) -> None:
     # G-2: on Windows every call of ffprobe or ffmpeg popped up a console window during a run

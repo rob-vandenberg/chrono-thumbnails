@@ -11,9 +11,10 @@ from pathlib import Path
 from chrono_thumbnails.engine.tools import ToolError, input_argument, run_tool
 
 # --- Version ------------------------------------------------------------
-__version__ = "grab.py 0.0.3"
+__version__ = "grab.py 0.0.47"
 
 # --- Version history ----------------------------------------------------
+# v0.0.47: When the jump to the position gives no frame (an MPEG-TS file with few keyframes), an earlier jump and decoding forward
 # v0.0.3: The project is called Chrono Thumbnails
 # v0.0.2: The position is rounded down to a millisecond, so the last one never passes the last frame
 # v0.0.1: Initial: one frame as raw RGB, upright, at the asked size
@@ -30,22 +31,42 @@ class Frame:
         return f"Frame(position_seconds={self.position_seconds!r}, width={self.width}, height={self.height})"
 
 
-def milliseconds_down(position_seconds: float) -> str:
-    """The position for ffmpeg, rounded down to a millisecond: rounded up, the last position could pass the last frame."""
-    return f"{math.floor(max(0.0, position_seconds) * 1000) / 1000:.3f}"
+FIRST_STEP_BACK_SECONDS: float = 10.0  # when the jump gives no frame: jump this far before the position, then twice as far, ...
 
 
-def grab_frame(path: Path, stream_index: int, position_seconds: float, width: int, height: int) -> Frame:
-    """Raises ToolError when ffmpeg gives no complete frame at that position."""
-    if width < 1 or height < 1:
-        raise ValueError(f"a frame must be at least 1 x 1 pixels, not {width} x {height}")
-    output = run_tool("ffmpeg", [
+def _milliseconds(seconds: float) -> int:
+    return math.floor(max(0.0, seconds) * 1000)
+
+
+def _run_grab(path: Path, stream_index: int, jump_milliseconds: int, forward_milliseconds: int, width: int, height: int) -> bytes:
+    """ffmpeg jumps to `jump` before it opens the decoder, then decodes `forward` further to the frame."""
+    forward = ["-ss", f"{forward_milliseconds / 1000:.3f}"] if forward_milliseconds > 0 else []
+    return run_tool("ffmpeg", [
         "-v", "error", "-nostdin",
-        "-ss", milliseconds_down(position_seconds), "-i", input_argument(path),
+        "-ss", f"{jump_milliseconds / 1000:.3f}", "-i", input_argument(path), *forward,
         "-map", f"0:{stream_index}", "-frames:v", "1",
         "-vf", f"scale={width}:{height}",
         "-pix_fmt", "rgb24", "-f", "rawvideo", "-",
     ])
-    if len(output) != width * height * 3:
+
+
+def grab_frame(path: Path, stream_index: int, position_seconds: float, width: int, height: int) -> Frame:
+    """Raises ToolError when ffmpeg gives no complete frame at that position.
+
+    ffmpeg first jumps straight to the position. In some files (an MPEG-TS file with few keyframes) that jump lands just after a
+    keyframe, where no frame can be decoded, and ffmpeg gives nothing. Then it jumps to an earlier point (10 s before, then 20, 40, ...
+    down to the start of the file) and decodes forward to the position, which always starts at a keyframe once it is early enough."""
+    if width < 1 or height < 1:
+        raise ValueError(f"a frame must be at least 1 x 1 pixels, not {width} x {height}")
+    expected = width * height * 3
+    position = _milliseconds(position_seconds)  # rounded down: rounded up, the last position could pass the last frame
+    output = _run_grab(path, stream_index, position, 0, width, height)
+    step_back = FIRST_STEP_BACK_SECONDS
+    jump = position
+    while len(output) != expected and jump > 0:
+        jump = _milliseconds(position / 1000 - step_back)
+        output = _run_grab(path, stream_index, jump, position - jump, width, height)
+        step_back *= 2
+    if len(output) != expected:
         raise ToolError(f"ffmpeg gave no frame at {position_seconds:.1f} seconds")
     return Frame(position_seconds, width, height, output)
