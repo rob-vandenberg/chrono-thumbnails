@@ -939,6 +939,8 @@ def test_the_item_list_shows_mark_length_full_path_size_and_a_remove_mark(qtbot:
     assert item.text(mainwindow.SIZE) == mainwindow.size_text(test_videos.plain.stat().st_size)
     assert (item.text(mainwindow.MARK), item.text(mainwindow.REMOVE)) == ("", mainwindow.REMOVE_MARK)
     assert window.clear_button.text() == "Clear All"
+    window.show()  # the buttons have their places only once the window is laid out
+    qtbot.waitExposed(window)
     clear_completed_top = window.clear_completed_button.mapTo(window, window.clear_completed_button.rect().topLeft()).y()
     assert window.clear_button.mapTo(window, window.clear_button.rect().topLeft()).y() > clear_completed_top  # D-018: Clear All at the bottom
     assert not window.clear_completed_button.isHidden() and not window.clear_completed_button.isEnabled()
