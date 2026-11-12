@@ -1,7 +1,10 @@
+import _thread
+import faulthandler
 import os
 import signal
 import subprocess
 import sys
+import threading
 from collections.abc import Generator
 from dataclasses import dataclass
 from pathlib import Path
@@ -15,9 +18,10 @@ if sys.platform == "win32":  # Qt without a screen looks for fonts only in its o
     os.environ.setdefault("QT_QPA_FONTDIR", os.path.join(os.environ.get("WINDIR", r"C:\Windows"), "Fonts"))
 
 # --- Version ------------------------------------------------------------
-__version__ = "conftest.py 0.0.35"
+__version__ = "conftest.py 0.0.37"
 
 # --- Version history ----------------------------------------------------
+# v0.0.37: The 20 s limit of a test holds on Windows too; a test stuck inside Qt there ends the run, showing where it waits
 # v0.0.35: The test folders as the program sees them: on Windows the temporary folder may differ in case from the real one;
 #          on Windows Qt without a screen gets the Windows fonts
 # v0.0.4: The project is called Chrono Thumbnails
@@ -26,6 +30,7 @@ __version__ = "conftest.py 0.0.35"
 # v0.0.1: Initial: no test may take longer than 20 seconds (AGENTS.md 4.4.4); small test videos made by ffmpeg once per run
 
 TEST_TIME_LIMIT_SECONDS: int = 20  # no test should ever need longer; a test may never hang
+HARD_STOP_EXTRA_SECONDS: int = 20  # Windows: a test that does not stop at its limit ends the run this much later
 
 
 class TestTookTooLong(Exception):  # noqa: N818 - the name says what happened
@@ -36,11 +41,31 @@ def _too_long(signum: int, frame: FrameType | None) -> None:
     raise TestTookTooLong(f"the test took longer than {TEST_TIME_LIMIT_SECONDS} s")
 
 
+def _stop_the_run() -> None:
+    """Windows only: a test waiting inside Qt, such as a dialog nobody answers, never sees the signal; the run then ends here, with
+    where every thread waits, instead of hanging."""
+    print(f"\nThe test still runs {HARD_STOP_EXTRA_SECONDS} s after its limit: the run is stopped. Where every thread waits:",
+          file=sys.stderr, flush=True)
+    faulthandler.dump_traceback(all_threads=True)
+    os._exit(1)
+
+
 @pytest.hookimpl(hookwrapper=True)
 def pytest_runtest_protocol(item: pytest.Item, nextitem: pytest.Item | None) -> Generator[None]:
     """Every test, its setup and its clean-up together, within the limit."""
-    if sys.platform == "win32":
-        yield  # Windows has no alarm
+    if sys.platform == "win32":  # Windows has no alarm: a timer thread raises the same error in the test through a signal
+        earlier = signal.signal(signal.SIGBREAK, _too_long)
+        timers = [threading.Timer(TEST_TIME_LIMIT_SECONDS, _thread.interrupt_main, kwargs={"signum": signal.SIGBREAK}),
+                  threading.Timer(TEST_TIME_LIMIT_SECONDS + HARD_STOP_EXTRA_SECONDS, _stop_the_run)]
+        for timer in timers:
+            timer.daemon = True
+            timer.start()
+        try:
+            yield
+        finally:
+            for timer in timers:
+                timer.cancel()
+            signal.signal(signal.SIGBREAK, earlier)
     else:
         earlier = signal.signal(signal.SIGALRM, _too_long)
         signal.setitimer(signal.ITIMER_REAL, TEST_TIME_LIMIT_SECONDS)
