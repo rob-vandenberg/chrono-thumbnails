@@ -20,8 +20,8 @@ from tests.conftest import VideoSamples
 # --- Version ------------------------------------------------------------
 __version__ = "test_engine.py 0.0.35"
 
-# --- Version history ----------------------------------------------------# v0.0.35: A line break in a file name only where the system allows it; the hanging tool is Python itself, on every system
-
+# --- Version history ----------------------------------------------------
+# v0.0.35: A line break in a file name only where the system allows it; the hanging tool is Python itself, on every system
 # v0.0.3: The project is called Chrono Thumbnails
 # v0.0.2: The last frame at 30 and 29.97 frames per second, sound longer than picture, one file in two spellings, cancel with two running
 # v0.0.1: Initial

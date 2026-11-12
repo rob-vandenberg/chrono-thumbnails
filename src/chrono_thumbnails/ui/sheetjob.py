@@ -6,7 +6,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
-from PySide6.QtCore import QByteArray, QFile, QIODevice
+from PySide6.QtCore import QByteArray, QFile, QFileDevice, QIODevice
 from PySide6.QtGui import QImage, QImageWriter
 
 from chrono_thumbnails.config.fields import BY_KEY
@@ -133,6 +133,8 @@ def make_sheet(video: Path, profile: Profile, program: ProgramSettings, cancelle
         file.close()  # closed before it is renamed: Windows cannot rename a file that is still open
         if not written:
             raise OSError(f"the sheet could not be saved in {output.parent} ({writer.errorString()})")
+        if file.error() != QFileDevice.FileError.NoError:  # the last part is written at the close: a full disk shows here
+            raise OSError(f"the sheet could not be saved in {output.parent} ({file.errorString()})")
         os.replace(temporary, output)
     finally:
         file.close()
