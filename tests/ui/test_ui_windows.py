@@ -17,6 +17,7 @@ from chrono_thumbnails.core.headertext import DEFAULT_TEMPLATE, VARIABLES
 from chrono_thumbnails.config.settings import ProgramSettings, Settings, load_settings, save_settings
 from chrono_thumbnails.engine.jobs import Cancelled
 from chrono_thumbnails.ui import mainwindow, profileeditor
+from chrono_thumbnails.ui.bundledfonts import register_bundled_fonts
 from chrono_thumbnails.ui.mainwindow import MainWindow
 from chrono_thumbnails.ui.optionwindows import SettingsWindow
 from chrono_thumbnails.ui.profileeditor import LATER_HOVER, ProfileEditor
@@ -25,9 +26,10 @@ from tests.conftest import VideoSamples
 from tests.ui.test_ui_sheet import fast_profile
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_windows.py 0.0.35"
+__version__ = "test_ui_windows.py 0.0.37"
 
 # --- Version history ----------------------------------------------------
+# v0.0.37: The header text box test registers Roboto Mono itself, as the program does, so it means the same alone
 # v0.0.35: Another font is one this computer has; the header text box is checked by equal letter widths, as Windows does not flag Roboto Mono fixed-width
 #          the small screen is 600 high: at 728 the groups of Windows fit by squeezing a little, so no scroll bar is needed there
 # v0.0.32: In a narrow window the groups scroll and the button bar stays in view
@@ -609,6 +611,7 @@ def test_radio_buttons_a_change_menu_and_choose_font_edit_the_profile(qtbot: QtB
 
 def test_a_click_on_a_variable_puts_it_at_the_cursor_and_tab_moves_on(qtbot: QtBot) -> None:
     # D-020: the header text over the whole width; the variables below it are links that put themselves where the cursor is
+    register_bundled_fonts()  # as the program does at its start, whatever test ran before
     save_profile(Profile("A"))
     editor = ProfileEditor("A", Settings())
     qtbot.addWidget(editor)
