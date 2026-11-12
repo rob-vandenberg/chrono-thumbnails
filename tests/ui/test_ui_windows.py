@@ -28,9 +28,10 @@ from tests.conftest import VideoSamples
 from tests.ui.test_ui_sheet import fast_profile
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_windows.py 0.0.42"
+__version__ = "test_ui_windows.py 0.0.43"
 
 # --- Version history ----------------------------------------------------
+# v0.0.43: The Progress bar's text is centred, so the bar keeps the list's width on Windows too
 # v0.0.42: The progress bar's text is centred, so the bar fills the Size cell on Windows too
 # v0.0.40: The program's display name is the main window's title, so the name shows once
 # v0.0.39: The title bar shows the version
@@ -890,6 +891,7 @@ def test_profiles_environment_and_settings_open_their_windows_and_the_add_row_is
         bar = (window.progress.mapTo(window, window.progress.rect().topLeft()).x(), window.progress.mapTo(window, window.progress.rect().topRight()).x())
         items = (window.queue.mapTo(window, window.queue.rect().topLeft()).x(), window.queue.mapTo(window, window.queue.rect().topRight()).x())
         assert bar == items  # the bar's own edges, not those of a box around it
+    assert window.progress.alignment() & Qt.AlignmentFlag.AlignHCenter  # Windows draws text that is not centred beside a shorter bar
     editor = ProfileEditor("fast", Settings())
     qtbot.addWidget(editor)
     assert "Environment" not in editor.windows  # D-017: each button opens only its own window

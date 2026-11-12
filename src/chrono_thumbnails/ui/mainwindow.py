@@ -24,9 +24,10 @@ from chrono_thumbnails.ui.sheet import clock
 from chrono_thumbnails.ui.sheetjob import SheetResult, make_sheet, not_yet_working
 
 # --- Version ------------------------------------------------------------
-__version__ = "mainwindow.py 0.0.42"
+__version__ = "mainwindow.py 0.0.43"
 
 # --- Version history ----------------------------------------------------
+# v0.0.43: The Progress bar under the list keeps its full width on Windows too, with its text centred on it (D-017)
 # v0.0.42: The progress bar in the Size cell fills the cell on Windows too, with its text centred on it (D-018)
 # v0.0.40: The title is the program's display name with the version, so the system does not add the name a second time
 # v0.0.39: The title bar shows the version after the name
@@ -100,6 +101,7 @@ class MainWindow(QMainWindow):
         add_row.addStretch()
 
         self.progress = QProgressBar()
+        self.progress.setAlignment(Qt.AlignmentFlag.AlignCenter)  # the text on the bar: Windows otherwise puts it beside a shorter bar
         self.message = QLabel()
         self.message.setWordWrap(True)
         self.done_label = QLabel("Progress")
