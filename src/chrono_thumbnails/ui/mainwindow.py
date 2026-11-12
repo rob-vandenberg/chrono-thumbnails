@@ -24,9 +24,10 @@ from chrono_thumbnails.ui.sheet import clock
 from chrono_thumbnails.ui.sheetjob import SheetResult, make_sheet, not_yet_working
 
 # --- Version ------------------------------------------------------------
-__version__ = "mainwindow.py 0.0.39"
+__version__ = "mainwindow.py 0.0.40"
 
 # --- Version history ----------------------------------------------------
+# v0.0.40: The title is the program's display name with the version, so the system does not add the name a second time
 # v0.0.39: The title bar shows the version after the name
 # v0.0.28: During a run no current-row frame either: the current row is cleared and the list takes no keyboard focus (D-018)
 # v0.0.27: No row is selected during a run: Start clears the selection, and selecting works again when the run ends (D-018)
@@ -72,10 +73,15 @@ def size_text(size: int) -> str:
     return f"{size / 1024 ** 2:.1f} MB" if size >= 1024 ** 2 else f"{size / 1024:.0f} KB"
 
 
+def program_title() -> str:
+    """The name with the version, as the title bar shows it: the version shows which code runs (PY-1)."""
+    return f"Chrono Thumbnails {program_version()}".strip()
+
+
 class MainWindow(QMainWindow):
     def __init__(self) -> None:
         super().__init__()
-        self.setWindowTitle(f"Chrono Thumbnails {program_version()}".strip())  # the version shows which code runs (PY-1)
+        self.setWindowTitle(program_title())  # the same as the display name, so the system adds nothing to it
         self.settings: Settings = load_settings()
         self._run: BackgroundRun | None = None
         self._length_runs: list[BackgroundRun] = []  # one per add; none stops another, so every added video gets its length

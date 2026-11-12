@@ -18,6 +18,7 @@ from chrono_thumbnails.config.settings import ProgramSettings, Settings, load_se
 from chrono_thumbnails.engine.jobs import Cancelled
 from chrono_thumbnails.core.programversion import program_version
 from chrono_thumbnails.ui import mainwindow, profileeditor
+from chrono_thumbnails.ui.app import name_the_application
 from chrono_thumbnails.ui.bundledfonts import register_bundled_fonts
 from chrono_thumbnails.ui.mainwindow import MainWindow
 from chrono_thumbnails.ui.optionwindows import SettingsWindow
@@ -27,9 +28,10 @@ from tests.conftest import VideoSamples
 from tests.ui.test_ui_sheet import fast_profile
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_windows.py 0.0.39"
+__version__ = "test_ui_windows.py 0.0.40"
 
 # --- Version history ----------------------------------------------------
+# v0.0.40: The program's display name is the main window's title, so the name shows once
 # v0.0.39: The title bar shows the version
 # v0.0.37: The header text box test registers Roboto Mono itself, as the program does, so it means the same alone
 # v0.0.35: Another font is one this computer has; the header text box is checked by equal letter widths, as Windows does not flag Roboto Mono fixed-width
@@ -99,6 +101,17 @@ def test_the_title_bar_shows_the_name_and_the_version(qtbot: QtBot) -> None:
     window = MainWindow()
     qtbot.addWidget(window)
     assert window.windowTitle() == f"Chrono Thumbnails {program_version()}" and program_version()
+    application = QApplication.instance()
+    assert isinstance(application, QApplication)
+    earlier = (application.applicationName(), application.applicationDisplayName(), application.desktopFileName())
+    try:
+        name_the_application(application)
+        # the system adds the display name to a title that does not end with it: the main window's title must be the display name
+        assert application.applicationDisplayName() == window.windowTitle()
+    finally:
+        application.setApplicationName(earlier[0])
+        application.setApplicationDisplayName(earlier[1])
+        application.setDesktopFileName(earlier[2])
 
 
 def test_a_first_start_makes_the_default_profile(qtbot: QtBot) -> None:
