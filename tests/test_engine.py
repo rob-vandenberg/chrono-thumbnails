@@ -1,4 +1,5 @@
 import shutil
+import subprocess
 import sys
 import threading
 import time
@@ -18,9 +19,10 @@ from chrono_thumbnails.engine.videoframes import grab_video_frames
 from tests.conftest import VideoSamples
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_engine.py 0.0.35"
+__version__ = "test_engine.py 0.0.37"
 
 # --- Version history ----------------------------------------------------
+# v0.0.37: On Windows ffprobe and ffmpeg open no console window
 # v0.0.35: A line break in a file name only where the system allows it; the hanging tool is Python itself, on every system
 # v0.0.3: The project is called Chrono Thumbnails
 # v0.0.2: The last frame at 30 and 29.97 frames per second, sound longer than picture, one file in two spellings, cancel with two running
@@ -129,6 +131,19 @@ def test_a_hanging_tool_is_stopped(monkeypatch: pytest.MonkeyPatch) -> None:
     with pytest.raises(ToolError, match="did not finish"):
         tools.run_tool("python", ["-c", "import time; time.sleep(5)"], time_limit_seconds=0.2)
 
+
+
+def test_a_tool_opens_no_window_on_windows(monkeypatch: pytest.MonkeyPatch) -> None:
+    # G-2: on Windows every call of ffprobe or ffmpeg popped up a console window during a run
+    seen: dict[str, object] = {}
+
+    def run(command: list[str], **options: object) -> subprocess.CompletedProcess[bytes]:
+        seen.update(options)
+        return subprocess.CompletedProcess(command, 0, b"", b"")
+
+    monkeypatch.setattr(tools.subprocess, "run", run)
+    tools.run_tool("ffprobe", ["-version"])
+    assert seen["creationflags"] == (0x08000000 if sys.platform == "win32" else 0)  # CREATE_NO_WINDOW on Windows
 
 def test_videos_are_worked_on_at_the_same_time(tmp_path: Path) -> None:
     # decision D-011: several videos at the same time

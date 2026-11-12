@@ -2,16 +2,20 @@
 prints nonsense gives a ToolError for that one call, never a crash; the message is written for the person."""
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 
 # --- Version ------------------------------------------------------------
-__version__ = "tools.py 0.0.2"
+__version__ = "tools.py 0.0.37"
 
 # --- Version history ----------------------------------------------------
+# v0.0.37: On Windows ffprobe and ffmpeg open no console window
 # v0.0.2: The project is called Chrono Thumbnails
 # v0.0.1: Initial: one call of ffprobe or ffmpeg with a time limit, its output as bytes
 
 TIME_LIMIT_SECONDS: float = 60.0  # one probe or one frame of a healthy file takes well under a second
+# Windows opens a console window for every call of a console program unless told not to (CREATE_NO_WINDOW); elsewhere 0
+NO_WINDOW: int = 0x08000000 if sys.platform == "win32" else 0
 
 
 class ToolError(Exception):
@@ -28,7 +32,8 @@ def tool_path(name: str) -> str:
 def run_tool(name: str, arguments: list[str], time_limit_seconds: float = TIME_LIMIT_SECONDS) -> bytes:
     """The standard output of one call. Every argument goes to the program as it is: no shell is involved."""
     try:
-        result = subprocess.run([tool_path(name), *arguments], capture_output=True, timeout=time_limit_seconds, stdin=subprocess.DEVNULL)
+        result = subprocess.run([tool_path(name), *arguments], capture_output=True, timeout=time_limit_seconds, stdin=subprocess.DEVNULL,
+                                creationflags=NO_WINDOW)
     except subprocess.TimeoutExpired:
         raise ToolError(f"{name} did not finish within {time_limit_seconds:g} seconds") from None
     except OSError as error:
