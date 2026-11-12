@@ -27,7 +27,7 @@ from chrono_thumbnails.ui.sheetjob import SheetResult, make_sheet, not_yet_worki
 __version__ = "mainwindow.py 0.0.44"
 
 # --- Version history ----------------------------------------------------
-# v0.0.44: Clear All is the bottom button, below Clear Completed (D-018)
+# v0.0.44: Clear All is the bottom button, below Clear Completed, also for Tab (D-018)
 # v0.0.43: The Progress bar under the list keeps its full width on Windows too, with its text centred on it (D-017)
 # v0.0.42: The progress bar in the Size cell fills the cell on Windows too, with its text centred on it (D-018)
 # v0.0.40: The title is the program's display name with the version, so the system does not add the name a second time
@@ -149,6 +149,8 @@ class MainWindow(QMainWindow):
         for button in (self.up_button, self.down_button, self.remove_button, self.clear_completed_button, self.clear_button):  # Clear All last (D-018)
             arrows.addWidget(button)
         arrows.addStretch()
+        QWidget.setTabOrder(self.remove_button, self.clear_completed_button)  # Tab goes down the column, as the buttons stand
+        QWidget.setTabOrder(self.clear_completed_button, self.clear_button)
         self.items_label = QLabel("Items: 0")  # inside the border, as Progress is; a box title would sit on top of the border
         self.items_box = QGroupBox()
         items_layout = QGridLayout(self.items_box)  # the progress bar shares the list's column, so both have the same width

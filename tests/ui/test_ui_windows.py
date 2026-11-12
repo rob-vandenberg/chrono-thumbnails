@@ -943,6 +943,8 @@ def test_the_item_list_shows_mark_length_full_path_size_and_a_remove_mark(qtbot:
     qtbot.waitExposed(window)
     clear_completed_top = window.clear_completed_button.mapTo(window, window.clear_completed_button.rect().topLeft()).y()
     assert window.clear_button.mapTo(window, window.clear_button.rect().topLeft()).y() > clear_completed_top  # D-018: Clear All at the bottom
+    assert window.remove_button.nextInFocusChain() is window.clear_completed_button  # Tab goes down the column
+    assert window.clear_completed_button.nextInFocusChain() is window.clear_button
     assert not window.clear_completed_button.isHidden() and not window.clear_completed_button.isEnabled()
 
 
