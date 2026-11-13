@@ -5,21 +5,23 @@ from collections.abc import Callable
 
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QAction, QColor, QFont, QFontMetrics
-from PySide6.QtWidgets import (QButtonGroup, QCheckBox, QColorDialog, QComboBox, QDialog, QDoubleSpinBox, QFileDialog, QFontDialog,
+from PySide6.QtWidgets import (QButtonGroup, QCheckBox, QColorDialog, QComboBox, QDialog, QDialogButtonBox, QDoubleSpinBox, QFileDialog, QFontDialog, QGridLayout, QMessageBox,
                                QGroupBox, QHBoxLayout, QLabel, QLineEdit, QMenu, QPlainTextEdit, QPushButton,
                                QRadioButton, QSpinBox, QVBoxLayout, QWidget)
 
-from chrono_thumbnails.config.fields import (ENVIRONMENT, FIELDS, HEADER_FONT, MENU, PICTURE, PRESET, RADIO, SETTINGS, TEMPLATE, Field,
+from chrono_thumbnails.config.fields import (BY_KEY, ENVIRONMENT, EXTENSIONS, FIELDS, HEADER_FONT, MENU, PICTURE, PRESET, RADIO, SETTINGS, TEMPLATE, Field,
                                              FieldValue, Kind)
 from chrono_thumbnails.core.headertext import VARIABLES
 from chrono_thumbnails.core.specialgrid import PRESETS, layout_picture
+from chrono_thumbnails.core.videonames import DEFAULT_EXTENSIONS, KNOWN_EXTENSIONS, chosen_extensions, extensions_text
 from chrono_thumbnails.config.settings import Settings, save_settings
 from chrono_thumbnails.ui.colours import apply_colours
 
 # --- Version ------------------------------------------------------------
-__version__ = "optionwindows.py 0.0.59"
+__version__ = "optionwindows.py 0.0.68"
 
 # --- Version history ----------------------------------------------------
+# v0.0.68: The Video Extensions window and the Load Defaults button of the Environment window (D-017)
 # v0.0.59: Outline width sits beside Outline color, Corner radius beside Cut Corners (D-025)
 # v0.0.57: The Special matrix: the preset's number with its picture, and a fixed-width box of several lines for an own set (D-023)
 # v0.0.52: A change of Colours applies at once (D-017)
@@ -129,6 +131,8 @@ class FieldEditor:
                 self.widget, self._show = button, show_colour
             case Kind.FONT:
                 self.widget, self._show = self._font(spec, on_change, current)
+            case Kind.TEXT if spec.style == EXTENSIONS:
+                self.widget, self._show = self._extensions(changed)
             case Kind.TEXT if spec.style == PICTURE:
                 self.widget, self._show = self._picture(changed)
             case Kind.TEXT if spec.style == TEMPLATE:
@@ -288,6 +292,27 @@ class FieldEditor:
         return text, show_picture
 
     @staticmethod
+    def _extensions(changed: Callable[[FieldValue], None]) -> tuple[QWidget, Callable[[FieldValue], None]]:
+        """Video Extensions: a button that opens the window of tick boxes, one per extension the program knows (D-017)."""
+        button = QPushButton("Video Extensions…")
+        held = {"text": DEFAULT_EXTENSIONS}
+
+        def show_extensions(value: FieldValue) -> None:
+            held["text"] = str(value)
+            picked = chosen_extensions(held["text"])
+            button.setText(f"Video Extensions… ({len(picked)} of {len(KNOWN_EXTENSIONS)})")
+
+        def open_window() -> None:
+            window = ExtensionsWindow(held["text"], button)
+            if window.exec() == QDialog.DialogCode.Accepted:
+                held["text"] = window.text()
+                show_extensions(held["text"])
+                changed(held["text"])
+
+        button.clicked.connect(open_window)
+        return button, show_extensions
+
+    @staticmethod
     def _template(changed: Callable[[FieldValue], None]) -> tuple[QWidget, Callable[[FieldValue], None]]:
         """The text box over the whole width and, below it, the variables as links: a click puts one where the cursor is, the hover
         text says what it shows (D-020). Tab moves on to the next field, as everywhere else."""
@@ -442,6 +467,37 @@ def groups_of(fields: tuple[Field, ...], window: str) -> dict[str, list[Field]]:
     return groups
 
 
+EXTENSION_COLUMNS = 6  # the Video Extensions window shows its tick boxes in this many columns (D-017)
+
+
+class ExtensionsWindow(QDialog):
+    """Video Extensions (D-017): a tick box per extension the program knows; OK keeps the ticks, Cancel leaves them as they were."""
+
+    def __init__(self, text: str, parent: QWidget) -> None:
+        super().__init__(parent)
+        self.setWindowTitle("Video Extensions")
+        picked = chosen_extensions(text)
+        layout = QVBoxLayout(self)
+        label = QLabel("Add files with the following extensions")
+        layout.addWidget(label)
+        grid = QGridLayout()
+        self.boxes: dict[str, QCheckBox] = {}
+        for place, extension in enumerate(KNOWN_EXTENSIONS):
+            box = QCheckBox(extension)
+            box.setChecked(extension in picked)
+            self.boxes[extension] = box
+            grid.addWidget(box, place // EXTENSION_COLUMNS, place % EXTENSION_COLUMNS)
+        layout.addLayout(grid)
+        buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
+        buttons.accepted.connect(self.accept)
+        buttons.rejected.connect(self.reject)
+        layout.addWidget(buttons)
+
+    def text(self) -> str:
+        """The ticked extensions, as the field keeps them; none ticked means every extension the program knows (D-017)."""
+        return extensions_text(frozenset(extension for extension, box in self.boxes.items() if box.isChecked()))
+
+
 class OptionWindow(QDialog):
     """A smaller window of the profile editor; it edits the same profile, so closing it keeps the changes."""
 
@@ -469,7 +525,8 @@ class OptionWindow(QDialog):
 
 PROGRAM_COLUMNS: dict[str, list[list[str]]] = {  # the groups of the program's own windows, column by column
     SETTINGS: [["Settings"]],
-    ENVIRONMENT: [["Frame captures", "Combine", "File naming scheme"], ["Output folder", "Date and time", "Picture"]],
+    ENVIRONMENT: [["Frame captures", "Combine", "File naming scheme"], ["Output folder", "Date and time", "Picture", "Videos",
+                   "Timeouts"]],
 }
 
 
@@ -495,6 +552,33 @@ class SettingsWindow(OptionWindow):
             layout.insertWidget(layout.count() - 1, self.problem)
         for key, editor in self.editors.items():
             editor.show(settings.program.values[key])
+        if window == ENVIRONMENT:  # Load Defaults: the whole window back to its defaults, after a question (D-017)
+            self.defaults_button = QPushButton("Load Defaults")
+            self.defaults_button.clicked.connect(self.load_defaults)
+            if isinstance(layout, QVBoxLayout):
+                layout.insertWidget(layout.count() - 1, self.defaults_button)
+
+    def load_defaults(self) -> None:
+        """Every field of this window back to its default, when the person says so (D-017)."""
+        answer = QMessageBox.question(self, "Load Defaults", "Put every field of this window back to its default?",
+                                      QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No)
+        if answer != QMessageBox.StandardButton.Yes:
+            return
+        for key, editor in self.editors.items():
+            default = BY_KEY[key].default
+            self.settings.program.set(key, default)
+            editor.show(default)
+        self.save_now()
+
+    def save_now(self) -> None:
+        """The settings are written, as a change of one field writes them (D-017)."""
+        try:
+            save_settings(self.settings)
+        except OSError as error:
+            self.problem.setText(f"The setting could not be saved ({error.strerror or type(error).__name__}); it applies until the program closes.")
+        else:
+            self.problem.setText("")
+            self.settings.problems.clear()  # the whole file was written with usable values: the load problems are over
 
     def current(self, key: str) -> FieldValue:
         return self.settings.program.values[key]

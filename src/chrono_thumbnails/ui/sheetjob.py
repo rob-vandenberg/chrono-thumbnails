@@ -1,7 +1,9 @@
 """The work for one video: read it, work out its grid, take its frames, draw its sheets and save them where the settings say (D-026). Runs in a job's
 thread (engine/jobs.py); reports its progress through a callback."""
+import math
 import os
 import threading
+from typing import override
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass, replace
 from datetime import datetime
@@ -32,9 +34,10 @@ from chrono_thumbnails.ui.sheet import SheetLayout, draw_sheet, draw_shot, heade
 from chrono_thumbnails.ui.sheeteffects import effects_of
 
 # --- Version ------------------------------------------------------------
-__version__ = "sheetjob.py 0.0.67"
+__version__ = "sheetjob.py 0.0.68"
 
 # --- Version history ----------------------------------------------------
+# v0.0.68: A video whose sheet takes longer than the Longest time for one sheet is stopped with a message (D-017)
 # v0.0.67: Force 16:9 keeps the frame's shape with bars around it, the white border lies around the frame, and a frame file
 #          is the whole tile (D-022, D-025, D-027)
 # v0.0.66: The timeline of the reference program: the rows follow the steps without Extend Matrix, a specific timestep gives
@@ -138,6 +141,7 @@ def _simple_rules(profile: Profile) -> SimpleGridRules:
         columns=profile.whole("simple_columns"),
         rows=profile.whole("simple_rows"),
         tile_width=profile.whole("simple_tile_width"),
+        tile_height=profile.whole("simple_tile_height"),
         auto_height=profile.flag("simple_auto_height"),
         fit_screen=profile.flag("simple_fit_screen"),
         as_original=profile.flag("simple_as_original"),
@@ -489,13 +493,61 @@ def _save_frame_files(plan: SheetPlan, shots_of_sheets: list[tuple[Frame, ...]],
             saved.append(_save_output(image, path.parent, name, rules, program, plan.video, notes))
 
 
+class SheetDeadline(threading.Event):
+    """Stops a video: set when the person cancels the run, and when the longest time for one sheet (Environment) has run out, so
+    ffprobe and ffmpeg give up at once, as they do for a cancel (D-017)."""
+
+    def __init__(self, cancelled: threading.Event) -> None:
+        super().__init__()
+        self._cancelled = cancelled
+
+    @override
+    def is_set(self) -> bool:
+        return super().is_set() or self._cancelled.is_set()
+
+    @property
+    def timed_out(self) -> bool:
+        """True when the time ran out, False when the person cancelled."""
+        return super().is_set() and not self._cancelled.is_set()
+
+
+def sheet_timeout_seconds(program: ProgramSettings) -> float:
+    """The longest time one sheet may take, in seconds (Environment); 0 or less means no time is kept (D-017)."""
+    try:
+        seconds = float(program.text("sheet_timeout"))
+    except ValueError:
+        return 0.0
+    return seconds if math.isfinite(seconds) else 0.0
+
+
 def make_sheet(video: Video, profile: Profile, program: ProgramSettings, cancelled: threading.Event, progress: Progress | None = None,
                run_started: datetime | None = None, internet_folder: str = "") -> SheetResult:
     """Makes and saves the sheets of one video: their look from the profile, their place, name, format and skip from the Environment
     and Settings windows (D-026), and the frame files when they are on (D-027); `run_started` tells the videos of one run apart;
     `internet_folder` is the "Internet" folder of the settings folder, where the sheets of a web address go without Output folder
     (D-027), and is taken from the settings folder itself when it is not given. Raises as
-    plan_sheets and draw_sheets do, SheetNameError when a name cannot be made, and OSError when a file cannot be saved."""
+    plan_sheets and draw_sheets do, SheetNameError when a name cannot be made, and OSError when a file cannot be saved. A video
+    whose sheet takes longer than the Longest time for one sheet is stopped and fails with a message (D-017)."""
+    limit = sheet_timeout_seconds(program)
+    if limit <= 0:
+        return _make_sheet(video, profile, program, cancelled, progress, run_started, internet_folder)
+    deadline = SheetDeadline(cancelled)
+    timer = threading.Timer(limit, deadline.set)
+    timer.start()
+    try:
+        return _make_sheet(video, profile, program, deadline, progress, run_started, internet_folder)
+    except Cancelled:
+        if deadline.timed_out:
+            raise ValueError(f"the sheet took longer than the Longest time for one sheet ({program.text('sheet_timeout')} seconds, "
+                             f"Environment), so this video was stopped") from None
+        raise
+    finally:
+        timer.cancel()
+
+
+def _make_sheet(video: Video, profile: Profile, program: ProgramSettings, cancelled: threading.Event, progress: Progress | None,
+                run_started: datetime | None, internet_folder: str) -> SheetResult:
+    """The work of make_sheet, with the event that stops this video already in hand."""
     rules = naming_rules(program)
     started = run_started if run_started is not None else datetime.now()
     stand_in = stand_in_path(video, rules, internet_folder or str(internet_folder_path()))
@@ -523,6 +575,8 @@ def make_sheet(video: Video, profile: Profile, program: ProgramSettings, cancell
     try:
         shots_of_sheets: list[tuple[Frame, ...]] = []  # kept only for the frame files, saved after every sheet as before
         for sheet in each_sheet(plan, cancelled, progress):  # no zip: it would hold the sheet saved last while the next is drawn
+            if cancelled.is_set():  # a cancel or the longest time for one sheet: nothing of this video is kept (D-017)
+                raise Cancelled
             # a sheet gets the number of the naming scheme Based on the Folder name; its frame files are named after it (D-026 item 4)
             saved.append(_save_output(sheet.image, place.folder, place.bases[len(saved)], rules, program, video, notes, scheme=True))
             if frame_files:

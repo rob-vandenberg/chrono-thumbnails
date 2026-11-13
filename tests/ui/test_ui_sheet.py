@@ -17,9 +17,10 @@ from chrono_thumbnails.ui.sheetjob import make_sheet, make_sheet_image, not_yet_
 from tests.conftest import VideoSamples
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_sheet.py 0.0.60"
+__version__ = "test_ui_sheet.py 0.0.68"
 
 # --- Version history ----------------------------------------------------
+# v0.0.68: Preserve folders structure and Delete orphan Screenlists instead of One Level Up (D-026)
 # v0.0.60: Every place and name of a sheet takes effect; the name itself is tested in tests/test_sheetname.py (D-026)
 # v0.0.59: The file size in bytes has its thousands separated by spaces by default (D-025)
 # v0.0.57: The Special matrix is no longer a later choice (D-023)
@@ -117,7 +118,7 @@ def test_a_rotated_video_gives_an_upright_sheet(qtbot: QtBot, test_videos: Video
     assert sheet.layout.grid.thumbnail_height > sheet.layout.grid.thumbnail_width
 
 
-@pytest.mark.parametrize(("key", "value"), [("own_folder_on", True), ("one_level_up", True), ("one_level_up_folder_on", True),
+@pytest.mark.parametrize(("key", "value"), [("own_folder_on", True), ("preserve_folders", True), ("delete_orphans", True),
                                             ("naming", "folder_name"), ("naming", "folder_and_file"), ("multi_files_on", True),
                                             ("numbered_names", True), ("folder_per_job", True), ("folder_per_run", True)])
 def test_every_place_and_name_of_a_sheet_takes_effect_now(key: str, value: str | bool) -> None:

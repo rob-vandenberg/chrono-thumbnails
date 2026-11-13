@@ -5,12 +5,15 @@ from dataclasses import dataclass, replace
 from enum import Enum
 
 from chrono_thumbnails.core.headertext import DEFAULT_TEMPLATE
+from chrono_thumbnails.core.videonames import DEFAULT_EXTENSIONS
 from chrono_thumbnails.core.specialgrid import LAYOUT_HELP, PRESETS
 
 # --- Version ------------------------------------------------------------
-__version__ = "fields.py 0.0.67"
+__version__ = "fields.py 0.0.68"
 
 # --- Version history ----------------------------------------------------
+# v0.0.68: One Level Up (Folder) and Folder name are gone; Preserve folders structure, Delete orphan Screenlists, Video
+#          Extensions, the sheet timeout and Tile Height are new (D-017, D-022, D-026)
 # v0.0.67: The hover texts of Fit Screen, Force 16:9, the white border and the Outside border follow the reference program
 #          (D-022, D-025)
 # v0.0.66: The hover texts of the timeline options follow the stepping of the reference program (D-024)
@@ -76,9 +79,14 @@ class Field:
 
 CORNERS = (("top_left", "Top Left"), ("top_right", "Top Right"), ("bottom_right", "Bottom Right"), ("bottom_left", "Bottom Left"))
 CUT_UNITS = (("percent", "%"), ("seconds", "sec"))
+# the longest time one sheet may take, as the reference program offers it (D-017)
+TIMEOUTS = (("15", "15 sec"), ("30", "30 sec"), ("45", "45 sec"), ("60", "1 min"), ("90", "1.5 min"), ("120", "2 min"),
+            ("180", "3 min"), ("240", "4 min"), ("300", "5 min"), ("420", "7 min"), ("540", "9 min"), ("600", "10 min"),
+            ("720", "12 min"), ("900", "15 min"), ("1200", "20 min"))
 DENSITY = (("oftener", "times oftener"), ("rarely", "times rarely"), ("each", "each"))
 B, I, F, T, C, COL, FONT, P = Kind.BOOL, Kind.INT, Kind.FLOAT, Kind.TEXT, Kind.CHOICE, Kind.COLOUR, Kind.FONT, Kind.PATH
 RADIO, MENU = "radio", "menu"  # a choice shown as radio buttons, or as a "Change" button with a menu
+EXTENSIONS = "extensions"  # a text of the video extensions, edited in a window of tick boxes (D-017)
 TEMPLATE = "template"  # a text of several lines with the clickable variables below it (D-020)
 PICTURE = "picture"  # a layout of the Special matrix: a text of several lines in a fixed-width font (D-023)
 PRESET = "preset"  # the number of a preset of the Special matrix, shown with its picture (D-023)
@@ -86,7 +94,10 @@ SIMPLE_HEIGHT_ORDER = "When several height options are on, the first of As Origi
 HEADER_TEXT, HEADER_FONT = "Header text", "Header font"  # the two sections of the header; the second shows no title (D-020)
 
 
-LAYOUT = "Layout"  # the window of the Simple Matrix layout and the gaps, opened by a button of the profile editor (D-015)
+SHEET = "Sheet"  # the group every Matrix Type uses: the largest sheet size, the gaps and the margin (D-015)
+AUTOMATIC, SIMPLE, SPECIAL = "Automatic Matrix", "Simple Matrix", "Special Matrix"  # the section of each Matrix Type (D-015)
+MATRIX_GROUPS: dict[str, str] = {"automatic": AUTOMATIC, "simple": SIMPLE, "special": SPECIAL}  # the group each type shows
+LAYOUT = "Layout"  # no window of its own any more; kept for the profile files of 0.0.67 and before
 EFFECTS = "Effects"  # the window of the tile effects and the other effects (D-015)
 SETTINGS = "Settings"  # the window of the ten former Quick Settings, which belong to the program (D-017)
 ENVIRONMENT = "Environment"  # the window of the Environment settings, which belong to the program too (D-017)
@@ -108,12 +119,13 @@ def _fields() -> list[Field]:
     st = SETTINGS
     return [
         Field("grid_mode", o, "Matrix Type", "Matrix Type", C, "automatic",
-              (("automatic", "Automatic Matrix"), ("simple", "Simple Matrix"), ("special", "Special Matrix")), style=RADIO,
-              hover="Automatic Matrix works out the grid per video from its length and shape; Simple Matrix uses the X and Y Tiles of the "
-                    "Layout window; Special Matrix uses a preset or an own set of the Special Matrix window"),
+              (("automatic", "Automatic Matrix"), ("simple", "Simple Matrix"), ("special", "Special Matrix")),
+              hover="Automatic Matrix works out the grid per video from its length and shape; Simple Matrix uses the X and Y Tiles "
+                    "below; Special Matrix uses a preset or a set of your own. The section under this line holds the fields of the "
+                    "type you choose"),
 
-        Field("sheet_max_width", o, "Automatic Matrix", "Largest sheet width (px)", I, 1920),
-        Field("sheet_max_height", o, "Automatic Matrix", "Largest sheet height (px)", I, 1080),
+        Field("sheet_max_width", o, SHEET, "Largest sheet width (px)", I, 1920),
+        Field("sheet_max_height", o, SHEET, "Largest sheet height (px)", I, 1080),
         Field("max_seconds_between_frames", o, "Automatic Matrix", "Longest time between frames (sec)", F, 60.0),
         Field("fewest_rows_square", o, "Automatic Matrix", "Fewest rows (square)", I, 3,
               hover="The rows of the smallest grid for a square video; other shapes get this times the square root of their shape: "
@@ -124,17 +136,20 @@ def _fields() -> list[Field]:
         Field("extra_column_percent", o, "Automatic Matrix", "Extra column from (% of a tile left over)", I, 25,
               hover="When at least this share of a tile's width would stay empty, a column more is taken and the tiles get a bit smaller"),
 
-        Field("simple_columns", LAYOUT, "Layout", "X Tiles", I, 8),
-        Field("simple_rows", LAYOUT, "Layout", "Y Tiles", I, 7),
-        Field("simple_tile_width", LAYOUT, "Layout", "Tile Width", I, 278),
-        Field("simple_auto_height", LAYOUT, "Layout", "Auto Height", B, True,
+        Field("simple_columns", o, SIMPLE, "X Tiles", I, 8),
+        Field("simple_rows", o, SIMPLE, "Y Tiles", I, 7),
+        Field("simple_tile_width", o, SIMPLE, "Tile Width", I, 278),
+        Field("simple_tile_height", o, SIMPLE, "Tile Height", I, 156,
+              hover="The tile height when none of As Original, Fit Screen, Force 16:9 and Auto Height is on; the frame is stretched "
+                    "to it. " + SIMPLE_HEIGHT_ORDER),
+        Field("simple_auto_height", o, SIMPLE, "Auto Height", B, True,
               hover="The tile height from the video's own shape. " + SIMPLE_HEIGHT_ORDER),
-        Field("simple_fit_screen", LAYOUT, "Layout", "Fit Screen", B, False,
+        Field("simple_fit_screen", o, SIMPLE, "Fit Screen", B, False,
               hover="The tiles as large as fits the Largest sheet width and height, at the video's shape; with Use Specific timestep "
                     "only the width is filled and the height of the sheet is free. " + SIMPLE_HEIGHT_ORDER),
-        Field("simple_as_original", LAYOUT, "Layout", "As Original", B, False,
+        Field("simple_as_original", o, SIMPLE, "As Original", B, False,
               hover="The tiles at the video's own size; Tile Width is not used. " + SIMPLE_HEIGHT_ORDER),
-        Field("simple_force_16_9", LAYOUT, "Layout", "Force 16:9", B, False,
+        Field("simple_force_16_9", o, SIMPLE, "Force 16:9", B, False,
               hover="The tile is the Tile Width by 9 / 16 of it; the frame keeps the video's own shape inside it, with black bars "
                     "around it, or the background colour with Use it for 16:9. " + SIMPLE_HEIGHT_ORDER),
 
@@ -198,9 +213,9 @@ def _fields() -> list[Field]:
         Field("background_for_16_9", o, "Background", "Use it for 16:9", B, False,
               hover="With Force 16:9 (Simple Matrix): the bars around the frame are in the background color instead of black"),
 
-        Field("gap_width", LAYOUT, "Gaps", "Gap Width", I, 5),
-        Field("gap_height", LAYOUT, "Gaps", "Gap Height", I, 5),
-        Field("margin", LAYOUT, "Gaps", "Margin", I, 5, hover="Around the whole sheet"),
+        Field("gap_width", o, SHEET, "Gap Width", I, 5),
+        Field("gap_height", o, SHEET, "Gap Height", I, 5),
+        Field("margin", o, SHEET, "Margin", I, 5, hover="Around the whole sheet"),
 
         Field("specific_step_on", tl, "Specific timestep", "Use \"Specific timestep\" instead of dividing timeline evenly", B, False,
               hover="A frame every so many seconds instead of the step the places give; the first frame at the end of Cut first with "
@@ -259,24 +274,24 @@ def _fields() -> list[Field]:
               hover="A frame of one colour (black, white or any other) is replaced by the frame from the middle of the step to the next "
                     "frame, as in the reference program; when that one is of one colour too, the frame stays"),
 
-        Field("timeline_flow", sm, "Timeline Flow", "Timeline Flow", C, "column_by_column",
+        Field("timeline_flow", tl, "Timeline Flow", "Timeline Flow", C, "column_by_column",
               (("row_by_row", "Row by Row (default)"), ("column_by_column", "Column by Column"), ("shuffle", "Shuffle times")), style=RADIO,
               hover="The order in which the frames fill the places, for every Matrix Type: Column by Column goes by the left edges of the "
                     "tiles, then their tops; Shuffle times gives the same video the same order every time"),
-        Field("special_use", sm, "Presets", "Use", C, "preset",
+        Field("special_use", o, SPECIAL, "Use", C, "preset",
               (("preset", "Preset"), ("construction_set", "Construction Set"), ("slot_1", "Slot 1"), ("slot_2", "Slot 2"),
                ("slot_3", "Slot 3")), style=RADIO, hover="The layout of the Special Matrix: the preset below, or one of your own sets"),
-        Field("special_preset", sm, "Presets", "Preset", I, 1, style=PRESET,
+        Field("special_preset", o, SPECIAL, "Preset", I, 1, style=PRESET,
               hover=f"The presets 1 to {len(PRESETS)}; # is a small tile, a letter a larger one"),
-        Field("special_layout", sm, "Construction Set", "Construction Set", T, "", style=PICTURE, hover=LAYOUT_HELP),
-        Field("special_slot_1", sm, "Slots for your Sets", "Slot 1", T, "", style=PICTURE, hover=LAYOUT_HELP),
-        Field("special_slot_2", sm, "Slots for your Sets", "Slot 2", T, "", style=PICTURE, hover=LAYOUT_HELP),
-        Field("special_slot_3", sm, "Slots for your Sets", "Slot 3", T, "", style=PICTURE, hover=LAYOUT_HELP),
+        Field("special_layout", o, SPECIAL, "Construction Set", T, "", style=PICTURE, hover=LAYOUT_HELP),
+        Field("special_slot_1", o, SPECIAL, "Slot 1", T, "", style=PICTURE, hover=LAYOUT_HELP),
+        Field("special_slot_2", o, SPECIAL, "Slot 2", T, "", style=PICTURE, hover=LAYOUT_HELP),
+        Field("special_slot_3", o, SPECIAL, "Slot 3", T, "", style=PICTURE, hover=LAYOUT_HELP),
 
-        Field("simple_fit_screen_shape", ns, "Non-16:9 Adjustments", "Adjust Simple Matrix to fit your Screen's Aspect Ratio", B, False,
+        Field("simple_fit_screen_shape", o, SIMPLE, "Adjust Simple Matrix to fit your Screen's Aspect Ratio", B, False,
               hover="For videos that are not 16:9; only with Simple Matrix, Auto Height on and Force 16:9 off: the X x Y tiles "
                     "are laid out in the columns and rows whose sheet comes closest to the shape of the Largest sheet width and height"),
-        Field("simple_swap_for_vertical", ns, "Non-16:9 Adjustments", "Swap Tile Width and Height for Vertical Videos", B, True,
+        Field("simple_swap_for_vertical", o, SIMPLE, "Swap Tile Width and Height for Vertical Videos", B, True,
               hover="Tile Width 400 gives 224x400 instead of 400x224 for a vertical video"),
 
         Field("thousands_with_spaces", mi, "Miscellaneous", "Separate thousands by spaces (2 324 MB vs 2324 MB)", B, True,
@@ -301,8 +316,6 @@ def _fields() -> list[Field]:
                     "(_Holiday.all_pack.0001.jpg)"),
         Field("own_folder", en, "Output folder", "Your folder", P, "",
               hover="The folder for every sheet when Output folder is on (Settings); it is made when it is missing"),
-        Field("named_folder", en, "Output folder", "Folder name", T, "",
-              hover="The folder one level up from the video's folder that gets the sheets when One Level Up Folder is on (Settings)"),
         Field("keep_original_date", en, "Date and time", "Save files with the original Date/Time", B, True,
               hover="The sheet gets the date and time of the video's last change"),
         Field("naming", en, "File naming scheme", "File naming scheme", C, "default",
@@ -318,17 +331,24 @@ def _fields() -> list[Field]:
         Field("custom_suffix", en, "File naming scheme", "Suffix", T, ""),
         Field("output_format", en, "Picture", "Picture format", C, "jpg", (("jpg", "JPEG"), ("png", "PNG"))),
         Field("jpeg_quality", en, "Picture", "JPEG quality", I, 90),
+        Field("video_extensions", en, "Videos", "Video Extensions", T, DEFAULT_EXTENSIONS, style=EXTENSIONS,
+              hover="The extensions a file must have to count as a video, for Add Folders, Add Files and a drop on the window; "
+                    "the button opens the list to tick them"),
+        Field("sheet_timeout", en, "Timeouts", "Longest time for one sheet", C, "180", TIMEOUTS,
+              hover="A video whose sheet takes longer than this is stopped and fails with a message; the run goes on with the next "
+                    "video. One call to ffprobe or ffmpeg keeps its own limit of 60 seconds"),
 
         Field("colour_scheme", st, "Settings", "Colours", C, "system",
               choices=(("system", "Follow the system"), ("light", "Light"), ("dark", "Dark")),
               hover="Light or dark windows; Follow the system switches along with the system"),
         Field("own_folder_on", st, "Settings", "Output folder", B, False,
-              hover="The sheets go to Your folder (Environment) instead of next to the video; this wins over One Level Up (Folder)"),
-        Field("one_level_up", st, "Settings", "One Level Up", B, False,
-              hover="The sheets go to the folder above the video's folder"),
-        Field("one_level_up_folder_on", st, "Settings", "One Level Up Folder", B, False,
-              hover="The sheets go to the folder of the Folder name (Environment) in the folder above the video's folder; this wins over "
-                    "One Level Up"),
+              hover="The sheets go to Your folder (Environment) instead of next to the video"),
+        Field("preserve_folders", st, "Settings", "Preserve folders structure", B, False,
+              hover="With Output folder on: the video's own folders are made again inside Your folder, from the disk or share the "
+                    "video sits on, so videos of the same name from different folders keep their sheets apart"),
+        Field("delete_orphans", st, "Settings", "Delete orphan Screenlists in the Output Folder", B, False,
+              hover="With Output folder on: at Start every picture in Your folder whose video has gone is deleted; a picture is kept "
+                    "while its video's folder cannot be reached, and one that holds no video is never touched"),
         Field("multi_files_on", st, "Settings", "Multi-Files for the \"Specific timestep\"", B, False,
               hover="With Use Specific timestep and Extend Matrix (Advanced Timeline Control) both on: when the steps give more frames "
                     "than one sheet holds, several sheets of the profile's grid (clip.mp4_multi.0001.jpg), each with its stamp "

@@ -10,9 +10,11 @@ from chrono_thumbnails.core.headertext import clock
 from chrono_thumbnails.core.webaddress import Video
 
 # --- Version ------------------------------------------------------------
-__version__ = "sheetname.py 0.0.65"
+__version__ = "sheetname.py 0.0.68"
 
 # --- Version history ----------------------------------------------------
+# v0.0.68: One Level Up and One Level Up Folder are gone; Preserve folders structure makes the video\'s own folders again
+#          inside Your folder (D-026 item 1)
 # v0.0.65: The names of the reference program: "_(COPY_0001)" for a taken name, "_multi.0001" for a part, ".0000" for a frame file,
 #          "_<folder>.all" for the combined picture, "Run_000001" for the folder of a run, "<folder>_0001" and "<folder>_<file>"
 #          for the naming schemes; the folder of a job is named after the sheet (D-026, D-027)
@@ -84,8 +86,7 @@ class NamingRules:
     """The fields of the Settings and Environment windows that place and name a sheet (D-026)."""
 
     own_folder: str | None = None  # Output folder with Your folder; None when Output folder is off
-    one_level_up: bool = False
-    one_level_up_folder: str | None = None  # One Level Up Folder with its Folder name; None when it is off
+    preserve_folders: bool = False  # Preserve folders structure: the video's own folders again inside Your folder
     folder_per_run: bool = False
     folder_per_job: bool = False
     naming: Naming = Naming.DEFAULT
@@ -109,24 +110,43 @@ def job_folder_names(base: str) -> tuple[str, str, str]:
     return base, Path(base).stem or base, base + JOB_FOLDER_MARK
 
 
-def base_folder(video: Path, rules: NamingRules) -> Path:
-    """The folder the sheets of this video go in, before the folder of the run and of the job: the first that is on of Output
-    folder, One Level Up Folder and One Level Up, else the video's own folder (D-026 item 1)."""
-    if rules.own_folder is not None:
-        if not rules.own_folder.strip():
-            raise SheetNameError("Output folder is on, but no folder is chosen in Your folder (Environment)")
-        folder = Path(rules.own_folder)
-        if not folder.is_absolute():
-            raise SheetNameError(f"Your folder \"{rules.own_folder}\" is no full path")
-    elif rules.one_level_up_folder is not None or rules.one_level_up:
-        up = video.parent.parent
-        if up == video.parent:
-            raise SheetNameError(f"{video.parent} has no folder one level up")
-        folder = up
-        if rules.one_level_up_folder is not None:
-            folder = up / _checked(rules.one_level_up_folder, "One Level Up Folder: the Folder name", rules.windows)
-    else:
-        folder = video.parent
+def _inside(folder: Path, outer: Path) -> bool:
+    """Whether `folder` is `outer` or lies in it. A video by web address has Your folder as its folder, so its sheet is not put
+    in a rebuild of that folder inside itself (D-026 item 1)."""
+    try:
+        folder.relative_to(outer)
+    except ValueError:
+        return False
+    return True
+
+
+def preserved_folders(video: Path, mount: Path) -> Path:
+    """Preserve folders structure: the video's own folders below the disk or share it sits on, to be made again inside Your
+    folder. On Windows that is the path without its drive ("D:\\Movies\\Holiday" gives "Movies/Holiday"), on Linux the path
+    below the mount point, which is the same idea (D-026 item 1)."""
+    folder = video.parent
+    try:
+        return folder.relative_to(mount)
+    except ValueError:
+        return Path(*folder.parts[1:]) if folder.is_absolute() else folder
+
+
+def base_folder(video: Path, rules: NamingRules, mount: Path | None = None) -> Path:
+    """The folder the sheets of this video go in, before the folder of the run and of the job: Your folder when Output folder is
+    on, else the video's own folder. With Preserve folders structure the video's own folders are made again inside Your folder,
+    below the disk or share the video sits on, which `mount` names (D-026 item 1)."""
+    if rules.own_folder is None:
+        return video.parent
+    if not rules.own_folder.strip():
+        raise SheetNameError("Output folder is on, but no folder is chosen in Your folder (Environment)")
+    folder = Path(rules.own_folder)
+    if not folder.is_absolute():
+        raise SheetNameError(f"Your folder \"{rules.own_folder}\" is no full path")
+    if rules.preserve_folders and not _inside(video.parent, folder):  # a video already in Your folder is not rebuilt there
+        inside = preserved_folders(video, mount if mount is not None else Path(video.anchor or "/"))
+        for part in inside.parts:
+            _checked(part, "Preserve folders structure: the folder", rules.windows)
+        folder = folder / inside
     return folder
 
 

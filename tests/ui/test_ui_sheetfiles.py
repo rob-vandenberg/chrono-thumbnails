@@ -19,16 +19,18 @@ from chrono_thumbnails.core.webaddress import Video
 from chrono_thumbnails.engine.grab import Frame
 from chrono_thumbnails.engine.jobs import Cancelled
 from chrono_thumbnails.engine.probe import probe_video
+from chrono_thumbnails.engine.sheetfiles import mount_of
 from chrono_thumbnails.ui import sheetjob
 from chrono_thumbnails.ui.sheet import draw_sheet, stamp_band
-from chrono_thumbnails.ui.sheetjob import make_sheet, plan_sheets, read_source, timeline_rules
+from chrono_thumbnails.ui.sheetjob import make_sheet, plan_sheets, read_source, sheet_timeout_seconds, timeline_rules
 from tests.conftest import VideoSamples
 from tests.test_sheetfiles import cannot_lock_a_folder
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_sheetfiles.py 0.0.65"
+__version__ = "test_ui_sheetfiles.py 0.0.68"
 
 # --- Version history ----------------------------------------------------
+# v0.0.68: Preserve folders structure instead of One Level Up (D-026 item 1)
 # v0.0.65: The names and folders of the reference program, Multi-Files with Extend Matrix and its stamp (D-026)
 # v0.0.63: A video cancelled at a later part of Multi-Files, or whose date cannot be set, keeps none of its sheets (D-026)
 # v0.0.62: Skip with two videos of one name in one folder; a folder that cannot be written fails before the first frame; each part
@@ -36,7 +38,7 @@ __version__ = "test_ui_sheetfiles.py 0.0.65"
 # v0.0.60: Initial: the place and name of the sheets, Skip, the date and time, Multi-Files with the Main Screenlist (D-026)
 
 STARTED = datetime(2026, 11, 13, 14, 5, 9)
-OPTIONS = ("own_folder_on", "own_folder", "one_level_up", "one_level_up_folder_on", "named_folder", "naming", "prevent_collisions",
+OPTIONS = ("own_folder_on", "own_folder", "preserve_folders", "delete_orphans", "naming", "prevent_collisions",
            "custom_suffix_on", "custom_suffix", "keep_original_date", "multi_files_on", "numbered_names", "folder_per_job",
            "folder_per_run", "main_screenlist")
 
@@ -91,11 +93,12 @@ def test_the_output_folders_are_made_where_the_settings_say(qtbot: QtBot, test_v
     own = tmp_path / "out" / "deeper"
     result = make_sheet(video, fast_profile(), program(own_folder_on=True, own_folder=str(own)), threading.Event())
     assert result.output == own / "clip.mp4.jpg" and not QImage(str(result.output)).isNull()
-    result = make_sheet(video, fast_profile(), program(one_level_up=True), threading.Event())
-    assert result.output == tmp_path / "videos" / "clip.mp4.jpg"
-    result = make_sheet(video, fast_profile(), program(one_level_up_folder_on=True, named_folder="Sheets", folder_per_run=True,
+    result = make_sheet(video, fast_profile(), program(own_folder_on=True, own_folder=str(own), preserve_folders=True), threading.Event())
+    inside = video.parent.relative_to(mount_of(video))  # the video's own folders below its disk or share (D-026 item 1)
+    assert result.output == own / inside / "clip.mp4.jpg"
+    result = make_sheet(video, fast_profile(), program(own_folder_on=True, own_folder=str(own), folder_per_run=True,
                                                        folder_per_job=True), threading.Event(), run_started=STARTED)
-    assert result.output == tmp_path / "videos" / "Sheets" / "Run_000001" / "clip.mp4" / "clip.mp4.jpg"
+    assert result.output == own / "Run_000001" / "clip.mp4" / "clip.mp4.jpg"
     assert sorted(path.name for path in video.parent.iterdir()) == ["clip.mp4"]  # nothing next to the video, no temporary file
 
 
@@ -113,11 +116,34 @@ def test_the_name_options_and_collisions(qtbot: QtBot, test_videos: VideoSamples
 def test_skip_works_with_the_place_and_name_options(qtbot: QtBot, test_videos: VideoSamples, tmp_path: Path) -> None:
     # D-026 item 8
     video = video_in(tmp_path, test_videos)
-    settings = program(one_level_up_folder_on=True, named_folder="Sheets", numbered_names=True, skip_existing=True)
+    settings = program(own_folder_on=True, own_folder=str(tmp_path / "out"), numbered_names=True, skip_existing=True)
     first = make_sheet(video, fast_profile(), settings, threading.Event())
     assert (first.output.name, first.skipped) == ("clip.mp4.jpg", False)
     again = make_sheet(video, fast_profile(), settings, threading.Event())
     assert (again.output, again.skipped) == (first.output, True)
+
+
+def test_the_longest_time_for_one_sheet_stops_a_video_with_a_message(qtbot: QtBot, test_videos: VideoSamples, tmp_path: Path,
+                                                                     monkeypatch: pytest.MonkeyPatch) -> None:
+    # D-017 (0.0.68): a video whose sheet takes longer is stopped; the run goes on with the next one
+    video = video_in(tmp_path, test_videos)
+    settings = program(sheet_timeout="15")
+    assert sheet_timeout_seconds(settings) == 15.0 and sheet_timeout_seconds(ProgramSettings()) == 180.0
+    original = sheetjob.grab_frame
+
+    def crawl(path: Video, stream_index: int, position: float, width: int, height: int, odd: float | None = None,
+              cancelled: threading.Event | None = None) -> Frame:
+        if cancelled is not None:
+            cancelled.wait(0.5)  # the time runs out while this frame is taken
+        return original(path, stream_index, position, width, height, odd, cancelled)
+
+    monkeypatch.setattr(sheetjob, "grab_frame", crawl)
+    monkeypatch.setattr(sheetjob, "sheet_timeout_seconds", lambda settings: 0.05)  # pyrefly: ignore[implicit-any-lambda]
+    with pytest.raises(ValueError, match="Longest time for one sheet"):
+        make_sheet(video, fast_profile(), settings, threading.Event())
+    monkeypatch.undo()
+    assert not list(video.parent.glob("*.jpg"))  # a video that is stopped keeps no half sheet
+    assert make_sheet(video, fast_profile(), settings, threading.Event()).output.name == "clip.mp4.jpg"  # 15 seconds is plenty
 
 
 def test_a_place_that_cannot_be_used_fails_only_that_video(qtbot: QtBot, test_videos: VideoSamples, tmp_path: Path) -> None:

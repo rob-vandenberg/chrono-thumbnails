@@ -7,17 +7,16 @@ import os
 from dataclasses import dataclass
 from pathlib import Path
 
+from chrono_thumbnails.core.videonames import KNOWN_EXTENSIONS, extension_of
+
 # --- Version ------------------------------------------------------------
-__version__ = "filelist.py 0.0.2"
+__version__ = "filelist.py 0.0.68"
 
 # --- Version history ----------------------------------------------------
+# v0.0.68: The extensions come from the Video Extensions window instead of a fixed list (D-017)
 # v0.0.2: A file given in two spellings or through a link is listed once
 # v0.0.1: Initial
 
-VIDEO_SUFFIXES: frozenset[str] = frozenset({
-    ".3g2", ".3gp", ".asf", ".avi", ".divx", ".dv", ".f4v", ".flv", ".m2t", ".m2ts", ".m2v", ".m4v", ".mkv", ".mod", ".mov", ".mp4",
-    ".mpe", ".mpeg", ".mpg", ".mts", ".mxf", ".ogm", ".ogv", ".qt", ".rm", ".rmvb", ".tod", ".ts", ".vob", ".webm", ".wmv", ".wtv",
-})
 
 
 @dataclass(frozen=True)
@@ -26,11 +25,13 @@ class FileList:
     problems: list[str]  # a line per folder or file that could not be used, for the person
 
 
-def is_video_name(path: Path) -> bool:
-    return path.suffix.lower() in VIDEO_SUFFIXES
+def is_video_name(path: Path, extensions: frozenset[str] | None = None) -> bool:
+    """Whether the name counts as a video: its extension is one of those ticked in the Video Extensions window (D-017)."""
+    return extension_of(path.name) in (extensions if extensions is not None else frozenset(KNOWN_EXTENSIONS))
 
 
-def collect_videos(files: list[Path], folders: list[Path], include_subfolders: bool) -> FileList:
+def collect_videos(files: list[Path], folders: list[Path], include_subfolders: bool,
+                   extensions: frozenset[str] | None = None) -> FileList:
     found: set[Path] = set()
     problems: list[str] = []
     for file in files:
@@ -49,6 +50,6 @@ def collect_videos(files: list[Path], folders: list[Path], include_subfolders: b
                 subfolders.sort()
             for name in names:
                 path = Path(current, name)
-                if is_video_name(path) and path.is_file():
+                if is_video_name(path, extensions) and path.is_file():
                     found.add(path.resolve())
     return FileList(sorted(found), problems)

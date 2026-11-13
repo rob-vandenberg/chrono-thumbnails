@@ -4,12 +4,14 @@ import pytest
 
 from chrono_thumbnails.core.sheetname import (Naming, NamingRules, SheetNameError, base_folder, combined_base, first_number,
                                               frame_base, job_folder_names, name_problem, next_number, part_stamp, part_text,
+                                              preserved_folders,
                                               run_folder_name, scheme_numbered, sheet_base, sheet_file_name, sheet_folder)
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_sheetname.py 0.0.65"
+__version__ = "test_sheetname.py 0.0.68"
 
 # --- Version history ----------------------------------------------------
+# v0.0.68: One Level Up is gone; Preserve folders structure (D-026 item 1)
 # v0.0.65: The names of the reference program (D-026, D-027)
 # v0.0.60: Initial: the folder and the name of a sheet (D-026)
 
@@ -25,27 +27,29 @@ def test_a_sheet_is_saved_next_to_its_video_under_its_full_name() -> None:
     assert sheet_file_name(sheet_base(Path("/v/clip.final.mp4"), rules), None, rules) == "clip.final.png"
 
 
-def test_the_output_folder_choices_and_which_one_wins() -> None:
-    # D-026 item 1: Output folder, then One Level Up Folder, then One Level Up, else next to the video
-    assert base_folder(VIDEO, NamingRules(one_level_up=True)) == Path("/videos")
-    assert base_folder(VIDEO, NamingRules(one_level_up=True, one_level_up_folder="Sheets")) == Path("/videos/Sheets")
-    own = NamingRules(own_folder=str(Path("/out").resolve()), one_level_up=True, one_level_up_folder="Sheets")
+def test_the_sheets_go_to_your_folder_or_next_to_the_video() -> None:
+    # D-026 item 1 (0.0.68): Output folder, else next to the video; One Level Up and One Level Up Folder are gone
+    assert base_folder(VIDEO, NamingRules()) == VIDEO.parent
+    own = NamingRules(own_folder=str(Path("/out").resolve()))
     assert base_folder(VIDEO, own) == Path("/out").resolve()
 
 
-@pytest.mark.parametrize("rules", [NamingRules(own_folder=""), NamingRules(own_folder="relative/folder"),
-                                   NamingRules(one_level_up_folder=""), NamingRules(one_level_up_folder="a/b"),
-                                   NamingRules(one_level_up_folder="Sheets.", windows=True)])
+def test_preserve_folders_structure_rebuilds_the_path_below_the_mount() -> None:
+    # D-026 item 1 (0.0.68): the folders below the disk or share the video sits on, inside Your folder
+    rules = NamingRules(own_folder=str(Path("/out").resolve()), preserve_folders=True)
+    assert base_folder(VIDEO, rules, Path("/")) == Path("/out").resolve() / "videos/Holiday"
+    share = Path("/run/share/Movies/Holiday/clip.mp4")
+    assert base_folder(share, rules, Path("/run/share")) == Path("/out").resolve() / "Movies/Holiday"
+    assert preserved_folders(share, Path("/run/share")) == Path("Movies/Holiday")
+    assert preserved_folders(share, Path("/elsewhere")) == Path("run/share/Movies/Holiday")  # not below the mount: the whole path
+    assert base_folder(VIDEO, NamingRules(preserve_folders=True)) == VIDEO.parent  # it needs Output folder
+
+
+@pytest.mark.parametrize("rules", [NamingRules(own_folder=""), NamingRules(own_folder="relative/folder")])
 def test_an_output_folder_that_cannot_be_used_fails_with_a_message(rules: NamingRules) -> None:
     # OR-4: a bad value fails only that video, with a message
     with pytest.raises(SheetNameError):
         base_folder(VIDEO, rules)
-
-
-def test_a_video_at_the_top_has_no_folder_one_level_up() -> None:
-    top = Path(Path.cwd().anchor) / "clip.mp4"
-    with pytest.raises(SheetNameError, match="one level up"):
-        base_folder(top, NamingRules(one_level_up=True))
 
 
 def test_the_folders_of_the_run_and_of_the_job() -> None:

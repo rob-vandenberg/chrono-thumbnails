@@ -11,20 +11,23 @@ from PySide6.QtGui import QCloseEvent, QPixmap, QShowEvent
 from PySide6.QtWidgets import (QApplication, QDialog, QFileDialog, QGridLayout, QGroupBox, QHBoxLayout, QInputDialog, QLabel, QListWidget, QMessageBox,
                                QPushButton, QScrollArea, QSizePolicy, QVBoxLayout, QWidget)
 
-from chrono_thumbnails.config.fields import BY_KEY, EFFECTS, ENVIRONMENT, FIELDS, HEADER_FONT, HEADER_TEXT, LAYOUT, SETTINGS, TABS, FieldValue
+from chrono_thumbnails.config.fields import (AUTOMATIC, BY_KEY, EFFECTS, ENVIRONMENT, FIELDS, HEADER_FONT, HEADER_TEXT, MATRIX_GROUPS,
+                                             SETTINGS, SHEET, SIMPLE, SPECIAL, TABS, FieldValue)
 from chrono_thumbnails.config.profile import (SUFFIX, Profile, ProfileFileError, delete_profile, export_profile, file_of, import_profile,
                                                list_profiles, load_profile, rename_profile, save_profile, valid_name)
 from chrono_thumbnails.config.settings import Settings
 from chrono_thumbnails.core.webaddress import Video
-from chrono_thumbnails.engine.filelist import VIDEO_SUFFIXES
+from chrono_thumbnails.core.videonames import KNOWN_EXTENSIONS
 from chrono_thumbnails.ui.optionwindows import LATER_HOVER, FieldEditor, OptionWindow, group_box, groups_of
 from chrono_thumbnails.ui.runner import BackgroundRun
 from chrono_thumbnails.ui.sheetjob import Sheet, make_sheet_image, not_yet_working
 
 # --- Version ------------------------------------------------------------
-__version__ = "profileeditor.py 0.0.63"
+__version__ = "profileeditor.py 0.0.68"
 
 # --- Version history ----------------------------------------------------
+# v0.0.68: The Matrix Type is a dropdown with the chosen type\'s section under it; the gaps, the margin and the largest sheet
+#          size are in a group of their own; the Layout, Special Matrix and Aspect Ratio windows are gone (D-015)
 # v0.0.63: Export's dialog adds .json itself, so it asks before it replaces the file really written (D-027)
 # v0.0.61: Import and Export of profiles; the preview's work takes a video by web address too (D-027)
 # v0.0.32: The button bar sits outside the scroll area at the right edge, so it is never scrolled out of view (D-015)
@@ -42,21 +45,18 @@ __version__ = "profileeditor.py 0.0.63"
 __all__ = ["LATER_HOVER", "ProfileEditor"]
 
 OPTIONS = "Options"
-WINDOW_LAYOUT = 2  # raised whenever the arrangement of the profile window changes: 2 is the one column of 0.0.30 (D-015)
+WINDOW_LAYOUT = 3  # raised whenever the arrangement of the profile window changes: 3 is the matrix sections of 0.0.68 (D-015)
 LAYOUT_ROUNDS = 10  # more than the depth of nested layouts in the Options window
 OPTIONS_CELLS: list[list[list[str]]] = [  # the Options window: one column of groups from top to bottom; the rest open by buttons (D-015)
-    [["Matrix Type", "Automatic Matrix", HEADER_TEXT, HEADER_FONT, "Background"]],
+    [["Matrix Type", AUTOMATIC, SIMPLE, SPECIAL, SHEET, HEADER_TEXT, HEADER_FONT, "Background"]],
 ]
 WINDOW_COLUMNS: dict[str, list[list[str]]] = {  # the groups of each smaller window, column by column
-    LAYOUT: [["Layout", "Gaps"]],
     EFFECTS: [["Tile Effects", "Other Effects"]],
-    "Advanced Timeline Control": [["Specific timestep", "Randomize", "Cut first", "Cut last", "Density: Intro", "Density: Outro", "Frames"]],
-    "Special Matrix": [["Timeline Flow", "Slots for your Sets"], ["Construction Set", "Presets"]],
-    "Non-16:9 Adjustments": [["Non-16:9 Adjustments"]],
+    "Advanced Timeline Control": [["Timeline Flow", "Specific timestep", "Randomize", "Cut first", "Cut last"],
+                                  ["Density: Intro", "Density: Outro", "Frames"]],
     "Miscellaneous": [["Miscellaneous"]],
 }
-WINDOW_BUTTONS: dict[str, str] = {LAYOUT: "Layout", EFFECTS: "Effects", "Advanced Timeline Control": "Timeline Control",  # the owner's
-                                  "Special Matrix": "Special Matrix", "Non-16:9 Adjustments": "Aspect Ratio",              # short names
+WINDOW_BUTTONS: dict[str, str] = {EFFECTS: "Effects", "Advanced Timeline Control": "Timeline Control",  # the owner's short names
                                   "Miscellaneous": "Miscellaneous"}
 
 
@@ -112,6 +112,8 @@ class ProfileEditor(QDialog):
         self.options = QWidget()
         grid = QGridLayout(self.options)
         boxes = {title: group_box(title, specs, self.editors, self.field_changed, self.current) for title, specs in groups_of(FIELDS, OPTIONS).items()}
+        # the Matrix Type's own section is the only matrix group in sight; the others keep their values but are not shown (D-015)
+        self.matrix_boxes: dict[str, QGroupBox] = {mode: boxes[group] for mode, group in MATRIX_GROUPS.items() if group in boxes}
         for row, cells in enumerate(OPTIONS_CELLS):
             for column, titles in enumerate(cells):
                 grid.addLayout(self._cell([boxes.pop(title) for title in titles if title in boxes]), row, column)
@@ -248,6 +250,7 @@ class ProfileEditor(QDialog):
         for key, editor in self.editors.items():
             editor.show(self.profile.values[key])
         self.problems.setText("\n".join(loaded.problems))
+        self.show_matrix_section()
         self.dirty = False
         self.update_buttons()
 
@@ -398,8 +401,16 @@ class ProfileEditor(QDialog):
         if self.profile is None:
             return
         self.profile.set(key, value)
+        if key == "grid_mode":
+            self.show_matrix_section()
         self.dirty = True
         self.update_buttons()
+
+    def show_matrix_section(self) -> None:
+        """Only the chosen Matrix Type's section is shown; the other types keep their values in the profile (D-015)."""
+        mode = self.profile.text("grid_mode") if self.profile is not None else BY_KEY["grid_mode"].default
+        for name, box in self.matrix_boxes.items():
+            box.setVisible(name == mode)
 
     def update_buttons(self) -> None:
         has = self.profile is not None
@@ -424,7 +435,7 @@ class ProfileEditor(QDialog):
     # --- preview ------------------------------------------------------------------------------------------------------------------
 
     def ask_preview(self) -> None:
-        patterns = " ".join(f"*{suffix}" for suffix in sorted(VIDEO_SUFFIXES))
+        patterns = " ".join(f"*{suffix}" for suffix in sorted(KNOWN_EXTENSIONS))
         name, _ = QFileDialog.getOpenFileName(self, "Preview a video", self.settings.last_folder, f"Videos ({patterns});;All files (*)")
         if name:
             self.preview(Path(name))

@@ -7,7 +7,7 @@ import pytest
 from PySide6.QtCore import QEvent, QMimeData, QPoint, QPointF, QRect, QSize, Qt, QUrl
 from PySide6.QtGui import QColor, QGuiApplication, QDragEnterEvent, QDragLeaveEvent, QDropEvent, QFont, QFontDatabase, QFontMetrics, QPalette, QScreen
 from PySide6.QtTest import QTest
-from PySide6.QtWidgets import (QApplication, QCheckBox, QDialog, QFileDialog, QFontDialog, QGroupBox, QLabel, QMessageBox, QPlainTextEdit, QProgressBar,
+from PySide6.QtWidgets import (QComboBox, QApplication, QCheckBox, QDialog, QFileDialog, QFontDialog, QGroupBox, QLabel, QMessageBox, QPlainTextEdit, QProgressBar,
                                QPushButton, QRadioButton, QSpinBox, QStyle, QWidget)
 from pytestqt.qtbot import QtBot
 
@@ -21,16 +21,19 @@ from chrono_thumbnails.ui import colours, mainwindow, optionwindows, profileedit
 from chrono_thumbnails.ui.app import name_the_application
 from chrono_thumbnails.ui.bundledfonts import register_bundled_fonts
 from chrono_thumbnails.ui.mainwindow import MainWindow
-from chrono_thumbnails.ui.optionwindows import SettingsWindow
+from chrono_thumbnails.config.fields import BY_KEY, ENVIRONMENT
+from chrono_thumbnails.core.videonames import KNOWN_EXTENSIONS, chosen_extensions
+from chrono_thumbnails.ui.optionwindows import ExtensionsWindow, SettingsWindow
 from chrono_thumbnails.ui.profileeditor import LATER_HOVER, ProfileEditor
 from chrono_thumbnails.ui.sheetjob import SheetResult
 from tests.conftest import VideoSamples
 from tests.ui.test_ui_sheet import fast_profile
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_windows.py 0.0.61"
+__version__ = "test_ui_windows.py 0.0.68"
 
 # --- Version history ----------------------------------------------------
+# v0.0.68: The Matrix Type is a dropdown with one section per type; the Sheet group; no Layout window (D-015)
 # v0.0.61: A dropped web link and Add URL add videos by web address; another address that is no file is still named; the fakes
 #          of make_sheet take the folder for web addresses (D-027, D-014)
 # v0.0.60: Every place and name of a sheet works, so a Setting of a later step stands in for the later choice; the videos of
@@ -835,8 +838,9 @@ def test_radio_buttons_a_change_menu_and_choose_font_edit_the_profile(qtbot: QtB
     save_profile(Profile("A"))
     editor = ProfileEditor("A", Settings())
     qtbot.addWidget(editor)
-    special = [radio for radio in editor.editors["grid_mode"].widget.findChildren(QRadioButton) if radio.text() == "Special Matrix"]
-    special[0].click()
+    matrix = editor.editors["grid_mode"].widget  # the Matrix Type is a dropdown since 0.0.68 (D-015)
+    assert isinstance(matrix, QComboBox)
+    matrix.setCurrentText("Special Matrix")
     corner = editor.editors["time_corner"].widget
     assert isinstance(corner, QPushButton) and corner.text() == "Change (Bottom Right)"
     menu = corner.menu()
@@ -914,7 +918,7 @@ def screen_of(monkeypatch: pytest.MonkeyPatch, width: int, height: int) -> None:
 
 def test_the_options_are_one_column_at_their_own_size_and_the_other_groups_open_by_buttons(qtbot: QtBot,
                                                                                          monkeypatch: pytest.MonkeyPatch) -> None:
-    # D-015: one column of groups in a window that needs no scrolling; Layout and Effects open by buttons; the owner's short names
+    # D-015 (0.0.68): one column of groups; only the chosen Matrix Type's section is shown; Effects opens by a button
     screen_of(monkeypatch, 1920, 1040)
     save_profile(Profile("A"))
     editor = ProfileEditor("A", Settings())
@@ -922,20 +926,30 @@ def test_the_options_are_one_column_at_their_own_size_and_the_other_groups_open_
     editor.show()
     qtbot.waitExposed(editor)
     boxes = {box.title(): box for box in editor.options.findChildren(QGroupBox)}
-    order = ["Matrix Type", "Automatic Matrix", "Header text", "", "Background"]
+    order = ["Matrix Type", "Automatic Matrix", "Simple Matrix", "Special Matrix", "Sheet", "Header text", "", "Background"]
     assert sorted(boxes) == sorted(order)
+    assert boxes["Automatic Matrix"].isVisibleTo(editor.options)  # the chosen type
+    assert not boxes["Simple Matrix"].isVisibleTo(editor.options) and not boxes["Special Matrix"].isVisibleTo(editor.options)
+    matrix = editor.editors["grid_mode"].widget
+    assert isinstance(matrix, QComboBox)
+    matrix.setCurrentText("Simple Matrix")
+    assert boxes["Simple Matrix"].isVisibleTo(editor.options) and not boxes["Automatic Matrix"].isVisibleTo(editor.options)
+    matrix.setCurrentText("Automatic Matrix")
+    editor.dirty = False  # the switch back leaves nothing to save, so closing the editor asks nothing
+    QApplication.processEvents()  # the groups take their new places after the section was swapped
+    order = [title for title in order if title not in ("Simple Matrix", "Special Matrix")]
     corners = [boxes[title].mapTo(editor.options, boxes[title].rect().topLeft()) for title in order]
     assert len({corner.x() for corner in corners}) == 1 and [corner.y() for corner in corners] == sorted(corner.y() for corner in corners)
-    for title, box in boxes.items():
+    for title in order:
+        box = boxes[title]
         assert box.height() == box.sizeHint().height(), title  # no group is stretched
     scroll = editor.options_scroll
     assert not scroll.horizontalScrollBar().isVisible() and not scroll.verticalScrollBar().isVisible()
     assert editor.size() == editor.natural_size() and editor.width() <= 1000 and editor.height() <= 1000
-    assert [button.text() for button in editor.window_buttons.values()] == ["Layout", "Effects", "Timeline Control", "Special Matrix",
-                                                                             "Aspect Ratio", "Miscellaneous"]
+    assert [button.text() for button in editor.window_buttons.values()] == ["Effects", "Timeline Control", "Miscellaneous"]
     widths = {button.width() for button in editor.window_buttons.values()}
     assert widths == {max(button.sizeHint().width() for button in editor.window_buttons.values())}
-    for window, groups in (("Layout", ["Layout", "Gaps"]), ("Effects", ["Tile Effects", "Other Effects"])):
+    for window, groups in (("Effects", ["Tile Effects", "Other Effects"]),):
         assert [box.title() for box in editor.windows[window].findChildren(QGroupBox)] == groups
 
 
@@ -1000,15 +1014,52 @@ def test_a_size_saved_for_another_layout_of_the_profile_window_is_not_used(qtbot
     assert editor.size() == editor.natural_size() != QSize(780, 700)
 
 
-def test_an_edit_in_the_layout_and_effects_windows_is_a_change_of_the_profile(qtbot: QtBot) -> None:
-    # D-015: the new windows edit the same profile, so Save saves what was changed in them
+def test_the_video_extensions_window_ticks_the_extensions(qtbot: QtBot) -> None:
+    # D-017 (0.0.68): the button opens a window of tick boxes; none ticked means every extension the program knows
+    main = MainWindow()
+    qtbot.addWidget(main)
+    window = SettingsWindow(main.settings, main, ENVIRONMENT)
+    qtbot.addWidget(window)
+    button = window.editors["video_extensions"].widget
+    assert isinstance(button, QPushButton) and button.text().endswith(f"({len(KNOWN_EXTENSIONS)} of {len(KNOWN_EXTENSIONS)})")
+    picker = ExtensionsWindow(".mp4 .mkv", window)
+    qtbot.addWidget(picker)
+    assert picker.boxes[".mp4"].isChecked() and not picker.boxes[".avi"].isChecked()
+    picker.boxes[".avi"].setChecked(True)
+    assert picker.text() == ".avi .mkv .mp4"
+    for box in picker.boxes.values():
+        box.setChecked(False)
+    assert chosen_extensions(picker.text()) == frozenset(KNOWN_EXTENSIONS)
+
+
+def test_load_defaults_puts_the_environment_window_back_after_a_question(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch) -> None:
+    # D-017 (0.0.68): it asks first, and Cancel keeps everything
+    main = MainWindow()
+    qtbot.addWidget(main)
+    settings = main.settings
+    settings.program.set("jpeg_quality", 55)
+    settings.program.set("sheet_timeout", "600")
+    window = SettingsWindow(settings, main, ENVIRONMENT)
+    qtbot.addWidget(window)
+    Answers(monkeypatch, QMessageBox.StandardButton.No)
+    window.load_defaults()
+    assert settings.program.whole("jpeg_quality") == 55  # nothing changed
+    Answers(monkeypatch, QMessageBox.StandardButton.Yes)
+    window.load_defaults()
+    assert settings.program.whole("jpeg_quality") == BY_KEY["jpeg_quality"].default
+    assert settings.program.text("sheet_timeout") == BY_KEY["sheet_timeout"].default
+    assert load_settings().program.whole("jpeg_quality") == BY_KEY["jpeg_quality"].default  # written at once
+
+
+def test_an_edit_in_the_sheet_group_and_the_effects_window_is_a_change_of_the_profile(qtbot: QtBot) -> None:
+    # D-015: the groups and windows edit the same profile, so Save saves what was changed in them
     save_profile(Profile("A"))
     editor = ProfileEditor("A", Settings())
     qtbot.addWidget(editor)
     gap = editor.editors["gap_width"].widget
     time_text = editor.editors["time_on"].widget
     assert isinstance(gap, QSpinBox) and isinstance(time_text, QCheckBox)
-    assert editor.windows["Layout"].isAncestorOf(gap) and editor.windows["Effects"].isAncestorOf(time_text)
+    assert editor.options.isAncestorOf(gap) and editor.windows["Effects"].isAncestorOf(time_text)
     gap.setValue(9)
     time_text.setChecked(False)
     assert editor.dirty

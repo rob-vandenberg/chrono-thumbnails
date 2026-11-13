@@ -17,9 +17,10 @@ from chrono_thumbnails.core.sheetname import (LAST_COPY, LAST_RUN, Naming, Namin
 from chrono_thumbnails.core.webaddress import Video
 
 # --- Version ------------------------------------------------------------
-__version__ = "sheetfiles.py 0.0.65"
+__version__ = "sheetfiles.py 0.0.68"
 
 # --- Version history ----------------------------------------------------
+# v0.0.68: Preserve folders structure makes the video\'s folders again below its mount point; One Level Up is gone (D-026)
 # v0.0.65: The names of the reference program: a taken name is overwritten when the sheet there holds this video, else it gets
 #          "_(COPY_0001)"; Incremental filenames numbers only a name that exists and is off while Skip is on; Skip looks only at
 #          the names; the run's folder counts up and the job's folder is named after the sheet (D-026)
@@ -34,8 +35,7 @@ def naming_rules(program: FieldValues, platform: str = sys.platform) -> NamingRu
     """The fields of the Settings and Environment windows that place and name a sheet."""
     return NamingRules(
         own_folder=program.text("own_folder") if program.flag("own_folder_on") else None,
-        one_level_up=program.flag("one_level_up"),
-        one_level_up_folder=program.text("named_folder") if program.flag("one_level_up_folder_on") else None,
+        preserve_folders=program.flag("preserve_folders"),
         folder_per_run=program.flag("folder_per_run"),
         folder_per_job=program.flag("folder_per_job"),
         naming=Naming(program.text("naming")),
@@ -59,6 +59,22 @@ class SheetPlace:
 
 _run_folders: dict[tuple[str, datetime], str] = {}  # the folder chosen for one run in one base folder, so every video shares it
 _run_lock = threading.Lock()
+
+
+def mount_of(path: Path) -> Path:
+    """The disk or share a file sits on: the first folder above it that is a mount point, or the root. It stands for the drive
+    letter of Windows in Preserve folders structure (D-026 item 1)."""
+    folder = path if path.is_dir() else path.parent
+    while True:
+        try:
+            if os.path.ismount(folder):
+                return folder
+        except OSError:
+            break
+        if folder.parent == folder:
+            break
+        folder = folder.parent
+    return Path(path.anchor or "/")
 
 
 def run_folder_for(parent: Path, started: datetime) -> str:
@@ -97,7 +113,7 @@ def sheet_place(video: Path, rules: NamingRules, run_started: datetime, parts: t
     address with a query string (D-027). The number of the naming scheme Based on the Folder name and of a taken name is added
     when the sheet is saved (take_name). Raises SheetNameError and OSError."""
     base = sheet_base(video, rules, tag)
-    outer = base_folder(video, rules)
+    outer = base_folder(video, rules, mount_of(video))
     run = run_folder_for(outer, run_started) if rules.folder_per_run else None
     job = job_folder_for(outer / run if run is not None else outer, base) if rules.folder_per_job else None
     place = SheetPlace(sheet_folder(outer, run, job, rules.windows), tuple(base + part_text(part) for part in parts))

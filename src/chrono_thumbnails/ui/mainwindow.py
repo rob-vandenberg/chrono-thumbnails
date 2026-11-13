@@ -19,7 +19,9 @@ from chrono_thumbnails.core.programversion import program_version
 from chrono_thumbnails.core.sheetname import COMBINED_FALLBACK
 from chrono_thumbnails.core.videoinfo import VideoInfo
 from chrono_thumbnails.core.webaddress import Video, WebAddress, video_of, web_address
-from chrono_thumbnails.engine.filelist import VIDEO_SUFFIXES, collect_videos, is_video_name
+from chrono_thumbnails.core.videonames import chosen_extensions
+from chrono_thumbnails.engine.filelist import collect_videos, is_video_name
+from chrono_thumbnails.engine.orphans import delete_orphans
 from chrono_thumbnails.engine.probe import probe_video
 from chrono_thumbnails.ui.colours import apply_colours
 from chrono_thumbnails.ui.combine import combine_sheets
@@ -27,12 +29,13 @@ from chrono_thumbnails.ui.optionwindows import SettingsWindow
 from chrono_thumbnails.ui.profileeditor import ProfileEditor
 from chrono_thumbnails.ui.runner import BackgroundRun
 from chrono_thumbnails.ui.sheet import clock
-from chrono_thumbnails.ui.sheetjob import SheetResult, make_sheet, not_yet_working
+from chrono_thumbnails.ui.sheetjob import SheetResult, make_sheet, not_yet_working, read_source
 
 # --- Version ------------------------------------------------------------
-__version__ = "mainwindow.py 0.0.65"
+__version__ = "mainwindow.py 0.0.68"
 
 # --- Version history ----------------------------------------------------
+# v0.0.68: The ticked video extensions decide what is added; the orphan sheets of Your folder go at Start (D-017, D-026)
 # v0.0.65: The combined picture is named after the folder of the first video; a sheet of a web address goes to the "Internet"
 #          folder of the settings folder (D-027)
 # v0.0.64: A video's notes take one line under the list
@@ -327,11 +330,11 @@ class MainWindow(QMainWindow):
             self.add_videos([], [Path(folder)])
 
     def ask_files(self) -> None:
-        patterns = " ".join(f"*{suffix}" for suffix in sorted(VIDEO_SUFFIXES))
+        patterns = " ".join(f"*{suffix}" for suffix in sorted(self.video_extensions()))
         files, _ = QFileDialog.getOpenFileNames(self, "Add videos", self.settings.last_folder, f"Videos ({patterns});;All files (*)")
         if files:
             self.settings.last_folder = str(Path(files[0]).parent)
-            self.add_videos([Path(name) for name in files if is_video_name(Path(name))], [])  # a file that is no video is left out silently (D-014)
+            self.add_videos([Path(name) for name in files if is_video_name(Path(name), self.video_extensions())], [])  # a file that is no video is left out silently (D-014)
 
     def ask_urls(self) -> None:
         """Add URL: one or more web addresses, one per line (D-027); a line that is no web address is named under the list."""
@@ -343,9 +346,27 @@ class MainWindow(QMainWindow):
         problems = [f"{shortened(line)}: not a web address of a video" for line in lines if web_address(line) is None]
         self.add_videos([], [], problems, addresses)
 
+    def delete_orphans_now(self, program: ProgramSettings) -> None:
+        """Delete orphan Screenlists in the Output Folder (D-026 item 10): with Output folder on, every picture in Your folder
+        whose video has gone goes at the start of the run; what went and what could not go is said under the list."""
+        if not (program.flag("delete_orphans") and program.flag("own_folder_on")):
+            return
+        folder = program.text("own_folder").strip()
+        if not folder:
+            return
+        deleted, problems = delete_orphans(Path(folder), read_source)
+        lines = [f"Deleted {len(deleted)} sheet{'' if len(deleted) == 1 else 's'} whose video is gone"] if deleted else []
+        if lines or problems:  # under what is already there, so a profile's problems are not covered up
+            said = [line for line in self.message.text().splitlines() if line]
+            self.show_message("\n".join(said + lines + problems))
+
+    def video_extensions(self) -> frozenset[str]:
+        """The extensions ticked in the Video Extensions window (Environment), for Add Folders, Add Files and a drop (D-017)."""
+        return chosen_extensions(self.settings.program.text("video_extensions"))
+
     def add_videos(self, files: list[Path], folders: list[Path], other_problems: list[str] | None = None,
                    addresses: list[WebAddress] | None = None) -> None:
-        found = collect_videos(files, folders, self.subfolders_box.isChecked())
+        found = collect_videos(files, folders, self.subfolders_box.isChecked(), self.video_extensions())
         added: list[Video] = []
         for video in [*found.videos, *(addresses or [])]:
             if str(video) in self._items:
@@ -524,7 +545,7 @@ class MainWindow(QMainWindow):
             return
         event.acceptProposedAction()
         folders = [path for path in paths if path.is_dir()]
-        files = [path for path in paths if not path.is_dir() and is_video_name(path)]
+        files = [path for path in paths if not path.is_dir() and is_video_name(path, self.video_extensions())]
         existing = next((path for path in paths if path.exists()), None)  # a missing file or a link to nowhere is no place to open next
         if existing is not None:
             self.settings.last_folder = str(existing if existing.is_dir() else existing.parent)
@@ -578,6 +599,7 @@ class MainWindow(QMainWindow):
         self.progress.setValue(0)
         self.show_message("\n".join(loaded.problems))
 
+        self.delete_orphans_now(program)  # Delete orphan Screenlists: before the first video (D-026 item 10)
         started = datetime.now()  # tells the videos of this run apart, so they share the folder of the run (D-026)
         self._results = {}
         self._combine = (program, profile.text("background_colour")) if program.flag("combine_on") else None

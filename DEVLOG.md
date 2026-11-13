@@ -309,3 +309,18 @@ height of the sheet free. The white border lies around the frame instead of over
 than its tile. The Outside border is a line of one pixel at the very edge of the sheet instead of the whole margin in its colour.
 A frame file with Apply effects on shot is the whole tile again, so it looks exactly as on the sheet (D-022, D-025, D-027).
 Open: the later list of HANDOVER.md section 8 (new fields, the main window, the header variables), to go over with the owner.
+
+## 2026-11-13: Group 1 of the later list: the fields the reference program has, version 0.0.68
+Landed: One Level Up, One Level Up Folder and Folder name are gone, since the owner's copy of the reference program has none of
+them; One Level Down was dropped for the same reason. Preserve folders structure makes the video's own folders again inside Your
+folder, from the mount point it sits on, which stands for the drive letter of Windows. Delete orphan Screenlists deletes, at
+Start, every picture in Your folder whose video is gone, and keeps the ones whose folder cannot be reached. Video Extensions is a
+window of tick boxes, one per extension the program knows, used by Add Folders, Add Files and a drop. Longest time for one sheet
+stops a video that takes too long and lets the run go on. Load Defaults puts the Environment window back to its defaults after a
+question. The profile window got the Matrix Type as a dropdown with only the chosen type's section under it, a Sheet group with
+the fields every type uses, Tile Height for the Simple Matrix, and the Timeline Flow in the Advanced Timeline Control window; the
+Layout, Special Matrix and Aspect Ratio windows are gone (D-015, D-017, D-022, D-026).
+Note: a profile with Auto Height off and As Original, Fit Screen and Force 16:9 off as well now takes the Tile Height as typed
+(156 by default) instead of the video's shape. That is the reference program's rule; profiles with Auto Height on, which is the
+default, are unchanged.
+Open: groups 2 and 3 of the later list in HANDOVER.md section 8.

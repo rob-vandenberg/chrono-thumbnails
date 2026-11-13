@@ -8,9 +8,10 @@ from enum import Enum
 from chrono_thumbnails.core.autogrid import AutoGridRules, Grid, GridError
 
 # --- Version ------------------------------------------------------------
-__version__ = "simplegrid.py 0.0.67"
+__version__ = "simplegrid.py 0.0.68"
 
 # --- Version history ----------------------------------------------------
+# v0.0.68: Tile Height: with no height option on, the tile is the Tile Width by the Tile Height as typed (D-022 item 2.5)
 # v0.0.67: Fit Screen with Use Specific timestep fits the width only (D-022)
 # v0.0.66: With Use Specific timestep and without Extend Matrix the rows follow the steps (D-024)
 # v0.0.58: Extend Matrix: rows are added until every step of the specific timestep has a place (D-024)
@@ -25,6 +26,7 @@ class TileHeight(Enum):
     FIT_SCREEN = "fit_screen"  # the largest tiles at the video's shape whose sheet fits the largest sheet width and height
     FORCE_16_9 = "force_16_9"  # the tile height is the tile width x 9 / 16
     AUTO = "auto"  # the tile height from the video's own shape
+    TYPED = "typed"  # the tile height as typed in Tile Height; the frame is stretched to it (D-022 item 2.5)
 
 
 @dataclass(frozen=True)
@@ -36,6 +38,7 @@ class SimpleGridRules:
     fit_screen: bool
     as_original: bool
     force_16_9: bool
+    tile_height: int = 0  # Tile Height: the height when no height option is on; 0 falls back to the video's shape
     fit_screen_shape: bool = False  # Non-16:9 Adjustments: the matrix is adjusted to the screen's shape
     swap_for_vertical: bool = False  # Non-16:9 Adjustments: for a vertical video the tile width is used as the tile height
     stepped: bool = False  # Use Specific timestep: Fit Screen then fits the width only, the height of the sheet being free
@@ -43,14 +46,16 @@ class SimpleGridRules:
 
 def tile_height_option(rules: SimpleGridRules) -> TileHeight:
     """The height option that counts when several are on: As Original, then Fit Screen, then Force 16:9, then Auto Height. With
-    none on, the height comes from the video's shape, as with Auto Height."""
+    none on, the tile is the Tile Width by the Tile Height, both as typed (0.0.68)."""
     if rules.as_original:
         return TileHeight.AS_ORIGINAL
     if rules.fit_screen:
         return TileHeight.FIT_SCREEN
     if rules.force_16_9:
         return TileHeight.FORCE_16_9
-    return TileHeight.AUTO
+    if rules.auto_height:
+        return TileHeight.AUTO
+    return TileHeight.TYPED  # none of them on: the Tile Height as typed, as the reference program does (0.0.68)
 
 
 def is_wide(width: int, height: int) -> bool:
@@ -135,6 +140,8 @@ def simple_grid(video_width: int, video_height: int, simple: SimpleGridRules, sh
     swapped = simple.swap_for_vertical and video_height > video_width
     if option is TileHeight.FORCE_16_9:
         tile = _set_tile(simple.tile_width, 1 / WIDE_SHAPE if swapped else WIDE_SHAPE, swapped)
+    elif option is TileHeight.TYPED and simple.tile_height >= 1:
+        tile = (simple.tile_height, simple.tile_width) if swapped else (simple.tile_width, simple.tile_height)
     else:
         tile = _set_tile(simple.tile_width, aspect, swapped)
     if tile[0] < 1 or tile[1] < 1:

@@ -14,9 +14,10 @@ from chrono_thumbnails.engine.sheetfiles import (check_writable, copy_date, exis
                                                  video_source)
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_sheetfiles.py 0.0.65"
+__version__ = "test_sheetfiles.py 0.0.68"
 
 # --- Version history ----------------------------------------------------
+# v0.0.68: Preserve folders structure instead of One Level Up (D-026 item 1)
 # v0.0.65: The names of the reference program: a taken name is overwritten or gets "_(COPY_0001)", Skip looks only at the names,
 #          the run's folder counts up and the job's folder is named after the sheet (D-026)
 # v0.0.62: Skip counts only the sheets that hold this video as their source; a folder that cannot be written fails (D-026)
@@ -28,12 +29,12 @@ STARTED = datetime(2026, 11, 13, 14, 5, 9)
 def test_the_naming_rules_come_from_the_settings() -> None:
     program = ProgramSettings()
     assert naming_rules(program, "linux") == NamingRules()  # every option off: next to the video, under its full name
-    for key, value in (("own_folder_on", True), ("own_folder", "/out"), ("one_level_up_folder_on", True), ("named_folder", "Sheets"),
+    for key, value in (("own_folder_on", True), ("own_folder", "/out"), ("preserve_folders", True),
                        ("naming", "folder_and_file"), ("custom_suffix", "_x"), ("output_format", "png")):
         program.set(key, value)
     rules = naming_rules(program, "win32")
-    assert (rules.own_folder, rules.one_level_up_folder, rules.naming, rules.suffix, rules.extension, rules.windows) == (
-        "/out", "Sheets", Naming.FOLDER_AND_FILE, "", "png", True)  # the suffix counts only with its box on
+    assert (rules.own_folder, rules.preserve_folders, rules.naming, rules.suffix, rules.extension, rules.windows) == (
+        "/out", True, Naming.FOLDER_AND_FILE, "", "png", True)  # the suffix counts only with its box on
     program.set("custom_suffix_on", True)
     assert naming_rules(program).suffix == "_x"
 

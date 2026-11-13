@@ -1,0 +1,65 @@
+"""Delete orphan Screenlists in the Output Folder (decision D-026 item 10): before a run, every picture in Your folder whose
+video has gone is taken away. A picture that holds no video is never touched, and one whose video's folder cannot be reached or
+is empty is kept, so sheets are never lost because a share or a disk is not mounted at that moment."""
+import os
+from collections.abc import Callable
+from pathlib import Path
+
+from chrono_thumbnails.core.webaddress import web_address
+
+# --- Version ------------------------------------------------------------
+__version__ = "orphans.py 0.0.68"
+
+# --- Version history ----------------------------------------------------
+# v0.0.68: Initial: the pictures in Your folder whose video has gone (D-026 item 10)
+
+PICTURE_SUFFIXES: frozenset[str] = frozenset({".jpg", ".jpeg", ".png"})  # the formats the program writes
+
+type SourceReader = Callable[[Path], str]  # the video a saved picture holds; "" when it holds none or cannot be read
+
+
+def is_orphan(picture: Path, source: str) -> bool:
+    """Whether the picture is an orphan: it holds a video that is gone while its folder is there. A picture without a video, one
+    of a web address, and one whose folder cannot be reached are no orphans (D-026 item 10)."""
+    if not source or web_address(source) is not None:
+        return False
+    video = Path(source)
+    folder = video.parent
+    try:
+        if not folder.is_dir():  # the share or disk is not mounted: nothing is said about the video
+            return False
+        if not any(folder.iterdir()):  # an empty folder is a share or disk that is not mounted, or holds nothing to go by
+            return False
+        return not video.exists()
+    except OSError:  # a folder that cannot be reached says nothing either
+        return False
+
+
+def orphan_pictures(folder: Path, read_source: SourceReader) -> list[Path]:
+    """Every picture in `folder` and its subfolders whose video has gone, in order. A folder that cannot be read is skipped."""
+    found: list[Path] = []
+    for current, _, names in os.walk(folder, onerror=lambda error: None):
+        for name in sorted(names):
+            path = Path(current, name)
+            if path.suffix.lower() not in PICTURE_SUFFIXES:
+                continue
+            try:
+                if is_orphan(path, read_source(path)):
+                    found.append(path)
+            except OSError:
+                continue
+    return found
+
+
+def delete_orphans(folder: Path, read_source: SourceReader) -> tuple[list[Path], list[str]]:
+    """Deletes the orphan pictures of `folder`; gives the ones that went and a line per picture that could not be deleted, for
+    the person (OR-4: a picture that cannot be deleted never stops the run)."""
+    deleted: list[Path] = []
+    problems: list[str] = []
+    for path in orphan_pictures(folder, read_source):
+        try:
+            path.unlink()
+            deleted.append(path)
+        except OSError as error:
+            problems.append(f"{path}: could not be deleted ({error.strerror or error})")
+    return deleted, problems

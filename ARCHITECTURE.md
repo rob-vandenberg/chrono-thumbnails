@@ -24,6 +24,7 @@ A module imports only from its own layer or a lower one; only `ui` imports PySid
 | `core/headertext.py` | The header text: its variables and the details of a video that fill them (D-020) |
 | `core/positions.py` | Where the frames are taken (D-003, step 6) |
 | `core/timeline.py` | The Advanced Timeline Control and the Timeline Flow: the positions with the very start and end, the specific timestep, Randomize, the intro and outro, the order of the places, the tries for a frame of one colour (D-024) |
+| `core/videonames.py` | The extensions the program knows and the ones that are ticked (D-017) |
 | `core/sheetname.py` | Where and under which name a sheet is saved: the output folder, the folders per run and per job, the naming scheme, the numbers and the parts of Multi-Files, the names the system allows (D-026); the place of a web address, the names of the frame files and the combined picture (D-027) |
 | `core/webaddress.py` | A video by web address: what counts as one, its name and folder for the sheet and the header (D-027) |
 | `core/combine.py` | Combine all files into one picture: the packs, and the places of the sheets in one row or close to a square (D-027) |
@@ -32,7 +33,8 @@ A module imports only from its own layer or a lower one; only `ui` imports PySid
 | `engine/probe.py` | Reads one video's properties |
 | `engine/grab.py` | Takes one frame, upright, at the asked size, as raw RGB; tells a frame of one colour (D-024) |
 | `engine/videoframes.py` | All frames of one video: probe, positions, frames |
-| `engine/filelist.py` | The video files of chosen files and folders |
+| `engine/filelist.py` | The video files of chosen files and folders, by the extensions of the Video Extensions window |
+| `engine/orphans.py` | Delete orphan Screenlists: the pictures in Your folder whose video is gone (D-026 item 10) |
 | `engine/sheetfiles.py` | The naming rules from the settings, the folders made, a free name taken, Skip, the video's date and time on the sheet (D-026) |
 | `engine/jobs.py` | Several videos at the same time, each failure alone, cancel |
 | `core/autogrid.py` | The Automatic grid (D-003) and the size of the sheet (D-006) |

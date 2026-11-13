@@ -58,11 +58,22 @@ def test_fit_screen_makes_the_largest_tiles_whose_sheet_fits_the_largest_sheet_s
     ({"fit_screen": True, "force_16_9": True}, TileHeight.FIT_SCREEN),
     ({"force_16_9": True}, TileHeight.FORCE_16_9),
     ({}, TileHeight.AUTO),
-    ({"auto_height": False}, TileHeight.AUTO),
+    ({"auto_height": False}, TileHeight.TYPED),
 ])
 def test_the_height_options_count_in_their_order(on: dict[str, bool], expected: TileHeight) -> None:
-    # D-022: As Original, then Fit Screen, then Force 16:9, then Auto Height; none on is Auto Height
+    # D-022 (0.0.68): As Original, then Fit Screen, then Force 16:9, then Auto Height; none on is the Tile Height as typed
     assert tile_height_option(dataclasses.replace(AUTO, **on)) is expected
+
+
+def test_the_typed_tile_height_makes_the_tile_when_no_height_option_is_on() -> None:
+    # D-022 item 2.5 (0.0.68): the tile is the Tile Width by the Tile Height, and the frame is stretched to it
+    sheet = AutoGridRules(1920, 1080, 0, 0, 0, 0, 60, 3, 9, 25)
+    typed = dataclasses.replace(AUTO, auto_height=False, tile_width=200, tile_height=50)
+    assert simple_grid(160, 90, typed, sheet) == Grid(typed.columns, typed.rows, 200, 50)
+    shaped = dataclasses.replace(typed, auto_height=True)
+    assert simple_grid(160, 90, shaped, sheet).thumbnail_height == 112  # Auto Height takes the video's shape again
+    assert simple_grid(90, 160, dataclasses.replace(typed, swap_for_vertical=True), sheet) == Grid(
+        typed.columns, typed.rows, 50, 200)  # a vertical video swaps the two, as Swap says
 
 
 def test_swap_uses_the_tile_width_as_the_height_of_a_vertical_video() -> None:
