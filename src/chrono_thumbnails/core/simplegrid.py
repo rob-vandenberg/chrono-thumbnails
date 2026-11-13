@@ -2,15 +2,16 @@
 options, in this order when several are on: As Original, Fit Screen, Force 16:9, Auto Height. Gives the same Grid as the Automatic
 grid, so the sheet is drawn and sized the same way (D-006). Pure: no process is started here."""
 import math
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from enum import Enum
 
 from chrono_thumbnails.core.autogrid import AutoGridRules, Grid, GridError
 
 # --- Version ------------------------------------------------------------
-__version__ = "simplegrid.py 0.0.56"
+__version__ = "simplegrid.py 0.0.58"
 
 # --- Version history ----------------------------------------------------
+# v0.0.58: Extend Matrix: rows are added until every step of the specific timestep has a place (D-024)
 # v0.0.56: Initial: the Simple matrix with its height options and the Non-16:9 Adjustments (D-022)
 
 WIDE_SHAPE: float = 16 / 9
@@ -138,3 +139,11 @@ def simple_grid(video_width: int, video_height: int, simple: SimpleGridRules, sh
     if option is TileHeight.AUTO and simple.fit_screen_shape and not is_wide(video_width, video_height):
         columns, rows = _screen_shaped(columns, rows, tile, sheet)
     return Grid(columns, rows, tile[0], tile[1])
+
+
+def extended(simple: SimpleGridRules, places: int) -> SimpleGridRules:
+    """Extend Matrix of the specific timestep (D-024): the X Tiles stay, rows are added until the grid holds `places`; never fewer
+    rows than the Y Tiles. X Tiles below 1 are left for simple_grid to refuse."""
+    if simple.columns < 1:
+        return simple
+    return replace(simple, rows=max(simple.rows, -(-places // simple.columns)))

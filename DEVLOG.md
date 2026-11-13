@@ -225,3 +225,11 @@ drawn by one layout routine; own sets in the Construction Set and three slots, t
 the preset, the Construction Set or a slot. The sheet fits the largest sheet size like Fit Screen; each frame is taken at its
 own tile's size. An unreadable or overlapping set fails only that video.
 Open: the owner's look at Special sheets; the reference program's clickable grid and its Save and Load buttons are not built.
+
+## 2026-11-13: Timeline flow and time positions, version 0.0.58
+Landed (D-024): the Timeline Flow (row by row, column by column, shuffled the same way on every rerun) for all three matrix
+types; a frame at the very start and one at the very end; a frame every so many seconds, with Extend Matrix; positions moved
+at random by a share of the gap; intro and outro with more, fewer or timed frames; a one-colour frame replaced by one a little
+later. The owner's profiles already held the reference program's values (Column by Column, first and last frame on), so from
+this version sheets fill column by column and show a frame at 0:00 and one at the end.
+Open: the owner's look at sheets with these options.

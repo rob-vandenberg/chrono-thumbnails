@@ -11,9 +11,10 @@ from pathlib import Path
 from chrono_thumbnails.engine.tools import ToolError, input_argument, run_tool
 
 # --- Version ------------------------------------------------------------
-__version__ = "grab.py 0.0.49"
+__version__ = "grab.py 0.0.58"
 
 # --- Version history ----------------------------------------------------
+# v0.0.58: A frame of one colour is recognised, for "Try substituting for any color frames" (D-024)
 # v0.0.49: A turn that is no quarter turn: the whole frame is turned inside the box around it, no corner cut off (D-005)
 # v0.0.47: When the jump to the position gives no frame (an MPEG-TS file with few keyframes), an earlier jump and decoding forward
 # v0.0.3: The project is called Chrono Thumbnails
@@ -30,6 +31,19 @@ class Frame:
 
     def __repr__(self) -> str:
         return f"Frame(position_seconds={self.position_seconds!r}, width={self.width}, height={self.height})"
+
+
+SINGLE_COLOUR_TOLERANCE: int = 24  # of 255: a frame whose red, green and blue each vary less than this counts as one colour
+
+
+def is_single_colour(frame: Frame, tolerance: int = SINGLE_COLOUR_TOLERANCE) -> bool:
+    """True for a frame of one colour, black, white or any other, within the tolerance per colour channel (D-024). The frame is
+    already scaled down, which smooths the noise of the compression."""
+    for channel in range(3):
+        values = frame.rgb[channel::3]
+        if values and max(values) - min(values) > tolerance:
+            return False
+    return True
 
 
 FIRST_STEP_BACK_SECONDS: float = 10.0  # when the jump gives no frame: jump this far before the position, then twice as far, ...

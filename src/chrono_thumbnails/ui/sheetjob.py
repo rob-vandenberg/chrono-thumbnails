@@ -13,18 +13,23 @@ from chrono_thumbnails.config.fields import BY_KEY
 from chrono_thumbnails.config.profile import Profile
 from chrono_thumbnails.config.settings import ProgramSettings
 from chrono_thumbnails.core.autogrid import AutoGridRules, GridError, automatic_grid, sheet_size
-from chrono_thumbnails.core.positions import Cut, CutUnit, frame_positions
-from chrono_thumbnails.core.simplegrid import SimpleGridRules, simple_grid
+from chrono_thumbnails.core.positions import Cut, CutUnit
+from chrono_thumbnails.core.simplegrid import SimpleGridRules, extended, simple_grid
 from chrono_thumbnails.core.specialgrid import PRESETS, SpecialLayout, parse_layout, special_grid
-from chrono_thumbnails.engine.grab import Frame, grab_frame
+from chrono_thumbnails.core.timeline import Density, Flow, Part, TimelineRules, place_order, places_needed, substitute_positions, timeline_positions
+from chrono_thumbnails.engine.grab import Frame, grab_frame, is_single_colour
+from chrono_thumbnails.engine.tools import ToolError
 from chrono_thumbnails.engine.jobs import Cancelled
 from chrono_thumbnails.engine.probe import probe_video
 from chrono_thumbnails.ui.sheet import SheetLayout, draw_sheet, header_height, header_lines
 
 # --- Version ------------------------------------------------------------
-__version__ = "sheetjob.py 0.0.57"
+__version__ = "sheetjob.py 0.0.58"
 
 # --- Version history ----------------------------------------------------
+# v0.0.58: The Advanced Timeline Control and the Timeline Flow take effect: the order of the places, the first and last frame at
+#          the very start and end, the specific timestep with Extend Matrix, Randomize, the intro and outro, and frames of one
+#          colour replaced by one nearby (D-024)
 # v0.0.57: The Special matrix takes effect: a preset or an own set, each frame grabbed at its tile's size (D-023)
 # v0.0.56: The Simple matrix takes effect: the grid comes from the Matrix Type; a sheet too large is found before the frames (D-022)
 # v0.0.49: A turn that is no quarter turn reaches the frame grab (D-005)
@@ -74,6 +79,33 @@ def _cut(profile: Profile, prefix: str) -> Cut:
     return Cut(profile.number(f"{prefix}_seconds"), CutUnit.SECONDS)
 
 
+def _part(profile: Profile, prefix: str) -> Part | None:
+    """The intro or the outro of the Advanced Timeline Control; None when it is off (D-024)."""
+    if not profile.flag(f"{prefix}_on"):
+        return None
+    return Part(_cut(profile, prefix), Density(profile.text(f"{prefix}_density")), profile.number(f"{prefix}_oftener"),
+                profile.number(f"{prefix}_rarely"), profile.number(f"{prefix}_every_seconds"))
+
+
+def timeline_rules(profile: Profile) -> TimelineRules:
+    """The fields of the Advanced Timeline Control (D-024)."""
+    return TimelineRules(
+        cut_start=_cut(profile, "cut_start"),
+        cut_end=_cut(profile, "cut_end"),
+        first_at_start=profile.flag("first_frame_at_start"),
+        last_at_end=profile.flag("last_frame_at_end"),
+        step_seconds=profile.number("specific_step_seconds") if profile.flag("specific_step_on") else None,
+        randomize_percent=profile.number("randomize_percent") if profile.flag("randomize_on") else None,
+        intro=_part(profile, "intro"),
+        outro=_part(profile, "outro"),
+    )
+
+
+def video_seed(video: Path, duration_seconds: float) -> str:
+    """The seed of the random choices of one video: its path and its length, so a rerun gives the same sheet (D-024)."""
+    return f"{video}|{duration_seconds!r}"
+
+
 def _simple_rules(profile: Profile) -> SimpleGridRules:
     """The Simple matrix's fields of the Layout window and the Non-16:9 Adjustments window (D-022)."""
     return SimpleGridRules(
@@ -120,6 +152,22 @@ def _check_sheet_size(layout: SheetLayout) -> None:
         raise GridError(f"a sheet of {width} x {height} pixels is too large to make on this computer")
 
 
+def _substitute(video: Path, stream_index: int, odd_rotation_clockwise: float | None, frame: Frame, positions: list[float], number: int,
+                cancelled: threading.Event) -> Frame:
+    """Try substituting for any color frames (D-024): the first frame a little later that is not of one colour; the frame itself
+    when every try is of one colour or cannot be taken."""
+    for position in substitute_positions(positions, number):
+        if cancelled.is_set():
+            raise Cancelled
+        try:
+            other = grab_frame(video, stream_index, position, frame.width, frame.height, odd_rotation_clockwise)
+        except ToolError:
+            continue
+        if not is_single_colour(other):
+            return other
+    return frame
+
+
 @dataclass(frozen=True)
 class Sheet:
     image: QImage
@@ -143,27 +191,38 @@ def make_sheet_image(video: Path, profile: Profile, cancelled: threading.Event, 
         most_rows_square=profile.whole("most_rows_square"),
         extra_column_percent=profile.number("extra_column_percent"),
     )
-    cut_start, cut_end = _cut(profile, "cut_start"), _cut(profile, "cut_end")
+    timeline = timeline_rules(profile)
+    cut_start, cut_end = timeline.cut_start, timeline.cut_end
     span = info.duration_seconds - cut_start.seconds_of(info.duration_seconds) - cut_end.seconds_of(info.duration_seconds)
+    extend = timeline.step_seconds is not None and profile.flag("specific_step_extend")
+    needed = places_needed(info.duration_seconds, info.frame_seconds, timeline) if extend else None
     special: SpecialLayout | None = None
     if profile.text("grid_mode") == "simple":
-        grid = simple_grid(info.display_width, info.display_height, _simple_rules(profile), rules)
+        simple = _simple_rules(profile)
+        grid = simple_grid(info.display_width, info.display_height, simple if needed is None else extended(simple, needed), rules)
     elif profile.text("grid_mode") == "special":
-        special = special_layout(profile)
+        special = special_layout(profile)  # Extend Matrix cannot grow a layout: the steps fill its tiles, the rest is left out
         grid = special_grid(info.display_width, info.display_height, special, rules)
     else:
-        grid = automatic_grid(span if span > 0 else info.duration_seconds, info.display_width / info.display_height, rules)
+        grid = automatic_grid(span if span > 0 else info.duration_seconds, info.display_width / info.display_height, rules, needed)
     layout = SheetLayout(grid, rules, lines, special)
     _check_sheet_size(layout)
     places = layout.places()
-    positions = frame_positions(info.duration_seconds, info.frame_seconds, len(places), cut_start, cut_end)
-    frames: list[Frame] = []
-    for place, position in zip(places, positions):
+    seed = video_seed(video, info.duration_seconds)
+    positions = timeline_positions(info.duration_seconds, info.frame_seconds, len(places), timeline, seed)
+    order = place_order(places, Flow(profile.text("timeline_flow")), seed)
+    replace_single_colour = profile.flag("replace_single_colour_frames")
+    frames: list[Frame | None] = [None] * len(places)
+    for number, position in enumerate(positions):
         if cancelled.is_set():
             raise Cancelled
-        frames.append(grab_frame(video, info.stream_index, position, place.width, place.height, info.odd_rotation_clockwise))
+        place = places[order[number]]
+        frame = grab_frame(video, info.stream_index, position, place.width, place.height, info.odd_rotation_clockwise)
+        if replace_single_colour and is_single_colour(frame):
+            frame = _substitute(video, info.stream_index, info.odd_rotation_clockwise, frame, positions, number, cancelled)
+        frames[order[number]] = frame
         if progress is not None:
-            progress(video, len(frames), len(positions))
+            progress(video, number + 1, len(positions))
     return Sheet(draw_sheet(layout, frames, profile), layout)
 
 

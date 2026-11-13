@@ -6,9 +6,10 @@ import math
 from dataclasses import dataclass
 
 # --- Version ------------------------------------------------------------
-__version__ = "autogrid.py 0.0.41"
+__version__ = "autogrid.py 0.0.58"
 
 # --- Version history ----------------------------------------------------
+# v0.0.58: Extend Matrix: a grid for a given number of frames, the most rows not counting (D-024)
 # v0.0.41: The rows for a shape are rounded down instead of to the nearest: a 3:4 video starts at 2 rows (D-003)
 # v0.0.38: The smallest and largest grid come from the fewest and most rows of a square video, times the square root of the
 #          video's shape, instead of tile sizes in pixels, so the limits suit every shape (D-003)
@@ -128,10 +129,11 @@ def _most_fitting_rows(aspect: float, rules: AutoGridRules) -> int:
     return low
 
 
-def automatic_grid(span_seconds: float, aspect: float, rules: AutoGridRules) -> Grid:
+def automatic_grid(span_seconds: float, aspect: float, rules: AutoGridRules, at_least: int | None = None) -> Grid:
     """The grid for a video whose frames are taken over `span_seconds` and whose upright shape is `aspect` (width / height): row by
     row from the fewest rows to the most rows for its shape, the first grid that holds the frames (D-003). A longer video gets the
-    grid of the most rows, so the time between its frames grows."""
+    grid of the most rows, so the time between its frames grows. With `at_least` (Extend Matrix of the specific timestep, D-024)
+    the grid holds that many frames instead, the most rows not counting, as far as a tile of 1 pixel goes."""
     if not math.isfinite(aspect) or aspect <= 0:
         raise GridError("the shape of the video is unknown")
     if rules.gap_width < 0 or rules.gap_height < 0 or rules.margin < 0 or rules.header_height < 0:
@@ -140,10 +142,10 @@ def automatic_grid(span_seconds: float, aspect: float, rules: AutoGridRules) -> 
         raise GridError("the fewest rows must be at least 1")
     if rules.most_rows_square < rules.fewest_rows_square:
         raise GridError("the most rows must be at least the fewest rows")
-    count = frames_needed(span_seconds, rules)
+    count = frames_needed(span_seconds, rules) if at_least is None else at_least
     fitting = _most_fitting_rows(aspect, rules)
     low = min(rows_for_shape(rules.fewest_rows_square, aspect), fitting)
-    high = min(max(low, rows_for_shape(rules.most_rows_square, aspect)), fitting)
+    high = min(max(low, rows_for_shape(rules.most_rows_square, aspect)), fitting) if at_least is None else fitting
     while low < high:  # more rows give more places, so the rows are found by halving
         middle = (low + high) // 2
         if grid_of_rows(middle, aspect, rules).frames >= count:

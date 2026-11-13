@@ -20,9 +20,10 @@ from tests.conftest import VideoSamples
 from tests.ui.test_ui_sheet import fast_profile
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_special.py 0.0.57"
+__version__ = "test_ui_special.py 0.0.58"
 
 # --- Version history ----------------------------------------------------
+# v0.0.58: The frames are taken in time order and fill the tiles column by column, the default Timeline Flow (D-024)
 # v0.0.57: Initial: the Special matrix through the work for one video, its drawing and its window (D-023)
 
 
@@ -53,7 +54,8 @@ def test_a_preset_makes_its_sheet_with_each_frame_at_its_tile_size(qtbot: QtBot,
     assert (sheet.image.width(), sheet.image.height()) == sheet_size(grid, sheet.layout.rules)  # D-006: trimmed
     assert sheet.image.width() <= 400 and sheet.image.height() <= 300  # within the largest sheet of fast_profile
     large = (2 * grid.thumbnail_width + 5, 2 * grid.thumbnail_height + 5)
-    assert sizes == [large, large] + [(grid.thumbnail_width, grid.thumbnail_height)] * 8
+    small = (grid.thumbnail_width, grid.thumbnail_height)
+    assert sizes == [large] + [small] * 4 + [large] + [small] * 4  # D-024: the default Timeline Flow is Column by Column
 
 
 def test_the_construction_set_and_a_slot_are_used_instead_of_a_preset(qtbot: QtBot, test_videos: VideoSamples, tmp_path: Path) -> None:

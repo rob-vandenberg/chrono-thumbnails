@@ -23,10 +23,11 @@ A module imports only from its own layer or a lower one; only `ui` imports PySid
 | `core/videoinfo.py` | The properties of one video from ffprobe's JSON: length, size, pixel shape, rotation, codecs, bitrate, frame rate |
 | `core/headertext.py` | The header text: its variables and the details of a video that fill them (D-020) |
 | `core/positions.py` | Where the frames are taken (D-003, step 6) |
+| `core/timeline.py` | The Advanced Timeline Control and the Timeline Flow: the positions with the very start and end, the specific timestep, Randomize, the intro and outro, the order of the places, the tries for a frame of one colour (D-024) |
 | `core/programversion.py` | The program's version from `pyproject.toml`, for the main window's title |
 | `engine/tools.py` | One call of ffprobe or ffmpeg with a time limit; every failure becomes a ToolError |
 | `engine/probe.py` | Reads one video's properties |
-| `engine/grab.py` | Takes one frame, upright, at the asked size, as raw RGB |
+| `engine/grab.py` | Takes one frame, upright, at the asked size, as raw RGB; tells a frame of one colour (D-024) |
 | `engine/videoframes.py` | All frames of one video: probe, positions, frames |
 | `engine/filelist.py` | The video files of chosen files and folders |
 | `engine/jobs.py` | Several videos at the same time, each failure alone, cancel |

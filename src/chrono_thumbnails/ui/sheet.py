@@ -1,6 +1,7 @@
 """Draws a thumbnail sheet: the background, the header with the video's details, the thumbnails in their grid and the time text in
 each thumbnail (decisions D-003, D-004, D-006). Draws on a QImage only, so it works in a job's thread and without a screen."""
 import math
+from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -15,9 +16,10 @@ from chrono_thumbnails.core.videoinfo import VideoInfo
 from chrono_thumbnails.engine.grab import Frame
 
 # --- Version ------------------------------------------------------------
-__version__ = "sheet.py 0.0.57"
+__version__ = "sheet.py 0.0.58"
 
 # --- Version history ----------------------------------------------------
+# v0.0.58: A place may have no frame: the Timeline Flow fills the places in its own order, a specific timestep may fill fewer (D-024)
 # v0.0.57: A layout of the Special matrix: tiles of different sizes, each frame in its own tile (D-023)
 # v0.0.20: The header is the profile's header text with its variables filled in (D-020)
 # v0.0.4: The project is called Chrono Thumbnails
@@ -103,8 +105,9 @@ class SheetLayout:
         return tile_places(self.grid, self.special, self.rules.gap_width, self.rules.gap_height)
 
 
-def draw_sheet(layout: SheetLayout, frames: list[Frame], profile: Profile) -> QImage:
-    """The sheet as large as its content. Frames fill the places in their order; a place without a frame stays background."""
+def draw_sheet(layout: SheetLayout, frames: Sequence[Frame | None], profile: Profile) -> QImage:
+    """The sheet as large as its content. The frames go to the places in the places' order; a place without a frame (None, or past
+    the last frame) stays background."""
     width, height = sheet_size(layout.grid, layout.rules)
     image = QImage(width, height, QImage.Format.Format_RGB32)
     if image.isNull():
@@ -128,6 +131,8 @@ def draw_sheet(layout: SheetLayout, frames: list[Frame], profile: Profile) -> QI
             for number, line in enumerate(layout.lines):
                 painter.drawText(margin, header_top + number * spacing, width - 2 * margin, spacing, int(alignment | Qt.AlignmentFlag.AlignVCenter), line)
         for place, frame in zip(layout.places(), frames):
+            if frame is None:
+                continue
             left, top = margin + place.left, grid_top + place.top
             painter.drawImage(left, top, _image_of(frame))
             if profile.flag("time_on"):

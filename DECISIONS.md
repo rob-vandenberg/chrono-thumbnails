@@ -28,3 +28,4 @@ through a Proceed. A changed decision keeps its number; its older wording moves 
 | [D-021](decisions/D-021.md) | The installers |
 | [D-022](decisions/D-022.md) | The Simple matrix |
 | [D-023](decisions/D-023.md) | The Special matrix |
+| [D-024](decisions/D-024.md) | Time positions and the timeline flow |

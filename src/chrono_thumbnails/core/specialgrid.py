@@ -9,9 +9,10 @@ from dataclasses import dataclass
 from chrono_thumbnails.core.autogrid import AutoGridRules, Grid, GridError
 
 # --- Version ------------------------------------------------------------
-__version__ = "specialgrid.py 0.0.57"
+__version__ = "specialgrid.py 0.0.58"
 
 # --- Version history ----------------------------------------------------
+# v0.0.58: The hover text of a set says the frames fill the tiles in the order of the Timeline Flow (D-024)
 # v0.0.57: Initial: the 30 presets, the picture text of the Construction Set and the slots, the places of the tiles (D-023)
 
 EMPTY_CELL: str = "."  # a cell without a tile
@@ -21,7 +22,7 @@ PICTURE_LETTERS: str = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"  #
 
 LAYOUT_HELP: str = (f"One line per row of cells: {SMALL_TILE} is a small tile, {EMPTY_CELL} an empty cell, and a letter or digit "
                     f"filling a rectangle of cells is one larger tile (AA over AA is a tile of 2 x 2 cells). {ROW_BREAK} also ends a row; "
-                    "spaces are left out. The first frame goes to the tile whose top left corner comes first, row by row")
+                    "spaces are left out. The frames fill the tiles in the order of the Timeline Flow")
 
 
 @dataclass(frozen=True)
