@@ -108,6 +108,17 @@ def centred_bar(bar: QProgressBar) -> QProgressBar:
     return bar
 
 
+LONGEST_ADDRESS: int = 100  # characters of a dropped address shown under the list: a longer one cannot wrap and would widen the window
+
+
+def shortened(address: str) -> str:
+    """A long address with its middle replaced by "…", so its start and end stay readable."""
+    if len(address) <= LONGEST_ADDRESS:
+        return address
+    keep = LONGEST_ADDRESS - 1
+    return address[:keep - keep // 3] + "…" + address[len(address) - keep // 3:]
+
+
 def program_title() -> str:
     """The name with the version, as the title bar shows it: the version shows which code runs (PY-1)."""
     return f"Chrono Thumbnails {program_version()}".strip()
@@ -433,7 +444,7 @@ class MainWindow(QMainWindow):
         """The addresses in a drag that are no file or folder on this computer, such as a web link; empty during a run."""
         if self.running() or not event.mimeData().hasUrls():
             return []
-        return [url.toDisplayString() for url in event.mimeData().urls() if not (url.isLocalFile() and url.toLocalFile())]
+        return [shortened(url.toDisplayString()) for url in event.mimeData().urls() if not (url.isLocalFile() and url.toLocalFile())]
 
     def show_drop_mark(self, shown: bool) -> None:
         self.queue.setStyleSheet(DROP_MARK if shown else "")

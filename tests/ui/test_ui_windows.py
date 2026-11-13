@@ -532,6 +532,12 @@ def test_a_dropped_address_that_is_no_local_file_is_named_under_the_list(qtbot: 
     drop(window, both)
     assert [path.name for path in window.queued_paths()] == ["a.mp4"]
     assert window.message.text() == "https://example.com/clip.mp4: not a file or folder on this computer"
+    window.resize(1000, 600)
+    long_link = QMimeData()
+    long_link.setUrls([QUrl("https://example.com/image.jpg?" + "x" * 1500 + "&end=1")])
+    drop(window, long_link)  # a long address is shortened in the middle: it cannot wrap and would widen the window off the screen
+    assert window.message.text().startswith("https://example.com/image.jpg?x") and "…" in window.message.text()
+    assert "x&end=1: not a file" in window.message.text() and window.minimumSizeHint().width() < 1000
     lengths_read(qtbot, window)
 
 def test_a_dropped_video_already_in_the_queue_is_not_added_again(qtbot: QtBot, test_videos: VideoSamples, tmp_path: Path) -> None:
