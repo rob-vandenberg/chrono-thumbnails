@@ -18,12 +18,12 @@ from chrono_thumbnails.core.videonames import FORMATS_WITH_SOURCE
 from chrono_thumbnails.core.webaddress import Video
 
 # --- Version ------------------------------------------------------------
-__version__ = "sheetfiles.py 0.0.70"
+__version__ = "sheetfiles.py 0.0.71"
 
 # --- Version history ----------------------------------------------------
-# v0.0.70: A format that keeps no video in the file (BMP, TIFF): with Prevent collisions the run itself remembers which video
-#          wrote which name, so another video of this run never writes over it, while the video does take its own sheet of an
-#          earlier run back (D-026 item 5)
+# v0.0.71: A format that keeps no video in the file (BMP, TIFF): with Prevent collisions the name alone decides, so a file that
+#          is already there is never written over and the sheet takes the next number (D-026 item 5)
+# v0.0.70: A format that keeps no video in the file (BMP, TIFF): Prevent collisions never writes over a sheet
 # v0.0.68: Preserve folders structure makes the video\'s folders again below its mount point; One Level Up is gone (D-026)
 # v0.0.65: The names of the reference program: a taken name is overwritten when the sheet there holds this video, else it gets
 #          "_(COPY_0001)"; Incremental filenames numbers only a name that exists and is off while Skip is on; Skip looks only at
@@ -117,7 +117,6 @@ def sheet_place(video: Path, rules: NamingRules, run_started: datetime, parts: t
     """The folder and names of the sheets: part 0 is the main sheet, 1 and up the parts of Multi-Files; `tag` is the mark of a web
     address with a query string (D-027). The number of the naming scheme Based on the Folder name and of a taken name is added
     when the sheet is saved (take_name). Raises SheetNameError and OSError."""
-    new_run(run_started)
     base = sheet_base(video, rules, tag)
     outer = base_folder(video, rules, mount_of(video))
     run = run_folder_for(outer, run_started) if rules.folder_per_run else None
@@ -137,19 +136,7 @@ type SourceReader = Callable[[Path], str]  # the source a saved picture holds; "
 
 
 _held_names: dict[str, int] = {}  # the names videos of this run are writing right now, and how many videos hold each
-_written_sources: dict[str, str] = {}  # the video each name was given to in this run, for a format that keeps no video in the file
-_run_mark: datetime | None = None  # the run those names belong to
 _held_lock = threading.Lock()
-
-
-def new_run(started: datetime) -> None:
-    """A run that is not the one before it forgets which video got which name, so only the names of this run tell videos apart
-    (D-026 item 5)."""
-    global _run_mark
-    with _held_lock:
-        if _run_mark != started:
-            _run_mark = started
-            _written_sources.clear()
 
 
 def _is_empty(path: Path) -> bool:
@@ -201,8 +188,6 @@ def _hold(path: Path, source: str, read_source: SourceReader | None, mode: str, 
 
         def hold(state: str) -> str:
             _held_names[key] = _held_names.get(key, 0) + 1
-            if source:
-                _written_sources[key] = source  # this run gave the name to this video, also after it lets the name go again
             return state
 
         if busy:
@@ -228,10 +213,9 @@ def _hold(path: Path, source: str, read_source: SourceReader | None, mode: str, 
             return hold(MINE) if held == source else OTHER
         if source_kept:
             return hold(MINE)  # a picture that holds no video is written over
-        # the format keeps no video in the file (BMP, TIFF): a name another video of this run wrote is kept and this video takes
-        # a number instead; a sheet from before this run is this video's own and is written over (D-026 item 5)
-        written = _written_sources.get(key)
-        return OTHER if written is not None and written != source else hold(MINE)
+        # the format keeps no video in the file (BMP, TIFF): the name is all there is to go by, so a picture that is already there
+        # counts as another video's and the sheet takes the next number (D-026 item 5)
+        return OTHER
 
 
 def existing_sheet(folder: Path, base: str, rules: NamingRules) -> Path | None:
@@ -287,7 +271,7 @@ def take_name(folder: Path, base: str, rules: NamingRules, source: str = "", rea
     2. Incremental filenames takes the first free "clip.mp4_(COPY_0001)", and never overwrites;
     3. Prevent collisions overwrites the file when the sheet there holds this video or holds no video at all, and otherwise takes
        the first "clip.mp4_(COPY_0001)" that is free or holds this video; with a format that keeps no video in the file (BMP,
-       TIFF) a name another video of this run wrote counts as another video's, and anything older as this video's own;
+       TIFF) the name is all there is, so any file that is there counts as another video's and the next number is taken;
     4. with neither of those on, the file is overwritten.
 
     Raises OSError and SheetNameError."""
@@ -327,7 +311,8 @@ def take_name(folder: Path, base: str, rules: NamingRules, source: str = "", rea
             if state is MINE:
                 return numbered_path(number), False
             number = next_number(number)
-        raise SheetNameError(f"{folder} holds a sheet of another video under every number up to {LAST_COPY} of \"{base}\"")
+        kind = "a sheet of another video" if rules.source_kept else "a picture"  # BMP and TIFF go by the name alone
+        raise SheetNameError(f"{folder} holds {kind} under every number up to {LAST_COPY} of \"{base}\"")
     return plain, hold(plain, OVERWRITE) in (MADE, STALE)  # the file is written over, whatever is in it
 
 

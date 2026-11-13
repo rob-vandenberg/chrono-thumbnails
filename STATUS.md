@@ -1,7 +1,7 @@
 # Status
 
 ## Now
-Version 0.0.70 has every planned option (steps 1 to 5); 0.0.55 was tested by the owner on Linux and Windows. Since 0.0.64 the
+Version 0.0.71 has every planned option (steps 1 to 5); 0.0.55 was tested by the owner on Linux and Windows. Since 0.0.64 the
 file names and the output follow the reference program exactly (stage A of the list in HANDOVER.md section 8): `_(COPY_0001)` for a
 taken name, `Run_000001` for the folder of a run, `clip.mp4_multi.0001.jpg` with the stamp `[001 / 003]` for the parts of
 Multi-Files, `clip.mp4.0000.jpg` for a frame file, `_Holiday.all.jpg` for the combined picture, and Skip that looks only at the
@@ -21,7 +21,7 @@ uses the Fusion style, and ffmpeg opens no console windows. Installers: `.deb` a
 Windows (D-021). The title bar shows the version. Start it with `chrono-thumbnails.sh`, `chrono-thumbnails.bat` or from the menu.
 
 ## Next
-The owner tests 0.0.65 to 0.0.70 on Linux and Windows. Everything of the comparison with the reference program is built, except
+The owner tests 0.0.65 to 0.0.71 on Linux and Windows. Everything of the comparison with the reference program is built, except
 what the owner left out himself: animation, VTX files, Choose shots manually, Hardcode Times, Set1 to Set5, the engines, XML,
 TXT, CSV and WebVTT output, MD5 in the header, and One Level Up and Down. The owner tests steps 4 and 5 (0.0.56 to 0.0.65)
 on Linux and Windows: the Simple and Special matrix (the 30 presets against

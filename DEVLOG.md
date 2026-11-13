@@ -340,7 +340,15 @@ stand at the right edge above the list, Name and Date, each walking through up, 
 on. Import List and Export List write and read a plain list of videos. The keys of the reference program work: Ins, Shift+Ins,
 Del, Ctrl+Del, Ctrl+Enter, Esc, F2, F3 and Ctrl+S (D-017, D-018, D-020, D-025).
 Note: a profile with Cut Corners on now cuts one corner straight (Top Left by default) instead of rounding all four, and a BMP
-or TIFF sheet holds no video, so with Prevent collisions the run itself remembers which video got which name: a sheet of another
-video of the same run is never written over (the video gets a number), while the video's own sheet of an earlier run is written
-over as before.
+or TIFF sheet holds no video, so with Prevent collisions such a sheet is never written over (see the entry of 0.0.71).
 Open: nothing of the comparison with the reference program; the owner tests 0.0.65 to 0.0.70.
+
+## 2026-11-13: BMP and TIFF go by the file name alone, version 0.0.71
+Landed: a BMP or TIFF file cannot hold the video its sheet was made from, so with Prevent collisions on the file name is the only
+thing the program compares: a picture that is already there is never written over, and the sheet takes the next number. The same
+videos run again therefore add a numbered file each time, up to `_(COPY_9999)`. With Prevent collisions off the file is written
+over, as before. JPG and PNG are unchanged: they hold the video inside the file and recognise their own sheet. The run memory of
+0.0.70 is gone (D-026 item 5).
+Note: the owner chose this rule himself: either the collision is prevented and a number is added, or the option is off and the
+file is written over.
+Open: nothing of the comparison with the reference program; the owner tests 0.0.65 to 0.0.71.

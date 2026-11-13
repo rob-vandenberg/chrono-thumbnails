@@ -10,9 +10,10 @@ from chrono_thumbnails.core.headertext import clock
 from chrono_thumbnails.core.webaddress import Video
 
 # --- Version ------------------------------------------------------------
-__version__ = "sheetname.py 0.0.68"
+__version__ = "sheetname.py 0.0.71"
 
 # --- Version history ----------------------------------------------------
+# v0.0.71: What source_kept means with Prevent collisions on and off, said in full (D-026 item 5)
 # v0.0.68: One Level Up and One Level Up Folder are gone; Preserve folders structure makes the video\'s own folders again
 #          inside Your folder (D-026 item 1)
 # v0.0.65: The names of the reference program: "_(COPY_0001)" for a taken name, "_multi.0001" for a part, ".0000" for a frame file,
@@ -96,7 +97,8 @@ class NamingRules:
     prevent_collisions: bool = False
     extension: str = "jpg"
     source_kept: bool = True  # whether the picture format can hold the video it was made from (JPG and PNG can, BMP and TIFF
-    #                           cannot); without it a sheet of an unknown video is never written over (D-026 item 5)
+    #                           cannot); without it Prevent collisions goes by the name alone and
+    #                           writes over no picture at all, while with the option off the picture is written over (D-026 item 5)
     windows: bool = False  # the system's rules for names are those of Windows
 
 

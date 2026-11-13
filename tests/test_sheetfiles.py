@@ -10,15 +10,15 @@ from chrono_thumbnails.config.settings import ProgramSettings
 from chrono_thumbnails.core.sheetname import Naming, NamingRules, SheetNameError
 from chrono_thumbnails.core.webaddress import WebAddress
 from chrono_thumbnails.engine.sheetfiles import (check_writable, copy_date, existing_sheet, existing_sheets, job_folder_for,
-                                                 make_folder, naming_rules, new_run, release_name, run_folder_for, sheet_place,
-                                                 take_name, video_source)
+                                                 make_folder, naming_rules, release_name, run_folder_for, sheet_place, take_name,
+                                                 video_source)
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_sheetfiles.py 0.0.70"
+__version__ = "test_sheetfiles.py 0.0.71"
 
 # --- Version history ----------------------------------------------------
-# v0.0.70: A BMP or TIFF sheet holds no video, so it is never written over by another video of the same run, while the video
-#          itself takes its own sheet of an earlier run back (D-026 item 5)
+# v0.0.71: A BMP or TIFF sheet holds no video, so with Prevent collisions a picture that is there is never written over and the
+#          sheet takes the next number (D-026 item 5)
 # v0.0.68: Preserve folders structure instead of One Level Up (D-026 item 1)
 # v0.0.65: The names of the reference program: a taken name is overwritten or gets "_(COPY_0001)", Skip looks only at the names,
 #          the run's folder counts up and the job's folder is named after the sheet (D-026)
@@ -225,25 +225,33 @@ def test_a_save_that_fails_leaves_no_empty_file_and_keeps_another_sheet(tmp_path
     assert first.read_text() == "the sheet of /b/clip.mp4"  # the sheet that was saved is still there
 
 
-def test_a_format_that_cannot_hold_the_video_never_writes_over_a_sheet_of_this_run(tmp_path: Path) -> None:
-    # D-026 item 5 (0.0.70): a BMP or TIFF sheet holds no video, so the run itself remembers which video wrote which name:
-    # another video of this run takes a number, while a sheet of an earlier run is this video's own and is written over
+def test_a_format_that_cannot_hold_the_video_never_writes_over_a_picture(tmp_path: Path) -> None:
+    # D-026 item 5 (0.0.71): a BMP or TIFF sheet holds no video, so with Prevent collisions the name is all there is: a picture
+    # that is already there is kept and the sheet takes the next number, run after run
     bmp = NamingRules(prevent_collisions=True, extension="bmp", source_kept=False)
-    new_run(datetime(2026, 11, 13, 9, 0, 0))
     first, _ = take_name(tmp_path, "clip.mp4", bmp, "/a/clip.mp4", no_source)
     assert first.name == "clip.mp4.bmp"
     saved(first)
     second, _ = take_name(tmp_path, "clip.mp4", bmp, "/b/clip.mp4", no_source)
-    assert second.name == "clip.mp4_(COPY_0001).bmp"  # another video of this run: its sheet is kept
+    assert second.name == "clip.mp4_(COPY_0001).bmp"  # another video of the same name
     saved(second)
-    new_run(datetime(2026, 11, 13, 10, 0, 0))  # the next run: each video takes its own name back, so nothing piles up
-    again, made = take_name(tmp_path, "clip.mp4", bmp, "/a/clip.mp4", no_source)
-    assert (again.name, made) == ("clip.mp4.bmp", False)
+    again, _ = take_name(tmp_path, "clip.mp4", bmp, "/a/clip.mp4", no_source)
+    assert again.name == "clip.mp4_(COPY_0002).bmp"  # the same video again: its own sheet is kept too, the next number is taken
     release_name(again)
-    assert take_name(tmp_path, "clip.mp4", bmp, "/b/clip.mp4", no_source)[0].name == "clip.mp4_(COPY_0001).bmp"
     (tmp_path / "other.mp4.jpg").write_text("a sheet of some video")
     jpg = NamingRules(prevent_collisions=True)
-    assert take_name(tmp_path, "other.mp4", jpg, "/a/other.mp4", no_source)[0].name == "other.mp4.jpg"  # JPG holds one: made again
+    stayed, _ = take_name(tmp_path, "other.mp4", jpg, "/a/other.mp4", no_source)
+    assert stayed.name == "other.mp4.jpg"  # JPG holds the video: the picture that holds none is written over
+    release_name(stayed)
+
+
+def test_a_format_that_cannot_hold_the_video_is_written_over_without_prevent_collisions(tmp_path: Path) -> None:
+    # D-026 item 5 (0.0.71): with Prevent collisions off a BMP sheet is written over, as every other format is
+    bmp = NamingRules(extension="bmp", source_kept=False)
+    (tmp_path / "clip.mp4.bmp").write_text("a sheet of some video")
+    path, made = take_name(tmp_path, "clip.mp4", bmp, "/a/clip.mp4", no_source)
+    assert (path.name, made) == ("clip.mp4.bmp", False)
+    release_name(path)
 
 
 def test_the_naming_rules_know_which_formats_hold_the_video() -> None:
