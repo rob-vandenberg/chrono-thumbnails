@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 from PySide6.QtCore import QEvent, QMimeData, QPoint, QPointF, QRect, QSize, Qt, QUrl
-from PySide6.QtGui import QColor, QDragEnterEvent, QDragLeaveEvent, QDropEvent, QFont, QFontDatabase, QFontMetrics, QPalette, QScreen
+from PySide6.QtGui import QColor, QGuiApplication, QDragEnterEvent, QDragLeaveEvent, QDropEvent, QFont, QFontDatabase, QFontMetrics, QPalette, QScreen
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import (QApplication, QCheckBox, QDialog, QFileDialog, QFontDialog, QGroupBox, QLabel, QMessageBox, QPlainTextEdit, QProgressBar,
                                QPushButton, QRadioButton, QSpinBox, QStyle, QWidget)
@@ -17,7 +17,7 @@ from chrono_thumbnails.core.headertext import DEFAULT_TEMPLATE, VARIABLES
 from chrono_thumbnails.config.settings import ProgramSettings, Settings, load_settings, save_settings
 from chrono_thumbnails.engine.jobs import Cancelled
 from chrono_thumbnails.core.programversion import program_version
-from chrono_thumbnails.ui import mainwindow, profileeditor
+from chrono_thumbnails.ui import colours, mainwindow, optionwindows, profileeditor
 from chrono_thumbnails.ui.app import name_the_application
 from chrono_thumbnails.ui.bundledfonts import register_bundled_fonts
 from chrono_thumbnails.ui.mainwindow import MainWindow
@@ -28,9 +28,10 @@ from tests.conftest import VideoSamples
 from tests.ui.test_ui_sheet import fast_profile
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_windows.py 0.0.48"
+__version__ = "test_ui_windows.py 0.0.52"
 
 # --- Version history ----------------------------------------------------
+# v0.0.52: The Colours setting
 # v0.0.48: Add Files leaves files that are no video out; a dropped address that is no local file is named
 # v0.0.46: The text on both progress bars is drawn plainly in the normal text colour, no white, no shadow
 # v0.0.45: The text on both progress bars keeps the normal text colour
@@ -138,6 +139,39 @@ def test_the_title_bar_shows_the_name_and_the_version(qtbot: QtBot) -> None:
         application.setApplicationDisplayName(earlier[1])
         application.setDesktopFileName(earlier[2])
 
+
+
+def test_colours_follow_the_system_by_default_and_a_choice_applies_at_once_and_is_saved(qtbot: QtBot,
+                                                                                         monkeypatch: pytest.MonkeyPatch) -> None:
+    # D-017 (0.0.52): Follow the system, Light or Dark in the Settings window, applied at once and at the next start
+    applied: list[str] = []
+    monkeypatch.setattr(optionwindows, "apply_colours", applied.append)
+    monkeypatch.setattr(mainwindow, "apply_colours", applied.append)
+    window = MainWindow()
+    qtbot.addWidget(window)
+    assert applied == ["system"]
+    settings = SettingsWindow(window.settings, window)
+    qtbot.addWidget(settings)
+    colours = settings.editors["colour_scheme"]
+    assert [text for _, text in colours.spec.choices] == ["Follow the system", "Light", "Dark"]
+    settings.changed("colour_scheme", "dark")
+    assert applied == ["system", "dark"] and load_settings().program.text("colour_scheme") == "dark"
+    again = MainWindow()
+    qtbot.addWidget(again)
+    assert applied[-1] == "dark"  # the next start
+
+
+def test_apply_colours_asks_qt_for_the_scheme(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch) -> None:
+    asked: list[Qt.ColorScheme] = []
+    hints = QGuiApplication.styleHints()
+
+    def ask(self: object, scheme: Qt.ColorScheme) -> None:
+        asked.append(scheme)
+
+    monkeypatch.setattr(type(hints), "setColorScheme", ask)
+    for choice in ("light", "dark", "system", "nonsense"):
+        colours.apply_colours(choice)
+    assert asked == [Qt.ColorScheme.Light, Qt.ColorScheme.Dark, Qt.ColorScheme.Unknown, Qt.ColorScheme.Unknown]
 
 def test_a_first_start_makes_the_default_profile(qtbot: QtBot) -> None:
     window = MainWindow()

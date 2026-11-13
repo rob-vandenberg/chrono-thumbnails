@@ -12,11 +12,13 @@ from PySide6.QtWidgets import (QButtonGroup, QCheckBox, QColorDialog, QComboBox,
 from chrono_thumbnails.config.fields import ENVIRONMENT, FIELDS, HEADER_FONT, MENU, RADIO, SETTINGS, TEMPLATE, Field, FieldValue, Kind
 from chrono_thumbnails.core.headertext import VARIABLES
 from chrono_thumbnails.config.settings import Settings, save_settings
+from chrono_thumbnails.ui.colours import apply_colours
 
 # --- Version ------------------------------------------------------------
-__version__ = "optionwindows.py 0.0.38"
+__version__ = "optionwindows.py 0.0.52"
 
 # --- Version history ----------------------------------------------------
+# v0.0.52: A change of Colours applies at once (D-017)
 # v0.0.38: Most rows sits beside Fewest rows (D-003)
 # v0.0.21: The header text over the whole width with the variables as links below it; font, color and position in a section of their own (D-020)
 # v0.0.20: The header text: a text box of several lines with the legend of its variables; a click puts one at the cursor (D-020)
@@ -432,6 +434,8 @@ class SettingsWindow(OptionWindow):
         return self.settings.program.values[key]
 
     def changed(self, key: str, value: FieldValue) -> None:
+        if key == "colour_scheme":
+            apply_colours(str(value))  # at once, also when it cannot be saved
         try:
             self.settings.program.set(key, value)
             save_settings(self.settings)

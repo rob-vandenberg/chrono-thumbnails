@@ -35,6 +35,7 @@ A module imports only from its own layer or a lower one; only `ui` imports PySid
 | `config/profile.py` | Profile files: read, write, list, rename, delete; old, new and damaged files (D-007, D-012) |
 | `config/settings.py` | The program's own settings, the fields of the Environment and Settings windows among them (D-017) |
 | `ui/sheet.py` | Draws the sheet: header (D-020), thumbnails, time text (D-004) |
+| `ui/colours.py` | Light or dark windows from the Colours setting (D-017) |
 | `ui/sheetjob.py` | The work for one video: grid, frames, drawing, saving (D-013) |
 | `ui/runner.py` | Runs work in the background and reports to the window through Qt signals |
 | `ui/mainwindow.py` | Profiles, Environment and Settings, the queue, the profile for the run, Start and Cancel (D-017) |

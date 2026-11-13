@@ -18,6 +18,7 @@ from chrono_thumbnails.core.programversion import program_version
 from chrono_thumbnails.core.videoinfo import VideoInfo
 from chrono_thumbnails.engine.filelist import VIDEO_SUFFIXES, collect_videos, is_video_name
 from chrono_thumbnails.engine.probe import probe_video
+from chrono_thumbnails.ui.colours import apply_colours
 from chrono_thumbnails.ui.optionwindows import SettingsWindow
 from chrono_thumbnails.ui.profileeditor import ProfileEditor
 from chrono_thumbnails.ui.runner import BackgroundRun
@@ -25,9 +26,10 @@ from chrono_thumbnails.ui.sheet import clock
 from chrono_thumbnails.ui.sheetjob import SheetResult, make_sheet, not_yet_working
 
 # --- Version ------------------------------------------------------------
-__version__ = "mainwindow.py 0.0.50"
+__version__ = "mainwindow.py 0.0.52"
 
 # --- Version history ----------------------------------------------------
+# v0.0.52: The saved Colours choice is applied at start (D-017)
 # v0.0.50: The two Tab order calls of 0.0.44 are gone: they ran before the buttons were in the window and only gave a warning
 # v0.0.48: Add Files leaves a file that is no video out silently; a dropped address that is no local file is named under the list (D-014)
 # v0.0.46: The text on both progress bars is drawn plainly in the normal text colour, also past 50 %: no white, no shadow
@@ -130,6 +132,7 @@ class MainWindow(QMainWindow):
         super().__init__()
         self.setWindowTitle(program_title())  # the same as the display name, so the system adds nothing to it
         self.settings: Settings = load_settings()
+        apply_colours(self.settings.program.text("colour_scheme"))  # the saved choice of light or dark windows (D-017)
         self._run: BackgroundRun | None = None
         self._length_runs: list[BackgroundRun] = []  # one per add; none stops another, so every added video gets its length
         self._items: dict[str, QTreeWidgetItem] = {}
