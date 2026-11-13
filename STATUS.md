@@ -15,6 +15,5 @@ On Windows: drag and drop from Explorer and the single-copy check. Then the firs
 first working version (OR-9). Then step 4: the Simple and Special matrix.
 
 ## Open questions
-1. P18: "Signal source has been deleted" from a background thread when a window closes while lengths are still being read.
-2. P31: on a screen smaller than the profile window under X11 the window may open up to one title bar too tall (unchecked).
-3. P8: the "Choose font" dialog counts sizes in points, the sheet draws the same number in pixels (a quarter smaller).
+1. P31: on a screen smaller than the profile window under X11 the window may open up to one title bar too tall (unchecked).
+2. P8: the "Choose font" dialog counts sizes in points, the sheet draws the same number in pixels (a quarter smaller).
