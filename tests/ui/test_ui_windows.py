@@ -20,6 +20,7 @@ from chrono_thumbnails.core.programversion import program_version
 from chrono_thumbnails.ui import colours, mainwindow, optionwindows, profileeditor, sheetjob
 from chrono_thumbnails.ui.app import name_the_application
 from chrono_thumbnails.ui.bundledfonts import register_bundled_fonts
+from chrono_thumbnails.ui.colours import faded, readable_on
 from chrono_thumbnails.ui.mainwindow import MainWindow
 from chrono_thumbnails.ui.runner import BackgroundRun
 from chrono_thumbnails.config.fields import BY_KEY, ENVIRONMENT
@@ -31,9 +32,10 @@ from tests.conftest import VideoSamples
 from tests.ui.test_ui_sheet import fast_profile
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_windows.py 0.0.70"
+__version__ = "test_ui_windows.py 0.0.72"
 
 # --- Version history ----------------------------------------------------
+# v0.0.72: A sort in use shows as a button that is on, in the selection colour (D-018 item 12)
 # v0.0.70: The sort buttons, Import and Export of the list, and the keys of the reference program (D-018)
 # v0.0.68: The Matrix Type is a dropdown with one section per type; the Sheet group; no Layout window (D-015)
 # v0.0.61: A dropped web link and Add URL add videos by web address; another address that is no file is still named; the fakes
@@ -1029,6 +1031,8 @@ def test_the_sort_buttons_walk_through_up_down_and_off(qtbot: QtBot, test_videos
     window.sort_name_button.click()
     assert [Path(str(path)).name for path in window.queued_paths()] == ["a.mp4", "b.mp4", "c.mp4"]
     assert window.sort_name_button.text().endswith("↑") and window.sort_date_button.text().endswith("↕")
+    # D-018 item 12 (0.0.72): a sort in use shows as a button that is on, in the window's own selection colour
+    assert window.sort_name_button.isChecked() and not window.sort_date_button.isChecked()
     assert not window.up_button.isEnabled() and not window.down_button.isEnabled()  # the arrows are off while a sort is on
     window.sort_name_button.click()
     assert [Path(str(path)).name for path in window.queued_paths()] == ["c.mp4", "b.mp4", "a.mp4"]
@@ -1038,10 +1042,63 @@ def test_the_sort_buttons_walk_through_up_down_and_off(qtbot: QtBot, test_videos
     assert window.sort_name_button.text().endswith("↕")
     window.sort_date_button.click()  # the other button takes over, starting at up
     assert window.sort_date_button.text().endswith("↑") and window.sort_name_button.text().endswith("↕")
+    assert window.sort_date_button.isChecked() and not window.sort_name_button.isChecked()  # only the sort in use is on
+    assert "QPushButton:disabled" in window.sort_date_button.styleSheet()  # a run switches them off, and they must show it
+    assert "QPushButton:checked:disabled" in window.sort_date_button.styleSheet()  # the sort in use too, and its text readable
+
     (tmp_path / "d.mp4").write_bytes(b"v")
     window.add_videos([tmp_path / "d.mp4"], [])
     assert len(window.queued_paths()) == 4  # a file added while a sort is on lands in its place
     qtbot.waitUntil(lambda: not window._length_runs, timeout=15000)
+
+
+def test_a_switched_off_sort_button_never_keeps_the_lively_colour(qtbot: QtBot) -> None:
+    # D-018 item 12 (0.0.72): a sort in use is drawn in the selection colour, and a button switched off during a run is drawn in
+    # another colour than the live one, with a text that can be read on it
+    window = MainWindow()
+    qtbot.addWidget(window)
+    window.show()
+    button = window.sort_name_button
+    button.click()  # the sort is in use: the button is on
+
+    def fill() -> str:
+        return button.grab().toImage().pixelColor(4, button.height() // 2).name()
+
+    chosen = window.palette().color(QPalette.ColorRole.Highlight)
+    live = fill()
+    assert live == chosen.name()  # the window's own selection colour, not a shade of it the style made
+    button.setEnabled(False)
+    assert fill() != live  # during a run it must not look live
+    assert _contrast(QColor(fill()), QColor(_text_colour_of(button.styleSheet(), "checked:disabled"))) >= 4.5  # it can be read
+    button.setChecked(False)  # no sort: switched off it must still differ from the live button
+    assert _text_colour_of(button.styleSheet(), "disabled") != _text_colour_of(button.styleSheet().split("QPushButton:")[0], "")
+    live_colours = window.palette().color(QPalette.ColorRole.Highlight)
+    other = QPalette(window.palette())
+    other.setColor(QPalette.ColorRole.Highlight, QColor("#aa3300"))
+    window.setPalette(other)  # a change of light or dark windows must reach the buttons
+    assert "#aa3300" in button.styleSheet() and live_colours.name() not in button.styleSheet()
+    for colour in ("#000000", "#ffffff", "#808080", "#2a82da", "#ffff00", "#00ff00", "#101010"):
+        lively = QColor(colour)
+        assert faded(lively).rgb() != lively.rgb()  # whatever colours the window has, something switched off looks different
+        assert _contrast(faded(lively), readable_on(faded(lively))) >= 4.5  # and its text can always be read
+
+
+def _contrast(one: QColor, other: QColor) -> float:
+    """How far apart two colours are to the eye, by the rule the readability standard gives (1 is the same, 21 is black on white)."""
+    def brightness(colour: QColor) -> float:
+        parts = [part / 255 for part in (colour.red(), colour.green(), colour.blue())]
+        straight = [part / 12.92 if part <= 0.04045 else ((part + 0.055) / 1.055) ** 2.4 for part in parts]
+        return 0.2126 * straight[0] + 0.7152 * straight[1] + 0.0722 * straight[2]
+
+    low, high = sorted((brightness(one), brightness(other)))
+    return (high + 0.05) / (low + 0.05)
+
+
+def _text_colour_of(sheet: str, state: str) -> str:
+    """The text colour a style sheet gives a button in this state; with no state, the plain button at the start of the sheet."""
+    block = sheet.split(f"QPushButton:{state} {{", 1)[1].split("}", 1)[0] if state else sheet.split("{", 1)[1].split("}", 1)[0]
+    after = block.split("; color:")[1] if "; color:" in block else block.split("color:")[1]
+    return after.split(";")[0].strip()
 
 
 def test_the_list_is_written_and_read_back(qtbot: QtBot, test_videos: VideoSamples, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:

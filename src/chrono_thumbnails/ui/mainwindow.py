@@ -9,7 +9,7 @@ from pathlib import Path
 from typing import override
 
 from PySide6.QtCore import QByteArray, QEvent, QObject, QSize, Qt, QUrl
-from PySide6.QtGui import QKeySequence, QShortcut, QCloseEvent, QDragEnterEvent, QDragLeaveEvent, QDropEvent, QPainter, QPalette
+from PySide6.QtGui import QColor, QKeySequence, QShortcut, QCloseEvent, QDragEnterEvent, QDragLeaveEvent, QDropEvent, QPainter, QPalette
 from PySide6.QtWidgets import (QAbstractItemView, QApplication, QCheckBox, QComboBox, QFileDialog, QGridLayout, QGroupBox, QHBoxLayout, QHeaderView, QInputDialog, QLabel,
                                QMainWindow, QMessageBox, QProgressBar, QProxyStyle, QPushButton, QSpinBox, QStyle, QStyleFactory, QStyleOption,
                                QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget)
@@ -25,7 +25,7 @@ from chrono_thumbnails.core.videonames import chosen_extensions
 from chrono_thumbnails.engine.filelist import collect_videos, is_video_name
 from chrono_thumbnails.engine.orphans import delete_orphans
 from chrono_thumbnails.engine.probe import probe_video
-from chrono_thumbnails.ui.colours import apply_colours
+from chrono_thumbnails.ui.colours import apply_colours, faded, readable_on
 from chrono_thumbnails.ui.combine import combine_sheets
 from chrono_thumbnails.ui.optionwindows import SettingsWindow
 from chrono_thumbnails.ui.profileeditor import ProfileEditor
@@ -34,9 +34,10 @@ from chrono_thumbnails.ui.sheet import clock
 from chrono_thumbnails.ui.sheetjob import SheetResult, make_sheet, not_yet_working, read_source
 
 # --- Version ------------------------------------------------------------
-__version__ = "mainwindow.py 0.0.70"
+__version__ = "mainwindow.py 0.0.72"
 
 # --- Version history ----------------------------------------------------
+# v0.0.72: The sort in use is drawn in the window\'s selection colour: the button is on (checkable), not held down (D-018 item 12)
 # v0.0.70: Two sort buttons above the list, each up, down or off; Import and Export of the file list; the keyboard shortcuts
 #          of the reference program (D-018)
 # v0.0.69: The orphan clean-up goes through the output folder in the background, so the window never waits (D-026 item 10)
@@ -251,7 +252,7 @@ class MainWindow(QMainWindow):
         self.sort_name_button = QPushButton()  # the two sorts of the list, small, at the right edge above it (D-018 item 12)
         self.sort_date_button = QPushButton()
         for button in (self.sort_name_button, self.sort_date_button):
-            button.setFlat(True)
+            button.setCheckable(True)  # the sort in use stays on until it is turned off, so the button shows which sort is in use
             button.setFocusPolicy(Qt.FocusPolicy.NoFocus)
         self.sort_name_button.clicked.connect(lambda: self.sort_pressed(SortBy.NAME))
         self.sort_date_button.clicked.connect(lambda: self.sort_pressed(SortBy.DATE))
@@ -558,9 +559,40 @@ class MainWindow(QMainWindow):
             in_use = self._sort is not None and self._sort[0] is sort
             arrow = ("↑" if self._sort is not None and self._sort[1] else "↓") if in_use else "↕"
             button.setText(f"{sort.value} {arrow}")
-            button.setDown(in_use)
+            button.setChecked(in_use)
+            # the sort in use is drawn in the window's own selection colour, as the list draws a chosen row; the colours are read
+            # again every time, so the buttons follow a change of light or dark windows at once (D-018 item 12)
+            chosen = self.palette().color(QPalette.ColorRole.Highlight)
+            chosen_text = self.palette().color(QPalette.ColorRole.HighlightedText)
+            # both states are drawn here, for a style of its own lightens a colour it is only given to fill with, and a button
+            # drawn in two ways would jump in size between them
+            face, face_text = self.palette().color(QPalette.ColorRole.Button), self.palette().color(QPalette.ColorRole.ButtonText)
+            dull = QPalette.ColorGroup.Disabled  # the colours the window itself uses for anything switched off
+            off_face = self.palette().color(dull, QPalette.ColorRole.Button)
+            off_text = self.palette().color(dull, QPalette.ColorRole.ButtonText)
+            dull_chosen = self.palette().color(dull, QPalette.ColorRole.Highlight)
+            off_chosen = dull_chosen if dull_chosen != chosen else faded(chosen)
+            button.setStyleSheet(
+                f"QPushButton {{ background-color: {face.name()}; color: {face_text.name()}; "
+                f"border: 1px solid {face.darker(130).name()}; border-radius: 3px; padding: 2px 8px; }}"
+                f"QPushButton:hover {{ background-color: {face.lighter(115).name()}; }}"
+                f"QPushButton:checked {{ background-color: {chosen.name()}; color: {chosen_text.name()}; "
+                f"border-color: {chosen.darker(130).name()}; }}"
+                # a style sheet draws a switched-off button as a live one, so the greyed-out look is named here as well: during
+                # a run nothing can be sorted, and the buttons must show it
+                f"QPushButton:disabled {{ background-color: {off_face.name()}; color: {off_text.name()}; "
+                f"border-color: {off_face.darker(130).name()}; }}"
+                f"QPushButton:checked:disabled {{ background-color: {off_chosen.name()}; color: {readable_on(off_chosen).name()}; "
+                f"border-color: {off_chosen.darker(130).name()}; }}")
             button.setToolTip(f"Sort the list of files by {'name' if sort is SortBy.NAME else 'the file\'s date and time'}; "
                               f"press again to turn it around, and once more to use the order you added them in")
+
+    @override
+    def changeEvent(self, event: QEvent) -> None:
+        """A change of light or dark windows: the sort buttons take the new selection colour (D-018 item 12)."""
+        super().changeEvent(event)
+        if event.type() is QEvent.Type.PaletteChange:
+            self.show_sort_buttons()
 
     def sort_rows(self) -> None:
         """Puts the rows in the order of the sort in use; with no sort the order they were added in (D-018 item 12)."""

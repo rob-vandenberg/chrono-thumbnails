@@ -352,3 +352,14 @@ over, as before. JPG and PNG are unchanged: they hold the video inside the file 
 Note: the owner chose this rule himself: either the collision is prevented and a number is added, or the option is off and the
 file is written over.
 Open: nothing of the comparison with the reference program; the owner tests 0.0.65 to 0.0.71.
+
+## 2026-11-13: The sort in use shows in the selection colour, version 0.0.72
+Landed: the two sort buttons above the file list are on or off instead of held down, so a sort in use is drawn filled in the
+window's own selection colour and the other button keeps a plain grey button face. The buttons are drawn by a style sheet built
+from the window's colours, so they follow a change of light or dark windows at once, and they carry the greyed-out look
+themselves, because a style sheet takes that drawing out of the window's hands. Two helpers in ui/colours.py do the colour work:
+faded takes the life out of a colour without ever giving the same colour back, and readable_on gives black or white by what the
+eye really sees, so a text is never grey on grey (D-018 item 12).
+Note: the owner saw that the buttons did not turn blue; the cause was setDown, which only means "being pressed right now".
+Open: a row moved by hand with the arrows is lost as soon as a sort is turned on and off again, because the order the files were
+added in is the only order kept; the owner decides whether a hand-made order must be kept.

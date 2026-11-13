@@ -10,9 +10,11 @@ from PySide6.QtGui import QColor, QGuiApplication, QPalette
 from PySide6.QtWidgets import QApplication
 
 # --- Version ------------------------------------------------------------
-__version__ = "colours.py 0.0.54"
+__version__ = "colours.py 0.0.72"
 
 # --- Version history ----------------------------------------------------
+# v0.0.72: faded and readable_on: the colours of something switched off, for a part the window\'s own style does not draw (D-018
+#          item 12)
 # v0.0.54: On Windows Fusion with the light or dark colours set by the program, which follows the system when asked
 # v0.0.52: Initial: Follow the system, Light or Dark
 
@@ -67,3 +69,22 @@ def apply_colours(choice: str, platform: str = sys.platform) -> None:
 
         hints.colorSchemeChanged.connect(system_switched)
     _paint(platform)
+
+
+def faded(colour: QColor) -> QColor:
+    """The same colour with half its life taken out, for a button that is switched off; never the lively colour itself, so a
+    window that gives no colour of its own for something switched off still shows the difference (D-018 item 12)."""
+    hue = max(colour.hue(), 0)  # a grey has no hue of its own (-1), which is no hue to build a colour from
+    quiet = QColor.fromHsv(hue, colour.saturation() // 2, max(0, colour.value() - 40))
+    # the colours are compared by their red, green and blue, for the same colour built in another way is not equal in Qt
+    return quiet if quiet.rgb() != colour.rgb() else QColor.fromHsv(hue, colour.saturation() // 2, min(255, colour.value() + 60))
+
+
+def readable_on(colour: QColor) -> QColor:
+    """Black or white, whichever can be read on this colour, so a text is never grey on grey. How light a colour looks is not the
+    middle of its highest and lowest part: yellow and green look far lighter than blue does, so the eye's own weights are used
+    (D-018 item 12)."""
+    parts = [part / 255 for part in (colour.redF() * 255, colour.greenF() * 255, colour.blueF() * 255)]
+    straight = [part / 12.92 if part <= 0.04045 else ((part + 0.055) / 1.055) ** 2.4 for part in parts]
+    brightness = 0.2126 * straight[0] + 0.7152 * straight[1] + 0.0722 * straight[2]
+    return QColor("#000000") if brightness > 0.179 else QColor("#ffffff")  # 0.179 is where black and white read equally well
