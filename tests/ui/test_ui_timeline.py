@@ -15,9 +15,10 @@ from tests.conftest import VideoSamples
 from tests.ui.test_ui_sheet import fast_profile
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_timeline.py 0.0.58"
+__version__ = "test_ui_timeline.py 0.0.64"
 
 # --- Version history ----------------------------------------------------
+# v0.0.64: The stand-ins for reading and grabbing take the Cancel argument of 0.0.63
 # v0.0.58: Initial: the Advanced Timeline Control and the Timeline Flow through the work for one video (D-024)
 
 type Grab = tuple[float, int, int]  # (position, width, height)
@@ -41,7 +42,8 @@ def recording_grab(monkeypatch: pytest.MonkeyPatch, black_before: float = -1.0, 
     blue pixel; the grab at `failing` fails."""
     grabs: list[Grab] = []
 
-    def fake(video: Path, stream: int, position: float, width: int, height: int, odd: float | None) -> Frame:
+    def fake(video: Path, stream: int, position: float, width: int, height: int, odd: float | None,
+                  cancelled: object = None) -> Frame:
         grabs.append((position, width, height))
         if failing is not None and position == pytest.approx(failing):
             raise ToolError("no frame")

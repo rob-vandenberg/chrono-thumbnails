@@ -20,9 +20,10 @@ from tests.conftest import VideoSamples
 from tests.ui.test_ui_sheet import fast_profile
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_special.py 0.0.59"
+__version__ = "test_ui_special.py 0.0.64"
 
 # --- Version history ----------------------------------------------------
+# v0.0.64: The stand-ins for reading and grabbing take the Cancel argument of 0.0.63
 # v0.0.59: The tiles are checked without the Tile outlines, which now take effect (D-025)
 # v0.0.58: The frames are taken in time order and fill the tiles column by column, the default Timeline Flow (D-024)
 # v0.0.57: Initial: the Special matrix through the work for one video, its drawing and its window (D-023)
@@ -41,7 +42,8 @@ def test_a_preset_makes_its_sheet_with_each_frame_at_its_tile_size(qtbot: QtBot,
     # D-023: the Special matrix takes effect; every frame is grabbed at the size of its own tile
     sizes: list[tuple[int, int]] = []
 
-    def recording(video: Path, stream: int, position: float, width: int, height: int, odd: float | None) -> Frame:
+    def recording(video: Path, stream: int, position: float, width: int, height: int, odd: float | None,
+                  cancelled: object = None) -> Frame:
         sizes.append((width, height))
         return grab.grab_frame(video, stream, position, width, height, odd)
 

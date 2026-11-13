@@ -18,9 +18,10 @@ from chrono_thumbnails.ui.sheetjob import fitted_size, make_sheet_image
 from tests.conftest import VideoSamples
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_effects.py 0.0.60"
+__version__ = "test_ui_effects.py 0.0.64"
 
 # --- Version history ----------------------------------------------------
+# v0.0.64: The stand-ins for reading and grabbing take the Cancel argument of 0.0.63
 # v0.0.60: A large background picture is read
 # v0.0.59: Initial: the tile effects, the outside border, the own background, the watermark and Use it for 16:9 (D-025)
 
@@ -154,7 +155,8 @@ def test_a_bad_picture_fails_the_video_before_any_frame(qtbot: QtBot, test_video
     # OR-4: the picture is read before the first frame is taken
     grabs: list[float] = []
 
-    def counted(video: Path, stream: int, position: float, width: int, height: int, odd: float | None) -> Frame:
+    def counted(video: Path, stream: int, position: float, width: int, height: int, odd: float | None,
+                  cancelled: object = None) -> Frame:
         grabs.append(position)
         return Frame(position, width, height, bytes(width * height * 3))
 
@@ -178,11 +180,12 @@ def test_use_it_for_16_9_keeps_the_video_shape_inside_a_16_9_tile(qtbot: QtBot, 
     # D-025 item 5: with Force 16:9 a 4:3 video is stretched to the tile, or with Use it for 16:9 centred in it on the background
     grabs: list[tuple[int, int]] = []
 
-    def fake(video: Path, stream: int, position: float, width: int, height: int, odd: float | None) -> Frame:
+    def fake(video: Path, stream: int, position: float, width: int, height: int, odd: float | None,
+                  cancelled: object = None) -> Frame:
         grabs.append((width, height))
         return Frame(position, width, height, bytes([255, 0, 0]) * (width * height))
 
-    def probe(video: Path) -> VideoInfo:
+    def probe(video: Path, cancelled: object = None) -> VideoInfo:
         return FOUR_THREE
 
     monkeypatch.setattr(sheetjob, "probe_video", probe)
