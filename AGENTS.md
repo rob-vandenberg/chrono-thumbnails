@@ -83,3 +83,5 @@ The owner's rules apply in full: the general rules (G-nn), the Python rules (PY-
 3. `STATUS.md`: rewrite it.
 4. `DEVLOG.md`: append a short entry.
 5. `DECISIONS.md`: a new or changed decision file for every design decision made.
+6. Copy the finished version to the Windows machine with `git push development main`, right after the commit, and say in the
+   report what that push reported (OR-15).
