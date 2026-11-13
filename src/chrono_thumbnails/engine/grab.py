@@ -11,9 +11,10 @@ from pathlib import Path
 from chrono_thumbnails.engine.tools import ToolError, input_argument, run_tool
 
 # --- Version ------------------------------------------------------------
-__version__ = "grab.py 0.0.47"
+__version__ = "grab.py 0.0.49"
 
 # --- Version history ----------------------------------------------------
+# v0.0.49: A turn that is no quarter turn: the whole frame is turned inside the box around it, no corner cut off (D-005)
 # v0.0.47: When the jump to the position gives no frame (an MPEG-TS file with few keyframes), an earlier jump and decoding forward
 # v0.0.3: The project is called Chrono Thumbnails
 # v0.0.2: The position is rounded down to a millisecond, so the last one never passes the last frame
@@ -40,19 +41,27 @@ def _milliseconds(seconds: float) -> int:
     return math.floor(max(0.0, seconds) * 1000)
 
 
-def _run_grab(path: Path, stream_index: int, jump_milliseconds: int, forward_milliseconds: int, width: int, height: int) -> bytes:
+def _run_grab(path: Path, stream_index: int, jump_milliseconds: int, forward_milliseconds: int, width: int, height: int,
+              odd_rotation_clockwise: float | None) -> bytes:
     """ffmpeg jumps to `jump` before it opens the decoder, then decodes `forward` further to the frame."""
     forward = ["-ss", f"{forward_milliseconds / 1000:.3f}"] if forward_milliseconds > 0 else []
+    turn: list[str] = []
+    picture = f"scale={width}:{height}"
+    if odd_rotation_clockwise is not None:  # ffmpeg's own turn keeps the frame's size and cuts off the corners: the box around it
+        angle = f"{odd_rotation_clockwise:.4f}*PI/180"
+        turn = ["-noautorotate"]
+        picture = f"rotate={angle}:ow=rotw({angle}):oh=roth({angle}):c=black,{picture}"
     return run_tool("ffmpeg", [
-        "-v", "error", "-nostdin",
+        "-v", "error", "-nostdin", *turn,
         "-ss", f"{jump_milliseconds / 1000:.3f}", "-i", input_argument(path), *forward,
         "-map", f"0:{stream_index}", "-frames:v", "1",
-        "-vf", f"scale={width}:{height}",
+        "-vf", picture,
         "-pix_fmt", "rgb24", "-f", "rawvideo", "-",
     ])
 
 
-def grab_frame(path: Path, stream_index: int, position_seconds: float, width: int, height: int) -> Frame:
+def grab_frame(path: Path, stream_index: int, position_seconds: float, width: int, height: int,
+               odd_rotation_clockwise: float | None = None) -> Frame:
     """Raises ToolError when ffmpeg gives no complete frame at that position.
 
     ffmpeg first jumps straight to the position. In some files (an MPEG-TS file with few keyframes) that jump lands just after a
@@ -62,12 +71,12 @@ def grab_frame(path: Path, stream_index: int, position_seconds: float, width: in
         raise ValueError(f"a frame must be at least 1 x 1 pixels, not {width} x {height}")
     expected = width * height * 3
     position = _milliseconds(position_seconds)  # rounded down: rounded up, the last position could pass the last frame
-    output = _run_grab(path, stream_index, position, 0, width, height)
+    output = _run_grab(path, stream_index, position, 0, width, height, odd_rotation_clockwise)
     step_back = FIRST_STEP_BACK_SECONDS
     jump = position
     while len(output) != expected and jump > 0 and step_back <= LAST_STEP_BACK_SECONDS:
         jump = _milliseconds(position / 1000 - step_back)
-        output = _run_grab(path, stream_index, jump, position - jump, width, height)
+        output = _run_grab(path, stream_index, jump, position - jump, width, height, odd_rotation_clockwise)
         step_back *= 2
     if len(output) != expected:
         raise ToolError(f"ffmpeg gave no frame at {position_seconds:.1f} seconds")

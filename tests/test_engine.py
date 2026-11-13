@@ -20,9 +20,10 @@ from chrono_thumbnails.engine.videoframes import grab_video_frames
 from tests.conftest import VideoSamples
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_engine.py 0.0.47"
+__version__ = "test_engine.py 0.0.49"
 
 # --- Version history ----------------------------------------------------
+# v0.0.49: A turn that is no quarter turn shows the whole frame
 # v0.0.47: An MPEG-TS video with few keyframes gives every frame
 # v0.0.37: On Windows ffprobe and ffmpeg open no console window
 # v0.0.35: A line break in a file name only where the system allows it; the hanging tool is Python itself, on every system
@@ -133,6 +134,24 @@ def test_a_hanging_tool_is_stopped(monkeypatch: pytest.MonkeyPatch) -> None:
     with pytest.raises(ToolError, match="did not finish"):
         tools.run_tool("python", ["-c", "import time; time.sleep(5)"], time_limit_seconds=0.2)
 
+
+
+def test_a_turn_that_is_no_quarter_turn_shows_the_whole_frame(test_videos: VideoSamples, tmp_path: Path) -> None:
+    # D-005 (0.0.49): a video stored turned by 45 degrees shows its whole picture turned, in the box around it; no corner is cut off
+    video = tmp_path / "turned 45.mp4"
+    subprocess.run(["ffmpeg", "-v", "error", "-nostdin", "-y", "-display_rotation", "45", "-i", str(test_videos.plain), "-c", "copy",
+                    str(video)], check=True, capture_output=True)
+    info = probe_video(video)
+    assert info.odd_rotation_clockwise == 315.0 and info.rotation_clockwise == 0
+    assert (info.display_width, info.display_height) == (71, 71)  # 64 x 36 turned 45 degrees: 64 x 0.707 + 36 x 0.707 = 70.7
+    frame = grab_frame(video, info.stream_index, 1.0, 71, 71, info.odd_rotation_clockwise)
+
+    def brightness(x: int, y: int) -> int:
+        start = (y * 71 + x) * 3
+        return sum(frame.rgb[start:start + 3])
+
+    assert max(brightness(0, 0), brightness(70, 0), brightness(0, 70), brightness(70, 70)) < 60  # the corners of the box are black
+    assert brightness(35, 35) > 100  # the picture itself is in the middle
 
 
 @pytest.mark.parametrize("offset", ["0", "1.4"])

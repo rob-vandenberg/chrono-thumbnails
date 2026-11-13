@@ -4,14 +4,16 @@ from pathlib import Path
 import pytest
 
 from chrono_thumbnails.config.fields import BY_KEY, FIELDS, Kind
+from chrono_thumbnails.config import profile
 from chrono_thumbnails.config.profile import (Profile, delete_profile, file_of, list_profiles, load_profile, profile_folder, profile_from_json,
                                                    profile_to_json, rename_profile, save_profile, valid_name)
 from chrono_thumbnails.config.settings import Settings, load_settings, save_settings, settings_file
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_profile.py 0.0.20"
+__version__ = "test_profile.py 0.0.49"
 
 # --- Version history ----------------------------------------------------
+# v0.0.49: The settings folder per system; the Windows folder of before is moved to %APPDATA% once
 # v0.0.20: The header fields that left for the header text are kept unread in an older profile (D-020)
 # v0.0.13: Damaged widths of the item list's columns give the program's own (D-018)
 # v0.0.4: Program settings live in settings.json; a profile holds none (D-017)
@@ -164,3 +166,34 @@ def test_damaged_column_widths_give_the_programs_own(stored: object) -> None:
     settings_file().write_text(json.dumps({"item_columns": [10, 20, 30, 40, 50]}))
     assert load_settings().item_columns == [10, 20, 30, 40, 50]
 
+
+
+def test_the_settings_folder_is_in_appdata_on_windows_and_the_old_one_moves_there_once(tmp_path: Path,
+                                                                                       monkeypatch: pytest.MonkeyPatch) -> None:
+    # D-012 (0.0.49): the usual place on Windows; the profiles made before stay, nothing is lost
+    home = tmp_path / "home"
+    old = home / ".config" / "chrono-thumbnails" / "profiles"
+    old.mkdir(parents=True)
+    (old / "Mine.json").write_text("{}")
+    monkeypatch.delenv("XDG_CONFIG_HOME")
+    monkeypatch.setenv("APPDATA", str(tmp_path / "Roaming"))
+    monkeypatch.setattr(profile.Path, "home", lambda: home)
+    assert profile.config_folder("linux") == home / ".config" / "chrono-thumbnails"
+    assert profile.config_folder("win32") == tmp_path / "Roaming" / "chrono-thumbnails"
+    assert (tmp_path / "Roaming" / "chrono-thumbnails" / "profiles" / "Mine.json").is_file() and not old.exists()
+    assert profile.config_folder("win32") == tmp_path / "Roaming" / "chrono-thumbnails"  # once: the second time nothing moves
+
+
+def test_an_old_windows_folder_that_cannot_be_moved_stays_in_use(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    # OR-4: a folder that is locked or on another drive is used where it is, never left behind with the person's profiles
+    home = tmp_path / "home"
+    (home / ".config" / "chrono-thumbnails").mkdir(parents=True)
+    monkeypatch.delenv("XDG_CONFIG_HOME")
+    monkeypatch.setenv("APPDATA", str(tmp_path / "Roaming"))
+    monkeypatch.setattr(profile.Path, "home", lambda: home)
+
+    def refused(source: object, target: object) -> None:
+        raise PermissionError("in use")
+
+    monkeypatch.setattr(profile.os, "replace", refused)
+    assert profile.config_folder("win32") == home / ".config" / "chrono-thumbnails"

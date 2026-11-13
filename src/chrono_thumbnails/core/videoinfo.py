@@ -9,9 +9,10 @@ from dataclasses import dataclass
 from fractions import Fraction
 
 # --- Version ------------------------------------------------------------
-__version__ = "videoinfo.py 0.0.2"
+__version__ = "videoinfo.py 0.0.49"
 
 # --- Version history ----------------------------------------------------
+# v0.0.49: A turn that is no quarter turn is kept, and the frame's size is the box around the turned frame (D-005)
 # v0.0.2: The length of the video stream wins over the length of the file; the stream number is kept
 # v0.0.1: Initial: length, size, pixel shape, rotation in both stored ways, codecs, bitrate, frame rate, file size
 
@@ -34,6 +35,8 @@ class VideoInfo:
     bitrate_bits_per_second: int | None
     file_size_bytes: int | None
     has_subtitles: bool
+    odd_rotation_clockwise: float | None = None  # a turn that is no quarter turn, in degrees clockwise: the frame is turned
+    #                                          whole and drawn in the box around it, so no corner is cut off (D-005, 0.0.49)
 
     @property
     def display_width(self) -> int:
@@ -52,6 +55,10 @@ class VideoInfo:
     def _display_size(self) -> tuple[int, int]:
         width = max(1, round(self.stored_width * self.pixel_aspect))
         height = self.stored_height
+        if self.odd_rotation_clockwise is not None:  # the box around the turned frame
+            angle = math.radians(self.odd_rotation_clockwise)
+            return (max(1, round(abs(width * math.cos(angle)) + abs(height * math.sin(angle)))),
+                    max(1, round(abs(width * math.sin(angle)) + abs(height * math.cos(angle)))))
         return (height, width) if self.rotation_clockwise in (90, 270) else (width, height)
 
 
@@ -93,9 +100,8 @@ def _list_of_dicts(value: object) -> list[dict[str, object]]:
     return [_dict(item) for item in value if isinstance(item, dict)] if isinstance(value, list) else []
 
 
-def _rotation_clockwise(stream: dict[str, object]) -> int:
-    """Read from the display matrix (counterclockwise degrees) or else from the older "rotate" tag (clockwise degrees); rounded to the
-    nearest quarter turn."""
+def _degrees_clockwise(stream: dict[str, object]) -> float | None:
+    """Read from the display matrix (counterclockwise degrees) or else from the older "rotate" tag (clockwise degrees)."""
     degrees: float | None = None
     for side_data in _list_of_dicts(stream.get("side_data_list")):
         counterclockwise = _number(side_data.get("rotation"))
@@ -104,9 +110,24 @@ def _rotation_clockwise(stream: dict[str, object]) -> int:
             break
     if degrees is None:
         degrees = _number(_dict(stream.get("tags")).get("rotate"))
-    if degrees is None:
-        return 0
-    return (round(degrees / 90) * 90) % 360
+    return degrees
+
+
+def _rotation_clockwise(stream: dict[str, object]) -> int:
+    """The quarter turn nearest to the stored rotation."""
+    degrees = _degrees_clockwise(stream)
+    return 0 if degrees is None else (round(degrees / 90) * 90) % 360
+
+
+ODD_ROTATION_TOLERANCE: float = 0.5  # degrees: a turn this close to a quarter turn is that quarter turn
+
+
+def _odd_rotation_clockwise(stream: dict[str, object]) -> float | None:
+    """A stored turn that is no quarter turn, in degrees clockwise from 0 to 360; None for a quarter turn or none."""
+    degrees = _degrees_clockwise(stream)
+    if degrees is None or abs(degrees - round(degrees / 90) * 90) <= ODD_ROTATION_TOLERANCE:
+        return None
+    return degrees % 360
 
 
 def parse_ffprobe_json(text: str) -> VideoInfo:
@@ -142,6 +163,7 @@ def parse_ffprobe_json(text: str) -> VideoInfo:
         stored_height=int(height),
         pixel_aspect=_ratio(video.get("sample_aspect_ratio")) or Fraction(1),
         rotation_clockwise=_rotation_clockwise(video),
+        odd_rotation_clockwise=_odd_rotation_clockwise(video),
         frames_per_second=float(frame_rate) if frame_rate else None,
         video_codec=video_codec if isinstance(video_codec, str) else "",
         audio_codec=audio_codec if isinstance(audio_codec, str) else None,

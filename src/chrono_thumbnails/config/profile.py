@@ -7,6 +7,7 @@ import json
 import math
 import os
 import re
+import sys
 import tempfile
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -14,9 +15,10 @@ from pathlib import Path
 from chrono_thumbnails.config.fields import BY_KEY, PROFILE_FIELDS, Field, FieldValue, Kind
 
 # --- Version ------------------------------------------------------------
-__version__ = "profile.py 0.0.4"
+__version__ = "profile.py 0.0.49"
 
 # --- Version history ----------------------------------------------------
+# v0.0.49: On Windows the settings live in %APPDATA%\chrono-thumbnails; the folder of before is moved there once (D-012)
 # v0.0.4: A profile holds only the values of the sheet; the program's settings in an older profile are kept unread (D-017)
 # v0.0.3: The project is called Chrono Thumbnails
 # v0.0.2: Numbers too large for Qt or too long to read fall back to their default; a leftover temporary file is no profile
@@ -28,9 +30,23 @@ COLOUR = re.compile(r"#[0-9a-fA-F]{6}")
 QT_INT_LIMIT: int = 2**31 - 1
 
 
-def config_folder() -> Path:
-    base = os.environ.get("XDG_CONFIG_HOME") or str(Path.home() / ".config")
-    return Path(base) / "chrono-thumbnails"
+def config_folder(platform: str = sys.platform) -> Path:
+    """The settings folder (D-012): XDG_CONFIG_HOME when set; else ~/.config on Linux and %APPDATA% on Windows. A Windows folder from
+    before 0.0.49, in ~/.config, is moved there once; when it cannot be moved, it stays in use, so no setting or profile is lost."""
+    configured = os.environ.get("XDG_CONFIG_HOME")
+    if configured:
+        return Path(configured) / "chrono-thumbnails"
+    if platform != "win32":
+        return Path.home() / ".config" / "chrono-thumbnails"
+    folder = Path(os.environ.get("APPDATA") or str(Path.home() / "AppData" / "Roaming")) / "chrono-thumbnails"
+    old = Path.home() / ".config" / "chrono-thumbnails"
+    if not folder.exists() and old.is_dir():
+        try:
+            folder.parent.mkdir(parents=True, exist_ok=True)
+            os.replace(old, folder)
+        except OSError:
+            return old
+    return folder
 
 
 def profile_folder() -> Path:

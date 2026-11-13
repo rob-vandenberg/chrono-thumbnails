@@ -20,9 +20,10 @@ from chrono_thumbnails.engine.probe import probe_video
 from chrono_thumbnails.ui.sheet import SheetLayout, draw_sheet, header_height, header_lines
 
 # --- Version ------------------------------------------------------------
-__version__ = "sheetjob.py 0.0.38"
+__version__ = "sheetjob.py 0.0.49"
 
 # --- Version history ----------------------------------------------------
+# v0.0.49: A turn that is no quarter turn reaches the frame grab (D-005)
 # v0.0.38: The grid gets the profile's fewest and most rows instead of tile sizes in pixels (D-003)
 # v0.0.35: The sheet's file is closed before it is renamed, so sheets are saved on Windows too
 # v0.0.26: The grid gets the profile's Largest tile width instead of the fewest frames (D-003)
@@ -100,7 +101,8 @@ def make_sheet_image(video: Path, profile: Profile, cancelled: threading.Event, 
     for position in positions:
         if cancelled.is_set():
             raise Cancelled
-        frames.append(grab_frame(video, info.stream_index, position, grid.thumbnail_width, grid.thumbnail_height))
+        frames.append(grab_frame(video, info.stream_index, position, grid.thumbnail_width, grid.thumbnail_height,
+                                 info.odd_rotation_clockwise))
         if progress is not None:
             progress(video, len(frames), len(positions))
     layout = SheetLayout(grid, rules, lines)
