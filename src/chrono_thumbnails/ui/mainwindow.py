@@ -29,9 +29,10 @@ from chrono_thumbnails.ui.sheet import clock
 from chrono_thumbnails.ui.sheetjob import SheetResult, make_sheet, not_yet_working
 
 # --- Version ------------------------------------------------------------
-__version__ = "mainwindow.py 0.0.63"
+__version__ = "mainwindow.py 0.0.64"
 
 # --- Version history ----------------------------------------------------
+# v0.0.64: A video's notes take one line under the list
 # v0.0.63: Combine takes every sheet of a video skipped as existing, the parts of Multi-Files too (D-027)
 # v0.0.61: Add URL and dropped web links add videos by web address, their size "?" until it is read; the sheets of a web address go
 #          to the folder chosen last for adding files; Combine all files into one picture after a run (D-027, D-014)
@@ -629,8 +630,9 @@ class MainWindow(QMainWindow):
                 self._results[path] = value
                 item.setText(MARK, DONE_MARK)
                 item.setToolTip(MARK, "\n".join(value.notes))  # a problem that did not stop the video (D-026 item 9)
-                if value.notes:
-                    self.show_message("\n".join(line for line in [self.message.text(), *value.notes] if line))
+                if value.notes:  # one line per video under the list; every note in the mark's hover text
+                    more = f" (and {len(value.notes) - 1} more)" if len(value.notes) > 1 else ""
+                    self.show_message("\n".join(line for line in [self.message.text(), value.notes[0] + more] if line))
                 self.show_in_size_cell(item, "Skipped: sheet exists" if value.skipped else str(item.data(SIZE, SIZE_ROLE)),
                                        f"{value.output} already existed" if value.skipped
                                        else "\n".join(str(output) for output in value.outputs or (value.output,)))

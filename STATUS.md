@@ -1,7 +1,7 @@
 # Status
 
 ## Now
-Version 0.0.55 runs on Linux and Windows and was tested by the owner on both. It makes one sheet per video with the Automatic grid:
+Version 0.0.64 has every planned option (steps 1 to 5); 0.0.55 was tested by the owner on Linux and Windows. It makes one sheet per video with the Automatic grid:
 row by row from the fewest to the most rows for the video's shape ("Fewest rows (square)" 3 and "Most rows (square)" 9 times the
 square root of the shape, rounded down), one frame per "Longest time between frames" (60 s) of length (D-003). Every frame stands
 upright, also for mirrored videos and turns that are no quarter turn (D-005). The main window takes folders, files and drops;
@@ -11,8 +11,10 @@ uses the Fusion style, and ffmpeg opens no console windows. Installers: `.deb` a
 Windows (D-021). The title bar shows the version. Start it with `chrono-thumbnails.sh`, `chrono-thumbnails.bat` or from the menu.
 
 ## Next
-On Windows: drag and drop from Explorer and the single-copy check. Then the first push to GitHub, once the owner calls this the
-first working version (OR-9). Then step 4: the Simple and Special matrix.
+The owner tests steps 4 and 5 (0.0.56 to 0.0.64) on Linux and Windows: the Simple and Special matrix (the 30 presets against
+the reference program), the timeline and time positions, the effects and background, the output folders and names, frame
+files, the combined picture, web addresses and profile import and export. Then drag and drop from Explorer and the single-copy
+check on Windows, and the first push to GitHub once the owner calls this the first working version (OR-9).
 
 ## Open questions
 1. P31: on a screen smaller than the profile window under X11 the window may open up to one title bar too tall (unchecked).

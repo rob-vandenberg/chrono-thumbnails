@@ -22,9 +22,10 @@ from chrono_thumbnails.engine.videoframes import grab_video_frames
 from tests.conftest import VideoSamples
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_engine.py 0.0.63"
+__version__ = "test_engine.py 0.0.64"
 
 # --- Version history ----------------------------------------------------
+# v0.0.64: A stuck program is given up on after being stopped
 # v0.0.63: Cancel stops a running tool at once; a stalled web address fails on its own time without data (D-027)
 # v0.0.51: ffprobe and ffmpeg next to the program come first
 # v0.0.49: A turn that is no quarter turn shows the whole frame
@@ -355,3 +356,28 @@ def test_a_cancel_starts_no_new_video_while_several_run(tmp_path: Path) -> None:
     results = list(run_jobs([tmp_path / f"{number}.mp4" for number in range(6)], work, 2, cancelled))
     assert sorted(started) == ["0.mp4", "1.mp4"]
     assert sorted((result.path.name, result.error) for result in results) == [("0.mp4", "cancelled"), ("1.mp4", "cancelled")]
+
+
+
+def test_a_program_that_does_not_end_when_stopped_is_given_up_on(monkeypatch: pytest.MonkeyPatch) -> None:
+    # 0.0.64: a program stuck in a read the system does not interrupt must not keep Cancel waiting for ever
+    class Stuck:
+        returncode: int | None = None
+
+        def __init__(self, *arguments: object, **options: object) -> None:
+            pass
+
+        def communicate(self, timeout: float | None = None) -> tuple[bytes, bytes]:
+            raise subprocess.TimeoutExpired("stuck", timeout or 0)
+
+        def kill(self) -> None:
+            pass
+
+    monkeypatch.setattr(tools.subprocess, "Popen", Stuck)
+    monkeypatch.setattr(tools, "KILL_WAIT_SECONDS", 0.1)
+    cancelled = threading.Event()
+    cancelled.set()
+    started = time.monotonic()
+    with pytest.raises(Cancelled):
+        tools.run_tool("ffprobe", ["-version"], cancelled=cancelled)
+    assert time.monotonic() - started < 2

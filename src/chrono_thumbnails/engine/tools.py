@@ -11,9 +11,10 @@ from chrono_thumbnails.core.webaddress import Video
 from chrono_thumbnails.engine.jobs import Cancelled
 
 # --- Version ------------------------------------------------------------
-__version__ = "tools.py 0.0.63"
+__version__ = "tools.py 0.0.64"
 
 # --- Version history ----------------------------------------------------
+# v0.0.64: A stopped program that does not end within 5 s is given up on, so Cancel never hangs
 # v0.0.63: Cancel stops a running ffprobe or ffmpeg at once; a web address fails after 30 s without data and has 600 s per call
 #          (D-027)
 # v0.0.61: A web address reaches ffprobe and ffmpeg exactly as given (D-027)
@@ -46,6 +47,9 @@ def tool_path(name: str) -> str:
     return found
 
 
+KILL_WAIT_SECONDS: float = 5.0  # how long a stopped program may take to end before it is given up on
+
+
 def run_tool(name: str, arguments: list[str], time_limit_seconds: float = TIME_LIMIT_SECONDS,
              cancelled: threading.Event | None = None) -> bytes:
     """The standard output of one call. Every argument goes to the program as it is: no shell is involved. When `cancelled` is set
@@ -56,19 +60,21 @@ def run_tool(name: str, arguments: list[str], time_limit_seconds: float = TIME_L
     except OSError as error:
         raise ToolError(f"{name} could not be started ({error.strerror or type(error).__name__})") from None
     deadline = time.monotonic() + time_limit_seconds
-    with process:
-        while True:
-            try:
-                stdout, stderr = process.communicate(timeout=max(0.0, min(CANCEL_CHECK_SECONDS, deadline - time.monotonic())))
-                break
-            except subprocess.TimeoutExpired:
-                stopped = cancelled is not None and cancelled.is_set()
-                if stopped or time.monotonic() >= deadline:
-                    process.kill()
-                    process.communicate()
-                    if stopped:
-                        raise Cancelled from None
-                    raise ToolError(f"{name} did not finish within {time_limit_seconds:g} seconds") from None
+    while True:
+        try:
+            stdout, stderr = process.communicate(timeout=max(0.0, min(CANCEL_CHECK_SECONDS, deadline - time.monotonic())))
+            break
+        except subprocess.TimeoutExpired:
+            stopped = cancelled is not None and cancelled.is_set()
+            if stopped or time.monotonic() >= deadline:
+                process.kill()
+                try:
+                    process.communicate(timeout=KILL_WAIT_SECONDS)
+                except subprocess.TimeoutExpired:
+                    pass  # stuck in a read the system does not interrupt: given up on, so Cancel and the run still end
+                if stopped:
+                    raise Cancelled from None
+                raise ToolError(f"{name} did not finish within {time_limit_seconds:g} seconds") from None
     if process.returncode != 0:
         last_line = next((line for line in reversed(stderr.decode("utf-8", "replace").splitlines()) if line.strip()), "")
         raise ToolError(f"{name} could not read the file{': ' + last_line.strip() if last_line else ''}")

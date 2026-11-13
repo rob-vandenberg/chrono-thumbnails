@@ -272,3 +272,8 @@ video gives Combine all its parts; Export asks before it replaces the .json file
 after its first sheet keeps none of its sheets and frame files, also when the date and time cannot be set.
 Open: none.
 A sheet whose date cannot be set is kept; the problem is named under the list (the owner's autonomous run overrode removing it).
+
+## 2026-11-13: Notes and a stuck program, version 0.0.64
+Landed: a video's notes (such as dates that could not be set) take one line under the list, all of them in the mark's hover
+text; a stopped ffmpeg or ffprobe that does not end within 5 s is given up on, so Cancel never hangs. Steps 4 and 5 are done.
+Open: the owner's test of 0.0.56 to 0.0.64.
