@@ -8,9 +8,10 @@ from chrono_thumbnails.core.headertext import DEFAULT_TEMPLATE
 from chrono_thumbnails.core.specialgrid import LAYOUT_HELP, PRESETS
 
 # --- Version ------------------------------------------------------------
-__version__ = "fields.py 0.0.61"
+__version__ = "fields.py 0.0.65"
 
 # --- Version history ----------------------------------------------------
+# v0.0.65: The hover texts of the output options follow the names of the reference program (D-026, D-027)
 # v0.0.61: Save each frame capture as a separate output file with its four options, and Combine all files into one picture with
 #          Horizontally and in pack, take effect, with hover texts (D-027)
 # v0.0.60: The place and name of the sheet, the folders per job and per run, the original date and time (on by default, the
@@ -205,8 +206,8 @@ def _fields() -> list[Field]:
               hover="The matrix grows until every step has a place: the Automatic Matrix picks a larger grid, the Simple Matrix adds rows; "
                     "a Special Matrix cannot grow, its tiles take the first steps"),
         Field("main_screenlist", tl, "Specific timestep", "Create the Main Screenlist", B, False,
-              hover="With Multi-Files for the \"Specific timestep\" (Settings): also the one sheet the profile gives without "
-                    "Multi-Files, saved under the plain name before the numbered sheets"),
+              hover="With Multi-Files for the \"Specific timestep\" (Settings): also the one sheet that holds every frame, saved "
+                    "under the plain name before the parts; off gives the parts only"),
         Field("randomize_on", tl, "Randomize", "Randomize actual positions at the rate of", B, False,
               hover="Each position moves by a random amount up to this share of the time to its neighbour, never outside the cuts; the same "
                     "video always gets the same positions"),
@@ -280,13 +281,13 @@ def _fields() -> list[Field]:
         Field("frame_files_original_size", en, "Frame captures", "Keep original frame size", B, False,
               hover="Each frame file at the video's own size instead of the size of its tile"),
         Field("frame_files_time_in_name", en, "Frame captures", "Add time to filename", B, False,
-              hover="The frame's time is added to the name of each frame file: clip.mp4 - frame 03 - 00-01-05.jpg"),
+              hover="The frame's time is added to the name of each frame file: clip.mp4.0002 - 00-01-05.jpg"),
         Field("combine_horizontally", en, "Combine", "Horizontally", B, False,
-              hover="With Combine all files into one picture (Settings): the sheets side by side in one row; otherwise in the "
-                    "columns that make the picture closest to a square"),
+              hover="With Combine all files into one picture (Settings): the sheets side by side in one row; otherwise one under "
+                    "the other"),
         Field("combine_pack", en, "Combine", "in pack", T, "All",
               hover="All: every sheet of the run in one picture; a number: a picture per so many sheets, numbered "
-                    "(Combined 2026-11-13 14-05-09 - 1.jpg)"),
+                    "(_Holiday.all_pack.0001.jpg)"),
         Field("own_folder", en, "Output folder", "Your folder", P, "",
               hover="The folder for every sheet when Output folder is on (Settings); it is made when it is missing"),
         Field("named_folder", en, "Output folder", "Folder name", T, "",
@@ -295,10 +296,11 @@ def _fields() -> list[Field]:
               hover="The sheet gets the date and time of the video's last change"),
         Field("naming", en, "File naming scheme", "File naming scheme", C, "default",
               (("default", "Default"), ("folder_name", "Based on the Folder name"), ("folder_and_file", "Folder name + File name")), style=RADIO,
-              hover="Default: the video's name (clip.mp4.jpg); Based on the Folder name: the name of the video's folder (Holiday.jpg); "
-                    "Folder name + File name: both (Holiday - clip.mp4.jpg)"),
+              hover="Default: the video's name (clip.mp4.jpg); Based on the Folder name: the name of the video's folder with a number "
+                    "per sheet in that folder (Holiday_0001.jpg); Folder name + File name: both (Holiday_clip.mp4.jpg)"),
         Field("prevent_collisions", en, "File naming scheme", "Prevent collisions", B, False,
-              hover="A sheet never overwrites another file: when the name is taken, the first free number is added (clip.mp4 (2).jpg)"),
+              hover="A sheet of another video never overwrites this one: when the name is taken by a sheet of another video, the first "
+                    "free number is added (clip.mp4_(COPY_0001).jpg); a sheet of this video itself is made again"),
         Field("remove_video_extension", en, "File naming scheme", "Remove video extension", B, False),
         Field("custom_suffix_on", en, "File naming scheme", "Add custom suffix to filenames:", B, False,
               hover="The text is added to the name just before the extension, exactly as typed (clip.mp4_sheet.jpg)"),
@@ -317,20 +319,23 @@ def _fields() -> list[Field]:
               hover="The sheets go to the folder of the Folder name (Environment) in the folder above the video's folder; this wins over "
                     "One Level Up"),
         Field("multi_files_on", st, "Settings", "Multi-Files for the \"Specific timestep\"", B, False,
-              hover="When the specific timestep gives more frames than one sheet holds: several sheets of the profile's grid, numbered "
-                    "(clip.mp4 - 1.jpg, clip.mp4 - 2.jpg), instead of one larger sheet"),
+              hover="With Use Specific timestep and Extend Matrix (Advanced Timeline Control) both on: when the steps give more frames "
+                    "than one sheet holds, several sheets of the profile's grid (clip.mp4_multi.0001.jpg), each with its stamp "
+                    "[001 / 003] in a corner, beside the one sheet that holds every frame"),
         Field("frame_files_on", st, "Settings", "Save each frame capture as a separate output file", B, False,
               hover="Each frame of a sheet is also saved as a picture of its own next to the sheet, named after it with the frame's "
-                    "number: clip.mp4 - frame 03.jpg; its options are in the Environment window"),
+                    "number from 0000: clip.mp4.0002.jpg; its options are in the Environment window"),
         Field("combine_on", st, "Settings", "Combine all files into one picture", B, False,
-              hover="After a run, the sheets it made are put side by side in one picture, Combined and the run's start "
-                    "(Combined 2026-11-13 14-05-09.jpg), in the folder of the first sheet; its options are in the Environment window"),
+              hover="After a run, the sheets it made are put in one picture, one under the other, named after the folder the first "
+                    "video is in (_Holiday.all.jpg), in the folder of the first sheet; its options are in the Environment window"),
         Field("numbered_names", st, "Settings", "Incremental filenames", B, False,
-              hover="Every sheet gets a number, the first that is free: clip.mp4 (1).jpg, the next run clip.mp4 (2).jpg"),
+              hover="A sheet never overwrites a file: when the name is taken, the first free number is added "
+                    "(clip.mp4_(COPY_0001).jpg, the next run clip.mp4_(COPY_0002).jpg). It does nothing while Skip is on"),
         Field("folder_per_job", st, "Settings", "Save each job in its own folder", B, False,
-              hover="Each video's sheets go to a folder of their own, named after the video without its extension"),
+              hover="Each video's sheets go to a folder of their own, named after the sheet (clip.mp4); when a file of that name is "
+                    "there already, after the video without its extension, and otherwise clip.mp4_folder"),
         Field("folder_per_run", st, "Settings", "Create a new folder for each run", B, False,
-              hover="Each Start puts its sheets in a new folder named after the date and time it started (2026-11-13 14-05-09)"),
+              hover="Each Start puts its sheets in a new folder Run_000001, counting up from the numbers already in that folder"),
         Field("skip_existing", st, "Settings", "Skip the video file if ALL output files already EXIST on the disk (content is NOT checked)", B, False),
     ]
 

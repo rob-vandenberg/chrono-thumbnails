@@ -16,6 +16,7 @@ from chrono_thumbnails.config.fields import ENVIRONMENT, SETTINGS
 from chrono_thumbnails.config.profile import Profile, list_profiles, load_profile, save_profile
 from chrono_thumbnails.config.settings import ProgramSettings, Settings, load_settings, save_settings
 from chrono_thumbnails.core.programversion import program_version
+from chrono_thumbnails.core.sheetname import COMBINED_FALLBACK
 from chrono_thumbnails.core.videoinfo import VideoInfo
 from chrono_thumbnails.core.webaddress import Video, WebAddress, video_of, web_address
 from chrono_thumbnails.engine.filelist import VIDEO_SUFFIXES, collect_videos, is_video_name
@@ -29,9 +30,11 @@ from chrono_thumbnails.ui.sheet import clock
 from chrono_thumbnails.ui.sheetjob import SheetResult, make_sheet, not_yet_working
 
 # --- Version ------------------------------------------------------------
-__version__ = "mainwindow.py 0.0.64"
+__version__ = "mainwindow.py 0.0.65"
 
 # --- Version history ----------------------------------------------------
+# v0.0.65: The combined picture is named after the folder of the first video; a sheet of a web address goes to the "Internet"
+#          folder of the settings folder (D-027)
 # v0.0.64: A video's notes take one line under the list
 # v0.0.63: Combine takes every sheet of a video skipped as existing, the parts of Multi-Files too (D-027)
 # v0.0.61: Add URL and dropped web links add videos by web address, their size "?" until it is read; the sheets of a web address go
@@ -152,7 +155,7 @@ class MainWindow(QMainWindow):
         self._items: dict[str, QTreeWidgetItem] = {}
         self._finished = 0
         self._results: dict[str, SheetResult] = {}  # the run's results by video, for Combine all files into one picture (D-027)
-        self._combine: tuple[ProgramSettings, str, datetime] | None = None  # the run's settings, background colour and start
+        self._combine: tuple[ProgramSettings, str] | None = None  # the run's settings and background colour, for Combine
 
         self.add_folders_button = QPushButton("Add Folders")
         self.add_files_button = QPushButton("Add Files")
@@ -575,14 +578,13 @@ class MainWindow(QMainWindow):
         self.progress.setValue(0)
         self.show_message("\n".join(loaded.problems))
 
-        started = datetime.now()  # the folder of this run, the same for every video in it (D-026)
-        web_folder = self.settings.last_folder  # where the sheets of a web address go without Output folder (D-027)
+        started = datetime.now()  # tells the videos of this run apart, so they share the folder of the run (D-026)
         self._results = {}
-        self._combine = (program, profile.text("background_colour"), started) if program.flag("combine_on") else None
+        self._combine = (program, profile.text("background_colour")) if program.flag("combine_on") else None
 
         def sheet(path: Video, cancelled: threading.Event, run: BackgroundRun) -> object:
             return make_sheet(path, profile, program, cancelled, lambda video, done, total: run.progress.emit(str(video), done, total),
-                              run_started=started, web_folder=web_folder)
+                              run_started=started)
 
         self._run = BackgroundRun(paths, sheet, self.parallel_videos())
         self._run.started.connect(self.video_started)
@@ -658,10 +660,14 @@ class MainWindow(QMainWindow):
         sheets = [sheet for result in results for sheet in (result.outputs or (result.output,))]  # a skipped video's too (D-027)
         if not sheets:
             return False
-        program, background, started = combine
+        program, background = combine
+        first = self.queued_paths()[0]
+        # the combined picture is named after the folder the first video of the run is in (D-027)
+        folder_name = Path(first).parent.name if isinstance(first, Path) else ""
+        folder_name = folder_name or sheets[0].parent.name or COMBINED_FALLBACK
 
         def combined(folder: Video, cancelled: threading.Event, run: BackgroundRun) -> object:
-            return combine_sheets(sheets, program, background, started, cancelled)
+            return combine_sheets(sheets, program, background, folder_name, cancelled)
 
         self._run = BackgroundRun([sheets[0].parent], combined, 1)
         self._run.finished.connect(self.combine_finished)

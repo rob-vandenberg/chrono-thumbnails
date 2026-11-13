@@ -1,12 +1,12 @@
-"""Combine all files into one picture (decision D-027): the sheets of a run side by side in one picture, in packs of so many
-sheets. Pure: it works out the places of the sheets; ui/combine.py reads the sheets and draws them."""
-import math
+"""Combine all files into one picture (decision D-027): the sheets of a run in one picture, stacked in one column or in one
+row, in packs of so many sheets. Pure: it works out the places of the sheets; ui/combine.py reads the sheets and draws them."""
 from dataclasses import dataclass
 
 # --- Version ------------------------------------------------------------
-__version__ = "combine.py 0.0.61"
+__version__ = "combine.py 0.0.65"
 
 # --- Version history ----------------------------------------------------
+# v0.0.65: The sheets are stacked in one column, as in the reference program; Horizontally puts them in one row (D-027)
 # v0.0.61: Initial: the packs, and the sheets in one row or as close to a square as they come (D-027)
 
 ALL: str = "All"  # in pack: every sheet of the run in one picture
@@ -53,15 +53,8 @@ def _in_rows(sizes: list[tuple[int, int]], columns: int) -> Packing:
 
 
 def pack(sizes: list[tuple[int, int]], horizontally: bool) -> Packing:
-    """The places of sheets of these sizes (width, height) in one picture: Horizontally all in one row; otherwise in the number
-    of columns that makes the picture closest to a square, the fewest columns when two come as close."""
+    """The places of sheets of these sizes (width, height) in one picture: one under the other in a single column, as the
+    reference program does, or all in one row with Horizontally (D-027)."""
     if not sizes:
         return Packing(0, 0, [])
-    if horizontally:
-        return _in_rows(sizes, len(sizes))
-    best = _in_rows(sizes, 1)
-    for columns in range(2, len(sizes) + 1):
-        packing = _in_rows(sizes, columns)
-        if abs(math.log(packing.width / packing.height)) < abs(math.log(best.width / best.height)):
-            best = packing
-    return best
+    return _in_rows(sizes, len(sizes) if horizontally else 1)

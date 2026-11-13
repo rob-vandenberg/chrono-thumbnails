@@ -1,7 +1,11 @@
 # Status
 
 ## Now
-Version 0.0.64 has every planned option (steps 1 to 5); 0.0.55 was tested by the owner on Linux and Windows. It makes one sheet per video with the Automatic grid:
+Version 0.0.65 has every planned option (steps 1 to 5); 0.0.55 was tested by the owner on Linux and Windows. Since 0.0.64 the
+file names and the output follow the reference program exactly (stage A of the list in HANDOVER.md section 8): `_(COPY_0001)` for a
+taken name, `Run_000001` for the folder of a run, `clip.mp4_multi.0001.jpg` with the stamp `[001 / 003]` for the parts of
+Multi-Files, `clip.mp4.0000.jpg` for a frame file, `_Holiday.all.jpg` for the combined picture, and Skip that looks only at the
+names (D-026, D-027). It makes one sheet per video with the Automatic grid:
 row by row from the fewest to the most rows for the video's shape ("Fewest rows (square)" 3 and "Most rows (square)" 9 times the
 square root of the shape, rounded down), one frame per "Longest time between frames" (60 s) of length (D-003). Every frame stands
 upright, also for mirrored videos and turns that are no quarter turn (D-005). The main window takes folders, files and drops;
@@ -11,7 +15,8 @@ uses the Fusion style, and ffmpeg opens no console windows. Installers: `.deb` a
 Windows (D-021). The title bar shows the version. Start it with `chrono-thumbnails.sh`, `chrono-thumbnails.bat` or from the menu.
 
 ## Next
-The owner tests steps 4 and 5 (0.0.56 to 0.0.64) on Linux and Windows: the Simple and Special matrix (the 30 presets against
+Stage B (the timeline) and stage C (the matrix and the effects) of the same list. The owner tests steps 4 and 5 (0.0.56 to 0.0.65)
+on Linux and Windows: the Simple and Special matrix (the 30 presets against
 the reference program), the timeline and time positions, the effects and background, the output folders and names, frame
 files, the combined picture, web addresses and profile import and export. Then drag and drop from Explorer and the single-copy
 check on Windows, and the first push to GitHub once the owner calls this the first working version (OR-9).

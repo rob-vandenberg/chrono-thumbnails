@@ -5,16 +5,17 @@ from pathlib import Path
 import pytest
 
 from chrono_thumbnails.core.headertext import variable_values
-from chrono_thumbnails.core.sheetname import (Naming, NamingRules, SheetNameError, combined_base, frame_base, sheet_base, sheet_folder,
+from chrono_thumbnails.core.sheetname import (Naming, NamingRules, SheetNameError, combined_base, frame_base, sheet_base, base_folder,
                                               stand_in_path)
 from chrono_thumbnails.core.videoinfo import VideoInfo
 from chrono_thumbnails.core.webaddress import WebAddress, video_of, video_tag, web_address
 from chrono_thumbnails.engine.tools import input_argument
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_webaddress.py 0.0.63"
+__version__ = "test_webaddress.py 0.0.65"
 
 # --- Version history ----------------------------------------------------
+# v0.0.65: The "Internet" folder, the names of the frame files and of the combined picture (D-027)
 # v0.0.63: Two addresses that differ only in their query string get sheets of their own names (D-027)
 # v0.0.61: Initial: web addresses, the place of their sheets, the names of frame files and the combined picture (D-027)
 
@@ -58,28 +59,28 @@ def test_the_header_shows_the_address_folder_and_name() -> None:
     assert values["%folder%"] == "https://example.com/v" and values["%filename%"] == "my clip.mp4" and values["%filesize_mb%"] == ""
 
 
-def test_the_sheet_of_a_web_address_goes_to_your_folder_or_the_last_folder(tmp_path: Path) -> None:
-    # D-027 (full paths on every system: a Windows full path has a drive letter): Your folder when Output folder is on, else the folder chosen last for adding files; a file is its own place
+def test_the_sheet_of_a_web_address_goes_to_your_folder_or_the_internet_folder(tmp_path: Path) -> None:
+    # D-027: Your folder when Output folder is on, else the "Internet" folder of the settings folder, as in the reference program
     address = WebAddress("https://example.com/v/clip.mp4")
     rules = NamingRules()
-    assert stand_in_path(address, rules, str(tmp_path / "last")) == tmp_path / "last" / "clip.mp4"
-    assert sheet_folder(stand_in_path(address, rules, str(tmp_path / "last")), rules, STARTED) == Path(str(tmp_path / "last"))
-    assert sheet_base(stand_in_path(address, rules, str(tmp_path / "last")), rules) == "clip.mp4"
+    assert stand_in_path(address, rules, str(tmp_path / "Internet")) == tmp_path / "Internet" / "clip.mp4"
+    assert base_folder(stand_in_path(address, rules, str(tmp_path / "Internet")), rules) == Path(str(tmp_path / "Internet"))
+    assert sheet_base(stand_in_path(address, rules, str(tmp_path / "Internet")), rules) == "clip.mp4"
     own = NamingRules(own_folder=str(tmp_path / "own"))
-    assert sheet_folder(stand_in_path(address, own, ""), own, STARTED) == tmp_path / "own"
+    assert base_folder(stand_in_path(address, own, ""), own) == tmp_path / "own"
     assert stand_in_path(tmp_path / "v" / "clip.mp4", rules, "") == tmp_path / "v" / "clip.mp4"
     with pytest.raises(SheetNameError, match="neither is set"):
         stand_in_path(address, rules, " ")
     with pytest.raises(SheetNameError, match="no folder is chosen"):  # Output folder without a folder fails as for a file
-        sheet_folder(stand_in_path(address, NamingRules(own_folder=""), ""), NamingRules(own_folder=""), STARTED)
+        base_folder(stand_in_path(address, NamingRules(own_folder=""), ""), NamingRules(own_folder=""))
 
 
 def test_the_names_of_frame_files_and_the_combined_picture() -> None:
-    # D-027: the sheet's name, the frame's number with as many digits as the last, the time with "-" for ":"
-    assert frame_base("clip.mp4", 3, 12, None) == "clip.mp4 - frame 03"
-    assert frame_base("clip.mp4 - 2", 1, 9, 3725.6) == "clip.mp4 - 2 - frame 1 - 01-02-05"
-    assert combined_base(STARTED, 0, 1) == "Combined 2026-11-13 14-05-09"
-    assert combined_base(STARTED, 2, 12) == "Combined 2026-11-13 14-05-09 - 02"
+    # D-027: the sheet's name and the frame's number from 0000, the time with "-" for ":"; the combined picture by folder name
+    assert frame_base("clip.mp4", 3) == "clip.mp4.0003"
+    assert frame_base("clip.mp4_multi.0002", 1, 3725.6) == "clip.mp4_multi.0002.0001 - 01-02-05"
+    assert combined_base("Holiday") == "_Holiday.all"
+    assert combined_base("Holiday", 2) == "_Holiday.all_pack.0002"
 
 
 def test_addresses_that_differ_only_in_their_query_get_their_own_sheet_names(tmp_path: Path) -> None:
@@ -93,6 +94,4 @@ def test_addresses_that_differ_only_in_their_query_get_their_own_sheet_names(tmp
     names = {sheet_base(stand_in_path(address, NamingRules(), folder), NamingRules(), address.tag) for address in (first, second)}
     assert names == {"get.php" + first.tag, "get.php" + second.tag}
     without = NamingRules(remove_extension=True, naming=Naming.FOLDER_AND_FILE, suffix="!")
-    assert sheet_base(stand_in_path(first, without, folder), without, first.tag) == "last - get" + first.tag + "!"
-    per_job = NamingRules(folder_per_job=True)
-    assert sheet_folder(stand_in_path(first, per_job, folder), per_job, STARTED, first.tag) == Path(folder) / ("get" + first.tag)  # named as the video without its extension
+    assert sheet_base(stand_in_path(first, without, folder), without, first.tag) == "last_get" + first.tag + "!"

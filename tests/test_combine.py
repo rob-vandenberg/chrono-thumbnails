@@ -3,9 +3,10 @@ import pytest
 from chrono_thumbnails.core.combine import Packing, pack, pack_size, packs
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_combine.py 0.0.61"
+__version__ = "test_combine.py 0.0.65"
 
 # --- Version history ----------------------------------------------------
+# v0.0.65: The sheets are stacked in one column (D-027)
 # v0.0.61: Initial: the packs and the places of the combined picture (D-027)
 
 
@@ -32,15 +33,14 @@ def test_horizontally_puts_the_sheets_in_one_row_with_their_tops_lined_up() -> N
     assert pack([(100, 50), (30, 80), (10, 10)], True) == Packing(140, 80, [(0, 0), (100, 0), (130, 0)])
 
 
-def test_otherwise_the_picture_comes_closest_to_a_square() -> None:
-    # D-027: four equal sheets of 2:1 give 1 column of 4 (2:4 = 1:2), 2 of 2 (4:2) or 4 of 1 (8:1): 1 column and 2 columns are as
-    # far from a square, the fewer columns win; nine square sheets give 3 by 3
+def test_otherwise_the_sheets_are_stacked_in_one_column() -> None:
+    # D-027: the reference program stacks the sheets one under the other, whatever their sizes
     assert pack([(200, 100)] * 4, False) == Packing(200, 400, [(0, 0), (0, 100), (0, 200), (0, 300)])
-    assert pack([(10, 10)] * 9, False).width == 30 and pack([(10, 10)] * 9, False).height == 30
+    assert pack([(10, 10)] * 9, False) == Packing(10, 90, [(0, number * 10) for number in range(9)])
     assert pack([(300, 100)], False) == Packing(300, 100, [(0, 0)])
     assert pack([], False) == Packing(0, 0, [])
 
 
-def test_rows_are_as_high_as_their_highest_sheet() -> None:
-    packing = pack([(20, 10), (20, 30), (20, 10), (20, 10)], False)  # 2 columns give 40 x 40, a square
-    assert packing == Packing(40, 40, [(0, 0), (20, 0), (0, 30), (20, 30)])
+def test_a_column_is_as_wide_as_its_widest_sheet() -> None:
+    packing = pack([(20, 10), (50, 30), (20, 10)], False)
+    assert packing == Packing(50, 50, [(0, 0), (0, 10), (0, 40)])

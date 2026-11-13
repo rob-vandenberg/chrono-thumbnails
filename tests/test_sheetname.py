@@ -1,25 +1,25 @@
-from datetime import datetime
 from pathlib import Path
 
 import pytest
 
-from chrono_thumbnails.core.sheetname import (Naming, NamingRules, SheetNameError, first_number, name_problem, next_number, part_text,
-                                              run_folder_name, sheet_base, sheet_file_name, sheet_folder)
+from chrono_thumbnails.core.sheetname import (Naming, NamingRules, SheetNameError, base_folder, combined_base, first_number,
+                                              frame_base, job_folder_names, name_problem, next_number, part_stamp, part_text,
+                                              run_folder_name, scheme_numbered, sheet_base, sheet_file_name, sheet_folder)
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_sheetname.py 0.0.60"
+__version__ = "test_sheetname.py 0.0.65"
 
 # --- Version history ----------------------------------------------------
+# v0.0.65: The names of the reference program (D-026, D-027)
 # v0.0.60: Initial: the folder and the name of a sheet (D-026)
 
 VIDEO = Path("/videos/Holiday/clip.mp4")
-STARTED = datetime(2026, 11, 13, 14, 5, 9)
 
 
 def test_a_sheet_is_saved_next_to_its_video_under_its_full_name() -> None:
     # D-013 item 1: the video's extension stays, so clip.mkv never collides with clip.mp4
     rules = NamingRules()
-    assert sheet_folder(VIDEO, rules, STARTED) == VIDEO.parent
+    assert base_folder(VIDEO, rules) == VIDEO.parent
     assert sheet_file_name(sheet_base(VIDEO, rules), first_number(rules), rules) == "clip.mp4.jpg"
     rules = NamingRules(remove_extension=True, extension="png")
     assert sheet_file_name(sheet_base(Path("/v/clip.final.mp4"), rules), None, rules) == "clip.final.png"
@@ -27,10 +27,10 @@ def test_a_sheet_is_saved_next_to_its_video_under_its_full_name() -> None:
 
 def test_the_output_folder_choices_and_which_one_wins() -> None:
     # D-026 item 1: Output folder, then One Level Up Folder, then One Level Up, else next to the video
-    assert sheet_folder(VIDEO, NamingRules(one_level_up=True), STARTED) == Path("/videos")
-    assert sheet_folder(VIDEO, NamingRules(one_level_up=True, one_level_up_folder="Sheets"), STARTED) == Path("/videos/Sheets")
+    assert base_folder(VIDEO, NamingRules(one_level_up=True)) == Path("/videos")
+    assert base_folder(VIDEO, NamingRules(one_level_up=True, one_level_up_folder="Sheets")) == Path("/videos/Sheets")
     own = NamingRules(own_folder=str(Path("/out").resolve()), one_level_up=True, one_level_up_folder="Sheets")
-    assert sheet_folder(VIDEO, own, STARTED) == Path("/out").resolve()
+    assert base_folder(VIDEO, own) == Path("/out").resolve()
 
 
 @pytest.mark.parametrize("rules", [NamingRules(own_folder=""), NamingRules(own_folder="relative/folder"),
@@ -39,37 +39,49 @@ def test_the_output_folder_choices_and_which_one_wins() -> None:
 def test_an_output_folder_that_cannot_be_used_fails_with_a_message(rules: NamingRules) -> None:
     # OR-4: a bad value fails only that video, with a message
     with pytest.raises(SheetNameError):
-        sheet_folder(VIDEO, rules, STARTED)
+        base_folder(VIDEO, rules)
 
 
 def test_a_video_at_the_top_has_no_folder_one_level_up() -> None:
     top = Path(Path.cwd().anchor) / "clip.mp4"
     with pytest.raises(SheetNameError, match="one level up"):
-        sheet_folder(top, NamingRules(one_level_up=True), STARTED)
+        base_folder(top, NamingRules(one_level_up=True))
 
 
 def test_the_folders_of_the_run_and_of_the_job() -> None:
-    # D-026 items 2 and 3: the run's folder by its start, inside it the job's folder named after the video
-    rules = NamingRules(folder_per_run=True, folder_per_job=True)
-    assert sheet_folder(VIDEO, rules, STARTED) == VIDEO.parent / "2026-11-13 14-05-09" / "clip"
-    assert run_folder_name(STARTED) == "2026-11-13 14-05-09" and name_problem(run_folder_name(STARTED), windows=True) is None
+    # D-026 items 2 and 3: the run's folder counts up, inside it the job's folder named after the sheet
+    assert sheet_folder(VIDEO.parent, "Run_000001", "clip.mp4", windows=False) == VIDEO.parent / "Run_000001" / "clip.mp4"
+    assert sheet_folder(VIDEO.parent, None, None, windows=False) == VIDEO.parent
+    assert [run_folder_name(1), run_folder_name(12)] == ["Run_000001", "Run_000012"]
+    assert name_problem(run_folder_name(1), windows=True) is None
+    assert job_folder_names("clip.mp4") == ("clip.mp4", "clip", "clip.mp4_folder")
 
 
 def test_the_naming_schemes_and_the_suffix() -> None:
     # D-026 item 4
     assert sheet_base(VIDEO, NamingRules(naming=Naming.FOLDER_NAME)) == "Holiday"
-    assert sheet_base(VIDEO, NamingRules(naming=Naming.FOLDER_AND_FILE)) == "Holiday - clip.mp4"
-    assert sheet_base(VIDEO, NamingRules(naming=Naming.FOLDER_AND_FILE, remove_extension=True, suffix="_sheet")) == "Holiday - clip_sheet"
+    assert sheet_base(VIDEO, NamingRules(naming=Naming.FOLDER_AND_FILE)) == "Holiday_clip.mp4"
+    assert sheet_base(VIDEO, NamingRules(naming=Naming.FOLDER_AND_FILE, remove_extension=True, suffix="_sheet")) == "Holiday_clip_sheet"
+    assert scheme_numbered("Holiday", 1) == "Holiday_0001" and scheme_numbered("Holiday", 23) == "Holiday_0023"
     top = Path(Path.cwd().anchor) / "clip.mp4"
     assert sheet_base(top, NamingRules(naming=Naming.FOLDER_NAME)) == "clip.mp4"  # a folder without a name: as Default
 
 
 def test_numbers_and_parts() -> None:
-    # D-026 items 5 and 6
-    assert first_number(NamingRules()) is None and first_number(NamingRules(numbered=True)) == 1
-    assert [next_number(None), next_number(1), next_number(2)] == [2, 2, 3]
-    assert sheet_file_name("clip.mp4", 2, NamingRules()) == "clip.mp4 (2).jpg"
-    assert [part_text(0, 12), part_text(1, 12), part_text(12, 12), part_text(3, 3)] == ["", " - 01", " - 12", " - 3"]
+    # D-026 items 5 and 6: a name is numbered only when it is taken, as in the reference program
+    assert first_number(NamingRules()) is None and first_number(NamingRules(numbered=True)) is None
+    assert [next_number(None), next_number(1), next_number(2)] == [1, 2, 3]
+    assert sheet_file_name("clip.mp4", 2, NamingRules()) == "clip.mp4_(COPY_0002).jpg"
+    assert [part_text(0), part_text(1), part_text(12)] == ["", "_multi.0001", "_multi.0012"]
+    assert [part_stamp(0, 3), part_stamp(1, 3), part_stamp(12, 120)] == ["", "[001 / 003]", "[012 / 120]"]
+
+
+def test_the_names_of_the_frame_files_and_of_the_combined_picture() -> None:
+    # D-027: the frame files count from 0000 after the sheet; the combined picture is named after the folder
+    assert frame_base("clip.mp4", 0) == "clip.mp4.0000"
+    assert frame_base("clip.mp4_multi.0002", 11, 3725.6) == "clip.mp4_multi.0002.0011 - 01-02-05"
+    assert combined_base("Holiday") == "_Holiday.all"
+    assert combined_base("Holiday", 2) == "_Holiday.all_pack.0002"
 
 
 @pytest.mark.parametrize(("name", "windows", "allowed"), [

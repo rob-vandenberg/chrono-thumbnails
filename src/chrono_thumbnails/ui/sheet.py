@@ -18,9 +18,10 @@ from chrono_thumbnails.ui.sheeteffects import (Effects, draw_background, draw_ou
                                                 draw_watermark, effects_of, tile_path)
 
 # --- Version ------------------------------------------------------------
-__version__ = "sheet.py 0.0.61"
+__version__ = "sheet.py 0.0.65"
 
 # --- Version history ----------------------------------------------------
+# v0.0.65: A part of Multi-Files carries its stamp "[001 / 003]" in the top corner away from the header (D-026 item 6)
 # v0.0.61: One frame as a picture of its own, with or without the tile effects and the watermark; a video by web address (D-027)
 # v0.0.59: The tile effects, the outside border, the own background and the watermark; a frame smaller than its tile is centred in
 #          it; the file size in the header with thousands separated by spaces (D-025)
@@ -48,6 +49,11 @@ def header_font(profile: Profile) -> QFont:
     font.setPixelSize(max(1, profile.whole("header_font_size")))
     font.setBold(profile.flag("header_bold"))
     return font
+
+
+def stamp_band(profile: Profile) -> int:
+    """The line a part of Multi-Files keeps free at the top of the sheet for its stamp "[001 / 003]" (D-026 item 6)."""
+    return QFontMetrics(header_font(profile)).lineSpacing()
 
 
 def header_height(lines: list[str], profile: Profile) -> int:
@@ -126,10 +132,12 @@ def _draw_frame(painter: QPainter, effects: Effects, frame: Frame, place_left: i
     painter.fillPath(shape, brush)
 
 
-def draw_sheet(layout: SheetLayout, frames: Sequence[Frame | None], profile: Profile, effects: Effects | None = None) -> QImage:
+def draw_sheet(layout: SheetLayout, frames: Sequence[Frame | None], profile: Profile, effects: Effects | None = None,
+               stamp: str = "") -> QImage:
     """The sheet as large as its content. The frames go to the places in the places' order; a place without a frame (None, or past
-    the last frame) stays background. The effects are those of the profile unless given; reading them raises ValueError for a bad
-    value or picture (D-025)."""
+    the last frame) stays background. `stamp` is the mark of a part of Multi-Files ("[001 / 003]"), drawn in the header's font and
+    colour in the top right corner, on a line of its own that the layout keeps free for it (stamp_band, D-026 item 6). The effects are those of the profile unless given; reading them
+    raises ValueError for a bad value or picture (D-025)."""
     effects = effects_of(profile) if effects is None else effects
     width, height = sheet_size(layout.grid, layout.rules)
     image = QImage(width, height, QImage.Format.Format_RGB32)
@@ -145,16 +153,22 @@ def draw_sheet(layout: SheetLayout, frames: Sequence[Frame | None], profile: Pro
         draw_outside_border(painter, effects, width, height, margin)
         position = profile.text("header_position")
         header_at_top = position.startswith("top")
-        grid_top = margin + (layout.rules.header_height if header_at_top else 0)
+        band = stamp_band(profile) if stamp else 0  # the stamp has a line of its own at the top, so it covers nothing (D-026 item 6)
+        grid_top = margin + band + (layout.rules.header_height - band if header_at_top else 0)
         if layout.lines:
             font = header_font(profile)
             painter.setFont(font)
             painter.setPen(QColor(profile.text("header_colour")))
             spacing = QFontMetrics(font).lineSpacing()
-            header_top = margin if header_at_top else grid_top + layout.grid.rows * layout.grid.thumbnail_height + (layout.grid.rows - 1) * layout.rules.gap_height + margin
+            header_top = margin + band if header_at_top else grid_top + layout.grid.rows * layout.grid.thumbnail_height + (layout.grid.rows - 1) * layout.rules.gap_height + margin
             alignment = Qt.AlignmentFlag.AlignRight if position.endswith("right") else Qt.AlignmentFlag.AlignLeft
             for number, line in enumerate(layout.lines):
                 painter.drawText(margin, header_top + number * spacing, width - 2 * margin, spacing, int(alignment | Qt.AlignmentFlag.AlignVCenter), line)
+        if stamp:  # the part of Multi-Files, in the top right corner of its own line (D-026 item 6)
+            painter.setFont(header_font(profile))
+            painter.setPen(QColor(profile.text("header_colour")))
+            painter.drawText(margin, margin, width - 2 * margin, band,
+                             int(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter), stamp)
         filled = [(place, frame) for place, frame in zip(layout.places(), frames) if frame is not None]
         for place, _ in filled:  # every shadow before every tile, so a shadow never covers a neighbouring tile
             draw_shadow(painter, effects, margin + place.left, grid_top + place.top, place.width, place.height)

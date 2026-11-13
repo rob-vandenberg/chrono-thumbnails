@@ -2,7 +2,6 @@
 picture, or one per pack of so many sheets, in the folder of the first sheet. Runs in a background thread; every failure is a
 ValueError or OSError with a message for the person, never a crash (OR-4)."""
 import threading
-from datetime import datetime
 from pathlib import Path
 
 from PySide6.QtGui import QColor, QImage, QImageReader, QPainter
@@ -11,13 +10,14 @@ from chrono_thumbnails.config.settings import ProgramSettings
 from chrono_thumbnails.core.combine import pack, pack_size, packs
 from chrono_thumbnails.core.sheetname import combined_base
 from chrono_thumbnails.engine.jobs import Cancelled
-from chrono_thumbnails.engine.sheetfiles import naming_rules, take_name
+from chrono_thumbnails.engine.sheetfiles import naming_rules, release_name, take_name
 from chrono_thumbnails.ui.sheetjob import QT_LARGEST_SIZE, save_image
 
 # --- Version ------------------------------------------------------------
-__version__ = "combine.py 0.0.61"
+__version__ = "combine.py 0.0.65"
 
 # --- Version history ----------------------------------------------------
+# v0.0.65: Stacked in one column and named "_<folder of the first video>.all", with "_pack.0001" per pack (D-027)
 # v0.0.61: Initial: the sheets of a run in one picture, Horizontally or close to a square, in packs (D-027)
 
 JPEG_LARGEST_SIDE: int = 65535  # a JPEG file cannot hold a wider or higher picture
@@ -40,7 +40,7 @@ def _check_size(width: int, height: int, file_format: str) -> None:
         raise ValueError(f"the combined picture of {width} x {height} pixels is too large to make on this computer")
 
 
-def combine_sheets(sheets: list[Path], program: ProgramSettings, background: str, started: datetime, cancelled: threading.Event) -> list[Path]:
+def combine_sheets(sheets: list[Path], program: ProgramSettings, background: str, folder_name: str, cancelled: threading.Event) -> list[Path]:
     """The combined pictures of these sheets, in their order: one of all of them, or one per pack of "in pack" sheets, numbered
     then; each sheet at its own size, in one row with Horizontally, else in the columns closest to a square; the room around
     smaller sheets in the background colour. Named "Combined" with the run's start, in the folder of the first sheet, by the
@@ -69,13 +69,14 @@ def combine_sheets(sheets: list[Path], program: ProgramSettings, background: str
                 painter.drawImage(left, top, image)
         finally:
             painter.end()
-        base = combined_base(started, number if len(groups) > 1 else 0, len(groups))
+        base = combined_base(folder_name, number if len(groups) > 1 else 0)
         path, reserved = take_name(sheets[0].parent, base, rules)
+        written = False
         try:
             save_image(picture, path, program)
-        except BaseException:
-            if reserved:
-                path.unlink(missing_ok=True)  # the empty file that held the name
-            raise
+            written = True
+        finally:
+            # whatever happened, the name is free again; a save that failed leaves no empty file behind (D-026 item 5)
+            release_name(path, remove_empty=reserved and not written)
         saved.append(path)
     return saved

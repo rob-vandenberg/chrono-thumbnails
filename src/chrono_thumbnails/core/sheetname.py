@@ -3,7 +3,6 @@ of the job, and the name from the File naming scheme. Pure: it touches no file; 
 name and saves. Every name it makes is checked against the rules of the system, so a name the system does not allow fails only
 that video, with a message (OR-4)."""
 from dataclasses import dataclass
-from datetime import datetime
 from enum import Enum
 from pathlib import Path
 
@@ -11,9 +10,12 @@ from chrono_thumbnails.core.headertext import clock
 from chrono_thumbnails.core.webaddress import Video
 
 # --- Version ------------------------------------------------------------
-__version__ = "sheetname.py 0.0.63"
+__version__ = "sheetname.py 0.0.65"
 
 # --- Version history ----------------------------------------------------
+# v0.0.65: The names of the reference program: "_(COPY_0001)" for a taken name, "_multi.0001" for a part, ".0000" for a frame file,
+#          "_<folder>.all" for the combined picture, "Run_000001" for the folder of a run, "<folder>_0001" and "<folder>_<file>"
+#          for the naming schemes; the folder of a job is named after the sheet (D-026, D-027)
 # v0.0.63: The mark of a web address with a query string follows the video's name, with or without its extension (D-027)
 # v0.0.61: The place of a video by web address, the names of the frame files and of the combined picture (D-027)
 # v0.0.60: Initial: the output folder, One Level Up, One Level Up Folder, a folder per job and per run, the naming scheme, the
@@ -33,10 +35,22 @@ class Naming(Enum):
 WINDOWS_FORBIDDEN: str = '<>:"/\\|?*'
 WINDOWS_RESERVED: frozenset[str] = frozenset({"CON", "PRN", "AUX", "NUL", *(f"COM{digit}" for digit in range(1, 10)),
                                               *(f"LPT{digit}" for digit in range(1, 10))})
-FOLDER_AND_FILE_SEPARATOR: str = " - "
-PART_SEPARATOR: str = " - "  # "clip.mp4 - 2.jpg", the second sheet of Multi-Files (D-026 item 6)
-FRAME_MARK: str = " - frame "  # "clip.mp4 - frame 03.jpg", the third frame of the sheet clip.mp4.jpg (D-027)
-COMBINED_NAME: str = "Combined"  # "Combined 2026-11-13 14-05-09.jpg", the combined picture of a run (D-027)
+FOLDER_AND_FILE_SEPARATOR: str = "_"  # "Holiday_clip.mp4.jpg", the naming scheme Folder name + File name (D-026 item 4)
+SCHEME_DIGITS: int = 4  # "Holiday_0001.jpg", the naming scheme Based on the Folder name: a number per sheet in the folder
+COPY_MARK: str = "_(COPY_"  # "clip.mp4_(COPY_0001).jpg", the name a sheet gets when its own name is taken (D-026 item 5)
+COPY_DIGITS: int = 4
+LAST_COPY: int = 9999  # the highest number tried: the reference program stops there too
+MULTI_MARK: str = "_multi."  # "clip.mp4_multi.0001.jpg", the first part of Multi-Files (D-026 item 6)
+MULTI_DIGITS: int = 4
+FRAME_DIGITS: int = 4  # "clip.mp4.0000.jpg", the first frame file of the sheet clip.mp4.jpg (D-027)
+COMBINED_MARK: str = ".all"  # "_Holiday.all.jpg", the combined picture of the sheets of a run (D-027)
+COMBINED_FALLBACK: str = "all"  # the name used for the combined picture when the first video sits in a folder without a name
+PACK_MARK: str = "_pack."  # "_Holiday.all_pack.0001.jpg", the first pack of the combined pictures (D-027)
+PACK_DIGITS: int = 4
+RUN_FOLDER: str = "Run_"  # "Run_000001", the folder of one run (D-026 item 3)
+RUN_DIGITS: int = 6
+LAST_RUN: int = 999999
+JOB_FOLDER_MARK: str = "_folder"  # "clip.mp4_folder", the folder of a job when "clip.mp4" and "clip" are files already
 
 
 def name_problem(name: str, windows: bool) -> str | None:
@@ -83,15 +97,21 @@ class NamingRules:
     windows: bool = False  # the system's rules for names are those of Windows
 
 
-def run_folder_name(started: datetime) -> str:
-    """The folder of one run: the date and time it started, a name every system allows."""
-    return started.strftime("%Y-%m-%d %H-%M-%S")
+def run_folder_name(number: int) -> str:
+    """The folder of one run: "Run_000001", counting up in the folder it is made in (D-026 item 3)."""
+    return f"{RUN_FOLDER}{number:0{RUN_DIGITS}d}"
 
 
-def sheet_folder(video: Path, rules: NamingRules, run_started: datetime, tag: str = "") -> Path:
-    """The folder of the sheet: the first that is on of Output folder, One Level Up Folder and One Level Up, else the video's own
-    folder; inside it the run's folder, inside that the job's folder named after the video and `tag`, the mark of a web address
-    with a query string (D-026 items 1 to 3, D-027)."""
+def job_folder_names(base: str) -> tuple[str, str, str]:
+    """The names tried for the folder of one job, in order: the sheet's own name ("clip.mp4"), that name without its last
+    extension ("clip"), and that name with "_folder" ("clip.mp4_folder"). engine/sheetfiles.py takes the first that is not a file
+    already, as the reference program does (D-026 item 2)."""
+    return base, Path(base).stem or base, base + JOB_FOLDER_MARK
+
+
+def base_folder(video: Path, rules: NamingRules) -> Path:
+    """The folder the sheets of this video go in, before the folder of the run and of the job: the first that is on of Output
+    folder, One Level Up Folder and One Level Up, else the video's own folder (D-026 item 1)."""
     if rules.own_folder is not None:
         if not rules.own_folder.strip():
             raise SheetNameError("Output folder is on, but no folder is chosen in Your folder (Environment)")
@@ -107,17 +127,25 @@ def sheet_folder(video: Path, rules: NamingRules, run_started: datetime, tag: st
             folder = up / _checked(rules.one_level_up_folder, "One Level Up Folder: the Folder name", rules.windows)
     else:
         folder = video.parent
-    if rules.folder_per_run:
-        folder = folder / run_folder_name(run_started)
-    if rules.folder_per_job:
-        folder = folder / _checked(video.stem + tag, "the job's folder", rules.windows)
+    return folder
+
+
+def sheet_folder(base_of_sheets: Path, run_folder: str | None, job_folder: str | None, windows: bool) -> Path:
+    """The folder of the sheets: inside `base_of_sheets` the folder of the run and inside that the folder of the job, each when it
+    is on; engine/sheetfiles.py works out both names, since they count up and dodge files that exist (D-026 items 2 and 3)."""
+    folder = base_of_sheets
+    if run_folder is not None:
+        folder = folder / _checked(run_folder, "the run's folder", windows)
+    if job_folder is not None:
+        folder = folder / _checked(job_folder, "the job's folder", windows)
     return folder
 
 
 def sheet_base(video: Path, rules: NamingRules, tag: str = "") -> str:
     """The name of the sheet without part, number and extension: the naming scheme, the video's extension kept or removed, `tag`
-    (the mark of a web address with a query string, D-027) and the own suffix (D-026 item 4). A video in a folder without a name
-    (the top of a drive) is named as by Default."""
+    (the mark of a web address with a query string, D-027) and the own suffix, put in exactly as typed (D-026 item 4). Based on
+    the Folder name gives the folder's name alone; engine/sheetfiles.py adds the number every sheet of that scheme gets. A video
+    in a folder without a name (the top of a drive) is named as by Default."""
     file_part = (video.stem if rules.remove_extension else video.name) + tag
     folder_part = video.parent.name
     if rules.naming is Naming.FOLDER_NAME and folder_part:
@@ -129,25 +157,36 @@ def sheet_base(video: Path, rules: NamingRules, tag: str = "") -> str:
     return base + rules.suffix
 
 
-def part_text(part: int, parts: int) -> str:
-    """The mark of a part of Multi-Files in the name, its number with as many digits as the last, so the parts sort; "" for the main
-    sheet (part 0)."""
-    return "" if part == 0 else f"{PART_SEPARATOR}{part:0{len(str(parts))}d}"
+def part_text(part: int, parts: int = 0) -> str:
+    """The mark of a part of Multi-Files in the name: "_multi.0001" and up; "" for the main sheet (part 0). `parts` is not used:
+    the number always has four digits, as in the reference program (D-026 item 6)."""
+    return "" if part == 0 else f"{MULTI_MARK}{part:0{MULTI_DIGITS}d}"
+
+
+def part_stamp(part: int, parts: int) -> str:
+    """The mark a part of Multi-Files carries in its corner: "[001 / 003]"; "" for the main sheet (part 0) (D-026 item 6)."""
+    return "" if part == 0 else f"[{part:03d} / {parts:03d}]"
+
+
+def scheme_numbered(base: str, number: int) -> str:
+    """The name of a sheet of the naming scheme Based on the Folder name: "Holiday_0001" (D-026 item 4)."""
+    return f"{base}_{number:0{SCHEME_DIGITS}d}"
 
 
 def numbered(base: str, number: int | None) -> str:
-    """The name with the number of Incremental filenames or Prevent collisions: "clip.mp4 (2)"; the name itself for None."""
-    return base if number is None else f"{base} ({number})"
+    """The name with the number a taken name gets: "clip.mp4_(COPY_0002)"; the name itself for None (D-026 item 5)."""
+    return base if number is None else f"{base}{COPY_MARK}{number:0{COPY_DIGITS}d})"
 
 
 def first_number(rules: NamingRules) -> int | None:
-    """The number a sheet gets when its name is still free: 1 with Incremental filenames, none otherwise (D-026 item 5)."""
-    return 1 if rules.numbered else None
+    """The number a sheet gets while its own name is free: none. Incremental filenames and Prevent collisions both start from the
+    name itself and add a number only when that name is taken, as the reference program does (D-026 item 5)."""
+    return None
 
 
 def next_number(number: int | None) -> int:
-    """The number to try when a name is taken: 2 after the name without a number."""
-    return 2 if number is None else number + 1
+    """The number to try when a name is taken: 1 after the name without a number."""
+    return 1 if number is None else number + 1
 
 
 def sheet_file_name(base: str, number: int | None, rules: NamingRules) -> str:
@@ -155,28 +194,29 @@ def sheet_file_name(base: str, number: int | None, rules: NamingRules) -> str:
     return _checked(f"{numbered(base, number)}.{rules.extension}", "the sheet's name", rules.windows)
 
 
-def stand_in_path(video: Video, rules: NamingRules, web_folder: str) -> Path:
+def stand_in_path(video: Video, rules: NamingRules, internet_folder: str) -> Path:
     """The path the place and name of a sheet are worked out from: the video file itself; for a web address, a file named after
-    the address's last part in Your folder when Output folder is on, else in `web_folder`, the folder chosen last for adding files
-    (D-027). Raises SheetNameError when neither is set."""
+    the address's last part in Your folder when Output folder is on, else in `internet_folder`, the "Internet" folder of the
+    settings folder, as the reference program does (D-027). Raises SheetNameError when neither is set."""
     if isinstance(video, Path):
         return video
     if rules.own_folder is not None:
-        return Path(rules.own_folder) / video.name  # sheet_folder checks Your folder itself
-    if not web_folder.strip():
-        raise SheetNameError("a video by web address is saved in Your folder (Output folder, Settings) or in the folder chosen last "
-                             "for adding files, and neither is set")
-    return Path(web_folder) / video.name
+        return Path(rules.own_folder) / video.name  # base_folder checks Your folder itself
+    if not internet_folder.strip():
+        raise SheetNameError("a video by web address is saved in Your folder (Output folder, Settings) or in the \"Internet\" "
+                             "folder of the settings folder, and neither is set")
+    return Path(internet_folder) / video.name
 
 
-def frame_base(sheet: str, number: int, count: int, seconds: float | None) -> str:
-    """The name of a frame file without number and extension: the sheet's name, the frame's number in time order with as many
-    digits as the last, and with Add time to filename its time, with "-" for ":" (clip.mp4 - frame 03 - 00-01-05) (D-027)."""
-    base = f"{sheet}{FRAME_MARK}{number:0{len(str(count))}d}"
+def frame_base(sheet: str, index: int, seconds: float | None = None) -> str:
+    """The name of a frame file without number and extension: the sheet's name, a dot and the frame's number in time order from
+    0000, and with Add time to filename its time, with "-" for ":" (clip.mp4.0002 - 00-01-05) (D-027)."""
+    base = f"{sheet}.{index:0{FRAME_DIGITS}d}"
     return base if seconds is None else f"{base} - {clock(seconds).replace(':', '-')}"
 
 
-def combined_base(started: datetime, part: int, parts: int) -> str:
-    """The name of the combined picture of a run without number and extension: "Combined" and the run's start; with several packs
-    each its number (D-027)."""
-    return f"{COMBINED_NAME} {run_folder_name(started)}{part_text(part, parts)}"
+def combined_base(folder_name: str, pack: int = 0) -> str:
+    """The name of the combined picture of a run without number and extension: an underscore, the name of the folder the first
+    video of the run is in, and ".all"; with several packs each its own "_pack.0001" (D-027)."""
+    name = f"_{folder_name}{COMBINED_MARK}"
+    return name if pack == 0 else f"{name}{PACK_MARK}{pack:0{PACK_DIGITS}d}"

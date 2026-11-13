@@ -277,3 +277,15 @@ A sheet whose date cannot be set is kept; the problem is named under the list (t
 Landed: a video's notes (such as dates that could not be set) take one line under the list, all of them in the mark's hover
 text; a stopped ffmpeg or ffprobe that does not end within 5 s is given up on, so Cancel never hangs. Steps 4 and 5 are done.
 Open: the owner's test of 0.0.56 to 0.0.64.
+
+## 2026-11-13: Stage A of "work like the reference program": names and output, version 0.0.65
+Landed: the file names and the output of the program now follow the reference program, read from its own code (the extracted help
+texts and the decompiled naming functions are kept in the project's private folder, outside this repository). A taken name is
+overwritten when the sheet there holds the same video or no video, and otherwise gets `_(COPY_0001)`; Incremental filenames numbers
+only a name that exists and does nothing while Skip is on; Skip looks only at the names; the folder of a run is `Run_000001`,
+counting up; the folder of a job is named after the sheet, dodging a file of that name; the naming schemes give `Holiday_0001` and
+`Holiday_clip.mp4`; Multi-Files asks for Extend Matrix, names its parts `clip.mp4_multi.0001.jpg` and stamps each with
+`[001 / 003]`; frame files are named after the sheet that was really saved, from `.0000`; the combined picture is stacked in one
+column and named `_Holiday.all.jpg`, packs `_Holiday.all_pack.0001.jpg`; a sheet of a web address goes to the `Internet` folder of
+the settings folder (D-026, D-027). The hover texts of the fields follow.
+Open: stages B (the timeline) and C (the matrix and the effects) of the same list, in HANDOVER.md section 8.

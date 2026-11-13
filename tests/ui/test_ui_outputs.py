@@ -15,22 +15,22 @@ from pytestqt.qtbot import QtBot
 from chrono_thumbnails.config.fields import BY_KEY
 from chrono_thumbnails.config.profile import Profile, list_profiles, load_profile, save_profile
 from chrono_thumbnails.config.settings import ProgramSettings, Settings
-from chrono_thumbnails.core.sheetname import SheetNameError
 from chrono_thumbnails.core.webaddress import WebAddress
 from chrono_thumbnails.engine.jobs import Cancelled
 from chrono_thumbnails.ui import profileeditor
 from chrono_thumbnails.ui.combine import combine_sheets
 from chrono_thumbnails.ui.mainwindow import MainWindow
 from chrono_thumbnails.ui.profileeditor import ProfileEditor
-from chrono_thumbnails.ui.sheetjob import make_sheet, make_sheet_image
+from chrono_thumbnails.ui.sheetjob import internet_folder_path, make_sheet, make_sheet_image
 from tests.conftest import VideoSamples
-from tests.ui.test_ui_sheetfiles import STARTED, fast_profile, program, stepped_profile, video_in
+from tests.ui.test_ui_sheetfiles import fast_profile, program, stepped_profile, video_in
 from tests.ui.test_ui_windows import Answers
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_outputs.py 0.0.63"
+__version__ = "test_ui_outputs.py 0.0.65"
 
 # --- Version history ----------------------------------------------------
+# v0.0.65: The names of the frame files and of the combined picture, the "Internet" folder (D-026, D-027)
 # v0.0.63: Frame files are named by the planned time, so Skip finds them; Combine takes every part of a skipped video; Cancel stops
 #          the reading of a stalled web address; Export asks before it replaces the file really written (D-027)
 # v0.0.61: Initial: the frame files, the combined picture, videos by web address, Import and Export of profiles (D-027)
@@ -54,7 +54,7 @@ def test_each_frame_is_saved_next_to_the_sheet_named_with_its_number(qtbot: QtBo
     profile = fast_profile(grid_mode="simple", simple_columns=4, simple_rows=3, simple_tile_width=16)
     grid = make_sheet_image(video, profile, threading.Event()).layout.grid
     result = make_sheet(video, profile, program(frame_files_on=True), threading.Event())
-    assert [path.name for path in result.frame_files] == [f"clip.mp4 - frame {number:02d}.jpg" for number in range(1, 13)]
+    assert [path.name for path in result.frame_files] == [f"clip.mp4.{number:04d}.jpg" for number in range(12)]
     assert all(path.parent == video.parent for path in result.frame_files)
     shot = QImage(str(result.frame_files[0]))
     assert (shot.width(), shot.height()) == (grid.thumbnail_width, grid.thumbnail_height)
@@ -62,11 +62,26 @@ def test_each_frame_is_saved_next_to_the_sheet_named_with_its_number(qtbot: QtBo
     assert make_sheet(video, fast_profile(), ProgramSettings(), threading.Event()).frame_files == ()  # off: no frame files
 
 
+def test_the_frame_files_are_named_after_the_sheet_that_was_saved(qtbot: QtBot, test_videos: VideoSamples, tmp_path: Path) -> None:
+    # D-027: with Prevent collisions the sheet of another video of the same name gets "_(COPY_0001)"; its frames follow that name
+    video = video_in(tmp_path, test_videos)
+    other = tmp_path / "videos" / "Other" / "clip.mp4"
+    other.parent.mkdir(parents=True)
+    other.write_bytes(video.read_bytes())
+    settings = program(own_folder_on=True, own_folder=str(tmp_path / "out"), prevent_collisions=True, frame_files_on=True)
+    first = make_sheet(video, fast_profile(), settings, threading.Event())
+    second = make_sheet(other, fast_profile(), settings, threading.Event())
+    assert (first.output.name, second.output.name) == ("clip.mp4.jpg", "clip.mp4_(COPY_0001).jpg")
+    assert [path.name for path in second.frame_files] == [f"clip.mp4_(COPY_0001).{number:04d}.jpg" for number in range(len(second.frame_files))]
+    assert second.frame_files and second.frame_files[0].name == "clip.mp4_(COPY_0001).0000.jpg"
+    assert all(path.parent == second.output.parent for path in second.frame_files)
+
+
 def test_keep_original_frame_size_and_add_time_to_filename(qtbot: QtBot, test_videos: VideoSamples, tmp_path: Path) -> None:
     video = video_in(tmp_path, test_videos)
     result = make_sheet(video, fast_profile(grid_mode="simple", simple_columns=2, simple_rows=1, simple_tile_width=32),
                         program(frame_files_on=True, frame_files_original_size=True, frame_files_time_in_name=True), threading.Event())
-    assert [path.name for path in result.frame_files] == ["clip.mp4 - frame 1 - 00-00-00.jpg", "clip.mp4 - frame 2 - 00-00-02.jpg"]
+    assert [path.name for path in result.frame_files] == ["clip.mp4.0000 - 00-00-00.jpg", "clip.mp4.0001 - 00-00-02.jpg"]
     shot = QImage(str(result.frame_files[0]))
     assert (shot.width(), shot.height()) == (64, 36)  # the video's own size, not the tile's 32 x 18
 
@@ -96,7 +111,7 @@ def test_the_frame_files_of_multi_files_are_named_after_each_sheet(qtbot: QtBot,
     video = video_in(tmp_path, test_videos)
     result = make_sheet(video, stepped_profile(), program(multi_files_on=True, frame_files_on=True), threading.Event())
     names = [path.name for path in result.frame_files]
-    assert names[:3] == ["clip.mp4 - 1 - frame 1.jpg", "clip.mp4 - 1 - frame 2.jpg", "clip.mp4 - 2 - frame 1.jpg"]
+    assert names[:3] == ["clip.mp4_multi.0001.0000.jpg", "clip.mp4_multi.0001.0001.jpg", "clip.mp4_multi.0002.0000.jpg"]
 
 
 def test_skip_needs_the_frame_files_too(qtbot: QtBot, test_videos: VideoSamples, tmp_path: Path) -> None:
@@ -122,7 +137,7 @@ def test_a_replaced_frame_keeps_the_name_of_its_planned_time(qtbot: QtBot, tmp_p
     profile = fast_profile(grid_mode="simple", simple_columns=2, simple_rows=1, simple_tile_width=32, replace_single_colour_frames=True)
     settings = program(frame_files_on=True, frame_files_time_in_name=True, skip_existing=True)
     first = make_sheet(video, profile, settings, threading.Event())
-    assert [path.name for path in first.frame_files] == ["dark start.mp4 - frame 1 - 00-00-00.jpg", "dark start.mp4 - frame 2 - 00-00-03.jpg"]
+    assert [path.name for path in first.frame_files] == ["dark start.mp4.0000 - 00-00-00.jpg", "dark start.mp4.0001 - 00-00-03.jpg"]
     assert QImage(str(first.frame_files[0])).pixelColor(16, 9).lightness() > 20  # the black frame was replaced by a later one
     again = make_sheet(video, profile, settings, threading.Event())
     assert again.skipped and again.frame_files == first.frame_files
@@ -138,25 +153,25 @@ def picture(path: Path, width: int, height: int, colour: str) -> Path:
     return path
 
 
-def test_the_sheets_are_combined_in_one_row_or_close_to_a_square(qtbot: QtBot, tmp_path: Path) -> None:
-    # D-027: in their order, each at its own size, the room around them in the background colour, named after the run's start
+def test_the_sheets_are_combined_in_one_column_or_in_one_row(qtbot: QtBot, tmp_path: Path) -> None:
+    # D-027: in their order, each at its own size, the room around them in the background colour, named after the folder
     sheets = [picture(tmp_path / "a.png", 30, 20, "#ff0000"), picture(tmp_path / "b.png", 10, 40, "#00ff00"),
               picture(tmp_path / "c.png", 30, 20, "#0000ff")]
     settings = program(output_format="png", combine_horizontally=True)
-    [row] = combine_sheets(sheets, settings, "#ffffff", STARTED, threading.Event())
+    [row] = combine_sheets(sheets, settings, "#ffffff", "Holiday", threading.Event())
     image = QImage(str(row))
-    assert row == tmp_path / "Combined 2026-11-13 14-05-09.png" and (image.width(), image.height()) == (70, 40)
+    assert row == tmp_path / "_Holiday.all.png" and (image.width(), image.height()) == (70, 40)
     assert image.pixelColor(0, 0) == QColor("#ff0000") and image.pixelColor(35, 39) == QColor("#00ff00")
     assert image.pixelColor(0, 30) == QColor("#ffffff") and image.pixelColor(69, 0) == QColor("#0000ff")
-    [square] = combine_sheets(sheets, program(output_format="png", prevent_collisions=True), "#000000", STARTED, threading.Event())
-    image = QImage(str(square))
-    assert square.name == "Combined 2026-11-13 14-05-09 (2).png" and (image.width(), image.height()) == (40, 60)
+    [column] = combine_sheets(sheets, program(output_format="png"), "#000000", "Holiday", threading.Event())
+    image = QImage(str(column))
+    assert column.name == "_Holiday.all.png" and (image.width(), image.height()) == (30, 80)  # one under the other, overwritten
 
 
 def test_in_pack_makes_a_picture_per_so_many_sheets(qtbot: QtBot, tmp_path: Path) -> None:
     sheets = [picture(tmp_path / f"{number}.png", 10, 10, "#ff0000") for number in range(3)]
-    made = combine_sheets(sheets, program(output_format="png", combine_pack="2"), "#000000", STARTED, threading.Event())
-    assert [path.name for path in made] == ["Combined 2026-11-13 14-05-09 - 1.png", "Combined 2026-11-13 14-05-09 - 2.png"]
+    made = combine_sheets(sheets, program(output_format="png", combine_pack="2"), "#000000", "Holiday", threading.Event())
+    assert [path.name for path in made] == ["_Holiday.all_pack.0001.png", "_Holiday.all_pack.0002.png"]
     assert [QImage(str(path)).width() * QImage(str(path)).height() for path in made] == [200, 100]
 
 
@@ -164,16 +179,16 @@ def test_a_bad_pack_a_huge_picture_or_a_lost_sheet_fails_with_a_message(qtbot: Q
     # OR-4: each fails the combined picture only, with a message for the person
     sheets = [picture(tmp_path / "wide1.png", 40000, 1, "#ff0000"), picture(tmp_path / "wide2.png", 40000, 1, "#ff0000")]
     with pytest.raises(ValueError, match="Combine in pack must be All"):
-        combine_sheets(sheets, program(combine_pack="none"), "#000000", STARTED, threading.Event())
+        combine_sheets(sheets, program(combine_pack="none"), "#000000", "Holiday", threading.Event())
     with pytest.raises(ValueError, match="80000 x 1 pixels is too large for a JPEG file"):
-        combine_sheets(sheets, program(combine_horizontally=True), "#000000", STARTED, threading.Event())
+        combine_sheets(sheets, program(combine_horizontally=True), "#000000", "Holiday", threading.Event())
     with pytest.raises(OSError, match="could not be read"):
-        combine_sheets([tmp_path / "gone.jpg"], ProgramSettings(), "#000000", STARTED, threading.Event())
+        combine_sheets([tmp_path / "gone.jpg"], ProgramSettings(), "#000000", "Holiday", threading.Event())
     cancelled = threading.Event()
     cancelled.set()
     with pytest.raises(Cancelled):
-        combine_sheets(sheets, ProgramSettings(), "#000000", STARTED, cancelled)
-    assert not list(tmp_path.glob("Combined*"))  # nothing half made is left
+        combine_sheets(sheets, ProgramSettings(), "#000000", "Holiday", cancelled)
+    assert not list(tmp_path.glob("_Holiday*"))  # nothing half made is left
 
 
 def test_a_run_combines_its_sheets_in_the_folder_of_the_first(qtbot: QtBot, test_videos: VideoSamples, tmp_path: Path) -> None:
@@ -187,7 +202,7 @@ def test_a_run_combines_its_sheets_in_the_folder_of_the_first(qtbot: QtBot, test
     window.add_videos([second, first], [])
     window.start_button.click()
     qtbot.waitUntil(lambda: not window.running(), timeout=15000)
-    [combined] = list((tmp_path / "one").glob("Combined *.jpg"))
+    [combined] = list((tmp_path / "one").glob("_*.all.jpg"))
     sheet, image = QImage(str(tmp_path / "one" / "clip.mp4.jpg")), QImage(str(combined))
     assert (image.width(), image.height()) in ((2 * sheet.width(), sheet.height()), (sheet.width(), 2 * sheet.height()))
     assert window.message.text() == f"Combined picture: {combined}" and window.done_label.text() == "Progress"
@@ -210,7 +225,7 @@ def test_combine_takes_every_part_of_a_video_skipped_as_existing(qtbot: QtBot, t
     window.add_videos([video], [])
     window.start_button.click()
     qtbot.waitUntil(lambda: not window.running(), timeout=15000)
-    [combined] = list(video.parent.glob("Combined *.jpg"))
+    [combined] = list(video.parent.glob("_*.all.jpg"))
     widths = sum(QImage(str(path)).width() for path in made.outputs)
     assert QImage(str(combined)).width() == widths
     qtbot.waitUntil(lambda: not window._length_runs, timeout=15000)
@@ -219,16 +234,16 @@ def test_combine_takes_every_part_of_a_video_skipped_as_existing(qtbot: QtBot, t
 # --- videos by web address -----------------------------------------------------------------------------------------------------
 
 
-def test_the_sheet_of_a_web_address_is_saved_in_the_last_folder(qtbot: QtBot, test_videos: VideoSamples, tmp_path: Path, web_videos: str) -> None:
-    # D-027: ffprobe and ffmpeg read the address itself; the sheet is named from its last part
+def test_the_sheet_of_a_web_address_is_saved_in_the_internet_folder(qtbot: QtBot, test_videos: VideoSamples, tmp_path: Path, web_videos: str) -> None:
+    # D-027: ffprobe and ffmpeg read the address itself; the sheet is named from its last part and goes to the "Internet" folder
     address = WebAddress(web_videos + "plain.mp4")
-    result = make_sheet(address, fast_profile(), program(frame_files_on=True), threading.Event(), web_folder=str(tmp_path))
+    result = make_sheet(address, fast_profile(), program(frame_files_on=True), threading.Event(), internet_folder=str(tmp_path))
     assert result.output == tmp_path / "plain.mp4.jpg" and not QImage(str(result.output)).isNull()
-    assert [path.name for path in result.frame_files] == ["plain.mp4 - frame 1.jpg"]  # the 3-second video's grid has one tile here
+    assert [path.name for path in result.frame_files] == ["plain.mp4.0000.jpg"]  # the 3-second video's grid has one tile here
     own = tmp_path / "own"
     assert make_sheet(address, fast_profile(), program(own_folder_on=True, own_folder=str(own)), threading.Event()).output == own / "plain.mp4.jpg"
-    with pytest.raises(SheetNameError, match="neither is set"):
-        make_sheet(address, fast_profile(), ProgramSettings(), threading.Event())
+    # without Output folder and without a folder given, the "Internet" folder of the settings folder, as in the reference program
+    assert make_sheet(address, fast_profile(), ProgramSettings(), threading.Event()).output == internet_folder_path() / "plain.mp4.jpg"
 
 
 def test_a_run_makes_the_sheet_of_a_web_address(qtbot: QtBot, test_videos: VideoSamples, tmp_path: Path, web_videos: str) -> None:
@@ -242,7 +257,7 @@ def test_a_run_makes_the_sheet_of_a_web_address(qtbot: QtBot, test_videos: Video
     qtbot.waitUntil(lambda: not window.running(), timeout=15000)
     rows = window.queue_items()
     assert [row.text(0) for row in rows] == ["✔", "✘"]  # an address that cannot be read fails alone
-    assert (tmp_path / "plain.mp4.jpg").is_file()
+    assert (internet_folder_path() / "plain.mp4.jpg").is_file()  # the "Internet" folder of the settings folder (D-027)
     qtbot.waitUntil(lambda: not window._length_runs, timeout=15000)
 
 
@@ -256,7 +271,7 @@ def test_cancel_stops_the_reading_of_a_stalled_web_address(qtbot: QtBot, tmp_pat
         timer.start()
         try:
             with pytest.raises(Cancelled):
-                make_sheet(address, fast_profile(), ProgramSettings(), cancelled, web_folder=str(tmp_path))
+                make_sheet(address, fast_profile(), ProgramSettings(), cancelled, internet_folder=str(tmp_path))
         finally:
             timer.cancel()
         assert time.monotonic() - started < 5
