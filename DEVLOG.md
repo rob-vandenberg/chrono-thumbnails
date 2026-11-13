@@ -247,3 +247,10 @@ folder name or folder and file name, Prevent collisions, numbered names and an o
 rules too; the sheet gets its video's date and time; Multi-Files splits a specific time step over numbered sheets, with the
 main sheet if asked. Skip still works with every option. A background or watermark picture over 256 MB decoded is read too.
 Open: the owner's settings.json stores "original Date/Time" off, so it must be ticked once.
+
+## 2026-11-13: Frame files, the combined picture, web addresses and profile files, version 0.0.61
+Landed (D-027, D-010 and D-014 item 6 changed): each frame of a sheet saved as a picture of its own, with effects, watermark,
+original size and time in the name as options; after a run the sheets combined into one picture, in one row or close to a
+square, in packs; videos by web address through Add URL or a dropped link, their sheets in Your folder or the folder chosen
+last; Import and Export of profiles in the profile editor. The tests serve videos over http on 127.0.0.1 only.
+Open: the owner's look at the frame files and the combined picture.

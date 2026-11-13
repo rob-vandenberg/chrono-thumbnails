@@ -3,7 +3,6 @@ each thumbnail and the tile effects (decisions D-003, D-004, D-006, D-025). Draw
 import math
 from collections.abc import Sequence
 from dataclasses import dataclass
-from pathlib import Path
 
 from PySide6.QtCore import QPointF, Qt
 from PySide6.QtGui import QBrush, QColor, QFont, QFontMetrics, QImage, QPainter, QPainterPath, QPen, QTransform
@@ -13,14 +12,16 @@ from chrono_thumbnails.core.autogrid import AutoGridRules, Grid, GridError, shee
 from chrono_thumbnails.core.headertext import clock, filled_lines, variable_values
 from chrono_thumbnails.core.specialgrid import Place, SpecialLayout, tile_places
 from chrono_thumbnails.core.videoinfo import VideoInfo
+from chrono_thumbnails.core.webaddress import Video
 from chrono_thumbnails.engine.grab import Frame
 from chrono_thumbnails.ui.sheeteffects import (Effects, draw_background, draw_outside_border, draw_shadow, draw_tile_edges,
                                                 draw_watermark, effects_of, tile_path)
 
 # --- Version ------------------------------------------------------------
-__version__ = "sheet.py 0.0.59"
+__version__ = "sheet.py 0.0.61"
 
 # --- Version history ----------------------------------------------------
+# v0.0.61: One frame as a picture of its own, with or without the tile effects and the watermark; a video by web address (D-027)
 # v0.0.59: The tile effects, the outside border, the own background and the watermark; a frame smaller than its tile is centred in
 #          it; the file size in the header with thousands separated by spaces (D-025)
 # v0.0.58: A place may have no frame: the Timeline Flow fills the places in its own order, a specific timestep may fill fewer (D-024)
@@ -31,13 +32,13 @@ __version__ = "sheet.py 0.0.59"
 # v0.0.2: A sheet too large to make gives an error, never an empty picture
 # v0.0.1: Initial
 
-__all__ = ["SheetLayout", "clock", "draw_sheet", "header_font", "header_height", "header_lines", "time_font"]
+__all__ = ["SheetLayout", "clock", "draw_sheet", "draw_shot", "header_font", "header_height", "header_lines", "time_font"]
 
 CONTOUR_WIDTH: dict[str, float] = {"contour_1": 2.0, "contour_2": 3.5, "contour_3": 5.0}  # pen width; half of it shows outside the letters
 TIME_TEXT_INSET: int = 3  # pixels between the time text and the thumbnail's edges
 
 
-def header_lines(path: Path, info: VideoInfo, profile: Profile) -> list[str]:
+def header_lines(path: Video, info: VideoInfo, profile: Profile) -> list[str]:
     """The header's lines: the profile's header text with each variable replaced by the video's detail (D-020)."""
     return filled_lines(profile.text("header_template"), variable_values(path, info, profile.flag("thousands_with_spaces")))
 
@@ -167,3 +168,30 @@ def draw_sheet(layout: SheetLayout, frames: Sequence[Frame | None], profile: Pro
     finally:
         painter.end()
     return image
+
+
+def draw_shot(frame: Frame, profile: Profile, effects: Effects, with_effects: bool, with_watermark: bool) -> QImage:
+    """One frame as a picture of its own, for Save each frame capture as a separate output file (D-027): the frame as it is; with
+    Apply effects on shot as one tile of the sheet, with the tile effects and the time text but without the shadow, which lies
+    outside the tile; with Apply watermark on shot the profile's watermark over it, without a margin."""
+    image = _image_of(frame)
+    if not with_effects and (not with_watermark or effects.watermark is None):
+        return image
+    shot = QImage(frame.width, frame.height, QImage.Format.Format_RGB32)
+    shot.fill(QColor(profile.text("background_colour")))
+    painter = QPainter(shot)
+    try:
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        painter.setRenderHint(QPainter.RenderHint.TextAntialiasing)
+        if with_effects:
+            _draw_frame(painter, effects, frame, 0, 0, frame.width, frame.height)
+            draw_tile_edges(painter, effects, 0, 0, frame.width, frame.height)
+            if profile.flag("time_on"):
+                _draw_time(painter, profile, 0, 0, frame.width, frame.height, frame.position_seconds)
+        else:
+            painter.drawImage(0, 0, image)
+        if with_watermark:
+            draw_watermark(painter, effects, frame.width, frame.height, 0)
+    finally:
+        painter.end()
+    return shot

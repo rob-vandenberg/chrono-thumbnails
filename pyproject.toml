@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "chrono-thumbnails"
-version = "0.0.60"
+version = "0.0.61"
 description = "An open-source program for Linux that makes thumbnail sheets of video files, the grid chosen per video."
 readme = "README.md"
 requires-python = ">=3.14"

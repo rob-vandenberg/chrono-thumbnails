@@ -1,4 +1,4 @@
-"""The profile editor (decisions D-008, D-015): the list of profiles with New, Copy, Rename and Delete, and the Options window of the
+"""The profile editor (decisions D-008, D-015): the list of profiles with New, Copy, Rename, Delete, Import and Export (D-027), and the Options window of the
 reference program with its groups; buttons open the smaller windows. Everything is built from fields.py. A field that takes effect in
 a later version says so in its label and its hover text. Preview makes the sheet of one video
 with the settings on screen, saved or not."""
@@ -12,18 +12,20 @@ from PySide6.QtWidgets import (QApplication, QDialog, QFileDialog, QGridLayout, 
                                QPushButton, QScrollArea, QSizePolicy, QVBoxLayout, QWidget)
 
 from chrono_thumbnails.config.fields import BY_KEY, EFFECTS, ENVIRONMENT, FIELDS, HEADER_FONT, HEADER_TEXT, LAYOUT, SETTINGS, TABS, FieldValue
-from chrono_thumbnails.config.profile import (Profile, delete_profile, file_of, list_profiles, load_profile, rename_profile, save_profile,
-                                                   valid_name)
+from chrono_thumbnails.config.profile import (SUFFIX, Profile, ProfileFileError, delete_profile, export_profile, file_of, import_profile,
+                                               list_profiles, load_profile, rename_profile, save_profile, valid_name)
 from chrono_thumbnails.config.settings import Settings
+from chrono_thumbnails.core.webaddress import Video
 from chrono_thumbnails.engine.filelist import VIDEO_SUFFIXES
 from chrono_thumbnails.ui.optionwindows import LATER_HOVER, FieldEditor, OptionWindow, group_box, groups_of
 from chrono_thumbnails.ui.runner import BackgroundRun
 from chrono_thumbnails.ui.sheetjob import Sheet, make_sheet_image, not_yet_working
 
 # --- Version ------------------------------------------------------------
-__version__ = "profileeditor.py 0.0.32"
+__version__ = "profileeditor.py 0.0.61"
 
 # --- Version history ----------------------------------------------------
+# v0.0.61: Import and Export of profiles; the preview's work takes a video by web address too (D-027)
 # v0.0.32: The button bar sits outside the scroll area at the right edge, so it is never scrolled out of view (D-015)
 # v0.0.31: Spare width goes to the groups, so the button bar stays at the right edge at its own width (D-015)
 # v0.0.30: One column of groups; Layout and Effects open by buttons; three buttons get the owner's short names (D-015)
@@ -93,10 +95,15 @@ class ProfileEditor(QDialog):
         self.copy_button = QPushButton("Copy")
         self.rename_button = QPushButton("Rename")
         self.delete_button = QPushButton("Delete")
+        self.import_button = QPushButton("Import…")
+        self.import_button.setToolTip("Add a profile from a profile file (.json)")
+        self.export_button = QPushButton("Export…")
+        self.export_button.setToolTip("Write this profile, as shown, to a profile file (.json)")
         left = QVBoxLayout()
         left.addWidget(self.names)
         buttons = QGridLayout()  # two by two, so the profile list stays narrow
-        for place, button in enumerate((self.new_button, self.copy_button, self.rename_button, self.delete_button)):
+        for place, button in enumerate((self.new_button, self.copy_button, self.rename_button, self.delete_button, self.import_button,
+                                         self.export_button)):
             buttons.addWidget(button, place // 2, place % 2)
         left.addLayout(buttons)
 
@@ -163,6 +170,8 @@ class ProfileEditor(QDialog):
         self.copy_button.clicked.connect(self.copy_profile)
         self.rename_button.clicked.connect(self.rename_current)
         self.delete_button.clicked.connect(self.delete_current)
+        self.import_button.clicked.connect(self.import_file)
+        self.export_button.clicked.connect(self.export_file)
         self.preview_button.clicked.connect(self.ask_preview)
         self.save_button.clicked.connect(self.save)
         self.close_button.clicked.connect(self.close)
@@ -266,9 +275,9 @@ class ProfileEditor(QDialog):
             return True
         return False
 
-    def ask_name(self, title: str, start: str) -> str | None:
+    def ask_name(self, title: str, start: str, label: str = "Profile name:") -> str | None:
         while True:
-            name, accepted = QInputDialog.getText(self, title, "Profile name:", text=start)
+            name, accepted = QInputDialog.getText(self, title, label, text=start)
             if not accepted:
                 return None
             if not valid_name(name):
@@ -279,15 +288,55 @@ class ProfileEditor(QDialog):
                 return name
             start = name
 
-    def _create(self, profile: Profile) -> None:
+    def _create(self, profile: Profile) -> bool:
         try:
             save_profile(profile)
         except OSError as error:
             QMessageBox.information(self, "Profiles", f"The profile could not be saved ({error.strerror or type(error).__name__}).")
-            return
+            return False
         self.dirty = False
         self.profile = None
         self.fill_names(profile.name)
+        return True
+
+    def import_file(self) -> None:
+        """Import: a profile file the person chooses, checked as a loaded profile (D-012); a name that exists is asked again (D-027)."""
+        if not self.settle_changes():
+            return
+        chosen, _ = QFileDialog.getOpenFileName(self, "Import a profile", self.settings.last_folder, f"Profiles (*{SUFFIX});;All files (*)")
+        if not chosen:
+            return
+        try:
+            loaded = import_profile(Path(chosen).read_text(encoding="utf-8"), Path(chosen).name)
+        except ProfileFileError as error:
+            QMessageBox.information(self, "Import profile", f"{chosen} could not be imported: {error}.")
+            return
+        except (OSError, UnicodeDecodeError) as error:
+            reason = error.strerror if isinstance(error, OSError) and error.strerror else type(error).__name__
+            QMessageBox.information(self, "Import profile", f"{chosen} could not be read ({reason}).")
+            return
+        profile = loaded.profile
+        if file_of(profile.name).exists():
+            name = self.ask_name("Import profile", profile.name, f"A profile named {profile.name} already exists. Name of the imported profile:")
+            if name is None:
+                return
+            profile = profile.copy(name)
+        if self._create(profile):
+            self.problems.setText("\n".join(problem.replace(loaded.profile.name, profile.name, 1) for problem in loaded.problems))
+
+    def export_file(self) -> None:
+        """Export: the profile as shown, saved or not, to a profile file the person chooses (D-027)."""
+        if self.profile is None:
+            return
+        start = str(Path(self.settings.last_folder) / (self.profile.name + SUFFIX)) if self.settings.last_folder else self.profile.name + SUFFIX
+        chosen, _ = QFileDialog.getSaveFileName(self, "Export the profile", start, f"Profiles (*{SUFFIX})")
+        if not chosen:
+            return
+        path = Path(chosen) if Path(chosen).suffix else Path(chosen + SUFFIX)
+        try:
+            export_profile(self.profile, path)
+        except OSError as error:
+            QMessageBox.information(self, "Export profile", f"The profile could not be written to {path} ({error.strerror or type(error).__name__}).")
 
     def new_profile(self) -> None:
         if not self.settle_changes():
@@ -347,7 +396,7 @@ class ProfileEditor(QDialog):
 
     def update_buttons(self) -> None:
         has = self.profile is not None
-        for widget in (self.copy_button, self.rename_button, self.delete_button, self.preview_button, self.options,
+        for widget in (self.copy_button, self.rename_button, self.delete_button, self.export_button, self.preview_button, self.options,
                        *(window.content for window in self.windows.values()), *self.window_buttons.values()):
             widget.setEnabled(has)
         self.save_button.setEnabled(has and self.dirty)
@@ -382,7 +431,7 @@ class ProfileEditor(QDialog):
             return
         profile = self.profile.copy(self.profile.name)
 
-        def sheet(path: Path, cancelled: threading.Event, run: BackgroundRun) -> object:
+        def sheet(path: Video, cancelled: threading.Event, run: BackgroundRun) -> object:
             return make_sheet_image(path, profile, cancelled, lambda video, done, total: run.progress.emit(str(video), done, total))
 
         self._preview = BackgroundRun([video], sheet, 1)

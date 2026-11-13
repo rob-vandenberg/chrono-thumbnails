@@ -28,9 +28,11 @@ from tests.conftest import VideoSamples
 from tests.ui.test_ui_sheet import fast_profile
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_windows.py 0.0.60"
+__version__ = "test_ui_windows.py 0.0.61"
 
 # --- Version history ----------------------------------------------------
+# v0.0.61: A dropped web link and Add URL add videos by web address; another address that is no file is still named; the fakes
+#          of make_sheet take the folder for web addresses (D-027, D-014)
 # v0.0.60: Every place and name of a sheet works, so a Setting of a later step stands in for the later choice; the videos of
 #          one run share the folder of the run; the fakes of make_sheet take the run's start (D-026)
 # v0.0.57: The later choice is a file naming scheme, now that the Special matrix works; the Special Matrix window's sets (D-023)
@@ -317,7 +319,7 @@ def test_closing_during_a_run_asks_first(qtbot: QtBot, test_videos: VideoSamples
     release = threading.Event()
 
     def held_sheet(video: Path, profile: Profile, program: ProgramSettings, cancelled: threading.Event, progress: object = None,
-                   run_started: object = None) -> SheetResult:
+                   run_started: object = None, web_folder: str = "") -> SheetResult:
         release.wait(5)
         raise Cancelled
 
@@ -423,7 +425,7 @@ def test_separate_selected_rows_each_move_one_place(qtbot: QtBot, tmp_path: Path
         assert item is not None
         item.setSelected(True)
     window.move_selected(step)
-    assert "".join(path.stem for path in window.queued_paths()) == expected
+    assert "".join(Path(str(path)).stem for path in window.queued_paths()) == expected
     assert sorted(window.queue.indexOfTopLevelItem(item) for item in window.queue.selectedItems()) == sorted(expected.index(str(row)) for row in selected)
 
 
@@ -635,27 +637,69 @@ def test_add_files_leaves_files_that_are_no_video_out_silently(qtbot: QtBot, tes
     lengths_read(qtbot, window)
 
 
-def test_a_dropped_address_that_is_no_local_file_is_named_under_the_list(qtbot: QtBot, test_videos: VideoSamples, tmp_path: Path) -> None:
-    # D-014: a web link dropped on the window is no file on this computer: the person is told, the files in the same drop are added
+def test_a_dropped_address_that_is_no_local_file_and_no_web_link_is_named_under_the_list(qtbot: QtBot, test_videos: VideoSamples,
+                                                                                         tmp_path: Path) -> None:
+    # D-014 item 6: an address that is no file on this computer and no web link (D-027): the person is told, the files in the same
+    # drop are added
     folder = drop_folder(tmp_path, test_videos)
     window = window_with_videos(qtbot, [])
     link = QMimeData()
-    link.setUrls([QUrl("https://example.com/clip.mp4")])
+    link.setUrls([QUrl("smb://example.com/clip.mp4")])
     assert drag_enter(window, link).isAccepted()
     assert drop(window, link).isAccepted()
-    assert window.message.text() == "https://example.com/clip.mp4: not a file or folder on this computer" and not window.message.isHidden()
+    assert window.message.text() == "smb://example.com/clip.mp4: not a file or folder on this computer" and not window.message.isHidden()
     both = QMimeData()
-    both.setUrls([QUrl.fromLocalFile(str(folder / "a.mp4")), QUrl("https://example.com/clip.mp4")])
+    both.setUrls([QUrl.fromLocalFile(str(folder / "a.mp4")), QUrl("smb://example.com/clip.mp4")])
     drop(window, both)
-    assert [path.name for path in window.queued_paths()] == ["a.mp4"]
-    assert window.message.text() == "https://example.com/clip.mp4: not a file or folder on this computer"
+    assert [str(path) for path in window.queued_paths()] == [str(folder / "a.mp4")]
+    assert window.message.text() == "smb://example.com/clip.mp4: not a file or folder on this computer"
     window.resize(1000, 600)
     long_link = QMimeData()
-    long_link.setUrls([QUrl("https://example.com/image.jpg?" + "x" * 1500 + "&end=1")])
+    long_link.setUrls([QUrl("smb://example.com/image.jpg?" + "x" * 1500 + "&end=1")])
     drop(window, long_link)  # a long address is shortened in the middle: it cannot wrap and would widen the window off the screen
-    assert window.message.text().startswith("https://example.com/image.jpg?x") and "…" in window.message.text()
+    assert window.message.text().startswith("smb://example.com/image.jpg?x") and "…" in window.message.text()
     assert "x&end=1: not a file" in window.message.text() and window.minimumSizeHint().width() < 1000
     lengths_read(qtbot, window)
+
+
+def test_a_dropped_web_link_is_added_as_a_video(qtbot: QtBot, test_videos: VideoSamples, tmp_path: Path, web_videos: str) -> None:
+    # D-014 item 6 and D-027: a web link is a video by web address: the File column shows it, its length and size are read
+    folder = drop_folder(tmp_path, test_videos)
+    window = window_with_videos(qtbot, [])
+    window.settings.last_folder = "/before"
+    address = web_videos + "plain.mp4"
+    both = QMimeData()
+    both.setUrls([QUrl(address), QUrl.fromLocalFile(str(folder / "a.mp4"))])
+    assert drag_enter(window, both).isAccepted()
+    assert drop(window, both).isAccepted()
+    assert [str(path) for path in window.queued_paths()] == [str(folder / "a.mp4"), address]
+    assert window.message.text() == "" and window.message.isHidden()
+    row = window.queue.topLevelItem(1)
+    assert row is not None and row.text(mainwindow.FILE) == address and row.text(mainwindow.SIZE) == "?"
+    lengths_read(qtbot, window)
+    assert row.text(mainwindow.LENGTH) == "00:00:03"
+    assert row.text(mainwindow.SIZE) == mainwindow.size_text(test_videos.plain.stat().st_size)  # the size the server told
+    drop(window, both)
+    assert len(window.queued_paths()) == 2  # a web address already in the list is not added again
+    lengths_read(qtbot, window)
+
+
+def test_add_url_adds_every_web_address_and_names_the_other_lines(qtbot: QtBot, web_videos: str, monkeypatch: pytest.MonkeyPatch) -> None:
+    # D-027: one address per line; an empty line is nothing, a line that is no web address is named under the list
+    window = window_with_videos(qtbot, [])
+    typed = f"  {web_videos}plain.mp4  \n\n{web_videos}missing.mp4\nclip.mp4\nftp://127.0.0.1:1/a.mp4"
+
+    def dialog(*arguments: object) -> tuple[str, bool]:
+        return typed, True
+
+    monkeypatch.setattr(mainwindow.QInputDialog, "getMultiLineText", dialog)
+    window.add_url_button.click()
+    assert [str(path) for path in window.queued_paths()] == [f"{web_videos}plain.mp4", f"{web_videos}missing.mp4", "ftp://127.0.0.1:1/a.mp4"]
+    assert window.message.text() == "clip.mp4: not a web address of a video"
+    lengths_read(qtbot, window)  # no test reaches the network: the addresses are of this computer only
+    rows = window.queue_items()
+    assert [row.text(mainwindow.LENGTH) for row in rows] == ["00:00:03", "unreadable", "unreadable"]
+    assert rows[1].text(mainwindow.SIZE) == "?"  # a size that cannot be read stays unknown
 
 def test_a_dropped_video_already_in_the_queue_is_not_added_again(qtbot: QtBot, test_videos: VideoSamples, tmp_path: Path) -> None:
     folder = drop_folder(tmp_path, test_videos)
@@ -672,7 +716,7 @@ def test_a_drop_during_a_run_is_not_taken(qtbot: QtBot, test_videos: VideoSample
     release = threading.Event()
 
     def held_sheet(video: Path, profile: Profile, program: ProgramSettings, cancelled: threading.Event, progress: object = None,
-                   run_started: object = None) -> SheetResult:
+                   run_started: object = None, web_folder: str = "") -> SheetResult:
         release.wait(5)
         raise Cancelled
 
@@ -1135,7 +1179,7 @@ def test_the_size_cell_shows_ready_then_the_frames_then_the_size_again(qtbot: Qt
     release = threading.Event()
 
     def slow_sheet(video: Path, profile: Profile, program: ProgramSettings, cancelled: threading.Event,
-                   progress: Callable[[Path, int, int], None] | None = None, run_started: object = None) -> SheetResult:
+                   progress: Callable[[Path, int, int], None] | None = None, run_started: object = None, web_folder: str = "") -> SheetResult:
         if progress is not None:
             progress(video, 1, 4)
         release.wait(10)
@@ -1177,7 +1221,7 @@ def test_the_remove_mark_removes_its_row_but_not_during_a_run(qtbot: QtBot, tmp_
     release = threading.Event()
 
     def held_sheet(video: Path, profile: Profile, program: ProgramSettings, cancelled: threading.Event, progress: object = None,
-                   run_started: object = None) -> SheetResult:
+                   run_started: object = None, web_folder: str = "") -> SheetResult:
         release.wait(10)
         return SheetResult(video.with_name(video.name + ".jpg"), False)
 
@@ -1207,7 +1251,7 @@ def test_clear_completed_removes_only_finished_rows_and_start_makes_every_row_ag
     made: list[str] = []
 
     def sheet(video: Path, profile: Profile, program: ProgramSettings, cancelled: threading.Event, progress: object = None,
-                   run_started: object = None) -> SheetResult:
+                   run_started: object = None, web_folder: str = "") -> SheetResult:
         made.append(video.name)
         if video.name == "bad.mp4":
             raise ValueError("unreadable")
@@ -1240,7 +1284,7 @@ def test_start_can_run_a_list_again_when_every_row_is_finished(qtbot: QtBot, tmp
     made: list[str] = []
 
     def sheet(video: Path, profile: Profile, program: ProgramSettings, cancelled: threading.Event, progress: object = None,
-                   run_started: object = None) -> SheetResult:
+                   run_started: object = None, web_folder: str = "") -> SheetResult:
         made.append(video.name)
         return SheetResult(video.with_name(video.name + ".jpg"), False)
 
@@ -1262,7 +1306,7 @@ def test_the_list_follows_the_work_during_a_run(qtbot: QtBot, tmp_path: Path, mo
     Answers(monkeypatch, QMessageBox.StandardButton.Yes)  # a failing test may close the window during its run: the question is answered
 
     def sheet(video: Path, profile: Profile, program: ProgramSettings, cancelled: threading.Event, progress: object = None,
-                   run_started: object = None) -> SheetResult:
+                   run_started: object = None, web_folder: str = "") -> SheetResult:
         return SheetResult(video.with_name(video.name + ".jpg"), False)
 
     monkeypatch.setattr(mainwindow, "make_sheet", sheet)
@@ -1291,7 +1335,7 @@ def test_no_row_is_selected_during_a_run(qtbot: QtBot, tmp_path: Path, monkeypat
     release = threading.Event()
 
     def sheet(video: Path, profile: Profile, program: ProgramSettings, cancelled: threading.Event, progress: object = None,
-                   run_started: object = None) -> SheetResult:
+                   run_started: object = None, web_folder: str = "") -> SheetResult:
         release.wait(10)
         return SheetResult(video.with_name(video.name + ".jpg"), False)
 

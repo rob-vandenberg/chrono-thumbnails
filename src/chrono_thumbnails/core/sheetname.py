@@ -7,10 +7,14 @@ from datetime import datetime
 from enum import Enum
 from pathlib import Path
 
+from chrono_thumbnails.core.headertext import clock
+from chrono_thumbnails.core.webaddress import Video
+
 # --- Version ------------------------------------------------------------
-__version__ = "sheetname.py 0.0.60"
+__version__ = "sheetname.py 0.0.61"
 
 # --- Version history ----------------------------------------------------
+# v0.0.61: The place of a video by web address, the names of the frame files and of the combined picture (D-027)
 # v0.0.60: Initial: the output folder, One Level Up, One Level Up Folder, a folder per job and per run, the naming scheme, the
 #          own suffix, the parts of Multi-Files and the numbers of Incremental filenames and Prevent collisions (D-026)
 
@@ -30,6 +34,8 @@ WINDOWS_RESERVED: frozenset[str] = frozenset({"CON", "PRN", "AUX", "NUL", *(f"CO
                                               *(f"LPT{digit}" for digit in range(1, 10))})
 FOLDER_AND_FILE_SEPARATOR: str = " - "
 PART_SEPARATOR: str = " - "  # "clip.mp4 - 2.jpg", the second sheet of Multi-Files (D-026 item 6)
+FRAME_MARK: str = " - frame "  # "clip.mp4 - frame 03.jpg", the third frame of the sheet clip.mp4.jpg (D-027)
+COMBINED_NAME: str = "Combined"  # "Combined 2026-11-13 14-05-09.jpg", the combined picture of a run (D-027)
 
 
 def name_problem(name: str, windows: bool) -> str | None:
@@ -144,3 +150,30 @@ def next_number(number: int | None) -> int:
 def sheet_file_name(base: str, number: int | None, rules: NamingRules) -> str:
     """The full name of the sheet, checked against the rules of the system."""
     return _checked(f"{numbered(base, number)}.{rules.extension}", "the sheet's name", rules.windows)
+
+
+def stand_in_path(video: Video, rules: NamingRules, web_folder: str) -> Path:
+    """The path the place and name of a sheet are worked out from: the video file itself; for a web address, a file named after
+    the address's last part in Your folder when Output folder is on, else in `web_folder`, the folder chosen last for adding files
+    (D-027). Raises SheetNameError when neither is set."""
+    if isinstance(video, Path):
+        return video
+    if rules.own_folder is not None:
+        return Path(rules.own_folder) / video.name  # sheet_folder checks Your folder itself
+    if not web_folder.strip():
+        raise SheetNameError("a video by web address is saved in Your folder (Output folder, Settings) or in the folder chosen last "
+                             "for adding files, and neither is set")
+    return Path(web_folder) / video.name
+
+
+def frame_base(sheet: str, number: int, count: int, seconds: float | None) -> str:
+    """The name of a frame file without number and extension: the sheet's name, the frame's number in time order with as many
+    digits as the last, and with Add time to filename its time, with "-" for ":" (clip.mp4 - frame 03 - 00-01-05) (D-027)."""
+    base = f"{sheet}{FRAME_MARK}{number:0{len(str(count))}d}"
+    return base if seconds is None else f"{base} - {clock(seconds).replace(':', '-')}"
+
+
+def combined_base(started: datetime, part: int, parts: int) -> str:
+    """The name of the combined picture of a run without number and extension: "Combined" and the run's start; with several packs
+    each its number (D-027)."""
+    return f"{COMBINED_NAME} {run_folder_name(started)}{part_text(part, parts)}"

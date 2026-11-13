@@ -18,20 +18,23 @@ from chrono_thumbnails.core.positions import Cut, CutUnit
 from chrono_thumbnails.core.simplegrid import SimpleGridRules, TileHeight, extended, simple_grid, tile_height_option
 from chrono_thumbnails.core.specialgrid import PRESETS, SpecialLayout, parse_layout, special_grid
 from chrono_thumbnails.core.videoinfo import VideoInfo
-from chrono_thumbnails.core.sheetname import first_number, sheet_file_name
+from chrono_thumbnails.core.webaddress import Video
+from chrono_thumbnails.core.sheetname import NamingRules, first_number, frame_base, sheet_file_name, stand_in_path
 from chrono_thumbnails.core.timeline import Density, Flow, Part, TimelineRules, place_order, places_needed, substitute_positions, timeline_positions
 from chrono_thumbnails.engine.grab import Frame, grab_frame, is_single_colour
 from chrono_thumbnails.engine.tools import ToolError
 from chrono_thumbnails.engine.jobs import Cancelled
 from chrono_thumbnails.engine.probe import probe_video
-from chrono_thumbnails.engine.sheetfiles import all_exist, copy_date, make_folder, naming_rules, sheet_place, take_name
-from chrono_thumbnails.ui.sheet import SheetLayout, draw_sheet, header_height, header_lines
+from chrono_thumbnails.engine.sheetfiles import SheetPlace, all_exist, copy_date, make_folder, naming_rules, sheet_place, take_name
+from chrono_thumbnails.ui.sheet import SheetLayout, draw_sheet, draw_shot, header_height, header_lines
 from chrono_thumbnails.ui.sheeteffects import effects_of
 
 # --- Version ------------------------------------------------------------
-__version__ = "sheetjob.py 0.0.60"
+__version__ = "sheetjob.py 0.0.61"
 
 # --- Version history ----------------------------------------------------
+# v0.0.61: Save each frame capture as a separate output file, with its four options; a video by web address, saved in Your folder
+#          or the folder chosen last for adding files; save_image is used for the combined picture too (D-027)
 # v0.0.60: The sheet's place and name from the Settings and Environment windows: own folder, One Level Up (Folder), a folder per
 #          job and per run, the naming scheme, suffix, numbers, the video's date and time; Multi-Files for the "Specific timestep"
 #          with Create the Main Screenlist; nothing of these starts no run any more (D-026)
@@ -53,7 +56,7 @@ __version__ = "sheetjob.py 0.0.60"
 # v0.0.2: The temporary file has a short name, so a long video name still gets its sheet
 # v0.0.1: Initial
 
-type Progress = Callable[[Path, int, int], None]  # (video, frames taken, frames in all)
+type Progress = Callable[[Video, int, int], None]  # (video, frames taken, frames in all)
 
 LATER: dict[str, tuple[str, ...]] = {}  # the profile's values that take effect now, by key; every Matrix Type does (D-023)
 LATER_PROGRAM: dict[str, tuple[str, ...]] = {}  # the same for the Environment settings; every naming scheme does (D-026)
@@ -106,7 +109,7 @@ def timeline_rules(profile: Profile) -> TimelineRules:
     )
 
 
-def video_seed(video: Path, duration_seconds: float) -> str:
+def video_seed(video: Video, duration_seconds: float) -> str:
     """The seed of the random choices of one video: its path and its length, so a rerun gives the same sheet (D-024)."""
     return f"{video}|{duration_seconds!r}"
 
@@ -163,7 +166,7 @@ def _check_sheet_size(layout: SheetLayout) -> None:
         raise GridError(f"a sheet of {width} x {height} pixels is too large to make on this computer")
 
 
-def _substitute(video: Path, stream_index: int, odd_rotation_clockwise: float | None, frame: Frame, positions: list[float], number: int,
+def _substitute(video: Video, stream_index: int, odd_rotation_clockwise: float | None, frame: Frame, positions: list[float], number: int,
                 cancelled: threading.Event) -> Frame:
     """Try substituting for any color frames (D-024): the first frame a little later that is not of one colour; the frame itself
     when every try is of one colour or cannot be taken."""
@@ -184,6 +187,7 @@ class Sheet:
     image: QImage
     layout: SheetLayout
     part: int = 0  # 0 the main sheet; 1 and up a part of Multi-Files (D-026)
+    shots: tuple[Frame, ...] = ()  # the sheet's frames in time order, for the frame files (D-027)
 
 
 @dataclass(frozen=True)
@@ -200,7 +204,7 @@ class PlannedSheet:
 class SheetPlan:
     """The sheets of one video before any frame is taken (D-024, D-026)."""
 
-    video: Path
+    video: Video
     info: VideoInfo
     profile: Profile
     sheets: list[PlannedSheet]
@@ -211,7 +215,7 @@ class SheetPlan:
         return tuple(sheet.part for sheet in self.sheets)
 
 
-def plan_sheets(video: Path, profile: Profile, multi_files: bool = False) -> SheetPlan:
+def plan_sheets(video: Video, profile: Profile, multi_files: bool = False) -> SheetPlan:
     """The sheets of one video: one, or with Multi-Files for the "Specific timestep" and steps that do not fit one sheet, a sheet
     per so many steps, and the main sheet first when Create the Main Screenlist is on (D-026 item 6). Raises ToolError,
     VideoInfoError, GridError or ValueError when they cannot be made."""
@@ -288,6 +292,7 @@ def draw_sheets(plan: SheetPlan, cancelled: threading.Event, progress: Progress 
     for sheet in plan.sheets:
         places = sheet.layout.places()
         frames: list[Frame | None] = [None] * len(places)  # a place without a frame stays background (D-024 item 4)
+        shots: list[Frame] = []
         for number, position in enumerate(sheet.positions):
             if cancelled.is_set():
                 raise Cancelled
@@ -302,14 +307,15 @@ def draw_sheets(plan: SheetPlan, cancelled: threading.Event, progress: Progress 
                     frame = _substitute(video, info.stream_index, info.odd_rotation_clockwise, frame, sheet.positions, number, cancelled)
                 taken[(position, width, height)] = frame
             frames[sheet.order[number]] = frame
+            shots.append(frame)
             done += 1
             if progress is not None:
                 progress(video, done, total)
-        drawn.append(Sheet(draw_sheet(sheet.layout, frames, profile, effects), sheet.layout, sheet.part))
+        drawn.append(Sheet(draw_sheet(sheet.layout, frames, profile, effects), sheet.layout, sheet.part, tuple(shots)))
     return drawn
 
 
-def make_sheet_image(video: Path, profile: Profile, cancelled: threading.Event, progress: Progress | None = None) -> Sheet:
+def make_sheet_image(video: Video, profile: Profile, cancelled: threading.Event, progress: Progress | None = None) -> Sheet:
     """The drawn main sheet of one video, as the preview shows it. Raises as plan_sheets and draw_sheets do."""
     return draw_sheets(plan_sheets(video, profile), cancelled, progress)[0]
 
@@ -319,10 +325,12 @@ class SheetResult:
     output: Path  # the first sheet, or the first that already existed
     skipped: bool  # the sheets already existed and the Settings skip such videos
     outputs: tuple[Path, ...] = ()  # every sheet saved, the parts of Multi-Files too
+    frame_files: tuple[Path, ...] = ()  # every frame file saved (D-027)
 
 
-def _save(image: QImage, path: Path, program: ProgramSettings) -> None:
-    """Writes the picture to a hidden temporary file first and then puts it in place. Raises OSError."""
+def save_image(image: QImage, path: Path, program: ProgramSettings) -> None:
+    """Writes the picture in the Picture format of the Environment window to a hidden temporary file first and then puts it in
+    place. Raises OSError."""
     file_format = program.text("output_format")
     temporary = path.with_name(f".chrono-thumbnails-{os.getpid()}-{threading.get_ident()}.saving")  # short, whatever the video's name; normal permissions
     file = QFile(str(temporary))
@@ -349,34 +357,73 @@ def might_be_several(profile: Profile, program: ProgramSettings) -> bool:
     return program.flag("multi_files_on") and profile.flag("specific_step_on")
 
 
-def make_sheet(video: Path, profile: Profile, program: ProgramSettings, cancelled: threading.Event, progress: Progress | None = None,
-               run_started: datetime | None = None) -> SheetResult:
+def _save_output(image: QImage, folder: Path, base: str, rules: NamingRules, program: ProgramSettings, video: Video) -> Path:
+    """One output file under a free name of the naming rules, with the video's date and time when that is on and the video is a
+    file; a web address has none (D-027). Raises OSError."""
+    path, reserved = take_name(folder, base, rules)
+    try:
+        save_image(image, path, program)
+    except BaseException:
+        if reserved:
+            path.unlink(missing_ok=True)  # the empty file that held the name
+        raise
+    if program.flag("keep_original_date") and isinstance(video, Path):
+        copy_date(video, path)
+    return path
+
+
+def frame_bases(plan: SheetPlan, place: SheetPlace, with_time: bool) -> tuple[str, ...]:
+    """The names of the frame files of every sheet, in order, at the frames' planned times (D-027)."""
+    return tuple(frame_base(base, number, len(sheet.positions), position if with_time else None)
+                 for sheet, base in zip(plan.sheets, place.bases, strict=True) for number, position in enumerate(sheet.positions, 1))
+
+
+def _save_frame_files(plan: SheetPlan, sheets: list[Sheet], place: SheetPlace, rules: NamingRules, program: ProgramSettings,
+                      cancelled: threading.Event) -> list[Path]:
+    """Save each frame capture as a separate output file (D-027): every frame of every sheet next to it, named after the sheet with
+    the frame's number, and its time with Add time to filename; at the tile's size, or the video's own with Keep original frame
+    size; with the tile effects and the watermark when their options are on. Raises ToolError, OSError or Cancelled."""
+    info = plan.info
+    effects = effects_of(plan.profile)
+    with_effects, with_watermark = program.flag("frame_files_effects"), program.flag("frame_files_watermark")
+    original, with_time = program.flag("frame_files_original_size"), program.flag("frame_files_time_in_name")
+    saved: list[Path] = []
+    for sheet, base in zip(sheets, place.bases, strict=True):
+        for number, shot in enumerate(sheet.shots, 1):
+            if cancelled.is_set():
+                raise Cancelled
+            if original:
+                shot = grab_frame(plan.video, info.stream_index, shot.position_seconds, info.display_width, info.display_height,
+                                  info.odd_rotation_clockwise)
+            image = draw_shot(shot, plan.profile, effects, with_effects, with_watermark)
+            name = frame_base(base, number, len(sheet.shots), shot.position_seconds if with_time else None)
+            saved.append(_save_output(image, place.folder, name, rules, program, plan.video))
+    return saved
+
+
+def make_sheet(video: Video, profile: Profile, program: ProgramSettings, cancelled: threading.Event, progress: Progress | None = None,
+               run_started: datetime | None = None, web_folder: str = "") -> SheetResult:
     """Makes and saves the sheets of one video: their look from the profile, their place, name, format and skip from the Environment
-    and Settings windows (D-026); `run_started` names the folder of the run. Raises as plan_sheets and draw_sheets do, SheetNameError
-    when a name cannot be made, and OSError when a sheet cannot be saved."""
+    and Settings windows (D-026), and the frame files when they are on (D-027); `run_started` names the folder of the run;
+    `web_folder` is the folder chosen last for adding files, where the sheets of a web address go without Output folder. Raises as
+    plan_sheets and draw_sheets do, SheetNameError when a name cannot be made, and OSError when a file cannot be saved."""
     rules = naming_rules(program)
     started = run_started if run_started is not None else datetime.now()
+    stand_in = stand_in_path(video, rules, web_folder)
     skip = program.flag("skip_existing")
-    if skip and not might_be_several(profile, program):  # the place is known without reading the video
-        place = sheet_place(video, rules, started)
+    frame_files = program.flag("frame_files_on")
+    if skip and not might_be_several(profile, program) and not frame_files:  # the place is known without reading the video
+        place = sheet_place(stand_in, rules, started)
         if all_exist(place, rules):
             return SheetResult(place.folder / sheet_file_name(place.bases[0], first_number(rules), rules), True)
     plan = plan_sheets(video, profile, program.flag("multi_files_on"))
-    place = sheet_place(video, rules, started, plan.parts)
-    if skip and all_exist(place, rules):
-        return SheetResult(place.folder / sheet_file_name(place.bases[0], first_number(rules), rules), True)
+    place = sheet_place(stand_in, rules, started, plan.parts)
+    if skip:
+        frames = frame_bases(plan, place, program.flag("frame_files_time_in_name")) if frame_files else ()
+        if all_exist(SheetPlace(place.folder, place.bases + frames), rules):
+            return SheetResult(place.folder / sheet_file_name(place.bases[0], first_number(rules), rules), True)
     sheets = draw_sheets(plan, cancelled, progress)
     make_folder(place.folder)
-    saved: list[Path] = []
-    for sheet, base in zip(sheets, place.bases, strict=True):
-        path, reserved = take_name(place.folder, base, rules)
-        try:
-            _save(sheet.image, path, program)
-        except BaseException:
-            if reserved:
-                path.unlink(missing_ok=True)  # the empty file that held the name
-            raise
-        if program.flag("keep_original_date"):
-            copy_date(video, path)
-        saved.append(path)
-    return SheetResult(saved[0], False, tuple(saved))
+    saved = [_save_output(sheet.image, place.folder, base, rules, program, video) for sheet, base in zip(sheets, place.bases, strict=True)]
+    shots = _save_frame_files(plan, sheets, place, rules, program, cancelled) if frame_files else []
+    return SheetResult(saved[0], False, tuple(saved), tuple(shots))

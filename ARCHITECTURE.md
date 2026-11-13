@@ -24,9 +24,11 @@ A module imports only from its own layer or a lower one; only `ui` imports PySid
 | `core/headertext.py` | The header text: its variables and the details of a video that fill them (D-020) |
 | `core/positions.py` | Where the frames are taken (D-003, step 6) |
 | `core/timeline.py` | The Advanced Timeline Control and the Timeline Flow: the positions with the very start and end, the specific timestep, Randomize, the intro and outro, the order of the places, the tries for a frame of one colour (D-024) |
-| `core/sheetname.py` | Where and under which name a sheet is saved: the output folder, the folders per run and per job, the naming scheme, the numbers and the parts of Multi-Files, the names the system allows (D-026) |
+| `core/sheetname.py` | Where and under which name a sheet is saved: the output folder, the folders per run and per job, the naming scheme, the numbers and the parts of Multi-Files, the names the system allows (D-026); the place of a web address, the names of the frame files and the combined picture (D-027) |
+| `core/webaddress.py` | A video by web address: what counts as one, its name and folder for the sheet and the header (D-027) |
+| `core/combine.py` | Combine all files into one picture: the packs, and the places of the sheets in one row or close to a square (D-027) |
 | `core/programversion.py` | The program's version from `pyproject.toml`, for the main window's title |
-| `engine/tools.py` | One call of ffprobe or ffmpeg with a time limit; every failure becomes a ToolError |
+| `engine/tools.py` | One call of ffprobe or ffmpeg with a time limit; every failure becomes a ToolError; a file as `file:` and its path, a web address as given |
 | `engine/probe.py` | Reads one video's properties |
 | `engine/grab.py` | Takes one frame, upright, at the asked size, as raw RGB; tells a frame of one colour (D-024) |
 | `engine/videoframes.py` | All frames of one video: probe, positions, frames |
@@ -37,15 +39,16 @@ A module imports only from its own layer or a lower one; only `ui` imports PySid
 | `core/simplegrid.py` | The Simple matrix: X by Y tiles, the height options and the Non-16:9 Adjustments (D-022) |
 | `core/specialgrid.py` | The Special matrix: the presets, the picture text of the own sets, the places of the tiles of every grid (D-023) |
 | `config/fields.py` | Every field of a profile: key, tab, kind, default, the step it takes effect in; the editor is built from it |
-| `config/profile.py` | Profile files: read, write, list, rename, delete; old, new and damaged files (D-007, D-012) |
+| `config/profile.py` | Profile files: read, write, list, rename, delete, import and export; old, new and damaged files (D-007, D-012, D-027) |
 | `config/settings.py` | The program's own settings, the fields of the Environment and Settings windows among them (D-017) |
-| `ui/sheet.py` | Draws the sheet: header (D-020), thumbnails, time text (D-004), with the effects of `ui/sheeteffects.py` |
+| `ui/sheet.py` | Draws the sheet: header (D-020), thumbnails, time text (D-004), with the effects of `ui/sheeteffects.py`; one frame as a frame file (D-027) |
 | `ui/sheeteffects.py` | The tile effects, the outside border, the own background and the watermark: read and checked per video, and drawn (D-025) |
 | `ui/colours.py` | Light or dark windows from the Colours setting (D-017) |
-| `ui/sheetjob.py` | The work for one video: grid, frames, drawing, saving; the sheets of Multi-Files (D-013, D-026) |
+| `ui/sheetjob.py` | The work for one video: grid, frames, drawing, saving; the sheets of Multi-Files (D-013, D-026); the frame files (D-027) |
+| `ui/combine.py` | Combine all files into one picture: the sheets of a run read back and drawn in one picture per pack (D-027) |
 | `ui/runner.py` | Runs work in the background and reports to the window through Qt signals |
-| `ui/mainwindow.py` | Profiles, Environment and Settings, the queue, the profile for the run, Start and Cancel (D-017) |
-| `ui/profileeditor.py` | The profiles, the Options window with its groups, the buttons of the smaller windows, the preview (D-015) |
+| `ui/mainwindow.py` | Profiles, Environment and Settings, the queue with Add URL and dropped web links, the profile for the run, Start and Cancel, the combined picture after a run (D-017, D-027) |
+| `ui/profileeditor.py` | The profiles with Import and Export, the Options window with its groups, the buttons of the smaller windows, the preview (D-015, D-027) |
 | `ui/optionwindows.py` | The widget of every field kind, the smaller option windows, and the Environment and Settings windows (D-015, D-017) |
 | `ui/singlecopy.py` | One copy at a time: a second start brings the running copy to the front (D-019) |
 | `ui/bundledfonts.py` | The fonts that come with the program, in `ui/fonts/`: Roboto Mono, the header's default (D-020) |

@@ -8,9 +8,11 @@ from chrono_thumbnails.core.headertext import DEFAULT_TEMPLATE
 from chrono_thumbnails.core.specialgrid import LAYOUT_HELP, PRESETS
 
 # --- Version ------------------------------------------------------------
-__version__ = "fields.py 0.0.60"
+__version__ = "fields.py 0.0.61"
 
 # --- Version history ----------------------------------------------------
+# v0.0.61: Save each frame capture as a separate output file with its four options, and Combine all files into one picture with
+#          Horizontally and in pack, take effect, with hover texts (D-027)
 # v0.0.60: The place and name of the sheet, the folders per job and per run, the original date and time (on by default, the
 #          owner's choice) and Multi-Files with Create the Main Screenlist take effect, with hover texts (D-026)
 # v0.0.59: The tile effects, the other effects, the background, the watermark and the two Miscellaneous options take effect,
@@ -270,12 +272,21 @@ def _fields() -> list[Field]:
         Field("zoom_small_pictures", mi, "Miscellaneous", "Zoom-in small imported pictures to fit the Tile frame", B, False,
               hover="Your background and the Watermark: a picture smaller than its room is scaled up to fill it"),
 
-        Field("frame_files_effects", en, "Frame captures", "Apply effects on shot", B, False, step=5),
-        Field("frame_files_watermark", en, "Frame captures", "Apply watermark on shot", B, False, step=5),
-        Field("frame_files_original_size", en, "Frame captures", "Keep original frame size", B, False, step=5),
-        Field("frame_files_time_in_name", en, "Frame captures", "Add time to filename", B, False, step=5),
-        Field("combine_horizontally", en, "Combine", "Horizontally", B, False, step=5),
-        Field("combine_pack", en, "Combine", "in pack", T, "All", step=5),
+        Field("frame_files_effects", en, "Frame captures", "Apply effects on shot", B, False,
+              hover="With Save each frame capture as a separate output file (Settings): each frame file gets the tile effects and the "
+                    "time text of the profile, as its tile on the sheet; the shadow lies outside the tile and is left out"),
+        Field("frame_files_watermark", en, "Frame captures", "Apply watermark on shot", B, False,
+              hover="Each frame file gets the profile's Watermark, when it is on, in its corner"),
+        Field("frame_files_original_size", en, "Frame captures", "Keep original frame size", B, False,
+              hover="Each frame file at the video's own size instead of the size of its tile"),
+        Field("frame_files_time_in_name", en, "Frame captures", "Add time to filename", B, False,
+              hover="The frame's time is added to the name of each frame file: clip.mp4 - frame 03 - 00-01-05.jpg"),
+        Field("combine_horizontally", en, "Combine", "Horizontally", B, False,
+              hover="With Combine all files into one picture (Settings): the sheets side by side in one row; otherwise in the "
+                    "columns that make the picture closest to a square"),
+        Field("combine_pack", en, "Combine", "in pack", T, "All",
+              hover="All: every sheet of the run in one picture; a number: a picture per so many sheets, numbered "
+                    "(Combined 2026-11-13 14-05-09 - 1.jpg)"),
         Field("own_folder", en, "Output folder", "Your folder", P, "",
               hover="The folder for every sheet when Output folder is on (Settings); it is made when it is missing"),
         Field("named_folder", en, "Output folder", "Folder name", T, "",
@@ -308,8 +319,12 @@ def _fields() -> list[Field]:
         Field("multi_files_on", st, "Settings", "Multi-Files for the \"Specific timestep\"", B, False,
               hover="When the specific timestep gives more frames than one sheet holds: several sheets of the profile's grid, numbered "
                     "(clip.mp4 - 1.jpg, clip.mp4 - 2.jpg), instead of one larger sheet"),
-        Field("frame_files_on", st, "Settings", "Save each frame capture as a separate output file", B, False, step=5),
-        Field("combine_on", st, "Settings", "Combine all files into one picture", B, False, step=5),
+        Field("frame_files_on", st, "Settings", "Save each frame capture as a separate output file", B, False,
+              hover="Each frame of a sheet is also saved as a picture of its own next to the sheet, named after it with the frame's "
+                    "number: clip.mp4 - frame 03.jpg; its options are in the Environment window"),
+        Field("combine_on", st, "Settings", "Combine all files into one picture", B, False,
+              hover="After a run, the sheets it made are put side by side in one picture, Combined and the run's start "
+                    "(Combined 2026-11-13 14-05-09.jpg), in the folder of the first sheet; its options are in the Environment window"),
         Field("numbered_names", st, "Settings", "Incremental filenames", B, False,
               hover="Every sheet gets a number, the first that is free: clip.mp4 (1).jpg, the next run clip.mp4 (2).jpg"),
         Field("folder_per_job", st, "Settings", "Save each job in its own folder", B, False,

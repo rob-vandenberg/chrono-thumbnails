@@ -1,14 +1,14 @@
 """The main window, laid out as the reference program's (decisions D-015, D-017): Profiles, Environment and Settings on the left, Progress with
 the progress bar below the queue of videos with its arrows, Add Folders and Add Files below that, and the profile, the videos at the same time,
-Start and Cancel."""
+Start and Cancel. Videos are files, or web addresses added with Add URL or dropped (D-027)."""
 import threading
 from datetime import datetime
 from pathlib import Path
 from typing import override
 
-from PySide6.QtCore import QByteArray, QEvent, QObject, QSize, Qt
+from PySide6.QtCore import QByteArray, QEvent, QObject, QSize, Qt, QUrl
 from PySide6.QtGui import QCloseEvent, QDragEnterEvent, QDragLeaveEvent, QDropEvent, QPainter, QPalette
-from PySide6.QtWidgets import (QAbstractItemView, QApplication, QCheckBox, QComboBox, QFileDialog, QGridLayout, QGroupBox, QHBoxLayout, QHeaderView, QLabel,
+from PySide6.QtWidgets import (QAbstractItemView, QApplication, QCheckBox, QComboBox, QFileDialog, QGridLayout, QGroupBox, QHBoxLayout, QHeaderView, QInputDialog, QLabel,
                                QMainWindow, QMessageBox, QProgressBar, QProxyStyle, QPushButton, QSpinBox, QStyle, QStyleFactory, QStyleOption,
                                QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget)
 
@@ -17,9 +17,11 @@ from chrono_thumbnails.config.profile import Profile, list_profiles, load_profil
 from chrono_thumbnails.config.settings import ProgramSettings, Settings, load_settings, save_settings
 from chrono_thumbnails.core.programversion import program_version
 from chrono_thumbnails.core.videoinfo import VideoInfo
+from chrono_thumbnails.core.webaddress import Video, WebAddress, video_of, web_address
 from chrono_thumbnails.engine.filelist import VIDEO_SUFFIXES, collect_videos, is_video_name
 from chrono_thumbnails.engine.probe import probe_video
 from chrono_thumbnails.ui.colours import apply_colours
+from chrono_thumbnails.ui.combine import combine_sheets
 from chrono_thumbnails.ui.optionwindows import SettingsWindow
 from chrono_thumbnails.ui.profileeditor import ProfileEditor
 from chrono_thumbnails.ui.runner import BackgroundRun
@@ -27,9 +29,11 @@ from chrono_thumbnails.ui.sheet import clock
 from chrono_thumbnails.ui.sheetjob import SheetResult, make_sheet, not_yet_working
 
 # --- Version ------------------------------------------------------------
-__version__ = "mainwindow.py 0.0.60"
+__version__ = "mainwindow.py 0.0.61"
 
 # --- Version history ----------------------------------------------------
+# v0.0.61: Add URL and dropped web links add videos by web address, their size "?" until it is read; the sheets of a web address go
+#          to the folder chosen last for adding files; Combine all files into one picture after a run (D-027, D-014)
 # v0.0.60: A run passes its start to every video for the folder of the run; the Size cell's hover names every sheet saved (D-026)
 # v0.0.55: The progress bars are drawn by the style in use (Fusion on Windows), so they are dark in Dark too
 # v0.0.52: The saved Colours choice is applied at start (D-017)
@@ -125,6 +129,11 @@ def shortened(address: str) -> str:
     return address[:keep - keep // 3] + "…" + address[len(address) - keep // 3:]
 
 
+def encoded(url: QUrl) -> str:
+    """A dropped link as ffmpeg gets it: fully encoded, so a space is %20 (D-027)."""
+    return bytes(url.toEncoded().data()).decode("utf-8", "replace")
+
+
 def program_title() -> str:
     """The name with the version, as the title bar shows it: the version shows which code runs (PY-1)."""
     return f"Chrono Thumbnails {program_version()}".strip()
@@ -140,14 +149,18 @@ class MainWindow(QMainWindow):
         self._length_runs: list[BackgroundRun] = []  # one per add; none stops another, so every added video gets its length
         self._items: dict[str, QTreeWidgetItem] = {}
         self._finished = 0
+        self._results: dict[str, SheetResult] = {}  # the run's results by video, for Combine all files into one picture (D-027)
+        self._combine: tuple[ProgramSettings, str, datetime] | None = None  # the run's settings, background colour and start
 
         self.add_folders_button = QPushButton("Add Folders")
         self.add_files_button = QPushButton("Add Files")
+        self.add_url_button = QPushButton("Add URL")
+        self.add_url_button.setToolTip("Add videos by web address (http, https, ftp, …), one per line")
         self.subfolders_box = QCheckBox("Include subfolders")
         self.subfolders_box.setChecked(self.settings.include_subfolders)
         self.subfolders_box.setToolTip("Add Folders and dropped folders: also the videos in their subfolders")
         add_row = QHBoxLayout()
-        for widget in (self.add_folders_button, self.add_files_button, self.subfolders_box):
+        for widget in (self.add_folders_button, self.add_files_button, self.add_url_button, self.subfolders_box):
             add_row.addWidget(widget)
         add_row.addStretch()
 
@@ -251,6 +264,7 @@ class MainWindow(QMainWindow):
 
         self.add_folders_button.clicked.connect(self.ask_folders)
         self.add_files_button.clicked.connect(self.ask_files)
+        self.add_url_button.clicked.connect(self.ask_urls)
         self.remove_button.clicked.connect(self.remove_selected)
         self.clear_button.clicked.connect(self.clear_queue)
         self.clear_completed_button.clicked.connect(self.clear_completed)
@@ -314,18 +328,31 @@ class MainWindow(QMainWindow):
             self.settings.last_folder = str(Path(files[0]).parent)
             self.add_videos([Path(name) for name in files if is_video_name(Path(name))], [])  # a file that is no video is left out silently (D-014)
 
-    def add_videos(self, files: list[Path], folders: list[Path], other_problems: list[str] | None = None) -> None:
+    def ask_urls(self) -> None:
+        """Add URL: one or more web addresses, one per line (D-027); a line that is no web address is named under the list."""
+        text, accepted = QInputDialog.getMultiLineText(self, "Add URL", "Web addresses of videos, one per line (http, https, ftp, …):")
+        if not accepted:
+            return
+        lines = [line.strip() for line in text.splitlines() if line.strip()]
+        addresses = [address for address in map(web_address, lines) if address is not None]
+        problems = [f"{shortened(line)}: not a web address of a video" for line in lines if web_address(line) is None]
+        self.add_videos([], [], problems, addresses)
+
+    def add_videos(self, files: list[Path], folders: list[Path], other_problems: list[str] | None = None,
+                   addresses: list[WebAddress] | None = None) -> None:
         found = collect_videos(files, folders, self.subfolders_box.isChecked())
-        added: list[Path] = []
-        for path in found.videos:
-            if str(path) in self._items:
+        added: list[Video] = []
+        for video in [*found.videos, *(addresses or [])]:
+            if str(video) in self._items:
                 continue
-            try:
-                size = size_text(path.stat().st_size)
-            except OSError:
-                size = "?"
-            item = QTreeWidgetItem(["", "", str(path), size, REMOVE_MARK])
-            item.setData(FILE, PATH_ROLE, str(path))
+            size = "?"  # a web address's size is known once it is read, when the server tells it (D-027)
+            if isinstance(video, Path):
+                try:
+                    size = size_text(video.stat().st_size)
+                except OSError:
+                    pass
+            item = QTreeWidgetItem(["", "", str(video), size, REMOVE_MARK])
+            item.setData(FILE, PATH_ROLE, str(video))
             item.setData(SIZE, SIZE_ROLE, size)
             item.setSizeHint(SIZE, QSize(0, self._row_height))
             for column in (MARK, LENGTH, SIZE):
@@ -333,17 +360,17 @@ class MainWindow(QMainWindow):
             item.setTextAlignment(REMOVE, Qt.AlignmentFlag.AlignCenter)
             item.setToolTip(REMOVE, "Remove this video from the list")
             self.queue.addTopLevelItem(item)
-            self._items[str(path)] = item
-            added.append(path)
+            self._items[str(video)] = item
+            added.append(video)
         self.show_message("\n".join([*(other_problems or []), *found.problems]))  # only real errors: a file that is no video is none
         self.read_lengths(added)
         self.update_buttons()
 
-    def read_lengths(self, paths: list[Path]) -> None:
+    def read_lengths(self, paths: list[Video]) -> None:
         if not paths:
             return
 
-        def length(path: Path, cancelled: threading.Event, run: BackgroundRun) -> object:
+        def length(path: Video, cancelled: threading.Event, run: BackgroundRun) -> object:
             return probe_video(path)
 
         run = BackgroundRun(paths, length, max(2, self.parallel_videos()))
@@ -356,6 +383,11 @@ class MainWindow(QMainWindow):
         item = self._items.get(path)
         if item is not None and not item.text(LENGTH):
             item.setText(LENGTH, clock(value.duration_seconds) if isinstance(value, VideoInfo) else "unreadable")
+            if isinstance(value, VideoInfo) and value.file_size_bytes is not None and isinstance(video_of(path), WebAddress):
+                size = size_text(value.file_size_bytes)  # the size the server told (D-027)
+                item.setData(SIZE, SIZE_ROLE, size)
+                if item.text(SIZE) == "?":
+                    item.setText(SIZE, size)
 
     def selected_rows(self) -> list[int]:
         return sorted(self.queue.indexOfTopLevelItem(item) for item in self.queue.selectedItems())
@@ -435,8 +467,8 @@ class MainWindow(QMainWindow):
         items = (self.queue.topLevelItem(row) for row in range(self.queue.topLevelItemCount()))
         return [item for item in items if item is not None]
 
-    def queued_paths(self) -> list[Path]:
-        return [Path(str(item.data(FILE, PATH_ROLE))) for item in self.queue_items()]
+    def queued_paths(self) -> list[Video]:
+        return [video_of(str(item.data(FILE, PATH_ROLE))) for item in self.queue_items()]
 
     # --- dropping files and folders ------------------------------------------------------------------------------------------------
 
@@ -446,18 +478,27 @@ class MainWindow(QMainWindow):
             return []
         return [Path(url.toLocalFile()) for url in event.mimeData().urls() if url.isLocalFile() and url.toLocalFile()]
 
-    def foreign_addresses(self, event: QDragEnterEvent | QDropEvent) -> list[str]:
-        """The addresses in a drag that are no file or folder on this computer, such as a web link; empty during a run."""
+    def dropped_addresses(self, event: QDragEnterEvent | QDropEvent) -> list[WebAddress]:
+        """The web links in a drag, added as videos by web address (D-027); empty during a run."""
         if self.running() or not event.mimeData().hasUrls():
             return []
-        return [shortened(url.toDisplayString()) for url in event.mimeData().urls() if not (url.isLocalFile() and url.toLocalFile())]
+        found = (web_address(encoded(url)) for url in event.mimeData().urls() if not url.isLocalFile())
+        return [address for address in found if address is not None]
+
+    def foreign_addresses(self, event: QDragEnterEvent | QDropEvent) -> list[str]:
+        """The addresses in a drag that are no file or folder on this computer and no web link; empty during a run."""
+        if self.running() or not event.mimeData().hasUrls():
+            return []
+        return [shortened(url.toDisplayString()) for url in event.mimeData().urls()
+                if url.isLocalFile() and not url.toLocalFile() or not url.isLocalFile() and web_address(encoded(url)) is None]
 
     def show_drop_mark(self, shown: bool) -> None:
         self.queue.setStyleSheet(DROP_MARK if shown else "")
 
     @override
     def dragEnterEvent(self, event: QDragEnterEvent) -> None:
-        if self.dropped_paths(event) or self.foreign_addresses(event):  # an address that is no file is taken to say so (D-014)
+        if self.dropped_paths(event) or self.dropped_addresses(event) or self.foreign_addresses(event):  # an address that is no file
+            # or web link is taken to say so (D-014)
             event.acceptProposedAction()
             self.show_drop_mark(True)
         else:
@@ -471,8 +512,9 @@ class MainWindow(QMainWindow):
     def dropEvent(self, event: QDropEvent) -> None:
         self.show_drop_mark(False)
         paths = self.dropped_paths(event)
+        addresses = self.dropped_addresses(event)
         foreign = [f"{address}: not a file or folder on this computer" for address in self.foreign_addresses(event)]
-        if not paths and not foreign:
+        if not paths and not addresses and not foreign:
             event.ignore()
             return
         event.acceptProposedAction()
@@ -481,7 +523,7 @@ class MainWindow(QMainWindow):
         existing = next((path for path in paths if path.exists()), None)  # a missing file or a link to nowhere is no place to open next
         if existing is not None:
             self.settings.last_folder = str(existing if existing.is_dir() else existing.parent)
-        self.add_videos(files, folders, foreign)  # a dropped file that is no video is left out silently, as in a folder
+        self.add_videos(files, folders, foreign, addresses)  # a dropped file that is no video is left out silently, as in a folder
 
     # --- the run ------------------------------------------------------------------------------------------------------------------
 
@@ -496,7 +538,8 @@ class MainWindow(QMainWindow):
         has_rows = self.queue.topLevelItemCount() > 0
         selected = bool(self.queue.selectedItems())
         completed = [is_completed(item) for item in self.queue_items()]
-        for button, usable in ((self.add_folders_button, not running), (self.add_files_button, not running), (self.subfolders_box, not running),
+        for button, usable in ((self.add_folders_button, not running), (self.add_files_button, not running), (self.add_url_button, not running),
+                               (self.subfolders_box, not running),
                                (self.remove_button, selected and not running), (self.clear_button, has_rows and not running),
                                (self.up_button, selected and not running), (self.down_button, selected and not running),
                                (self.profile_box, not running), (self.profiles_button, not running), (self.environment_button, not running),
@@ -531,10 +574,13 @@ class MainWindow(QMainWindow):
         self.show_message("\n".join(loaded.problems))
 
         started = datetime.now()  # the folder of this run, the same for every video in it (D-026)
+        web_folder = self.settings.last_folder  # where the sheets of a web address go without Output folder (D-027)
+        self._results = {}
+        self._combine = (program, profile.text("background_colour"), started) if program.flag("combine_on") else None
 
-        def sheet(path: Path, cancelled: threading.Event, run: BackgroundRun) -> object:
+        def sheet(path: Video, cancelled: threading.Event, run: BackgroundRun) -> object:
             return make_sheet(path, profile, program, cancelled, lambda video, done, total: run.progress.emit(str(video), done, total),
-                              run_started=started)
+                              run_started=started, web_folder=web_folder)
 
         self._run = BackgroundRun(paths, sheet, self.parallel_videos())
         self._run.started.connect(self.video_started)
@@ -579,6 +625,7 @@ class MainWindow(QMainWindow):
         item = self._items.get(path)
         if item is not None:
             if isinstance(value, SheetResult):
+                self._results[path] = value
                 item.setText(MARK, DONE_MARK)
                 self.show_in_size_cell(item, "Skipped: sheet exists" if value.skipped else str(item.data(SIZE, SIZE_ROLE)),
                                        f"{value.output} already existed" if value.skipped
@@ -593,7 +640,43 @@ class MainWindow(QMainWindow):
         self.progress.setValue(self._finished)
         self.update_buttons()
 
+    def combine_after_run(self) -> bool:
+        """Combine all files into one picture (D-027): after a run that was not cancelled, the sheets it saved, and those it skipped
+        as existing, in the list's order, combined in the background; the window stays as in a run until it is done. True when it
+        started."""
+        run, combine = self._run, self._combine
+        self._combine = None
+        if run is None or combine is None or run.cancelled.is_set():
+            return False
+        results = [self._results[path] for path in map(str, self.queued_paths()) if path in self._results]
+        sheets = [sheet for result in results for sheet in ((result.output,) if result.skipped else result.outputs)]
+        if not sheets:
+            return False
+        program, background, started = combine
+
+        def combined(folder: Video, cancelled: threading.Event, run: BackgroundRun) -> object:
+            return combine_sheets(sheets, program, background, started, cancelled)
+
+        self._run = BackgroundRun([sheets[0].parent], combined, 1)
+        self._run.finished.connect(self.combine_finished)
+        self._run.all_done.connect(self.run_finished)
+        self.done_label.setText("Progress: combining the sheets into one picture…")
+        self._run.start()
+        return True
+
+    def combine_finished(self, folder: str, value: object, error: str) -> None:
+        """Where the combined picture went, or why it could not be made, under the list (D-014 item 6, D-027)."""
+        lines = [line for line in self.message.text().splitlines() if line]
+        if isinstance(value, list):
+            lines.append("Combined picture: " + ", ".join(map(str, value)))
+        elif error != "cancelled":
+            lines.append(f"Combine all files into one picture: {error}")
+        self.show_message("\n".join(lines))
+
     def run_finished(self) -> None:
+        if self.combine_after_run():
+            return
+        self.done_label.setText("Progress")
         self._run = None
         self.queue.setSelectionMode(QAbstractItemView.SelectionMode.ExtendedSelection)
         self.queue.setFocusPolicy(self._list_focus)

@@ -1,0 +1,81 @@
+"""Combine all files into one picture (decision D-027): after a run, the sheets it saved are read back and put side by side in one
+picture, or one per pack of so many sheets, in the folder of the first sheet. Runs in a background thread; every failure is a
+ValueError or OSError with a message for the person, never a crash (OR-4)."""
+import threading
+from datetime import datetime
+from pathlib import Path
+
+from PySide6.QtGui import QColor, QImage, QImageReader, QPainter
+
+from chrono_thumbnails.config.settings import ProgramSettings
+from chrono_thumbnails.core.combine import pack, pack_size, packs
+from chrono_thumbnails.core.sheetname import combined_base
+from chrono_thumbnails.engine.jobs import Cancelled
+from chrono_thumbnails.engine.sheetfiles import naming_rules, take_name
+from chrono_thumbnails.ui.sheetjob import QT_LARGEST_SIZE, save_image
+
+# --- Version ------------------------------------------------------------
+__version__ = "combine.py 0.0.61"
+
+# --- Version history ----------------------------------------------------
+# v0.0.61: Initial: the sheets of a run in one picture, Horizontally or close to a square, in packs (D-027)
+
+JPEG_LARGEST_SIDE: int = 65535  # a JPEG file cannot hold a wider or higher picture
+
+
+def _read(path: Path) -> QImage:
+    reader = QImageReader(str(path))
+    QImageReader.setAllocationLimit(0)  # Qt refuses pictures over 256 MB decoded; the program sets no limit (OR-2)
+    image = reader.read()
+    if image.isNull():
+        raise OSError(f"the sheet {path} could not be read ({reader.errorString()})")
+    return image
+
+
+def _check_size(width: int, height: int, file_format: str) -> None:
+    if file_format == "jpg" and max(width, height) > JPEG_LARGEST_SIDE:
+        raise ValueError(f"the combined picture of {width} x {height} pixels is too large for a JPEG file, which holds at most "
+                         f"{JPEG_LARGEST_SIDE} pixels a side; choose PNG (Environment) or fewer sheets in pack")
+    if width > QT_LARGEST_SIZE or height > QT_LARGEST_SIZE:
+        raise ValueError(f"the combined picture of {width} x {height} pixels is too large to make on this computer")
+
+
+def combine_sheets(sheets: list[Path], program: ProgramSettings, background: str, started: datetime, cancelled: threading.Event) -> list[Path]:
+    """The combined pictures of these sheets, in their order: one of all of them, or one per pack of "in pack" sheets, numbered
+    then; each sheet at its own size, in one row with Horizontally, else in the columns closest to a square; the room around
+    smaller sheets in the background colour. Named "Combined" with the run's start, in the folder of the first sheet, by the
+    naming rules' numbers. Raises ValueError for a bad "in pack" or a picture too large, OSError when a sheet cannot be read or
+    the picture cannot be saved, Cancelled after a cancel."""
+    size = pack_size(program.text("combine_pack"))
+    rules = naming_rules(program)
+    horizontally = program.flag("combine_horizontally")
+    groups = packs(sheets, size)
+    saved: list[Path] = []
+    for number, group in enumerate(groups, 1):
+        images: list[QImage] = []
+        for path in group:
+            if cancelled.is_set():
+                raise Cancelled
+            images.append(_read(path))
+        packing = pack([(image.width(), image.height()) for image in images], horizontally)
+        _check_size(packing.width, packing.height, rules.extension)
+        picture = QImage(packing.width, packing.height, QImage.Format.Format_RGB32)
+        if picture.isNull():
+            raise ValueError(f"the combined picture of {packing.width} x {packing.height} pixels is too large to make on this computer")
+        picture.fill(QColor(background))
+        painter = QPainter(picture)
+        try:
+            for image, (left, top) in zip(images, packing.places, strict=True):
+                painter.drawImage(left, top, image)
+        finally:
+            painter.end()
+        base = combined_base(started, number if len(groups) > 1 else 0, len(groups))
+        path, reserved = take_name(sheets[0].parent, base, rules)
+        try:
+            save_image(picture, path, program)
+        except BaseException:
+            if reserved:
+                path.unlink(missing_ok=True)  # the empty file that held the name
+            raise
+        saved.append(path)
+    return saved

@@ -1,0 +1,257 @@
+import json
+import threading
+from datetime import datetime
+from pathlib import Path
+
+import pytest
+from PySide6.QtGui import QColor, QImage
+from PySide6.QtWidgets import QFileDialog, QMessageBox, QWidget
+from pytestqt.qtbot import QtBot
+
+from chrono_thumbnails.config.fields import BY_KEY
+from chrono_thumbnails.config.profile import Profile, list_profiles, load_profile, save_profile
+from chrono_thumbnails.config.settings import ProgramSettings, Settings
+from chrono_thumbnails.core.sheetname import SheetNameError
+from chrono_thumbnails.core.webaddress import WebAddress
+from chrono_thumbnails.engine.jobs import Cancelled
+from chrono_thumbnails.ui import profileeditor
+from chrono_thumbnails.ui.combine import combine_sheets
+from chrono_thumbnails.ui.mainwindow import MainWindow
+from chrono_thumbnails.ui.profileeditor import ProfileEditor
+from chrono_thumbnails.ui.sheetjob import make_sheet, make_sheet_image
+from tests.conftest import VideoSamples
+from tests.ui.test_ui_sheetfiles import STARTED, fast_profile, program, stepped_profile, video_in
+from tests.ui.test_ui_windows import Answers
+
+# --- Version ------------------------------------------------------------
+__version__ = "test_ui_outputs.py 0.0.61"
+
+# --- Version history ----------------------------------------------------
+# v0.0.61: Initial: the frame files, the combined picture, videos by web address, Import and Export of profiles (D-027)
+
+FRAME_OPTIONS = ("frame_files_on", "frame_files_effects", "frame_files_watermark", "frame_files_original_size", "frame_files_time_in_name",
+                 "combine_on", "combine_horizontally", "combine_pack")
+
+
+def test_the_frame_files_and_the_combined_picture_take_effect_now() -> None:
+    # D-010 changed by the owner (D-027): these options are no longer left out, so none is greyed out as a later option
+    for key in FRAME_OPTIONS:
+        assert BY_KEY[key].takes_effect, key
+
+
+# --- Save each frame capture as a separate output file -------------------------------------------------------------------------
+
+
+def test_each_frame_is_saved_next_to_the_sheet_named_with_its_number(qtbot: QtBot, test_videos: VideoSamples, tmp_path: Path) -> None:
+    # D-027: one picture per frame of the sheet, at its tile's size, named after the sheet with the frame's number in time order
+    video = video_in(tmp_path, test_videos)
+    profile = fast_profile(grid_mode="simple", simple_columns=4, simple_rows=3, simple_tile_width=16)
+    grid = make_sheet_image(video, profile, threading.Event()).layout.grid
+    result = make_sheet(video, profile, program(frame_files_on=True), threading.Event())
+    assert [path.name for path in result.frame_files] == [f"clip.mp4 - frame {number:02d}.jpg" for number in range(1, 13)]
+    assert all(path.parent == video.parent for path in result.frame_files)
+    shot = QImage(str(result.frame_files[0]))
+    assert (shot.width(), shot.height()) == (grid.thumbnail_width, grid.thumbnail_height)
+    assert result.frame_files[0].stat().st_mtime_ns == video.stat().st_mtime_ns  # an output file gets the video's date too (D-026)
+    assert make_sheet(video, fast_profile(), ProgramSettings(), threading.Event()).frame_files == ()  # off: no frame files
+
+
+def test_keep_original_frame_size_and_add_time_to_filename(qtbot: QtBot, test_videos: VideoSamples, tmp_path: Path) -> None:
+    video = video_in(tmp_path, test_videos)
+    result = make_sheet(video, fast_profile(grid_mode="simple", simple_columns=2, simple_rows=1, simple_tile_width=32),
+                        program(frame_files_on=True, frame_files_original_size=True, frame_files_time_in_name=True), threading.Event())
+    assert [path.name for path in result.frame_files] == ["clip.mp4 - frame 1 - 00-00-00.jpg", "clip.mp4 - frame 2 - 00-00-02.jpg"]
+    shot = QImage(str(result.frame_files[0]))
+    assert (shot.width(), shot.height()) == (64, 36)  # the video's own size, not the tile's 32 x 18
+
+
+def test_apply_effects_and_watermark_on_shot(qtbot: QtBot, test_videos: VideoSamples, tmp_path: Path) -> None:
+    # D-027: with effects the frame file is its tile: grey frames and the outline here; the watermark lies over it in its corner
+    video = video_in(tmp_path, test_videos)
+    mark = tmp_path / "mark.png"
+    red = QImage(4, 4, QImage.Format.Format_RGB32)
+    red.fill(QColor("#ff0000"))
+    assert red.save(str(mark))
+    profile = fast_profile(grid_mode="simple", simple_columns=1, simple_rows=1, simple_tile_width=64, greyscale=True, outline_on=True,
+                           outline_colour="#00ff00", outline_px=1, time_on=False, watermark_on=True, watermark_image=str(mark),
+                           watermark_opacity=100)
+    lossless = {"frame_files_on": True, "output_format": "png"}
+    plain = QImage(str(make_sheet(video, profile, program(**lossless), threading.Event()).frame_files[0]))
+    assert plain.pixelColor(0, 0) != QColor("#00ff00") and plain.pixelColor(63, 35) != QColor("#ff0000")
+    effects = QImage(str(make_sheet(video, profile, program(**lossless, frame_files_effects=True), threading.Event()).frame_files[0]))
+    assert effects.pixelColor(0, 0) == QColor("#00ff00")
+    inside = effects.pixelColor(20, 10)
+    assert inside.red() == inside.green() == inside.blue()
+    marked = QImage(str(make_sheet(video, profile, program(**lossless, frame_files_watermark=True), threading.Event()).frame_files[0]))
+    assert marked.pixelColor(63, 35) == QColor("#ff0000") and marked.pixelColor(0, 0) == plain.pixelColor(0, 0)
+
+
+def test_the_frame_files_of_multi_files_are_named_after_each_sheet(qtbot: QtBot, test_videos: VideoSamples, tmp_path: Path) -> None:
+    video = video_in(tmp_path, test_videos)
+    result = make_sheet(video, stepped_profile(), program(multi_files_on=True, frame_files_on=True), threading.Event())
+    names = [path.name for path in result.frame_files]
+    assert names[:3] == ["clip.mp4 - 1 - frame 1.jpg", "clip.mp4 - 1 - frame 2.jpg", "clip.mp4 - 2 - frame 1.jpg"]
+
+
+def test_skip_needs_the_frame_files_too(qtbot: QtBot, test_videos: VideoSamples, tmp_path: Path) -> None:
+    # D-026 item 8 with D-027: the frame files are output files: a missing one makes the video again
+    video = video_in(tmp_path, test_videos)
+    make_sheet(video, fast_profile(), ProgramSettings(), threading.Event())
+    settings = program(frame_files_on=True, skip_existing=True)
+    first = make_sheet(video, fast_profile(), settings, threading.Event())
+    assert not first.skipped and first.frame_files
+    assert make_sheet(video, fast_profile(), settings, threading.Event()).skipped
+    first.frame_files[-1].unlink()
+    assert not make_sheet(video, fast_profile(), settings, threading.Event()).skipped
+
+
+# --- Combine all files into one picture --------------------------------------------------------------------------------------
+
+
+def picture(path: Path, width: int, height: int, colour: str) -> Path:
+    image = QImage(width, height, QImage.Format.Format_RGB32)
+    image.fill(QColor(colour))
+    assert image.save(str(path))
+    return path
+
+
+def test_the_sheets_are_combined_in_one_row_or_close_to_a_square(qtbot: QtBot, tmp_path: Path) -> None:
+    # D-027: in their order, each at its own size, the room around them in the background colour, named after the run's start
+    sheets = [picture(tmp_path / "a.png", 30, 20, "#ff0000"), picture(tmp_path / "b.png", 10, 40, "#00ff00"),
+              picture(tmp_path / "c.png", 30, 20, "#0000ff")]
+    settings = program(output_format="png", combine_horizontally=True)
+    [row] = combine_sheets(sheets, settings, "#ffffff", STARTED, threading.Event())
+    image = QImage(str(row))
+    assert row == tmp_path / "Combined 2026-11-13 14-05-09.png" and (image.width(), image.height()) == (70, 40)
+    assert image.pixelColor(0, 0) == QColor("#ff0000") and image.pixelColor(35, 39) == QColor("#00ff00")
+    assert image.pixelColor(0, 30) == QColor("#ffffff") and image.pixelColor(69, 0) == QColor("#0000ff")
+    [square] = combine_sheets(sheets, program(output_format="png", prevent_collisions=True), "#000000", STARTED, threading.Event())
+    image = QImage(str(square))
+    assert square.name == "Combined 2026-11-13 14-05-09 (2).png" and (image.width(), image.height()) == (40, 60)
+
+
+def test_in_pack_makes_a_picture_per_so_many_sheets(qtbot: QtBot, tmp_path: Path) -> None:
+    sheets = [picture(tmp_path / f"{number}.png", 10, 10, "#ff0000") for number in range(3)]
+    made = combine_sheets(sheets, program(output_format="png", combine_pack="2"), "#000000", STARTED, threading.Event())
+    assert [path.name for path in made] == ["Combined 2026-11-13 14-05-09 - 1.png", "Combined 2026-11-13 14-05-09 - 2.png"]
+    assert [QImage(str(path)).width() * QImage(str(path)).height() for path in made] == [200, 100]
+
+
+def test_a_bad_pack_a_huge_picture_or_a_lost_sheet_fails_with_a_message(qtbot: QtBot, tmp_path: Path) -> None:
+    # OR-4: each fails the combined picture only, with a message for the person
+    sheets = [picture(tmp_path / "wide1.png", 40000, 1, "#ff0000"), picture(tmp_path / "wide2.png", 40000, 1, "#ff0000")]
+    with pytest.raises(ValueError, match="Combine in pack must be All"):
+        combine_sheets(sheets, program(combine_pack="none"), "#000000", STARTED, threading.Event())
+    with pytest.raises(ValueError, match="80000 x 1 pixels is too large for a JPEG file"):
+        combine_sheets(sheets, program(combine_horizontally=True), "#000000", STARTED, threading.Event())
+    with pytest.raises(OSError, match="could not be read"):
+        combine_sheets([tmp_path / "gone.jpg"], ProgramSettings(), "#000000", STARTED, threading.Event())
+    cancelled = threading.Event()
+    cancelled.set()
+    with pytest.raises(Cancelled):
+        combine_sheets(sheets, ProgramSettings(), "#000000", STARTED, cancelled)
+    assert not list(tmp_path.glob("Combined*"))  # nothing half made is left
+
+
+def test_a_run_combines_its_sheets_in_the_folder_of_the_first(qtbot: QtBot, test_videos: VideoSamples, tmp_path: Path) -> None:
+    # D-027: after the run, in the list's order; where it went is said under the list
+    first, second = video_in(tmp_path, test_videos, "one"), video_in(tmp_path, test_videos, "two")
+    save_profile(fast_profile())
+    window = MainWindow()
+    qtbot.addWidget(window)
+    window.profile_box.setCurrentText("fast")
+    window.settings.program.set("combine_on", True)
+    window.add_videos([second, first], [])
+    window.start_button.click()
+    qtbot.waitUntil(lambda: not window.running(), timeout=15000)
+    [combined] = list((tmp_path / "one").glob("Combined *.jpg"))
+    sheet, image = QImage(str(tmp_path / "one" / "clip.mp4.jpg")), QImage(str(combined))
+    assert (image.width(), image.height()) in ((2 * sheet.width(), sheet.height()), (sheet.width(), 2 * sheet.height()))
+    assert window.message.text() == f"Combined picture: {combined}" and window.done_label.text() == "Progress"
+    qtbot.waitUntil(lambda: not window._length_runs, timeout=15000)
+
+
+# --- videos by web address -----------------------------------------------------------------------------------------------------
+
+
+def test_the_sheet_of_a_web_address_is_saved_in_the_last_folder(qtbot: QtBot, test_videos: VideoSamples, tmp_path: Path, web_videos: str) -> None:
+    # D-027: ffprobe and ffmpeg read the address itself; the sheet is named from its last part
+    address = WebAddress(web_videos + "plain.mp4")
+    result = make_sheet(address, fast_profile(), program(frame_files_on=True), threading.Event(), web_folder=str(tmp_path))
+    assert result.output == tmp_path / "plain.mp4.jpg" and not QImage(str(result.output)).isNull()
+    assert [path.name for path in result.frame_files] == ["plain.mp4 - frame 1.jpg"]  # the 3-second video's grid has one tile here
+    own = tmp_path / "own"
+    assert make_sheet(address, fast_profile(), program(own_folder_on=True, own_folder=str(own)), threading.Event()).output == own / "plain.mp4.jpg"
+    with pytest.raises(SheetNameError, match="neither is set"):
+        make_sheet(address, fast_profile(), ProgramSettings(), threading.Event())
+
+
+def test_a_run_makes_the_sheet_of_a_web_address(qtbot: QtBot, test_videos: VideoSamples, tmp_path: Path, web_videos: str) -> None:
+    save_profile(fast_profile())
+    window = MainWindow()
+    qtbot.addWidget(window)
+    window.profile_box.setCurrentText("fast")
+    window.settings.last_folder = str(tmp_path)
+    window.add_videos([], [], None, [WebAddress(web_videos + "plain.mp4"), WebAddress(web_videos + "missing.mp4")])
+    window.start_button.click()
+    qtbot.waitUntil(lambda: not window.running(), timeout=15000)
+    rows = window.queue_items()
+    assert [row.text(0) for row in rows] == ["✔", "✘"]  # an address that cannot be read fails alone
+    assert (tmp_path / "plain.mp4.jpg").is_file()
+    qtbot.waitUntil(lambda: not window._length_runs, timeout=15000)
+
+
+# --- Import and Export of profiles ---------------------------------------------------------------------------------------------
+
+
+def test_export_writes_the_profile_as_shown_and_import_adds_it(qtbot: QtBot, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    # D-027: Export takes the values on screen; Import of a name that exists asks for another name
+    answers = Answers(monkeypatch, QMessageBox.StandardButton.Discard)
+    save_profile(Profile("A"))
+    editor = ProfileEditor("A", Settings())
+    qtbot.addWidget(editor)
+    editor.field_changed("margin", 17)
+    target = tmp_path / "exported"
+
+    def save_as(*arguments: object) -> tuple[str, str]:
+        return str(target), ""
+
+    monkeypatch.setattr(QFileDialog, "getSaveFileName", save_as)
+    editor.export_button.click()
+    written = json.loads((tmp_path / "exported.json").read_text(encoding="utf-8"))
+    assert written["name"] == "A" and written["values"]["margin"] == 17
+
+    def open_file(*arguments: object) -> tuple[str, str]:
+        return str(tmp_path / "exported.json"), ""
+
+    asked: list[str] = []
+
+    def typed_name(parent: QWidget, title: str, label: str, text: str = "") -> tuple[str, bool]:
+        asked.append(label)
+        return "B", True
+
+    monkeypatch.setattr(QFileDialog, "getOpenFileName", open_file)
+    monkeypatch.setattr(profileeditor.QInputDialog, "getText", typed_name)
+    editor.import_button.click()
+    assert answers.shown == ["Save the changes to the profile A?"]  # the edits of A are settled first; discarded here
+    assert asked == ["A profile named A already exists. Name of the imported profile:"]
+    assert list_profiles() == ["A", "B"] and editor.current_name() == "B"
+    assert load_profile("B").profile.whole("margin") == 17 and load_profile("A").profile.whole("margin") == Profile("x").whole("margin")
+
+
+def test_a_file_that_is_no_profile_is_not_imported(qtbot: QtBot, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    # OR-4: it fails alone with a clear message
+    answers = Answers(monkeypatch, QMessageBox.StandardButton.Yes)
+    save_profile(Profile("A"))
+    editor = ProfileEditor("A", Settings())
+    qtbot.addWidget(editor)
+    bad = tmp_path / "notes.json"
+    bad.write_text("[1, 2, 3]", encoding="utf-8")
+
+    def open_file(*arguments: object) -> tuple[str, str]:
+        return str(bad), ""
+
+    monkeypatch.setattr(QFileDialog, "getOpenFileName", open_file)
+    editor.import_button.click()
+    assert answers.shown == [f"{bad} could not be imported: the file is no profile: it holds no profile values."]
+    assert list_profiles() == ["A"]

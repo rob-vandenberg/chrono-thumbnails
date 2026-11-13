@@ -15,9 +15,10 @@ from pathlib import Path
 from chrono_thumbnails.config.fields import BY_KEY, PROFILE_FIELDS, Field, FieldValue, Kind
 
 # --- Version ------------------------------------------------------------
-__version__ = "profile.py 0.0.49"
+__version__ = "profile.py 0.0.61"
 
 # --- Version history ----------------------------------------------------
+# v0.0.61: Import and Export: a profile read from and written to a file the person chooses; a file that is no profile is refused (D-027)
 # v0.0.49: On Windows the settings live in %APPDATA%\chrono-thumbnails; the folder of before is moved there once (D-012)
 # v0.0.4: A profile holds only the values of the sheet; the program's settings in an older profile are kept unread (D-017)
 # v0.0.3: The project is called Chrono Thumbnails
@@ -152,6 +153,34 @@ def profile_from_json(name: str, text: str) -> LoadedProfile:
 def profile_to_json(profile: Profile) -> str:
     values: dict[str, object] = {**profile.unknown, **profile.values}
     return json.dumps({"format": FORMAT_VERSION, "name": profile.name, "values": values}, indent=2, ensure_ascii=False) + "\n"
+
+
+class ProfileFileError(ValueError):
+    """A file chosen for Import holds no profile; the message says why, for the person."""
+
+
+IMPORTED_NAME: str = "Imported"  # the name of an imported profile when neither the file nor its name gives a usable one
+
+
+def import_profile(text: str, file_name: str) -> LoadedProfile:
+    """The profile in the text of a file chosen for Import, checked as a loaded profile is (D-012): a value of the wrong kind falls
+    back to its default with a problem line, a field this version does not know is kept. Its name is the one in the file, else the
+    file's name without .json. Raises ProfileFileError when the text is no profile: no JSON, or no values in it (D-027)."""
+    try:
+        data = json.loads(text)
+    except (ValueError, RecursionError):
+        raise ProfileFileError("the file is no profile: it is not a JSON file") from None
+    if not isinstance(data, dict) or not isinstance(data.get("values"), dict):
+        raise ProfileFileError("the file is no profile: it holds no profile values")
+    stored = data.get("name")
+    stem = Path(file_name).stem if Path(file_name).suffix == SUFFIX else Path(file_name).name
+    name = next((candidate for candidate in (stored, stem) if isinstance(candidate, str) and valid_name(candidate)), IMPORTED_NAME)
+    return profile_from_json(name, text)
+
+
+def export_profile(profile: Profile, path: Path) -> None:
+    """Export: the profile as a profile file at the place the person chose (D-027). Raises OSError."""
+    path.write_text(profile_to_json(profile), encoding="utf-8")
 
 
 def file_of(name: str) -> Path:

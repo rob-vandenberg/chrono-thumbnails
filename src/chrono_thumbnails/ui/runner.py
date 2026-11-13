@@ -1,21 +1,22 @@
 """Runs work on many videos in the background and tells the window through Qt signals, which Qt delivers in the window's thread.
 Used for making sheets and for reading the lengths of the videos in the queue."""
 import threading
-from collections.abc import Callable
-from pathlib import Path
+from collections.abc import Callable, Sequence
 
 from PySide6.QtCore import QObject, Signal
 
+from chrono_thumbnails.core.webaddress import Video
 from chrono_thumbnails.engine.jobs import run_jobs
 
 # --- Version ------------------------------------------------------------
-__version__ = "runner.py 0.0.2"
+__version__ = "runner.py 0.0.61"
 
 # --- Version history ----------------------------------------------------
+# v0.0.61: A video by web address too (D-027)
 # v0.0.2: The project is called Chrono Thumbnails
 # v0.0.1: Initial
 
-type Work = Callable[[Path, threading.Event, "BackgroundRun"], object]
+type Work = Callable[[Video, threading.Event, "BackgroundRun"], object]
 
 
 class BackgroundRun(QObject):
@@ -25,7 +26,7 @@ class BackgroundRun(QObject):
     finished = Signal(str, object, str)  # video, the work's result (None on failure), the reason of a failure ("" on success)
     all_done = Signal()
 
-    def __init__(self, paths: list[Path], work: Work, parallel: int) -> None:
+    def __init__(self, paths: Sequence[Video], work: Work, parallel: int) -> None:
         super().__init__()  # owned by no window: its thread keeps it alive until the run ends, also when the window is gone
         self._paths = paths
         self._work = work
@@ -47,7 +48,7 @@ class BackgroundRun(QObject):
             return not self._thread.is_alive()
         return True
 
-    def _one(self, path: Path, cancelled: threading.Event) -> object:
+    def _one(self, path: Video, cancelled: threading.Event) -> object:
         self.started.emit(str(path))
         return self._work(path, cancelled, self)
 

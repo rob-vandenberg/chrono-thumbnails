@@ -5,10 +5,13 @@ import subprocess
 import sys
 from pathlib import Path
 
+from chrono_thumbnails.core.webaddress import Video
+
 # --- Version ------------------------------------------------------------
-__version__ = "tools.py 0.0.51"
+__version__ = "tools.py 0.0.61"
 
 # --- Version history ----------------------------------------------------
+# v0.0.61: A web address reaches ffprobe and ffmpeg exactly as given (D-027)
 # v0.0.51: ffprobe and ffmpeg next to the program's executable come first, then the PATH (D-021)
 # v0.0.37: On Windows ffprobe and ffmpeg open no console window
 # v0.0.2: The project is called Chrono Thumbnails
@@ -50,6 +53,9 @@ def run_tool(name: str, arguments: list[str], time_limit_seconds: float = TIME_L
     return result.stdout
 
 
-def input_argument(path: Path) -> str:
-    """A file name as ffmpeg's input: "file:" keeps a name that starts with "-" or holds ":" from being read as an option or a protocol."""
-    return "file:" + str(path.resolve())
+def input_argument(video: Video) -> str:
+    """A video as ffmpeg's input: a file name with "file:", which keeps a name that starts with "-" or holds ":" from being read as an
+    option or a protocol; a web address exactly as given, which always starts with its protocol (D-027)."""
+    if not isinstance(video, Path):
+        return video.address
+    return "file:" + str(video.resolve())

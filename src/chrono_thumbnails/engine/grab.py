@@ -6,14 +6,14 @@ upright size. The frame comes back as raw RGB, ready for the window layer to dra
 """
 import math
 from dataclasses import dataclass
-from pathlib import Path
-
+from chrono_thumbnails.core.webaddress import Video
 from chrono_thumbnails.engine.tools import ToolError, input_argument, run_tool
 
 # --- Version ------------------------------------------------------------
-__version__ = "grab.py 0.0.58"
+__version__ = "grab.py 0.0.61"
 
 # --- Version history ----------------------------------------------------
+# v0.0.61: A video by web address too (D-027)
 # v0.0.58: A frame of one colour is recognised, for "Try substituting for any color frames" (D-024)
 # v0.0.49: A turn that is no quarter turn: the whole frame is turned inside the box around it, no corner cut off (D-005)
 # v0.0.47: When the jump to the position gives no frame (an MPEG-TS file with few keyframes), an earlier jump and decoding forward
@@ -55,7 +55,7 @@ def _milliseconds(seconds: float) -> int:
     return math.floor(max(0.0, seconds) * 1000)
 
 
-def _run_grab(path: Path, stream_index: int, jump_milliseconds: int, forward_milliseconds: int, width: int, height: int,
+def _run_grab(path: Video, stream_index: int, jump_milliseconds: int, forward_milliseconds: int, width: int, height: int,
               odd_rotation_clockwise: float | None) -> bytes:
     """ffmpeg jumps to `jump` before it opens the decoder, then decodes `forward` further to the frame."""
     forward = ["-ss", f"{forward_milliseconds / 1000:.3f}"] if forward_milliseconds > 0 else []
@@ -74,7 +74,7 @@ def _run_grab(path: Path, stream_index: int, jump_milliseconds: int, forward_mil
     ])
 
 
-def grab_frame(path: Path, stream_index: int, position_seconds: float, width: int, height: int,
+def grab_frame(path: Video, stream_index: int, position_seconds: float, width: int, height: int,
                odd_rotation_clockwise: float | None = None) -> Frame:
     """Raises ToolError when ffmpeg gives no complete frame at that position.
 

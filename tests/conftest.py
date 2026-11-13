@@ -1,5 +1,6 @@
 import _thread
 import faulthandler
+import functools
 import os
 import signal
 import subprocess
@@ -7,8 +8,10 @@ import sys
 import threading
 from collections.abc import Generator
 from dataclasses import dataclass
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from types import FrameType
+from typing import override
 
 import pytest
 
@@ -18,9 +21,10 @@ if sys.platform == "win32":  # Qt without a screen looks for fonts only in its o
     os.environ.setdefault("QT_QPA_FONTDIR", os.path.join(os.environ.get("WINDIR", r"C:\Windows"), "Fonts"))
 
 # --- Version ------------------------------------------------------------
-__version__ = "conftest.py 0.0.37"
+__version__ = "conftest.py 0.0.61"
 
 # --- Version history ----------------------------------------------------
+# v0.0.61: The test videos served over http on 127.0.0.1, for videos by web address; no test reaches the network (D-027)
 # v0.0.37: The 20 s limit of a test holds on Windows too; a test stuck inside Qt there ends the run, showing where it waits
 # v0.0.35: The test folders as the program sees them: on Windows the temporary folder may differ in case from the real one;
 #          on Windows Qt without a screen gets the Windows fonts
@@ -116,6 +120,27 @@ def test_videos(tmp_path_factory: pytest.TempPathFactory) -> VideoSamples:
     long_sound = folder / "long_sound.mp4"
     ffmpeg("-f", "lavfi", "-i", "testsrc=size=64x36:rate=10:duration=2", "-f", "lavfi", "-i", "sine=duration=5", "-pix_fmt", "yuv420p", "-c:a", "aac", str(long_sound))
     return VideoSamples(folder, plain, rotated, with_cover, broken, not_a_video, by_rate, long_sound)
+
+
+class QuietHandler(SimpleHTTPRequestHandler):
+    """Serves the files of one folder without a line per request."""
+
+    @override
+    def log_message(self, format: str, *args: object) -> None:  # noqa: A002 - the name of the method it replaces
+        pass
+
+
+@pytest.fixture(scope="session")
+def web_videos(test_videos: VideoSamples) -> Generator[str]:
+    """The address of the test videos' folder on a web server of this computer only (127.0.0.1): http://127.0.0.1:port/."""
+    server = ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(QuietHandler, directory=str(test_videos.folder)))
+    thread = threading.Thread(target=server.serve_forever, name="test-web-server", daemon=True)
+    thread.start()
+    try:
+        yield f"http://127.0.0.1:{server.server_address[1]}/"
+    finally:
+        server.shutdown()
+        server.server_close()
 
 
 @pytest.fixture

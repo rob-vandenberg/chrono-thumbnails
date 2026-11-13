@@ -1,14 +1,15 @@
 """The header of a sheet as the person types it (decision D-020): a text with variables such as %filename%, each replaced by that detail
 of the video. Text that is no variable stays exactly as typed, so labels, colons and spaces are the person's own. Pure: no Qt here."""
 import re
-from pathlib import Path
 
 from chrono_thumbnails.core.videoinfo import VideoInfo
+from chrono_thumbnails.core.webaddress import Video, video_folder, video_name
 
 # --- Version ------------------------------------------------------------
-__version__ = "headertext.py 0.0.59"
+__version__ = "headertext.py 0.0.61"
 
 # --- Version history ----------------------------------------------------
+# v0.0.61: A video by web address: its folder and name are those of the address (D-027)
 # v0.0.59: Separate thousands by spaces: the file size in bytes, MB and GB with a space between each three digits (D-025)
 # v0.0.20: Initial: the header template with its variables; replaces the tick boxes of the header
 
@@ -41,7 +42,7 @@ def grouped(number: float, decimals: int, spaces: bool) -> str:
     return text.replace(",", " " if spaces else "")
 
 
-def variable_values(path: Path, info: VideoInfo, thousands_with_spaces: bool = False) -> dict[str, str]:
+def variable_values(path: Video, info: VideoInfo, thousands_with_spaces: bool = False) -> dict[str, str]:
     """Every variable's text for this video; a detail the file does not hold is an empty text. With thousands_with_spaces the file
     sizes get a space between each three digits (D-025)."""
     size = info.file_size_bytes
@@ -49,8 +50,8 @@ def variable_values(path: Path, info: VideoInfo, thousands_with_spaces: bool = F
     fps = info.frames_per_second
     bitrate = info.bitrate_bits_per_second
     return {
-        "%folder%": str(path.parent),
-        "%filename%": path.name,
+        "%folder%": video_folder(path),
+        "%filename%": video_name(path),
         "%filesize_gb%": "" if size is None else f"{grouped(size / 1024 ** 3, 2, spaces)} GB",
         "%filesize_mb%": "" if size is None else f"{grouped(round(size / 1024 ** 2), 0, spaces)} MB",
         "%filesize_b%": "" if size is None else f"{grouped(size, 0, spaces)} bytes",
