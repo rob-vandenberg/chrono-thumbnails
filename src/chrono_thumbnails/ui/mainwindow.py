@@ -25,9 +25,10 @@ from chrono_thumbnails.ui.sheet import clock
 from chrono_thumbnails.ui.sheetjob import SheetResult, make_sheet, not_yet_working
 
 # --- Version ------------------------------------------------------------
-__version__ = "mainwindow.py 0.0.46"
+__version__ = "mainwindow.py 0.0.48"
 
 # --- Version history ----------------------------------------------------
+# v0.0.48: Add Files leaves a file that is no video out silently; a dropped address that is no local file is named under the list (D-014)
 # v0.0.46: The text on both progress bars is drawn plainly in the normal text colour, also past 50 %: no white, no shadow
 # v0.0.45: The text on both progress bars keeps the normal text colour past 50 % instead of turning white
 # v0.0.44: Clear All is the bottom button, below Clear Completed, also for Tab (D-018)
@@ -294,9 +295,9 @@ class MainWindow(QMainWindow):
         files, _ = QFileDialog.getOpenFileNames(self, "Add videos", self.settings.last_folder, f"Videos ({patterns});;All files (*)")
         if files:
             self.settings.last_folder = str(Path(files[0]).parent)
-            self.add_videos([Path(name) for name in files], [])
+            self.add_videos([Path(name) for name in files if is_video_name(Path(name))], [])  # a file that is no video is left out silently (D-014)
 
-    def add_videos(self, files: list[Path], folders: list[Path]) -> None:
+    def add_videos(self, files: list[Path], folders: list[Path], other_problems: list[str] | None = None) -> None:
         found = collect_videos(files, folders, self.subfolders_box.isChecked())
         added: list[Path] = []
         for path in found.videos:
@@ -317,7 +318,7 @@ class MainWindow(QMainWindow):
             self.queue.addTopLevelItem(item)
             self._items[str(path)] = item
             added.append(path)
-        self.show_message("\n".join(found.problems))  # only real errors: a file that is no video, or no video at all, is no error
+        self.show_message("\n".join([*(other_problems or []), *found.problems]))  # only real errors: a file that is no video is none
         self.read_lengths(added)
         self.update_buttons()
 
@@ -428,12 +429,18 @@ class MainWindow(QMainWindow):
             return []
         return [Path(url.toLocalFile()) for url in event.mimeData().urls() if url.isLocalFile() and url.toLocalFile()]
 
+    def foreign_addresses(self, event: QDragEnterEvent | QDropEvent) -> list[str]:
+        """The addresses in a drag that are no file or folder on this computer, such as a web link; empty during a run."""
+        if self.running() or not event.mimeData().hasUrls():
+            return []
+        return [url.toDisplayString() for url in event.mimeData().urls() if not (url.isLocalFile() and url.toLocalFile())]
+
     def show_drop_mark(self, shown: bool) -> None:
         self.queue.setStyleSheet(DROP_MARK if shown else "")
 
     @override
     def dragEnterEvent(self, event: QDragEnterEvent) -> None:
-        if self.dropped_paths(event):
+        if self.dropped_paths(event) or self.foreign_addresses(event):  # an address that is no file is taken to say so (D-014)
             event.acceptProposedAction()
             self.show_drop_mark(True)
         else:
@@ -447,7 +454,8 @@ class MainWindow(QMainWindow):
     def dropEvent(self, event: QDropEvent) -> None:
         self.show_drop_mark(False)
         paths = self.dropped_paths(event)
-        if not paths:
+        foreign = [f"{address}: not a file or folder on this computer" for address in self.foreign_addresses(event)]
+        if not paths and not foreign:
             event.ignore()
             return
         event.acceptProposedAction()
@@ -456,7 +464,7 @@ class MainWindow(QMainWindow):
         existing = next((path for path in paths if path.exists()), None)  # a missing file or a link to nowhere is no place to open next
         if existing is not None:
             self.settings.last_folder = str(existing if existing.is_dir() else existing.parent)
-        self.add_videos(files, folders)  # a dropped file that is no video is left out silently, as in a folder
+        self.add_videos(files, folders, foreign)  # a dropped file that is no video is left out silently, as in a folder
 
     # --- the run ------------------------------------------------------------------------------------------------------------------
 

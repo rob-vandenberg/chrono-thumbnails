@@ -7,7 +7,7 @@ import pytest
 from PySide6.QtCore import QEvent, QMimeData, QPoint, QPointF, QRect, QSize, Qt, QUrl
 from PySide6.QtGui import QColor, QDragEnterEvent, QDragLeaveEvent, QDropEvent, QFont, QFontDatabase, QFontMetrics, QPalette, QScreen
 from PySide6.QtTest import QTest
-from PySide6.QtWidgets import (QApplication, QCheckBox, QDialog, QFontDialog, QGroupBox, QLabel, QMessageBox, QPlainTextEdit, QProgressBar,
+from PySide6.QtWidgets import (QApplication, QCheckBox, QDialog, QFileDialog, QFontDialog, QGroupBox, QLabel, QMessageBox, QPlainTextEdit, QProgressBar,
                                QPushButton, QRadioButton, QSpinBox, QStyle, QWidget)
 from pytestqt.qtbot import QtBot
 
@@ -28,9 +28,10 @@ from tests.conftest import VideoSamples
 from tests.ui.test_ui_sheet import fast_profile
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_windows.py 0.0.46"
+__version__ = "test_ui_windows.py 0.0.48"
 
 # --- Version history ----------------------------------------------------
+# v0.0.48: Add Files leaves files that are no video out; a dropped address that is no local file is named
 # v0.0.46: The text on both progress bars is drawn plainly in the normal text colour, no white, no shadow
 # v0.0.45: The text on both progress bars keeps the normal text colour
 # v0.0.44: Clear All is the bottom button
@@ -500,6 +501,39 @@ def test_dropped_files_add_the_videos_and_leave_other_files_out_silently(qtbot: 
     lengths_read(qtbot, window)
 
 
+
+def test_add_files_leaves_files_that_are_no_video_out_silently(qtbot: QtBot, test_videos: VideoSamples, tmp_path: Path,
+                                                               monkeypatch: pytest.MonkeyPatch) -> None:
+    # D-014: Add Files follows the same rule as a drop; "All files" in the dialog lets a person pick any file
+    folder = drop_folder(tmp_path, test_videos)
+    window = window_with_videos(qtbot, [])
+
+    def chosen(*arguments: object) -> tuple[list[str], str]:
+        return [str(folder / "notes.txt"), str(folder / "a.mp4")], ""
+
+    monkeypatch.setattr(QFileDialog, "getOpenFileNames", chosen)
+    window.add_files_button.click()
+    assert [path.name for path in window.queued_paths()] == ["a.mp4"]
+    assert window.message.text() == "" and window.message.isHidden()
+    lengths_read(qtbot, window)
+
+
+def test_a_dropped_address_that_is_no_local_file_is_named_under_the_list(qtbot: QtBot, test_videos: VideoSamples, tmp_path: Path) -> None:
+    # D-014: a web link dropped on the window is no file on this computer: the person is told, the files in the same drop are added
+    folder = drop_folder(tmp_path, test_videos)
+    window = window_with_videos(qtbot, [])
+    link = QMimeData()
+    link.setUrls([QUrl("https://example.com/clip.mp4")])
+    assert drag_enter(window, link).isAccepted()
+    assert drop(window, link).isAccepted()
+    assert window.message.text() == "https://example.com/clip.mp4: not a file or folder on this computer" and not window.message.isHidden()
+    both = QMimeData()
+    both.setUrls([QUrl.fromLocalFile(str(folder / "a.mp4")), QUrl("https://example.com/clip.mp4")])
+    drop(window, both)
+    assert [path.name for path in window.queued_paths()] == ["a.mp4"]
+    assert window.message.text() == "https://example.com/clip.mp4: not a file or folder on this computer"
+    lengths_read(qtbot, window)
+
 def test_a_dropped_video_already_in_the_queue_is_not_added_again(qtbot: QtBot, test_videos: VideoSamples, tmp_path: Path) -> None:
     folder = drop_folder(tmp_path, test_videos)
     window = window_with_videos(qtbot, [folder / "a.mp4"])
@@ -551,7 +585,9 @@ def test_the_drop_mark_shows_while_dragging_and_goes_away(qtbot: QtBot, test_vid
     assert window.queue.styleSheet() == ""
     no_path = QMimeData()
     no_path.setUrls([QUrl("file://")])  # a file link without a path is no folder: the current folder is never scanned
-    assert not drag_enter(window, no_path).isAccepted()
+    before = window.queued_paths()
+    drop(window, no_path)  # D-014 (0.0.48): taken, so the person is told, and nothing is added
+    assert window.queued_paths() == before and window.message.text() == "file://: not a file or folder on this computer"
     assert window.queue.styleSheet() == ""
     lengths_read(qtbot, window)
 
