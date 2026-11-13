@@ -174,3 +174,39 @@ Open: the owner's test.
 Landed: the profile window's button bar sat inside the scrolling part, so a narrow window scrolled it out of view; it now sits
 beside it at the right edge, and only the groups scroll (D-015).
 Open: the owner's test.
+
+## 2026-11-12: Start script and menu entry, versions 0.0.33 and 0.0.34
+Landed: `chrono-thumbnails.sh` starts the program from anywhere; `install.sh` makes the menu entry with the program's icon. The
+documents' private words were taken out of the whole history, so the push guard passes.
+
+## 2026-11-12: Chrono Thumbnails on Windows, versions 0.0.35 to 0.0.37
+Landed: the program runs on the Windows machine. Sheets are saved there too (the file is closed before it is renamed); a sheet cut
+short when the file closes, as on a full disk, gives an error. `install.ps1` makes the Start menu shortcut and
+`chrono-thumbnails.bat` starts the program. ffprobe and ffmpeg open no console window. The tests run on Windows: the Windows
+fonts without a screen, the 20 s limit per test, paths as the program sees them.
+
+## 2026-11-12: The grid limits in rows, versions 0.0.38 and 0.0.41
+Landed: the smallest and largest grid come from "Fewest rows (square)" (3) and "Most rows (square)" (9) times the square root of
+the video's shape, rounded down, instead of tile sizes in pixels, so they suit every shape: 5x4 to 15x12 for 16:9, 6x2 for 3:4,
+8x2 to 22x6 for 9:16 (D-003). The owner keeps that the time between frames can run a little over the set value in the last
+minute before each larger grid.
+
+## 2026-11-12: Title, item list and progress bars, versions 0.0.39 to 0.0.46
+Landed: the title bar shows "Chrono Thumbnails" with the version, once. Clear All is the bottom button, also for Tab (D-018). Both
+progress bars fill their place on Windows, with their text centred and drawn plainly in the text colour from 0 to 100 %.
+
+## 2026-11-12 and 13: Hostile input, versions 0.0.47 to 0.0.49
+Landed: an MPEG-TS video with few keyframes gives every frame (an earlier jump, at most 80 s back). Add Files leaves files that are
+no video out; a dropped address that is no local file is named under the list, shortened when long (D-014). A turn that is no
+quarter turn shows the whole frame in the box around it (D-005). On Windows the settings live in `%APPDATA%\chrono-thumbnails`;
+the folder of before is moved there once (D-012).
+
+## 2026-11-13: Installers, versions 0.0.50 and 0.0.51
+Landed: no warning at start (the Tab order is set once the buttons are in the window). Installers: `.deb` and `.rpm` for Linux
+and a setup `.exe` for Windows, each with its own Python and Qt, and ffmpeg when the computer has none (D-021).
+
+## 2026-11-13: Light and dark, versions 0.0.52 to 0.0.55
+Landed: "Colours" as the first line of the Settings window: Follow the system, Light or Dark (D-017). On Windows the program uses
+Fusion and sets the colours itself, because the Windows style draws only light; the progress bars are drawn by the style in use.
+Tested by the owner on Linux and Windows.
+Open: drag and drop from Explorer and the single-copy check on Windows, P18, P31.
