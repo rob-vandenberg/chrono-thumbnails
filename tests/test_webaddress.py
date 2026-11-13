@@ -57,16 +57,16 @@ def test_the_header_shows_the_address_folder_and_name() -> None:
     assert values["%folder%"] == "https://example.com/v" and values["%filename%"] == "my clip.mp4" and values["%filesize_mb%"] == ""
 
 
-def test_the_sheet_of_a_web_address_goes_to_your_folder_or_the_last_folder() -> None:
-    # D-027: Your folder when Output folder is on, else the folder chosen last for adding files; a file is its own place
+def test_the_sheet_of_a_web_address_goes_to_your_folder_or_the_last_folder(tmp_path: Path) -> None:
+    # D-027 (full paths on every system: a Windows full path has a drive letter): Your folder when Output folder is on, else the folder chosen last for adding files; a file is its own place
     address = WebAddress("https://example.com/v/clip.mp4")
     rules = NamingRules()
-    assert stand_in_path(address, rules, "/last") == Path("/last/clip.mp4")
-    assert sheet_folder(stand_in_path(address, rules, "/last"), rules, STARTED) == Path("/last")
-    assert sheet_base(stand_in_path(address, rules, "/last"), rules) == "clip.mp4"
-    own = NamingRules(own_folder="/own")
-    assert sheet_folder(stand_in_path(address, own, ""), own, STARTED) == Path("/own")
-    assert stand_in_path(Path("/v/clip.mp4"), rules, "") == Path("/v/clip.mp4")
+    assert stand_in_path(address, rules, str(tmp_path / "last")) == tmp_path / "last" / "clip.mp4"
+    assert sheet_folder(stand_in_path(address, rules, str(tmp_path / "last")), rules, STARTED) == Path(str(tmp_path / "last"))
+    assert sheet_base(stand_in_path(address, rules, str(tmp_path / "last")), rules) == "clip.mp4"
+    own = NamingRules(own_folder=str(tmp_path / "own"))
+    assert sheet_folder(stand_in_path(address, own, ""), own, STARTED) == tmp_path / "own"
+    assert stand_in_path(tmp_path / "v" / "clip.mp4", rules, "") == tmp_path / "v" / "clip.mp4"
     with pytest.raises(SheetNameError, match="neither is set"):
         stand_in_path(address, rules, " ")
     with pytest.raises(SheetNameError, match="no folder is chosen"):  # Output folder without a folder fails as for a file
