@@ -8,9 +8,10 @@ from enum import Enum
 from chrono_thumbnails.core.autogrid import AutoGridRules, Grid, GridError
 
 # --- Version ------------------------------------------------------------
-__version__ = "simplegrid.py 0.0.58"
+__version__ = "simplegrid.py 0.0.66"
 
 # --- Version history ----------------------------------------------------
+# v0.0.66: With Use Specific timestep and without Extend Matrix the rows follow the steps (D-024)
 # v0.0.58: Extend Matrix: rows are added until every step of the specific timestep has a place (D-024)
 # v0.0.56: Initial: the Simple matrix with its height options and the Non-16:9 Adjustments (D-022)
 
@@ -139,6 +140,14 @@ def simple_grid(video_width: int, video_height: int, simple: SimpleGridRules, sh
     if option is TileHeight.AUTO and simple.fit_screen_shape and not is_wide(video_width, video_height):
         columns, rows = _screen_shaped(columns, rows, tile, sheet)
     return Grid(columns, rows, tile[0], tile[1])
+
+
+def fewer_rows(simple: SimpleGridRules, places: int) -> SimpleGridRules:
+    """Use Specific timestep without Extend Matrix (D-024): the rows follow the steps, never more than the Y Tiles and never
+    fewer than one, as the reference program does. A short video so gets fewer rows than the Y Tiles."""
+    if simple.columns < 1:
+        return simple
+    return replace(simple, rows=max(1, min(simple.rows, -(-places // simple.columns))))
 
 
 def extended(simple: SimpleGridRules, places: int) -> SimpleGridRules:

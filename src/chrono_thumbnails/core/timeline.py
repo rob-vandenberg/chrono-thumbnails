@@ -1,20 +1,22 @@
 """The options of the Advanced Timeline Control and the Timeline Flow (decision D-024): where the frames are taken, and in which order
-they fill the places of the sheet. Every random choice comes from a seed (the video's path and length), so a rerun gives the same
-sheet. Pure: no process is started here."""
-import bisect
+they fill the places of the sheet. The frames are stepped through the video one by one, as the reference program does: every frame
+sits one step after the one before, and the step follows the options at that point of the video. Pure: no process is started here."""
 import math
 import random
 from collections.abc import Sequence
 from dataclasses import dataclass
 from enum import Enum
 
-from chrono_thumbnails.core.positions import Cut, check_part, even_positions, frame_span, last_possible_position
+from chrono_thumbnails.core.positions import Cut, check_part, frame_span
 from chrono_thumbnails.core.specialgrid import Place
 
 # --- Version ------------------------------------------------------------
-__version__ = "timeline.py 0.0.58"
+__version__ = "timeline.py 0.0.66"
 
 # --- Version history ----------------------------------------------------
+# v0.0.66: The positions are stepped as in the reference program: the step is the part between the cuts divided by the number of
+#          tiles, less one, the same or one more for the Capture boxes; the intro and the outro change the step while the frames
+#          fall in them; Randomize stretches each step by chance; a frame of one colour is tried once (D-024)
 # v0.0.58: Initial: Timeline Flow, the first and last frame at the very start and end, the specific time step, Randomize, the intro
 #          and outro density and the nearby positions for a frame of one colour (D-024)
 
@@ -26,8 +28,8 @@ class Flow(Enum):
 
 
 class Density(Enum):
-    OFTENER = "oftener"  # the factor times as many frames per second as the rest
-    RARELY = "rarely"  # the factor times fewer frames per second than the rest
+    OFTENER = "oftener"  # the step divided by the factor, so the frames come that many times as often
+    RARELY = "rarely"  # the step times the factor, so the frames come that many times less often
     EACH = "each"  # one frame every so many seconds
 
 
@@ -48,17 +50,20 @@ class TimelineRules:
     first_at_start: bool = False  # Capture the first frame at the very start
     last_at_end: bool = False  # Capture the last frame at the very end
     step_seconds: float | None = None  # Specific timestep: a frame every so many seconds instead of an even spread
-    randomize_percent: float | None = None  # each position moves up to this share of the time to its neighbour
+    randomize_percent: float | None = None  # each step is stretched or shortened by chance, up to half this share
     intro: Part | None = None
     outro: Part | None = None
+    special_matrix: bool = False  # the Special matrix: "times oftener" and "each" ask for Extend Matrix as well (D-024)
+    extend: bool = False  # Extend Matrix
 
 
-SUBSTITUTE_TRIES: int = 3  # the positions tried for a frame of one colour, up to half way to its neighbour
-SEED_SHUFFLE, SEED_RANDOMIZE = "shuffle", "randomize"  # each random choice has its own series, so one never shifts the other
+SEED_SHUFFLE = "shuffle"  # Shuffle times keeps its series of its own, so the same video gives the same order every run
+TINY: float = 1e-9  # float dust: a frame a billionth of a second past the end is still the last frame of the part
+MOST_STEPS: int = 100_000  # the steps counted at most for Extend Matrix, so a tiny step can never run on forever
 
 
 def _check(rules: TimelineRules) -> None:
-    if rules.step_seconds is not None and not (math.isfinite(rules.step_seconds) and rules.step_seconds > 0):
+    if rules.step_seconds is not None and not (math.isfinite(rules.step_seconds) and rules.step_seconds >= TINY):
         raise ValueError(f"the specific timestep must be above 0 seconds, not {rules.step_seconds}")
     if rules.randomize_percent is not None and not (math.isfinite(rules.randomize_percent) and rules.randomize_percent >= 0):
         raise ValueError(f"Randomize must be from 0 percent, not {rules.randomize_percent}")
@@ -71,119 +76,170 @@ def _check(rules: TimelineRules) -> None:
             raise ValueError(f"the {part.density.value} value of {name} must be above 0, not {factor}")
 
 
-def _step_count(first: float, last: float, step_seconds: float) -> int:
-    """The steps from `first` that fit up to `last`, the first one included."""
-    steps = (last - first) / step_seconds
-    if not math.isfinite(steps):
-        raise ValueError(f"a specific timestep of {step_seconds} seconds gives too many frames")
-    return math.floor(steps + 1e-9) + 1  # 600 / 150 may come out as 3.9999999: rounded down that would lose a step
+def base_step(span_seconds: float, count: int, rules: TimelineRules) -> float:
+    """The step between two frames before the intro, the outro and Randomize (D-024): the specific timestep when it is on, else
+    the part between the cuts divided by the number of tiles less one when both Capture boxes are on, by the number of tiles when
+    one of them is, and by one more than the number of tiles when neither is, as the reference program does. So with neither box
+    on no frame sits at the start or the end of that part."""
+    if rules.step_seconds is not None:
+        return rules.step_seconds
+    if count < 1:
+        raise ValueError(f"the number of frames must be at least 1, not {count}")
+    if rules.first_at_start and rules.last_at_end:
+        return span_seconds / (count - 1) if count > 1 else span_seconds / (count + 1)
+    if rules.first_at_start != rules.last_at_end:
+        if count > 1:
+            return span_seconds / count
+        return 0.0 if rules.first_at_start else span_seconds
+    return span_seconds / (count + 1)
 
 
-def _extremes(duration_seconds: float, frame_seconds: float, first: float, last: float, rules: TimelineRules) -> tuple[bool, bool]:
-    """Whether a frame at the very start and one at the very end are added: only when the spread does not reach there already."""
-    spread_end = last if rules.step_seconds is None else first + (_step_count(first, last, rules.step_seconds) - 1) * rules.step_seconds
-    return rules.first_at_start and first > 0, rules.last_at_end and spread_end < last_possible_position(duration_seconds, frame_seconds)
+def _density_steps_allowed(rules: TimelineRules) -> bool:
+    """Whether "times oftener" and "each X sec" change the step: in the reference program only with Use Specific timestep on, and
+    then only for the Simple (and our Automatic) matrix, or for the Special matrix with Extend Matrix on. "times rarely" always
+    changes it (D-024)."""
+    return rules.step_seconds is not None and (not rules.special_matrix or rules.extend)
+
+
+def _part_length(part: Part | None, span_seconds: float) -> float:
+    """The length of the intro or the outro, in seconds of the part between the cuts; never longer than that part."""
+    if part is None:
+        return 0.0
+    return min(max(0.0, part.length.seconds_of(span_seconds)), span_seconds)
+
+
+def _part_lengths(rules: TimelineRules, span_seconds: float) -> tuple[float, float]:
+    """The lengths of the intro and the outro; when together they are longer than the part between the cuts, both are made
+    smaller in proportion, as the reference program does (D-024)."""
+    intro = _part_length(rules.intro, span_seconds)
+    outro = _part_length(rules.outro, span_seconds)
+    together = intro + outro
+    if together > span_seconds > 0:
+        scale = span_seconds / together
+        return intro * scale, outro * scale
+    return intro, outro
+
+
+def _part_step(part: Part, base: float, part_length: float, rules: TimelineRules) -> float:
+    """The step while the frames fall in the intro or the outro."""
+    if part.density is Density.RARELY:
+        return base * part.rarely
+    if not _density_steps_allowed(rules):
+        return base
+    if part.density is Density.OFTENER:
+        return base / part.oftener
+    return min(part.each_seconds, part_length) if part_length > 0 else part.each_seconds
+
+
+def _middle_step(span_seconds: float, base: float, intro_length: float, outro_length: float, rules: TimelineRules) -> float:
+    """The step between the intro and the outro when one of them takes its frames "times rarely" and the specific timestep is off:
+    the middle gets the frames the intro and the outro no longer use, so the sheet still holds as many frames (D-024)."""
+    middle = span_seconds - intro_length - outro_length
+    if middle <= 0 or base <= 0:
+        return base
+    frames = span_seconds / base
+    if rules.intro is not None and intro_length > 0:
+        intro_step = _part_step(rules.intro, base, intro_length, rules)
+        frames -= intro_length / intro_step if intro_step > 0 else 0.0
+    if rules.outro is not None and outro_length > 0:
+        outro_step = _part_step(rules.outro, base, outro_length, rules)
+        frames -= outro_length / outro_step if outro_step > 0 else 0.0
+    return middle / frames if frames > 0 else base
+
+
+def _rarely_part(rules: TimelineRules) -> bool:
+    """Whether the intro or the outro takes its frames "times rarely"."""
+    return ((rules.intro is not None and rules.intro.density is Density.RARELY)
+            or (rules.outro is not None and rules.outro.density is Density.RARELY))
+
+
+def _step_at(elapsed: float, span_seconds: float, base: float, intro_length: float, outro_length: float, rules: TimelineRules,
+             generator: random.Random | None) -> float:
+    """The step from a frame at `elapsed` seconds into the part between the cuts to the next frame (D-024): the intro's step while
+    the next frame still falls in the intro, the outro's step once it falls in the outro, else the step of the middle; Randomize
+    stretches or shortens it by chance."""
+    step = base
+    taken = False
+    if rules.intro is not None and intro_length > 0:
+        candidate = _part_step(rules.intro, base, intro_length, rules)
+        if elapsed + candidate <= intro_length:
+            step, taken = candidate, True
+    if not taken and rules.outro is not None and outro_length > 0:
+        candidate = _part_step(rules.outro, base, outro_length, rules)
+        if elapsed + candidate > span_seconds - outro_length:
+            step, taken = candidate, True
+    if not taken and rules.step_seconds is None and _rarely_part(rules) and elapsed >= intro_length:
+        step = _middle_step(span_seconds, base, intro_length, outro_length, rules)
+    if generator is not None and rules.randomize_percent:
+        step += step * rules.randomize_percent / 100 * (0.5 - generator.random())
+    return max(0.0, min(step, span_seconds))
+
+
+def _walk(span_seconds: float, base: float, intro_length: float, outro_length: float, rules: TimelineRules,
+          generator: random.Random | None, count: int | None) -> list[float]:
+    """The positions in seconds from the start of the part between the cuts: the first at 0 with Capture the first frame at the
+    very start, else one step in; then one step after the other. `count` positions, or every step that fits the part when it is
+    None (Extend Matrix). A step of 0 seconds stops the walk, so a value that leads nowhere can never run on forever."""
+    positions: list[float] = []
+    elapsed = 0.0
+    while count is None or len(positions) < count:
+        step = _step_at(elapsed, span_seconds, base, intro_length, outro_length, rules, generator)
+        if not positions:
+            elapsed = 0.0 if rules.first_at_start else step
+        elif step <= 0:
+            break  # a step of nothing would give the same frame again
+        else:
+            elapsed += step
+        # a frame never lands past the end of the part: the places that are left stay background, as for a specific timestep
+        # that has fewer steps than places
+        if elapsed > span_seconds + max(TINY, span_seconds * TINY) or len(positions) >= MOST_STEPS:
+            break
+        positions.append(min(elapsed, span_seconds))
+    return positions
 
 
 def places_needed(duration_seconds: float, frame_seconds: float, rules: TimelineRules) -> int:
-    """The places the specific timestep needs for every step (Extend Matrix), the frames at the very start and end included."""
+    """The places the specific timestep needs for every step (Extend Matrix), at least one (D-024)."""
     _check(rules)
     if rules.step_seconds is None:
         raise ValueError("only the specific timestep asks for a number of places")
     first, last = frame_span(duration_seconds, frame_seconds, rules.cut_start, rules.cut_end)
-    at_start, at_end = _extremes(duration_seconds, frame_seconds, first, last, rules)
-    return _step_count(first, last, rules.step_seconds) + at_start + at_end
+    span = last - first
+    intro_length, outro_length = _part_lengths(rules, span)
+    walked = _walk(span, rules.step_seconds, intro_length, outro_length, rules, None, None)
+    if len(walked) >= MOST_STEPS:
+        raise ValueError(f"a specific timestep of {rules.step_seconds} seconds gives too many frames")
+    return max(1, len(walked))
 
 
-def _weight(part: Part) -> float:
-    return part.oftener if part.density is Density.OFTENER else 1 / part.rarely
+def timeline_positions(duration_seconds: float, frame_seconds: float, count: int | None, rules: TimelineRules) -> list[float]:
+    """The positions in seconds for at most `count` places, in time order, or every step up to the end of the part the cuts leave
+    when `count` is None (a specific timestep, before the grid is known). There are fewer positions than places when the steps
+    reach the end of that part first.
 
-
-def _density_positions(duration_seconds: float, first: float, last: float, count: int, rules: TimelineRules) -> list[float]:
-    """`count` positions from `first` to `last` with the intro's and the outro's density. Each part gets a share of the count - 1
-    spaces between the frames: a part of "each" seconds its length / seconds, the others by their length times their weight (the
-    rest 1, oftener its factor, rarely 1 / its factor). Within a part the frames are the same time apart."""
-    intro_end = first if rules.intro is None else min(max(first, rules.intro.length.seconds_of(duration_seconds)), last)
-    outro_start = last if rules.outro is None else max(min(last, duration_seconds - rules.outro.length.seconds_of(duration_seconds)), intro_end)
-    parts = [(first, intro_end, rules.intro), (intro_end, outro_start, None), (outro_start, last, rules.outro)]
-    spaces = count - 1
-    fixed = sum((end - start) / part.each_seconds for start, end, part in parts if part is not None and part.density is Density.EACH)
-    weighted = sum((end - start) * (1.0 if part is None else _weight(part)) for start, end, part in parts
-                   if part is None or part.density is not Density.EACH)
-    room = spaces - fixed
-    each_scale, weight_scale = 1.0, room / weighted if room > 0 and weighted > 0 else 0.0
-    if weight_scale == 0 and fixed > 0:  # the "each" parts need every space, or there is nothing else: they share all spaces
-        each_scale = spaces / fixed
-    measures: list[tuple[float, float, float]] = []
-    for start, end, part in parts:
-        if end <= start:
-            continue
-        if part is not None and part.density is Density.EACH:
-            measures.append((start, end, (end - start) / part.each_seconds * each_scale))
-        else:
-            measures.append((start, end, (end - start) * (1.0 if part is None else _weight(part)) * weight_scale))
-    total = sum(measure for _, _, measure in measures)
-    if total <= 0:
-        return even_positions(first, last, count)
-    bounds: list[float] = []
-    running = 0.0
-    for _, _, measure in measures:
-        running += measure
-        bounds.append(running)
-    positions: list[float] = []
-    for index in range(count):
-        wanted = total * index / spaces
-        number = min(bisect.bisect_left(bounds, wanted), len(measures) - 1)
-        start, end, measure = measures[number]
-        before = bounds[number] - measure
-        share = (wanted - before) / measure if measure > 0 else 0.0
-        positions.append(min(end, max(start, start + share * (end - start))))
-    positions[0], positions[-1] = first, last
-    return positions
-
-
-def _randomized(positions: list[float], low: float, high: float, percent: float, generator: random.Random) -> list[float]:
-    """Each position moves by a random amount up to `percent` of the time to its neighbour on that side (the cut or the edge of the
-    part for the first and the last), never past `low` or `high`; then they are in time order again."""
-    moved: list[float] = []
-    for index, position in enumerate(positions):
-        before = position - (positions[index - 1] if index > 0 else low)
-        after = (positions[index + 1] if index + 1 < len(positions) else high) - position
-        amount = generator.uniform(-1.0, 1.0)
-        shift = amount * percent / 100 * (before if amount < 0 else after)
-        moved.append(min(high, max(low, position + shift)))
-    return sorted(moved)
-
-
-def timeline_positions(duration_seconds: float, frame_seconds: float, count: int, rules: TimelineRules, seed: str) -> list[float]:
-    """The positions in seconds for at most `count` places, in time order. Fewer only with a specific timestep that has fewer steps.
-
-    1. The spread runs from the end of the cut start to the start of the cut end (D-003 item 6).
-    2. The frame at the very start (0 s) and the one at the very end (the start of the last frame) each take a place of their own
-       before and after the spread, when the spread does not reach there already and at least one place is left for it.
-    3. The spread is even, or follows the intro's and the outro's density, or is one frame every specific timestep from its start
-       until the places are full.
-    4. Randomize moves the positions of the spread only, within it."""
-    if count < 1:
+    1. The frames are stepped through the part the cuts leave, from the end of the cut start to the start of the cut end.
+    2. The first frame sits at the start of that part with Capture the first frame at the very start, else one step into it; the
+       step itself follows from the Capture boxes (base_step), so with neither box on no frame sits at either end.
+    3. Capture the last frame at the very end pulls the last frame to the end of that part, but not with a specific timestep, as
+       in the reference program.
+    4. The intro, the outro and Randomize change the step along the way (_step_at)."""
+    if count is not None and count < 1:
         raise ValueError(f"the number of frames must be at least 1, not {count}")
     _check(rules)
+    if count is None and rules.step_seconds is None:
+        raise ValueError("only a specific timestep gives the positions without a number of places")
     first, last = frame_span(duration_seconds, frame_seconds, rules.cut_start, rules.cut_end)
-    at_start, at_end = _extremes(duration_seconds, frame_seconds, first, last, rules)
-    if at_start + at_end > count - 1:
-        at_end = False
-    if at_start + at_end > count - 1:
-        at_start = False
-    spread_count = count - at_start - at_end
-    if rules.step_seconds is not None:
-        steps = min(_step_count(first, last, rules.step_seconds), spread_count)
-        spread = [first + index * rules.step_seconds for index in range(steps)]
-    elif rules.intro is not None or rules.outro is not None:
-        spread = even_positions(first, last, 1) if spread_count == 1 else _density_positions(duration_seconds, first, last, spread_count, rules)
-    else:
-        spread = even_positions(first, last, spread_count)
-    if rules.randomize_percent:
-        spread = _randomized(spread, first, last, rules.randomize_percent, random.Random(f"{seed}|{SEED_RANDOMIZE}"))
-    return [0.0] * at_start + spread + [last_possible_position(duration_seconds, frame_seconds)] * at_end
+    span = last - first
+    base = base_step(span, count if count is not None else 1, rules)
+    intro_length, outro_length = _part_lengths(rules, span)
+    generator = random.Random() if rules.randomize_percent else None  # a new draw every run, as the reference program does
+    walked = _walk(span, base, intro_length, outro_length, rules, generator, count)
+    if rules.step_seconds is not None:  # a step that runs past the end gives fewer frames than places
+        if not walked:
+            walked = [0.0]
+    elif rules.last_at_end and walked:
+        walked[-1] = span
+    return [first + elapsed for elapsed in walked]
 
 
 def place_order(places: Sequence[Place], flow: Flow, seed: str) -> list[int]:
@@ -198,9 +254,9 @@ def place_order(places: Sequence[Place], flow: Flow, seed: str) -> list[int]:
     return numbers
 
 
-def substitute_positions(positions: Sequence[float], index: int, tries: int = SUBSTITUTE_TRIES) -> list[float]:
-    """The positions tried instead of a frame of one colour: a little later, up to half way to the next position; for the last
-    frame a little earlier, up to half way to the one before. None for a frame without a neighbour."""
+def substitute_positions(positions: Sequence[float], index: int) -> list[float]:
+    """The position tried instead of a frame of one colour: the middle of the step to the next frame, as the reference program
+    does; for the last frame the middle of the step to the one before. Empty for a frame without a neighbour (D-024)."""
     here = positions[index]
     if index + 1 < len(positions):
         neighbour = positions[index + 1]
@@ -208,7 +264,6 @@ def substitute_positions(positions: Sequence[float], index: int, tries: int = SU
         neighbour = positions[index - 1]
     else:
         return []
-    distance = neighbour - here
-    if distance == 0:
+    if neighbour == here:
         return []
-    return [here + distance * number / (2 * tries) for number in range(1, tries + 1)]
+    return [(here + neighbour) / 2]

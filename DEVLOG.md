@@ -289,3 +289,15 @@ counting up; the folder of a job is named after the sheet, dodging a file of tha
 column and named `_Holiday.all.jpg`, packs `_Holiday.all_pack.0001.jpg`; a sheet of a web address goes to the `Internet` folder of
 the settings folder (D-026, D-027). The hover texts of the fields follow.
 Open: stages B (the timeline) and C (the matrix and the effects) of the same list, in HANDOVER.md section 8.
+
+## 2026-11-13: Stage B of "work like the reference program": the timeline, version 0.0.66
+Landed: the frames are stepped through the video as the reference program does, read from its own code. The step is the part
+between the cuts divided by the tiles less one, by the tiles, or by one more than the tiles, depending on the two Capture boxes,
+so with neither box on no frame sits at either end and the first frame sits at the end of Cut first instead of at 0:00. Capture
+the last frame does nothing with a specific timestep. The intro and the outro each have a step of their own, used while the frames
+fall in them; "times rarely" always counts and the middle then makes up for it, "times oftener" and "each" count only with a
+specific timestep (and for the Special Matrix only with Extend Matrix). Randomize stretches each step by chance and draws again
+every run. A frame of one colour is tried once, at the middle of the step. Without Extend Matrix the Simple Matrix loses rows when
+the steps do not fill them. A specific timestep gives its positions once per video, so the grid, the main sheet and the parts of
+Multi-Files agree (D-024).
+Open: stage C (the matrix and the effects) of the list in HANDOVER.md section 8.

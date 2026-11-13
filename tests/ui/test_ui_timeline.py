@@ -15,9 +15,10 @@ from tests.conftest import VideoSamples
 from tests.ui.test_ui_sheet import fast_profile
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_timeline.py 0.0.64"
+__version__ = "test_ui_timeline.py 0.0.66"
 
 # --- Version history ----------------------------------------------------
+# v0.0.66: The stepping of the reference program: the first frame one step in, one try for a frame of one colour (D-024)
 # v0.0.64: The stand-ins for reading and grabbing take the Cancel argument of 0.0.63
 # v0.0.58: Initial: the Advanced Timeline Control and the Timeline Flow through the work for one video (D-024)
 
@@ -82,29 +83,31 @@ def test_the_frames_fill_the_places_in_the_timeline_flow(qtbot: QtBot, test_vide
 
 
 def test_a_specific_timestep_with_extend_matrix_adds_rows(qtbot: QtBot, test_videos: VideoSamples, monkeypatch: pytest.MonkeyPatch) -> None:
-    # D-024 item 4: a frame every 0.25 s of 3 s is 12 steps: 3 x 2 tiles grow to 3 x 4
+    # D-024 item 4: a frame every 0.25 s from 0.25 s on is 11 steps of the 2.9 s: 3 x 2 tiles grow to 3 x 4; without Extend
+    # Matrix the rows follow the steps and stay at 2
     grabs = recording_grab(monkeypatch)
     profile = simple_profile(specific_step_on=True, specific_step_seconds=0.25, specific_step_extend=True, first_frame_at_start=False,
                              last_frame_at_end=False)
     sheet = make_sheet_image(test_videos.plain, profile, threading.Event())
     assert (sheet.layout.grid.columns, sheet.layout.grid.rows) == (3, 4)
-    assert [position for position, _, _ in grabs] == pytest.approx([index * 0.25 for index in range(12)])
+    assert [position for position, _, _ in grabs] == pytest.approx([index * 0.25 for index in range(1, 12)])
     grabs.clear()
     profile.set("specific_step_extend", False)
     sheet = make_sheet_image(test_videos.plain, profile, threading.Event())
     assert (sheet.layout.grid.columns, sheet.layout.grid.rows) == (3, 2)
-    assert [position for position, _, _ in grabs] == pytest.approx([index * 0.25 for index in range(6)])
+    assert [position for position, _, _ in grabs] == pytest.approx([index * 0.25 for index in range(1, 7)])
 
 
 def test_a_frame_of_one_colour_is_replaced_by_one_a_little_later(qtbot: QtBot, test_videos: VideoSamples,
                                                                  monkeypatch: pytest.MonkeyPatch) -> None:
-    # D-024 item 7: the first frame (0 s) is black; the tries go towards the next frame (0.58 s) until one is not black
+    # D-024 item 7: the first frame (0 s) is black; the try is the middle of the step to the next frame, as in the reference
     grabs = recording_grab(monkeypatch, black_before=0.15)
-    profile = simple_profile(replace_single_colour_frames=True, timeline_flow="row_by_row")
+    profile = simple_profile(replace_single_colour_frames=True, timeline_flow="row_by_row", first_frame_at_start=True,
+                             last_frame_at_end=True)
     sheet = make_sheet_image(test_videos.plain, profile, threading.Event())
     step = 2.9 / 5
-    assert [position for position, _, _ in grabs[:4]] == pytest.approx([0, step / 6, step / 3, step])
-    assert sheet.image.pixelColor(10, 10) == QColor(255, green(step / 3), 0)  # the first place got the second try, not the black one
+    assert [position for position, _, _ in grabs[:3]] == pytest.approx([0, step / 2, step])
+    assert sheet.image.pixelColor(10, 10) == QColor(255, green(step / 2), 0)  # the first place got the try, not the black one
     grabs.clear()
     profile.set("replace_single_colour_frames", False)
     sheet = make_sheet_image(test_videos.plain, profile, threading.Event())
@@ -116,9 +119,10 @@ def test_a_try_that_fails_or_stays_one_colour_keeps_the_frame(qtbot: QtBot, test
                                                              monkeypatch: pytest.MonkeyPatch) -> None:
     # OR-4: a substitute that cannot be taken never fails the video
     step = 2.9 / 5
-    grabs = recording_grab(monkeypatch, black_before=10.0, failing=step / 6)
-    sheet = make_sheet_image(test_videos.plain, simple_profile(replace_single_colour_frames=True), threading.Event())
-    assert len(grabs) == 6 * 4  # every frame is black: three tries each
+    grabs = recording_grab(monkeypatch, black_before=10.0, failing=step / 2)
+    sheet = make_sheet_image(test_videos.plain, simple_profile(replace_single_colour_frames=True, first_frame_at_start=True,
+                                                               last_frame_at_end=True), threading.Event())
+    assert len(grabs) == 6 * 2  # every frame is black: one try each
     assert sheet.image.pixelColor(10, 10) == QColor(0, 0, 0)
 
 

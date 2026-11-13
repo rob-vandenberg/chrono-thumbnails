@@ -15,12 +15,13 @@ from chrono_thumbnails.config.profile import Profile, config_folder
 from chrono_thumbnails.config.settings import ProgramSettings
 from chrono_thumbnails.core.autogrid import AutoGridRules, GridError, automatic_grid, sheet_size
 from chrono_thumbnails.core.positions import Cut, CutUnit
-from chrono_thumbnails.core.simplegrid import SimpleGridRules, TileHeight, extended, simple_grid, tile_height_option
+from chrono_thumbnails.core.simplegrid import SimpleGridRules, TileHeight, extended, fewer_rows, simple_grid, tile_height_option
 from chrono_thumbnails.core.specialgrid import PRESETS, SpecialLayout, parse_layout, special_grid
 from chrono_thumbnails.core.videoinfo import VideoInfo
 from chrono_thumbnails.core.webaddress import Video, video_tag
 from chrono_thumbnails.core.sheetname import NamingRules, frame_base, part_stamp, stand_in_path
-from chrono_thumbnails.core.timeline import Density, Flow, Part, TimelineRules, place_order, places_needed, substitute_positions, timeline_positions
+from chrono_thumbnails.core.timeline import (MOST_STEPS, Density, Flow, Part, TimelineRules, place_order, substitute_positions,
+                                            timeline_positions)
 from chrono_thumbnails.engine.grab import Frame, grab_frame, is_single_colour
 from chrono_thumbnails.engine.tools import ToolError
 from chrono_thumbnails.engine.jobs import Cancelled
@@ -31,9 +32,11 @@ from chrono_thumbnails.ui.sheet import SheetLayout, draw_sheet, draw_shot, heade
 from chrono_thumbnails.ui.sheeteffects import effects_of
 
 # --- Version ------------------------------------------------------------
-__version__ = "sheetjob.py 0.0.65"
+__version__ = "sheetjob.py 0.0.66"
 
 # --- Version history ----------------------------------------------------
+# v0.0.66: The timeline of the reference program: the rows follow the steps without Extend Matrix, a specific timestep gives
+#          its positions once per video, and a frame of one colour is tried once (D-024)
 # v0.0.65: Multi-Files asks for Extend Matrix as well, its parts are named "_multi.0001" and carry the part stamp, the frame
 #          files are named ".0000" after the sheet that was really saved, a sheet of a web address goes to the "Internet" folder
 #          of the settings folder, and Skip looks only at the names (D-026, D-027)
@@ -116,11 +119,14 @@ def timeline_rules(profile: Profile) -> TimelineRules:
         randomize_percent=profile.number("randomize_percent") if profile.flag("randomize_on") else None,
         intro=_part(profile, "intro"),
         outro=_part(profile, "outro"),
+        special_matrix=profile.text("grid_mode") == "special",
+        extend=profile.flag("specific_step_extend"),
     )
 
 
 def video_seed(video: Video, duration_seconds: float) -> str:
-    """The seed of the random choices of one video: its path and its length, so a rerun gives the same sheet (D-024)."""
+    """The seed of the Timeline Flow's Shuffle times: the video's path and its length, so a rerun fills the places in the same
+    order; another video gets another order (D-024)."""
     return f"{video}|{duration_seconds!r}"
 
 
@@ -178,8 +184,8 @@ def _check_sheet_size(layout: SheetLayout) -> None:
 
 def _substitute(video: Video, stream_index: int, odd_rotation_clockwise: float | None, frame: Frame, positions: list[float], number: int,
                 cancelled: threading.Event) -> Frame:
-    """Try substituting for any color frames (D-024): the first frame a little later that is not of one colour; the frame itself
-    when every try is of one colour or cannot be taken."""
+    """Try substituting for any color frames (D-024): the frame from the middle of the step to the next frame, as the reference
+    program does; the frame itself when that one is of one colour too or cannot be taken."""
     for position in substitute_positions(positions, number):
         if cancelled.is_set():
             raise Cancelled
@@ -246,8 +252,12 @@ def plan_sheets(video: Video, profile: Profile, multi_files: bool = False, cance
     timeline = timeline_rules(profile)
     cut_start, cut_end = timeline.cut_start, timeline.cut_end
     span = info.duration_seconds - cut_start.seconds_of(info.duration_seconds) - cut_end.seconds_of(info.duration_seconds)
-    stepped = timeline.step_seconds is not None
-    needed = places_needed(info.duration_seconds, info.frame_seconds, timeline) if stepped else None
+    extend = profile.flag("specific_step_extend")
+    # a specific timestep gives its positions before the grid is known, once, so the grid, the frames and Randomize agree (D-024)
+    stepped_positions = timeline_positions(info.duration_seconds, info.frame_seconds, None, timeline) if timeline.step_seconds is not None else None
+    needed = len(stepped_positions) if stepped_positions is not None else None
+    if extend and needed is not None and needed >= MOST_STEPS:
+        raise ValueError(f"a specific timestep of {timeline.step_seconds} seconds gives too many frames for Extend Matrix")
     effects_of(profile)  # a bad value or picture fails the video before any frame is taken (D-025)
     keep_shape = False
 
@@ -258,7 +268,12 @@ def plan_sheets(video: Video, profile: Profile, multi_files: bool = False, cance
         if profile.text("grid_mode") == "simple":
             simple = _simple_rules(profile)
             keep_shape = profile.flag("background_for_16_9") and tile_height_option(simple) is TileHeight.FORCE_16_9
-            grid = simple_grid(info.display_width, info.display_height, simple if places_for is None else extended(simple, places_for), sheet_rules)
+            if places_for is not None:
+                simple = extended(simple, places_for)  # Extend Matrix: rows are added until every step has a place
+            elif needed is not None and not extend:
+                simple = fewer_rows(simple, needed)  # a specific timestep without Extend Matrix: the rows follow the steps (D-024)
+
+            grid = simple_grid(info.display_width, info.display_height, simple, sheet_rules)
         elif profile.text("grid_mode") == "special":
             special = special_layout(profile)  # Extend Matrix cannot grow a layout: the steps fill its tiles, the rest is left out
             grid = special_grid(info.display_width, info.display_height, special, sheet_rules)
@@ -274,20 +289,21 @@ def plan_sheets(video: Video, profile: Profile, multi_files: bool = False, cance
     def planned(part: int, layout: SheetLayout, positions: list[float]) -> PlannedSheet:
         return PlannedSheet(part, layout, positions, place_order(layout.places(), flow, seed))
 
-    extend = profile.flag("specific_step_extend")
     main = layout_of(needed if extend else None)
     if multi_files and extend and needed is not None:  # Multi-Files asks for Extend Matrix as well (D-026 item 6)
         # the parts keep the grid of the profile; the main sheet holds every frame. Each part keeps a line free for its stamp
         part_layout = layout_of(None, replace(rules, header_height=rules.header_height + stamp_band(profile)))
         room = len(part_layout.places())
         if needed > room:  # the steps do not fit one sheet: a sheet per `room` steps instead of a larger one
-            every = timeline_positions(info.duration_seconds, info.frame_seconds, needed, timeline, seed)
+            every = stepped_positions if stepped_positions is not None else []
             sheets = [planned(index + 1, part_layout, every[start:start + room]) for index, start in enumerate(range(0, len(every), room))]
-            if profile.flag("main_screenlist"):
-                main_positions = timeline_positions(info.duration_seconds, info.frame_seconds, len(main.places()), timeline, seed)
-                sheets.insert(0, planned(0, main, main_positions))
+            if profile.flag("main_screenlist"):  # the main sheet holds the same frames, so each is taken once (D-026 item 6)
+                sheets.insert(0, planned(0, main, every[:len(main.places())]))
             return SheetPlan(video, info, profile, sheets, keep_shape)
-    positions = timeline_positions(info.duration_seconds, info.frame_seconds, len(main.places()), timeline, seed)
+    if stepped_positions is not None:
+        positions = stepped_positions[:len(main.places())]
+    else:
+        positions = timeline_positions(info.duration_seconds, info.frame_seconds, len(main.places()), timeline)
     return SheetPlan(video, info, profile, [planned(0, main, positions)], keep_shape)
 
 
