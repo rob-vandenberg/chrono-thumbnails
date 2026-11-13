@@ -17,9 +17,10 @@ from chrono_thumbnails.ui.sheetjob import make_sheet, make_sheet_image, not_yet_
 from tests.conftest import VideoSamples
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_sheet.py 0.0.57"
+__version__ = "test_ui_sheet.py 0.0.59"
 
 # --- Version history ----------------------------------------------------
+# v0.0.59: The file size in bytes has its thousands separated by spaces by default (D-025)
 # v0.0.57: The Special matrix is no longer a later choice (D-023)
 # v0.0.56: The Simple matrix makes its sheet; Special matrix is the later choice; a sheet too large fails before the frames
 # v0.0.38: The quick profile asks for one row instead of tiny tile sizes
@@ -51,8 +52,10 @@ def test_the_header_is_the_header_text_with_the_details_of_the_video(qtbot: QtBo
     assert header_lines(video, INFO, profile) == ["File Name  : clip.mp4", "Resolution : 1920x1080", "Duration   : 00:20:00"]
     profile.set("header_template", "%folder% | %filesize_gb% | %filesize_mb% | %filesize_b%\n\n%fps% %bitrate%\n"
                                    "%videotech%/%audiotech%/%subtitles% %unknown% 100%\n\n")
-    assert header_lines(video, INFO, profile) == [f"{Path('/videos')} | 0.10 GB | 100 MB | 104857600 bytes", "", "25 fps 4.00 Mb/s",
+    assert header_lines(video, INFO, profile) == [f"{Path('/videos')} | 0.10 GB | 100 MB | 104 857 600 bytes", "", "25 fps 4.00 Mb/s",
                                                   "h264/aac/no %unknown% 100%"]
+    profile.set("thousands_with_spaces", False)  # D-025: Separate thousands by spaces, on by default
+    assert header_lines(video, INFO, profile)[0] == f"{Path('/videos')} | 0.10 GB | 100 MB | 104857600 bytes"
     profile.set("header_template", " \n")
     assert header_lines(video, INFO, profile) == []
 

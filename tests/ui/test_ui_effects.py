@@ -1,0 +1,195 @@
+import re
+import threading
+from pathlib import Path
+
+import pytest
+from PySide6.QtGui import QColor, QImage
+from pytestqt.qtbot import QtBot
+
+from chrono_thumbnails.config.fields import BY_KEY
+from chrono_thumbnails.config.profile import Profile
+from chrono_thumbnails.core.autogrid import AutoGridRules, Grid
+from chrono_thumbnails.core.videoinfo import VideoInfo, parse_ffprobe_json
+from chrono_thumbnails.engine.grab import Frame
+from chrono_thumbnails.ui import sheetjob
+from chrono_thumbnails.ui.sheet import SheetLayout, draw_sheet
+from chrono_thumbnails.ui.sheeteffects import effects_of
+from chrono_thumbnails.ui.sheetjob import fitted_size, make_sheet_image
+from tests.conftest import VideoSamples
+
+# --- Version ------------------------------------------------------------
+__version__ = "test_ui_effects.py 0.0.59"
+
+# --- Version history ----------------------------------------------------
+# v0.0.59: Initial: the tile effects, the outside border, the own background, the watermark and Use it for 16:9 (D-025)
+
+# One blue tile of 40 x 20 at (5, 5) on a black sheet of 50 x 30: margin 5, no header, no time text.
+LAYOUT = SheetLayout(Grid(1, 1, 40, 20), AutoGridRules(400, 300, 5, 0, 5, 5, 60, 1, 1, 1), [])
+BLUE = (0, 0, 255)
+FRAMES = [Frame(1.0, 40, 20, bytes(BLUE) * 800)]
+EFFECT_KEYS = ("white_border_on", "greyscale", "outside_border_on", "cut_corners", "outline_on", "shadow_on", "background_image_on",
+               "watermark_on", "zoom_small_pictures", "background_for_16_9")
+
+
+def plain_profile(**values: int | str | bool) -> Profile:
+    """Every effect off, no time text."""
+    profile = Profile("x")
+    for key, value in {"time_on": False, "outline_on": False, **values}.items():
+        profile.set(key, value)
+    return profile
+
+
+def rgb(image: QImage, x: int, y: int) -> tuple[int, int, int]:
+    colour = image.pixelColor(x, y)
+    return colour.red(), colour.green(), colour.blue()
+
+
+def picture(path: Path, width: int, height: int, colour: str, centre: str | None = None) -> Path:
+    """A PNG of one colour, with a centre of another colour of half its size."""
+    image = QImage(width, height, QImage.Format.Format_RGB32)
+    image.fill(QColor(colour))
+    if centre is not None:
+        for x in range(width // 4, width // 4 + width // 2):
+            for y in range(height // 4, height // 4 + height // 2):
+                image.setPixelColor(x, y, QColor(centre))
+    assert image.save(str(path))
+    return path
+
+
+def test_every_effect_takes_effect_now() -> None:
+    # D-025: none of them is greyed out as a later option any more
+    for key in (*EFFECT_KEYS, "white_border_px", "outside_border_colour", "cut_corners_px", "outline_colour", "outline_px", "shadow_colour",
+                "shadow_contour", "shadow_opacity", "shadow_offset", "background_image", "watermark_image", "watermark_transparent_colour",
+                "watermark_opacity", "watermark_position", "thousands_with_spaces"):
+        assert BY_KEY[key].takes_effect, key
+
+
+def test_with_every_effect_off_the_sheet_is_the_tile_on_its_background(qtbot: QtBot) -> None:
+    # D-025 item 1: with the options off a sheet is drawn as before
+    image = draw_sheet(LAYOUT, FRAMES, plain_profile())
+    assert (rgb(image, 0, 0), rgb(image, 4, 4), rgb(image, 5, 5), rgb(image, 44, 24), rgb(image, 45, 25)) == ((0, 0, 0), (0, 0, 0), BLUE, BLUE, (0, 0, 0))
+
+
+def test_the_outline_and_the_white_border_lie_inside_the_tile(qtbot: QtBot) -> None:
+    # D-025 item 2: the outline at the tile's very edge, the white border just inside it
+    image = draw_sheet(LAYOUT, FRAMES, plain_profile(outline_on=True, outline_colour="#ff0000", outline_px=2))
+    assert [rgb(image, x, 15) for x in (4, 5, 6, 7)] == [(0, 0, 0), (255, 0, 0), (255, 0, 0), BLUE]
+    assert [rgb(image, 25, y) for y in (24, 23, 22, 25)] == [(255, 0, 0), (255, 0, 0), BLUE, (0, 0, 0)]
+    image = draw_sheet(LAYOUT, FRAMES, plain_profile(outline_on=True, outline_colour="#ff0000", white_border_on=True, white_border_px=3))
+    assert [rgb(image, x, 15) for x in (5, 6, 8, 9)] == [(255, 0, 0), (255, 255, 255), (255, 255, 255), BLUE]
+
+
+def test_the_drop_shadow_lies_behind_the_tile_at_its_offset_and_opacity(qtbot: QtBot) -> None:
+    # D-025 item 2: moved to the bottom right, or with Shadow contour around the whole tile
+    shadow = {"shadow_on": True, "shadow_colour": "#ff0000", "shadow_offset": 3}
+    image = draw_sheet(LAYOUT, FRAMES, plain_profile(**shadow))
+    assert (rgb(image, 46, 26), rgb(image, 44, 24), rgb(image, 3, 3), rgb(image, 46, 6)) == ((255, 0, 0), BLUE, (0, 0, 0), (0, 0, 0))
+    image = draw_sheet(LAYOUT, FRAMES, plain_profile(**shadow, shadow_contour=True))
+    assert (rgb(image, 3, 3), rgb(image, 46, 26), rgb(image, 1, 1)) == ((255, 0, 0), (255, 0, 0), (0, 0, 0))
+    half = rgb(draw_sheet(LAYOUT, FRAMES, plain_profile(**shadow, shadow_opacity=50)), 46, 26)
+    assert 120 <= half[0] <= 135 and half[1:] == (0, 0)
+
+
+def test_gray_scale_tiles_make_the_frames_grey(qtbot: QtBot) -> None:
+    image = draw_sheet(LAYOUT, FRAMES, plain_profile(greyscale=True))
+    red, green, blue = rgb(image, 25, 15)
+    assert red == green == blue and red > 0
+
+
+def test_the_outside_border_is_the_margin_in_its_colour(qtbot: QtBot) -> None:
+    image = draw_sheet(LAYOUT, FRAMES, plain_profile(outside_border_on=True, outside_border_colour="#00ff00"))
+    assert (rgb(image, 0, 0), rgb(image, 4, 15), rgb(image, 49, 29), rgb(image, 5, 5)) == ((0, 255, 0), (0, 255, 0), (0, 255, 0), BLUE)
+
+
+def test_cut_corners_round_the_corners_of_each_tile(qtbot: QtBot) -> None:
+    image = draw_sheet(LAYOUT, FRAMES, plain_profile(cut_corners=True, cut_corners_px=8))
+    assert (rgb(image, 5, 5), rgb(image, 44, 24), rgb(image, 25, 15), rgb(image, 25, 5)) == ((0, 0, 0), (0, 0, 0), BLUE, BLUE)
+
+
+def test_your_background_covers_the_sheet_and_a_small_one_needs_zoom(qtbot: QtBot, tmp_path: Path) -> None:
+    # D-025 item 3: a larger picture is scaled down to cover the sheet; a smaller one keeps its size unless Zoom-in is on
+    large = picture(tmp_path / "large.png", 200, 120, "#00ff00")
+    image = draw_sheet(LAYOUT, FRAMES, plain_profile(background_image_on=True, background_image=str(large)))
+    assert (rgb(image, 0, 0), rgb(image, 49, 29), rgb(image, 25, 15)) == ((0, 255, 0), (0, 255, 0), BLUE)
+    small = picture(tmp_path / "small.png", 10, 6, "#00ff00")
+    image = draw_sheet(LAYOUT, FRAMES, plain_profile(background_image_on=True, background_image=str(small)))
+    assert rgb(image, 0, 0) == (0, 0, 0)
+    image = draw_sheet(LAYOUT, FRAMES, plain_profile(background_image_on=True, background_image=str(small), zoom_small_pictures=True))
+    assert rgb(image, 0, 0) == (0, 255, 0)
+
+
+def test_the_watermark_lies_over_the_sheet_without_its_transparency_colour(qtbot: QtBot, tmp_path: Path) -> None:
+    # D-025 item 4: a 12 x 8 picture, white with a red centre, in the bottom right corner inside the margin: x 33-44, y 17-24
+    mark = picture(tmp_path / "mark.png", 12, 8, "#ffffff", "#ff0000")
+    values: dict[str, int | str | bool] = {"watermark_on": True, "watermark_image": str(mark), "watermark_opacity": 100}
+    image = draw_sheet(LAYOUT, FRAMES, plain_profile(**values))
+    assert (rgb(image, 39, 21), rgb(image, 34, 18), rgb(image, 20, 10)) == ((255, 0, 0), BLUE, BLUE)
+    image = draw_sheet(LAYOUT, FRAMES, plain_profile(**{**values, "watermark_opacity": 50}))
+    red, green, blue = rgb(image, 39, 21)
+    assert 120 <= red <= 135 and green == 0 and 120 <= blue <= 135
+    image = draw_sheet(LAYOUT, FRAMES, plain_profile(**values, watermark_position="top_left", zoom_small_pictures=True))
+    assert (rgb(image, 20, 15), rgb(image, 6, 6)) == ((255, 0, 0), BLUE)  # 30 x 20 from (5, 5): the red centre 15 x 10 from (12.5, 10)
+
+
+@pytest.mark.parametrize(("values", "message"), [
+    ({"background_image_on": True}, "Your background: no picture is chosen"),
+    ({"background_image_on": True, "background_image": "/no/such/picture.png"}, "Your background: the picture /no/such/picture.png"),
+    ({"watermark_on": True, "watermark_image": "NOT_A_PICTURE"}, "Watermark: the picture"),
+    ({"watermark_on": False, "watermark_opacity": 101, "shadow_on": True, "shadow_opacity": -1}, "Shadow opacity must be from 0 to 100"),
+    ({"white_border_on": True, "white_border_px": -1}, "pixels must be 0 or more"),
+    ({"outline_on": True, "outline_px": -2}, "Outline width must be 0 or more"),
+    ({"cut_corners": True, "cut_corners_px": -3}, "Corner radius must be 0 or more"),
+])
+def test_a_bad_value_or_picture_gives_a_message(qtbot: QtBot, tmp_path: Path, values: dict[str, int | str | bool], message: str) -> None:
+    # OR-4: a value of an option that is off is not checked; one that is on fails with a message naming it
+    if values.get("watermark_image") == "NOT_A_PICTURE":
+        values = {**values, "watermark_image": str(tmp_path / "notes.png")}
+        (tmp_path / "notes.png").write_text("not a picture")
+    with pytest.raises(ValueError, match="^" + re.escape(message)):
+        effects_of(plain_profile(**values))
+
+
+def test_a_bad_picture_fails_the_video_before_any_frame(qtbot: QtBot, test_videos: VideoSamples, monkeypatch: pytest.MonkeyPatch) -> None:
+    # OR-4: the picture is read before the first frame is taken
+    grabs: list[float] = []
+
+    def counted(video: Path, stream: int, position: float, width: int, height: int, odd: float | None) -> Frame:
+        grabs.append(position)
+        return Frame(position, width, height, bytes(width * height * 3))
+
+    monkeypatch.setattr(sheetjob, "grab_frame", counted)
+    with pytest.raises(ValueError, match="Your background"):
+        make_sheet_image(test_videos.plain, plain_profile(background_image_on=True, background_image="/no/such.png"), threading.Event())
+    assert grabs == []
+
+
+FOUR_THREE: VideoInfo = parse_ffprobe_json('{"streams": [{"codec_type": "video", "codec_name": "h264", "width": 640, "height": 480, '
+                                           '"avg_frame_rate": "25/1"}], "format": {"duration": "60"}}')
+
+
+def test_the_largest_size_of_the_video_shape_fits_inside_the_tile() -> None:
+    assert (fitted_size(640, 480, 160, 90), fitted_size(1920, 1080, 160, 90), fitted_size(1, 1000, 160, 90)) == ((120, 90), (160, 90), (1, 90))
+
+
+@pytest.mark.parametrize(("keep_shape", "grabbed", "left_edge"), [(False, (160, 90), (255, 0, 0)), (True, (120, 90), (0, 0, 0))])
+def test_use_it_for_16_9_keeps_the_video_shape_inside_a_16_9_tile(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch, keep_shape: bool,
+                                                                    grabbed: tuple[int, int], left_edge: tuple[int, int, int]) -> None:
+    # D-025 item 5: with Force 16:9 a 4:3 video is stretched to the tile, or with Use it for 16:9 centred in it on the background
+    grabs: list[tuple[int, int]] = []
+
+    def fake(video: Path, stream: int, position: float, width: int, height: int, odd: float | None) -> Frame:
+        grabs.append((width, height))
+        return Frame(position, width, height, bytes([255, 0, 0]) * (width * height))
+
+    def probe(video: Path) -> VideoInfo:
+        return FOUR_THREE
+
+    monkeypatch.setattr(sheetjob, "probe_video", probe)
+    monkeypatch.setattr(sheetjob, "grab_frame", fake)
+    profile = plain_profile(grid_mode="simple", simple_columns=1, simple_rows=1, simple_tile_width=160, simple_force_16_9=True,
+                            header_template="", background_for_16_9=keep_shape)
+    image = make_sheet_image(Path("/v/clip.mp4"), profile, threading.Event()).image
+    assert grabs == [grabbed]
+    margin = profile.whole("margin")
+    assert (image.width(), image.height()) == (160 + 2 * margin, 90 + 2 * margin)
+    assert (rgb(image, margin, margin + 45), rgb(image, margin + 80, margin + 45)) == (left_edge, (255, 0, 0))

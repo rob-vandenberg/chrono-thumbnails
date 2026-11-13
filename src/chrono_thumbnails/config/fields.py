@@ -8,9 +8,11 @@ from chrono_thumbnails.core.headertext import DEFAULT_TEMPLATE
 from chrono_thumbnails.core.specialgrid import LAYOUT_HELP, PRESETS
 
 # --- Version ------------------------------------------------------------
-__version__ = "fields.py 0.0.58"
+__version__ = "fields.py 0.0.59"
 
 # --- Version history ----------------------------------------------------
+# v0.0.59: The tile effects, the other effects, the background, the watermark and the two Miscellaneous options take effect,
+#          with hover texts; Outline width and Corner radius are new fields (D-025)
 # v0.0.58: The Advanced Timeline Control and the Timeline Flow take effect, with hover texts that say what they do (D-024)
 # v0.0.57: The Special matrix takes effect: Use chooses a preset, the Construction Set or a slot; the sets are picture texts (D-023)
 # v0.0.56: The Simple matrix and the Non-16:9 Adjustments take effect; the height options say their order (D-022)
@@ -135,12 +137,16 @@ def _fields() -> list[Field]:
         Field("header_colour", o, HEADER_FONT, "Color", COL, "#ffffff"),
         Field("header_position", o, HEADER_FONT, "Position", C, "top_left", CORNERS, style=MENU),
 
-        Field("white_border_on", EFFECTS, "Other Effects", "Draw a White Border around each tile", B, False, step=5),
-        Field("white_border_px", EFFECTS, "Other Effects", "pixels", I, 5, step=5),
-        Field("greyscale", EFFECTS, "Other Effects", "Gray Scale Tiles", B, False, step=5),
-        Field("outside_border_on", EFFECTS, "Other Effects", "Outside border", B, False, step=5),
-        Field("outside_border_colour", EFFECTS, "Other Effects", "Color", COL, "#ffffff", step=5),
-        Field("cut_corners", EFFECTS, "Other Effects", "Cut Corners", B, False, step=5),
+        Field("white_border_on", EFFECTS, "Other Effects", "Draw a White Border around each tile", B, False,
+              hover="A white band of this many pixels just inside the edge of each tile, inside the outline"),
+        Field("white_border_px", EFFECTS, "Other Effects", "pixels", I, 5),
+        Field("greyscale", EFFECTS, "Other Effects", "Gray Scale Tiles", B, False, hover="The frames in grey; the time text keeps its color"),
+        Field("outside_border_on", EFFECTS, "Other Effects", "Outside border", B, False,
+              hover="The margin around the whole sheet in this color; Margin (Layout window) sets its width"),
+        Field("outside_border_colour", EFFECTS, "Other Effects", "Color", COL, "#ffffff"),
+        Field("cut_corners", EFFECTS, "Other Effects", "Cut Corners", B, False,
+              hover="Each tile gets rounded corners of this radius; the background shows in the corners"),
+        Field("cut_corners_px", EFFECTS, "Other Effects", "Corner radius", I, 10),
 
         Field("time_on", EFFECTS, "Tile Effects", "Timestamp (00:00:00)", B, True),
         Field("time_font", EFFECTS, "Tile Effects", "Choose font", FONT, "Arial", parts=("time_font_size", "time_bold"),
@@ -155,23 +161,34 @@ def _fields() -> list[Field]:
         Field("time_opacity", EFFECTS, "Tile Effects", "Opacity", I, 100),
         Field("time_corner", EFFECTS, "Tile Effects", "Position", C, "bottom_right", CORNERS, style=MENU),
         Field("time_max_width_percent", EFFECTS, "Tile Effects", "Widest share of the tile (%)", I, 50, hover="A wider time text gets a smaller font"),
-        Field("outline_on", EFFECTS, "Tile Effects", "Tile outlines", B, True, step=5),
-        Field("outline_colour", EFFECTS, "Tile Effects", "Outline color", COL, "#000000", step=5),
-        Field("shadow_on", EFFECTS, "Tile Effects", "Drop Shadow", B, False, step=5),
-        Field("shadow_colour", EFFECTS, "Tile Effects", "Shadow color", COL, "#000000", step=5),
-        Field("shadow_contour", EFFECTS, "Tile Effects", "Shadow contour", B, False, step=5),
-        Field("shadow_opacity", EFFECTS, "Tile Effects", "Shadow opacity", I, 100, step=5),
-        Field("shadow_offset", EFFECTS, "Tile Effects", "Offset", I, 3, step=5),
+        Field("outline_on", EFFECTS, "Tile Effects", "Tile outlines", B, True,
+              hover="A line of the Outline width in pixels at the very edge of each tile, inside the tile"),
+        Field("outline_colour", EFFECTS, "Tile Effects", "Outline color", COL, "#000000"),
+        Field("outline_px", EFFECTS, "Tile Effects", "Outline width", I, 1),
+        Field("shadow_on", EFFECTS, "Tile Effects", "Drop Shadow", B, False,
+              hover="The tile's shape in the shadow color behind each tile, moved the Offset in pixels to the bottom right"),
+        Field("shadow_colour", EFFECTS, "Tile Effects", "Shadow color", COL, "#000000"),
+        Field("shadow_contour", EFFECTS, "Tile Effects", "Shadow contour", B, False,
+              hover="The shadow lies around the whole tile, the Offset wide on every side, instead of to the bottom right"),
+        Field("shadow_opacity", EFFECTS, "Tile Effects", "Shadow opacity", I, 100, hover="0 is invisible, 100 is solid"),
+        Field("shadow_offset", EFFECTS, "Tile Effects", "Offset", I, 3),
 
-        Field("background_image_on", o, "Background", "Your background", B, False, step=5),
-        Field("background_image", o, "Background", "Choose image", P, "", step=5),
-        Field("watermark_on", o, "Background", "Watermark", B, False, step=5),
-        Field("watermark_image", o, "Background", "Watermark image", P, "", step=5),
-        Field("watermark_transparent_colour", o, "Background", "Transparency Color", COL, "#ffffff", step=5),
-        Field("watermark_opacity", o, "Background", "Opacity", I, 20, step=5),
-        Field("watermark_position", o, "Background", "Position", C, "bottom_right", CORNERS, style=MENU, step=5),
+        Field("background_image_on", o, "Background", "Your background", B, False,
+              hover="The picture behind the tiles and the header, centred: a larger picture is scaled down to cover the sheet, a smaller "
+                    "one keeps its size unless Zoom-in small imported pictures (Miscellaneous window) is on"),
+        Field("background_image", o, "Background", "Choose image", P, ""),
+        Field("watermark_on", o, "Background", "Watermark", B, False,
+              hover="The picture over the whole sheet in the chosen corner, inside the margin: a larger picture is scaled down to fit, a "
+                    "smaller one keeps its size unless Zoom-in small imported pictures (Miscellaneous window) is on"),
+        Field("watermark_image", o, "Background", "Watermark image", P, ""),
+        Field("watermark_transparent_colour", o, "Background", "Transparency Color", COL, "#ffffff",
+              hover="Pixels of exactly this color become transparent; the picture's own transparency is kept too"),
+        Field("watermark_opacity", o, "Background", "Opacity", I, 20, hover="0 is invisible, 100 is solid"),
+        Field("watermark_position", o, "Background", "Position", C, "bottom_right", CORNERS, style=MENU),
         Field("background_colour", o, "Background", "Background color", COL, "#000000"),
-        Field("background_for_16_9", o, "Background", "Use it for 16:9", B, False, step=5),
+        Field("background_for_16_9", o, "Background", "Use it for 16:9", B, False,
+              hover="With Force 16:9 (Simple Matrix), a video of another shape keeps its shape in the 16:9 tile, with the background "
+                    "around it, instead of being stretched"),
 
         Field("gap_width", LAYOUT, "Gaps", "Gap Width", I, 5),
         Field("gap_height", LAYOUT, "Gaps", "Gap Height", I, 5),
@@ -245,8 +262,10 @@ def _fields() -> list[Field]:
         Field("simple_swap_for_vertical", ns, "Non-16:9 Adjustments", "Swap Tile Width and Height for Vertical Videos", B, True,
               hover="Tile Width 400 gives 224x400 instead of 400x224 for a vertical video"),
 
-        Field("thousands_with_spaces", mi, "Miscellaneous", "Separate thousands by spaces (2 324 MB vs 2324 MB)", B, True, step=5),
-        Field("zoom_small_pictures", mi, "Miscellaneous", "Zoom-in small imported pictures to fit the Tile frame", B, False, step=5),
+        Field("thousands_with_spaces", mi, "Miscellaneous", "Separate thousands by spaces (2 324 MB vs 2324 MB)", B, True,
+              hover="The file size in the header in bytes, MB and GB"),
+        Field("zoom_small_pictures", mi, "Miscellaneous", "Zoom-in small imported pictures to fit the Tile frame", B, False,
+              hover="Your background and the Watermark: a picture smaller than its room is scaled up to fill it"),
 
         Field("frame_files_effects", en, "Frame captures", "Apply effects on shot", B, False, step=5),
         Field("frame_files_watermark", en, "Frame captures", "Apply watermark on shot", B, False, step=5),

@@ -1,12 +1,12 @@
-"""Draws a thumbnail sheet: the background, the header with the video's details, the thumbnails in their grid and the time text in
-each thumbnail (decisions D-003, D-004, D-006). Draws on a QImage only, so it works in a job's thread and without a screen."""
+"""Draws a thumbnail sheet: the background, the header with the video's details, the thumbnails in their grid, the time text in
+each thumbnail and the tile effects (decisions D-003, D-004, D-006, D-025). Draws on a QImage only, so it works in a job's thread and without a screen."""
 import math
 from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
 from PySide6.QtCore import QPointF, Qt
-from PySide6.QtGui import QColor, QFont, QFontMetrics, QImage, QPainter, QPainterPath, QPen
+from PySide6.QtGui import QBrush, QColor, QFont, QFontMetrics, QImage, QPainter, QPainterPath, QPen, QTransform
 
 from chrono_thumbnails.config.profile import Profile
 from chrono_thumbnails.core.autogrid import AutoGridRules, Grid, GridError, sheet_size
@@ -14,11 +14,15 @@ from chrono_thumbnails.core.headertext import clock, filled_lines, variable_valu
 from chrono_thumbnails.core.specialgrid import Place, SpecialLayout, tile_places
 from chrono_thumbnails.core.videoinfo import VideoInfo
 from chrono_thumbnails.engine.grab import Frame
+from chrono_thumbnails.ui.sheeteffects import (Effects, draw_background, draw_outside_border, draw_shadow, draw_tile_edges,
+                                                draw_watermark, effects_of, tile_path)
 
 # --- Version ------------------------------------------------------------
-__version__ = "sheet.py 0.0.58"
+__version__ = "sheet.py 0.0.59"
 
 # --- Version history ----------------------------------------------------
+# v0.0.59: The tile effects, the outside border, the own background and the watermark; a frame smaller than its tile is centred in
+#          it; the file size in the header with thousands separated by spaces (D-025)
 # v0.0.58: A place may have no frame: the Timeline Flow fills the places in its own order, a specific timestep may fill fewer (D-024)
 # v0.0.57: A layout of the Special matrix: tiles of different sizes, each frame in its own tile (D-023)
 # v0.0.20: The header is the profile's header text with its variables filled in (D-020)
@@ -35,7 +39,7 @@ TIME_TEXT_INSET: int = 3  # pixels between the time text and the thumbnail's edg
 
 def header_lines(path: Path, info: VideoInfo, profile: Profile) -> list[str]:
     """The header's lines: the profile's header text with each variable replaced by the video's detail (D-020)."""
-    return filled_lines(profile.text("header_template"), variable_values(path, info))
+    return filled_lines(profile.text("header_template"), variable_values(path, info, profile.flag("thousands_with_spaces")))
 
 
 def header_font(profile: Profile) -> QFont:
@@ -105,9 +109,27 @@ class SheetLayout:
         return tile_places(self.grid, self.special, self.rules.gap_width, self.rules.gap_height)
 
 
-def draw_sheet(layout: SheetLayout, frames: Sequence[Frame | None], profile: Profile) -> QImage:
+def _draw_frame(painter: QPainter, effects: Effects, frame: Frame, place_left: int, place_top: int, width: int, height: int) -> None:
+    """The frame in its tile, centred when it is smaller than the tile (D-025), grey with Gray Scale Tiles, inside the tile's
+    rounded corners with Cut Corners."""
+    image = _image_of(frame)
+    if effects.greyscale:
+        image = image.convertToFormat(QImage.Format.Format_Grayscale8)
+    left, top = place_left + (width - frame.width) // 2, place_top + (height - frame.height) // 2
+    if effects.corner_radius == 0:
+        painter.drawImage(left, top, image)
+        return
+    brush = QBrush(image)
+    brush.setTransform(QTransform.fromTranslate(left, top))
+    shape = tile_path(place_left, place_top, width, height, effects.corner_radius).intersected(tile_path(left, top, frame.width, frame.height, 0))
+    painter.fillPath(shape, brush)
+
+
+def draw_sheet(layout: SheetLayout, frames: Sequence[Frame | None], profile: Profile, effects: Effects | None = None) -> QImage:
     """The sheet as large as its content. The frames go to the places in the places' order; a place without a frame (None, or past
-    the last frame) stays background."""
+    the last frame) stays background. The effects are those of the profile unless given; reading them raises ValueError for a bad
+    value or picture (D-025)."""
+    effects = effects_of(profile) if effects is None else effects
     width, height = sheet_size(layout.grid, layout.rules)
     image = QImage(width, height, QImage.Format.Format_RGB32)
     if image.isNull():
@@ -118,6 +140,8 @@ def draw_sheet(layout: SheetLayout, frames: Sequence[Frame | None], profile: Pro
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
         painter.setRenderHint(QPainter.RenderHint.TextAntialiasing)
         margin = layout.rules.margin
+        draw_background(painter, effects, width, height)
+        draw_outside_border(painter, effects, width, height, margin)
         position = profile.text("header_position")
         header_at_top = position.startswith("top")
         grid_top = margin + (layout.rules.header_height if header_at_top else 0)
@@ -130,13 +154,16 @@ def draw_sheet(layout: SheetLayout, frames: Sequence[Frame | None], profile: Pro
             alignment = Qt.AlignmentFlag.AlignRight if position.endswith("right") else Qt.AlignmentFlag.AlignLeft
             for number, line in enumerate(layout.lines):
                 painter.drawText(margin, header_top + number * spacing, width - 2 * margin, spacing, int(alignment | Qt.AlignmentFlag.AlignVCenter), line)
-        for place, frame in zip(layout.places(), frames):
-            if frame is None:
-                continue
+        filled = [(place, frame) for place, frame in zip(layout.places(), frames) if frame is not None]
+        for place, _ in filled:  # every shadow before every tile, so a shadow never covers a neighbouring tile
+            draw_shadow(painter, effects, margin + place.left, grid_top + place.top, place.width, place.height)
+        for place, frame in filled:
             left, top = margin + place.left, grid_top + place.top
-            painter.drawImage(left, top, _image_of(frame))
+            _draw_frame(painter, effects, frame, left, top, place.width, place.height)
+            draw_tile_edges(painter, effects, left, top, place.width, place.height)
             if profile.flag("time_on"):
                 _draw_time(painter, profile, left, top, place.width, place.height, frame.position_seconds)
+        draw_watermark(painter, effects, width, height, margin)
     finally:
         painter.end()
     return image

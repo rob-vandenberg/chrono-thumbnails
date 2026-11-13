@@ -6,9 +6,10 @@ from pathlib import Path
 from chrono_thumbnails.core.videoinfo import VideoInfo
 
 # --- Version ------------------------------------------------------------
-__version__ = "headertext.py 0.0.20"
+__version__ = "headertext.py 0.0.59"
 
 # --- Version history ----------------------------------------------------
+# v0.0.59: Separate thousands by spaces: the file size in bytes, MB and GB with a space between each three digits (D-025)
 # v0.0.20: Initial: the header template with its variables; replaces the tick boxes of the header
 
 VARIABLES: tuple[tuple[str, str], ...] = (  # (variable, what it shows), in the order of the legend beside the text box
@@ -34,17 +35,25 @@ def clock(seconds: float) -> str:
     return f"{whole // 3600:02d}:{whole % 3600 // 60:02d}:{whole % 60:02d}"
 
 
-def variable_values(path: Path, info: VideoInfo) -> dict[str, str]:
-    """Every variable's text for this video; a detail the file does not hold is an empty text."""
+def grouped(number: float, decimals: int, spaces: bool) -> str:
+    """The number with these decimals; with spaces, a space between each three digits of its whole part (2 324 MB)."""
+    text = f"{number:,.{decimals}f}"
+    return text.replace(",", " " if spaces else "")
+
+
+def variable_values(path: Path, info: VideoInfo, thousands_with_spaces: bool = False) -> dict[str, str]:
+    """Every variable's text for this video; a detail the file does not hold is an empty text. With thousands_with_spaces the file
+    sizes get a space between each three digits (D-025)."""
     size = info.file_size_bytes
+    spaces = thousands_with_spaces
     fps = info.frames_per_second
     bitrate = info.bitrate_bits_per_second
     return {
         "%folder%": str(path.parent),
         "%filename%": path.name,
-        "%filesize_gb%": "" if size is None else f"{size / 1024 ** 3:.2f} GB",
-        "%filesize_mb%": "" if size is None else f"{round(size / 1024 ** 2)} MB",
-        "%filesize_b%": "" if size is None else f"{size} bytes",
+        "%filesize_gb%": "" if size is None else f"{grouped(size / 1024 ** 3, 2, spaces)} GB",
+        "%filesize_mb%": "" if size is None else f"{grouped(round(size / 1024 ** 2), 0, spaces)} MB",
+        "%filesize_b%": "" if size is None else f"{grouped(size, 0, spaces)} bytes",
         "%resolution%": f"{info.display_width}x{info.display_height}",
         "%fps%": f"{fps:.3g} fps" if fps else "",
         "%duration%": clock(info.duration_seconds),

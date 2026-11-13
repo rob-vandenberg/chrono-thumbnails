@@ -233,3 +233,10 @@ at random by a share of the gap; intro and outro with more, fewer or timed frame
 later. The owner's profiles already held the reference program's values (Column by Column, first and last frame on), so from
 this version sheets fill column by column and show a frame at 0:00 and one at the end.
 Open: the owner's look at sheets with these options.
+
+## 2026-11-13: Tile effects and the background, version 0.0.59
+Landed (D-025): thousands separated by spaces in the header's sizes; tile outline (with a width), drop shadow, white border,
+greyscale, outside border and rounded corners; an own background picture, a watermark with a transparent colour, zooming small
+pictures, and the background colour around a 16:9 tile. The owner's profiles already held Outline and thousands-spacing on, so
+default sheets now show a 1 px black outline per tile and a spaced file size. A bad picture fails only that video.
+Open: the owner's look at the effects.

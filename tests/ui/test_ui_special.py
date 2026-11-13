@@ -20,9 +20,10 @@ from tests.conftest import VideoSamples
 from tests.ui.test_ui_sheet import fast_profile
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_special.py 0.0.58"
+__version__ = "test_ui_special.py 0.0.59"
 
 # --- Version history ----------------------------------------------------
+# v0.0.59: The tiles are checked without the Tile outlines, which now take effect (D-025)
 # v0.0.58: The frames are taken in time order and fill the tiles column by column, the default Timeline Flow (D-024)
 # v0.0.57: Initial: the Special matrix through the work for one video, its drawing and its window (D-023)
 
@@ -92,6 +93,7 @@ def test_tiles_of_different_sizes_are_drawn_each_in_its_place(qtbot: QtBot) -> N
               Frame(3.0, 10, 10, bytes([0, 0, 255]) * 100)]
     profile = Profile("x")
     profile.set("time_on", False)
+    profile.set("outline_on", False)  # D-025: the outline, on by default, would cover the tiles' edge pixels
     image = draw_sheet(layout, frames, profile)
     assert (image.width(), image.height()) == (36, 25)  # 2*2 + 3*10 + 2*1; 2*2 + 2*10 + 1
     assert image.pixelColor(2, 2) == QColor(255, 0, 0) and image.pixelColor(22, 22) == QColor(255, 0, 0)  # the large tile

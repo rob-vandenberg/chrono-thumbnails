@@ -14,7 +14,7 @@ from chrono_thumbnails.config.profile import Profile
 from chrono_thumbnails.config.settings import ProgramSettings
 from chrono_thumbnails.core.autogrid import AutoGridRules, GridError, automatic_grid, sheet_size
 from chrono_thumbnails.core.positions import Cut, CutUnit
-from chrono_thumbnails.core.simplegrid import SimpleGridRules, extended, simple_grid
+from chrono_thumbnails.core.simplegrid import SimpleGridRules, TileHeight, extended, simple_grid, tile_height_option
 from chrono_thumbnails.core.specialgrid import PRESETS, SpecialLayout, parse_layout, special_grid
 from chrono_thumbnails.core.timeline import Density, Flow, Part, TimelineRules, place_order, places_needed, substitute_positions, timeline_positions
 from chrono_thumbnails.engine.grab import Frame, grab_frame, is_single_colour
@@ -22,11 +22,14 @@ from chrono_thumbnails.engine.tools import ToolError
 from chrono_thumbnails.engine.jobs import Cancelled
 from chrono_thumbnails.engine.probe import probe_video
 from chrono_thumbnails.ui.sheet import SheetLayout, draw_sheet, header_height, header_lines
+from chrono_thumbnails.ui.sheeteffects import effects_of
 
 # --- Version ------------------------------------------------------------
-__version__ = "sheetjob.py 0.0.58"
+__version__ = "sheetjob.py 0.0.59"
 
 # --- Version history ----------------------------------------------------
+# v0.0.59: The tile effects and the background are read and checked before the first frame; with Force 16:9 and Use it for
+#          16:9 a frame keeps the video's shape inside its tile (D-025)
 # v0.0.58: The Advanced Timeline Control and the Timeline Flow take effect: the order of the places, the first and last frame at
 #          the very start and end, the specific timestep with Extend Matrix, Randomize, the intro and outro, and frames of one
 #          colour replaced by one nearby (D-024)
@@ -141,6 +144,12 @@ def special_layout(profile: Profile) -> SpecialLayout:
         raise GridError(f"{BY_KEY[key].label}: {error}") from error
 
 
+def fitted_size(video_width: int, video_height: int, tile_width: int, tile_height: int) -> tuple[int, int]:
+    """The largest size of the video's shape inside the tile, at least 1 x 1 pixel and never larger than the tile (D-025)."""
+    scale = min(tile_width / video_width, tile_height / video_height)
+    return max(1, min(tile_width, round(video_width * scale))), max(1, min(tile_height, round(video_height * scale)))
+
+
 QT_LARGEST_SIZE: int = 2**31 - 1  # Qt holds a picture's width and height in a 32-bit number
 
 
@@ -196,9 +205,12 @@ def make_sheet_image(video: Path, profile: Profile, cancelled: threading.Event, 
     span = info.duration_seconds - cut_start.seconds_of(info.duration_seconds) - cut_end.seconds_of(info.duration_seconds)
     extend = timeline.step_seconds is not None and profile.flag("specific_step_extend")
     needed = places_needed(info.duration_seconds, info.frame_seconds, timeline) if extend else None
+    effects = effects_of(profile)  # a bad value or picture fails the video before any frame is taken (D-025)
     special: SpecialLayout | None = None
+    keep_shape = False  # Use it for 16:9: a frame keeps the video's shape inside its 16:9 tile, with the background around it
     if profile.text("grid_mode") == "simple":
         simple = _simple_rules(profile)
+        keep_shape = profile.flag("background_for_16_9") and tile_height_option(simple) is TileHeight.FORCE_16_9
         grid = simple_grid(info.display_width, info.display_height, simple if needed is None else extended(simple, needed), rules)
     elif profile.text("grid_mode") == "special":
         special = special_layout(profile)  # Extend Matrix cannot grow a layout: the steps fill its tiles, the rest is left out
@@ -217,13 +229,16 @@ def make_sheet_image(video: Path, profile: Profile, cancelled: threading.Event, 
         if cancelled.is_set():
             raise Cancelled
         place = places[order[number]]
-        frame = grab_frame(video, info.stream_index, position, place.width, place.height, info.odd_rotation_clockwise)
+        width, height = place.width, place.height
+        if keep_shape:
+            width, height = fitted_size(info.display_width, info.display_height, width, height)
+        frame = grab_frame(video, info.stream_index, position, width, height, info.odd_rotation_clockwise)
         if replace_single_colour and is_single_colour(frame):
             frame = _substitute(video, info.stream_index, info.odd_rotation_clockwise, frame, positions, number, cancelled)
         frames[order[number]] = frame
         if progress is not None:
             progress(video, number + 1, len(positions))
-    return Sheet(draw_sheet(layout, frames, profile), layout)
+    return Sheet(draw_sheet(layout, frames, profile, effects), layout)
 
 
 @dataclass(frozen=True)

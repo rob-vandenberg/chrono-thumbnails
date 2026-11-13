@@ -17,9 +17,10 @@ from chrono_thumbnails.config.settings import Settings, save_settings
 from chrono_thumbnails.ui.colours import apply_colours
 
 # --- Version ------------------------------------------------------------
-__version__ = "optionwindows.py 0.0.57"
+__version__ = "optionwindows.py 0.0.59"
 
 # --- Version history ----------------------------------------------------
+# v0.0.59: Outline width sits beside Outline color, Corner radius beside Cut Corners (D-025)
 # v0.0.57: The Special matrix: the preset's number with its picture, and a fixed-width box of several lines for an own set (D-023)
 # v0.0.52: A change of Colours applies at once (D-017)
 # v0.0.38: Most rows sits beside Fewest rows (D-003)
@@ -354,9 +355,9 @@ class FieldEditor:
 
 BESIDE: frozenset[str] = frozenset({  # fields shown on the same line as the field before them, as in the reference program
     "sheet_max_height", "most_rows_square", "simple_rows", "simple_fit_screen", "simple_force_16_9", "header_colour", "header_position",
-    "white_border_px", "outside_border_colour",
-    "time_colour", "time_contour_colour", "time_contour", "time_corner", "outline_colour", "shadow_colour", "shadow_contour",
-    "shadow_offset", "background_image", "watermark_image", "watermark_position", "background_for_16_9", "gap_height",
+    "white_border_px", "outside_border_colour", "cut_corners_px",
+    "time_colour", "time_contour_colour", "time_contour", "time_corner", "outline_colour", "outline_px", "shadow_colour",
+    "shadow_contour", "shadow_offset", "background_image", "watermark_image", "watermark_position", "background_for_16_9", "gap_height",
     "specific_step_seconds", "main_screenlist", "randomize_percent", "cut_start_unit", "cut_start_percent", "cut_start_seconds",
     "cut_end_unit", "cut_end_percent", "cut_end_seconds", "intro_unit", "intro_percent", "intro_seconds", "intro_oftener", "intro_rarely",
     "intro_every_seconds", "outro_unit", "outro_percent", "outro_seconds", "outro_oftener", "outro_rarely", "outro_every_seconds",
