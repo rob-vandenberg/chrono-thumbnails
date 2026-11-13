@@ -2,12 +2,14 @@
 the progress bar below the queue of videos with its arrows, Add Folders and Add Files below that, and the profile, the videos at the same time,
 Start and Cancel. Videos are files, or web addresses added with Add URL or dropped (D-027)."""
 import threading
+from collections.abc import Callable
+from enum import Enum
 from datetime import datetime
 from pathlib import Path
 from typing import override
 
 from PySide6.QtCore import QByteArray, QEvent, QObject, QSize, Qt, QUrl
-from PySide6.QtGui import QCloseEvent, QDragEnterEvent, QDragLeaveEvent, QDropEvent, QPainter, QPalette
+from PySide6.QtGui import QKeySequence, QShortcut, QCloseEvent, QDragEnterEvent, QDragLeaveEvent, QDropEvent, QPainter, QPalette
 from PySide6.QtWidgets import (QAbstractItemView, QApplication, QCheckBox, QComboBox, QFileDialog, QGridLayout, QGroupBox, QHBoxLayout, QHeaderView, QInputDialog, QLabel,
                                QMainWindow, QMessageBox, QProgressBar, QProxyStyle, QPushButton, QSpinBox, QStyle, QStyleFactory, QStyleOption,
                                QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget)
@@ -32,9 +34,11 @@ from chrono_thumbnails.ui.sheet import clock
 from chrono_thumbnails.ui.sheetjob import SheetResult, make_sheet, not_yet_working, read_source
 
 # --- Version ------------------------------------------------------------
-__version__ = "mainwindow.py 0.0.69"
+__version__ = "mainwindow.py 0.0.70"
 
 # --- Version history ----------------------------------------------------
+# v0.0.70: Two sort buttons above the list, each up, down or off; Import and Export of the file list; the keyboard shortcuts
+#          of the reference program (D-018)
 # v0.0.69: The orphan clean-up goes through the output folder in the background, so the window never waits (D-026 item 10)
 # v0.0.68: The ticked video extensions decide what is added; the orphan sheets of Your folder go at Start (D-017, D-026)
 # v0.0.65: The combined picture is named after the folder of the first video; a sheet of a web address goes to the "Internet"
@@ -86,6 +90,7 @@ DONE_MARK = "✔"
 FAILED_MARK = "✘"
 REMOVE_MARK = "✕"
 READY = "Ready for processing"
+LIST_FILES = "Lists of videos (*.txt *.lst);;All files (*)"  # Import List and Export List (D-018 item 13)
 FRAMES_FORMAT = "%v of %m frames, %p%"  # the progress of one video in its Size cell
 DEFAULT_PROFILE = "Default"
 DROP_MARK = "QTreeWidget { border: 2px solid palette(highlight); }"  # the list shows that a drag will be taken
@@ -148,6 +153,13 @@ def program_title() -> str:
     return f"Chrono Thumbnails {program_version()}".strip()
 
 
+class SortBy(Enum):
+    """The two sorts of the file list (D-018 item 12)."""
+
+    NAME = "Name"
+    DATE = "Date"
+
+
 class MainWindow(QMainWindow):
     def __init__(self) -> None:
         super().__init__()
@@ -157,6 +169,7 @@ class MainWindow(QMainWindow):
         self._run: BackgroundRun | None = None
         self._length_runs: list[BackgroundRun] = []  # one per add; none stops another, so every added video gets its length
         self._items: dict[str, QTreeWidgetItem] = {}
+        self._added: list[str] = []  # the order the videos were added in, to go back to when no sort is on (D-018 item 12)
         self._finished = 0
         self._results: dict[str, SheetResult] = {}  # the run's results by video, for Combine all files into one picture (D-027)
         self._combine: tuple[ProgramSettings, str] | None = None  # the run's settings and background colour, for Combine
@@ -217,8 +230,15 @@ class MainWindow(QMainWindow):
         self.clear_button.setToolTip("Remove every video from the list")
         self.clear_completed_button = QPushButton("Clear Completed")
         self.clear_completed_button.setToolTip("Remove the videos marked " + DONE_MARK)
+        self.import_list_button = QPushButton("Import List")
+        self.import_list_button.setToolTip("Add the videos of a list file to this list")
+        self.export_list_button = QPushButton("Export List")
+        self.export_list_button.setToolTip("Write this list of videos to a file")
+        self.import_list_button.clicked.connect(self.import_list)
+        self.export_list_button.clicked.connect(self.export_list)
         arrows = QVBoxLayout()
-        for button in (self.up_button, self.down_button, self.remove_button, self.clear_completed_button, self.clear_button):  # Clear All last
+        for button in (self.up_button, self.down_button, self.remove_button, self.clear_completed_button, self.clear_button,
+                       self.import_list_button, self.export_list_button):  # Clear All last of the list buttons
             # (D-018); Tab follows the order in which the buttons join the window, so it goes down the column too
             arrows.addWidget(button)
         arrows.addStretch()
@@ -228,7 +248,21 @@ class MainWindow(QMainWindow):
         style = self.items_box.style()  # the margins of a layout inside a window; only the top one changes
         items_layout.setContentsMargins(style.pixelMetric(QStyle.PixelMetric.PM_LayoutLeftMargin), 0,  # the box keeps a title's space free already
                                         style.pixelMetric(QStyle.PixelMetric.PM_LayoutRightMargin), style.pixelMetric(QStyle.PixelMetric.PM_LayoutBottomMargin))
-        items_layout.addWidget(self.items_label, 0, 0)
+        self.sort_name_button = QPushButton()  # the two sorts of the list, small, at the right edge above it (D-018 item 12)
+        self.sort_date_button = QPushButton()
+        for button in (self.sort_name_button, self.sort_date_button):
+            button.setFlat(True)
+            button.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        self.sort_name_button.clicked.connect(lambda: self.sort_pressed(SortBy.NAME))
+        self.sort_date_button.clicked.connect(lambda: self.sort_pressed(SortBy.DATE))
+        self._sort: tuple[SortBy, bool] | None = None  # the sort in use and whether it goes up; None: the order they were added in
+        items_line = QHBoxLayout()
+        items_line.setContentsMargins(0, 0, 0, 0)
+        items_line.addWidget(self.items_label)
+        items_line.addStretch()
+        items_line.addWidget(self.sort_name_button)
+        items_line.addWidget(self.sort_date_button)
+        items_layout.addLayout(items_line, 0, 0)
         items_layout.addWidget(self.queue, 1, 0)
         items_layout.addLayout(arrows, 1, 1)
         items_layout.addLayout(done_column, 2, 0)
@@ -293,6 +327,8 @@ class MainWindow(QMainWindow):
             self.restoreGeometry(QByteArray.fromBase64(self.settings.main_window_geometry.encode()))
         else:
             self.resize(1200, 700)
+        self.add_shortcuts()
+        self.show_sort_buttons()
         self.update_buttons()
 
     # --- profiles -----------------------------------------------------------------------------------------------------------------
@@ -383,7 +419,10 @@ class MainWindow(QMainWindow):
             item.setToolTip(REMOVE, "Remove this video from the list")
             self.queue.addTopLevelItem(item)
             self._items[str(video)] = item
+            self._added.append(str(video))
             added.append(video)
+        if added and self._sort is not None:  # a file added while a sort is on drops into its place at once (D-018 item 12)
+            self.sort_rows()
         self.show_message("\n".join([*(other_problems or []), *found.problems]))  # only real errors: a file that is no video is none
         self.read_lengths(added)
         self.update_buttons()
@@ -418,7 +457,10 @@ class MainWindow(QMainWindow):
         for row in sorted(rows, reverse=True):
             item = self.queue.takeTopLevelItem(row)
             if item is not None:
-                self._items.pop(str(item.data(FILE, PATH_ROLE)), None)
+                path = str(item.data(FILE, PATH_ROLE))
+                self._items.pop(path, None)
+                if path in self._added:
+                    self._added.remove(path)
         self.update_buttons()
 
     def remove_selected(self) -> None:
@@ -436,7 +478,122 @@ class MainWindow(QMainWindow):
     def clear_queue(self) -> None:
         self.queue.clear()
         self._items.clear()
+        self._added.clear()
         self.update_buttons()
+
+    def add_shortcuts(self) -> None:
+        """The keys of the reference program (D-018 item 14): Ins adds files, Shift+Ins adds folders, Del removes the chosen rows,
+        Ctrl+Del clears the list, Ctrl+Enter starts, Esc cancels, F2 opens Profiles, F3 the Environment, Ctrl+S the Settings."""
+        # every key presses its own button, so a key can never do what the button cannot do at that moment (a run, for one)
+        keys: tuple[tuple[str, Callable[[], None]], ...] = (
+            ("Ins", self.add_files_button.click), ("Shift+Ins", self.add_folders_button.click),
+            ("Del", self.remove_button.click), ("Ctrl+Del", self.clear_button.click),
+            ("Ctrl+Return", self.start_button.click), ("Ctrl+Enter", self.start_button.click),
+            ("Esc", self.cancel_button.click), ("F2", self.profiles_button.click), ("F3", self.environment_button.click),
+            ("Ctrl+S", self.settings_button.click))
+        for key, action in keys:
+            shortcut = QShortcut(QKeySequence(key), self)
+            shortcut.activated.connect(action)
+
+    def export_list(self) -> None:
+        """Export List: every video of the list, one full path or web address per line, in a text file the person chooses, as the
+        reference program writes it (D-018 item 13)."""
+        start = str(Path(self.settings.last_folder) / "videos.txt") if self.settings.last_folder else "videos.txt"
+        name, _ = QFileDialog.getSaveFileName(self, "Export the list of videos", start, LIST_FILES)
+        if not name:
+            return
+        try:  # surrogateescape: a file name that is no proper text on this system is written as it stands
+            Path(name).write_text("\n".join(str(path) for path in self.queued_paths()) + "\n", encoding="utf-8",
+                                  errors="surrogateescape")
+        except (OSError, ValueError) as error:
+            self.show_message(f"The list could not be written ({getattr(error, 'strerror', None) or error})")
+        else:
+            self.show_message(f"List written: {name}")
+
+    def import_list(self) -> None:
+        """Import List: the videos of a list file are added to the list, as the reference program does; ones that are already in
+        it are left out (D-018 item 13)."""
+        name, _ = QFileDialog.getOpenFileName(self, "Import a list of videos", self.settings.last_folder, LIST_FILES)
+        if not name:
+            return
+        try:  # utf-8-sig: a list written on Windows often starts with a byte order mark
+            lines = Path(name).read_text(encoding="utf-8-sig", errors="surrogateescape").splitlines()
+        except (OSError, ValueError) as error:
+            self.show_message(f"The list could not be read ({getattr(error, 'strerror', None) or error})")
+            return
+        files: list[Path] = []
+        addresses: list[WebAddress] = []
+        problems: list[str] = []
+        for line in lines:
+            text = line.strip()
+            if not text:
+                continue
+            address = web_address(text)
+            if address is not None:
+                addresses.append(address)
+            elif Path(text).is_file():
+                files.append(Path(text))
+            else:
+                problems.append(f"{shortened(text)}: not found")
+        if not files and not addresses and not problems:
+            self.show_message(f"{name} holds no videos")
+            return
+        self.add_videos(files, [], problems, addresses)
+
+    def sort_pressed(self, sort: SortBy) -> None:
+        """A sort button: up, then down, then off, as the owner asked (D-018 item 12). Another button starts at up."""
+        if self._sort is None or self._sort[0] is not sort:
+            self._sort = (sort, True)
+        elif self._sort[1]:
+            self._sort = (sort, False)
+        else:
+            self._sort = None
+        self.sort_rows()
+        self.show_sort_buttons()
+        self.update_buttons()
+
+    def show_sort_buttons(self) -> None:
+        """Each button shows its name and an arrow: up, down, or the double arrow when that sort is not in use (D-018 item 12)."""
+        for sort, button in ((SortBy.NAME, self.sort_name_button), (SortBy.DATE, self.sort_date_button)):
+            in_use = self._sort is not None and self._sort[0] is sort
+            arrow = ("↑" if self._sort is not None and self._sort[1] else "↓") if in_use else "↕"
+            button.setText(f"{sort.value} {arrow}")
+            button.setDown(in_use)
+            button.setToolTip(f"Sort the list of files by {'name' if sort is SortBy.NAME else 'the file\'s date and time'}; "
+                              f"press again to turn it around, and once more to use the order you added them in")
+
+    def sort_rows(self) -> None:
+        """Puts the rows in the order of the sort in use; with no sort the order they were added in (D-018 item 12)."""
+        items = [self.queue.topLevelItem(row) for row in range(self.queue.topLevelItemCount())]
+        order = [item for item in items if item is not None]
+        if self._sort is not None:
+            sort, upwards = self._sort
+            key = self.row_name if sort is SortBy.NAME else self.row_date
+            order = sorted(order, key=key, reverse=not upwards)
+        else:
+            order = sorted(order, key=lambda item: self._added.index(str(item.data(FILE, PATH_ROLE))))
+        self.queue.blockSignals(True)
+        chosen = [item.isSelected() for item in order]
+        while self.queue.topLevelItemCount():
+            self.queue.takeTopLevelItem(0)
+        self.queue.addTopLevelItems(order)
+        for item, selected in zip(order, chosen):
+            item.setSelected(selected)
+        self.queue.blockSignals(False)
+
+    @staticmethod
+    def row_name(item: QTreeWidgetItem) -> str:
+        """A row's name for sorting: its path in small letters, so A and a stand together."""
+        return str(item.data(FILE, PATH_ROLE)).lower()
+
+    @staticmethod
+    def row_date(item: QTreeWidgetItem) -> tuple[float, str]:
+        """A row's date and time for sorting: the file's last change; a file that cannot be read, or a web address, comes last."""
+        path = str(item.data(FILE, PATH_ROLE))
+        try:
+            return Path(path).stat().st_mtime, path.lower()
+        except OSError:
+            return float("inf"), path.lower()
 
     def move_selected(self, step: int) -> None:
         """Every selected row one place up (step -1) or down (step 1), unless the row next to it is selected and cannot move either."""
@@ -563,7 +720,10 @@ class MainWindow(QMainWindow):
         for button, usable in ((self.add_folders_button, not running), (self.add_files_button, not running), (self.add_url_button, not running),
                                (self.subfolders_box, not running),
                                (self.remove_button, selected and not running), (self.clear_button, has_rows and not running),
-                               (self.up_button, selected and not running), (self.down_button, selected and not running),
+                               (self.up_button, selected and not running and self._sort is None),
+                               (self.down_button, selected and not running and self._sort is None),
+                               (self.sort_name_button, not running), (self.sort_date_button, not running),
+                               (self.import_list_button, not running), (self.export_list_button, has_rows and not running),
                                (self.profile_box, not running), (self.profiles_button, not running), (self.environment_button, not running),
                                (self.settings_button, not running), (self.parallel_box, not running),
                                (self.clear_completed_button, any(completed) and not running),

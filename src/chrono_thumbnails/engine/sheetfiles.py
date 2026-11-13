@@ -14,12 +14,16 @@ from chrono_thumbnails.config.profile import FieldValues
 from chrono_thumbnails.core.sheetname import (LAST_COPY, LAST_RUN, Naming, NamingRules, SheetNameError, base_folder, first_number,
                                               job_folder_names, next_number, part_text, run_folder_name, scheme_numbered,
                                               sheet_base, sheet_file_name, sheet_folder)
+from chrono_thumbnails.core.videonames import FORMATS_WITH_SOURCE
 from chrono_thumbnails.core.webaddress import Video
 
 # --- Version ------------------------------------------------------------
-__version__ = "sheetfiles.py 0.0.68"
+__version__ = "sheetfiles.py 0.0.70"
 
 # --- Version history ----------------------------------------------------
+# v0.0.70: A format that keeps no video in the file (BMP, TIFF): with Prevent collisions the run itself remembers which video
+#          wrote which name, so another video of this run never writes over it, while the video does take its own sheet of an
+#          earlier run back (D-026 item 5)
 # v0.0.68: Preserve folders structure makes the video\'s folders again below its mount point; One Level Up is gone (D-026)
 # v0.0.65: The names of the reference program: a taken name is overwritten when the sheet there holds this video, else it gets
 #          "_(COPY_0001)"; Incremental filenames numbers only a name that exists and is off while Skip is on; Skip looks only at
@@ -45,6 +49,7 @@ def naming_rules(program: FieldValues, platform: str = sys.platform) -> NamingRu
         numbered=program.flag("numbered_names") and not program.flag("skip_existing"),
         prevent_collisions=program.flag("prevent_collisions"),
         extension=program.text("output_format"),
+        source_kept=program.text("output_format") in FORMATS_WITH_SOURCE,
         windows=platform == "win32",
     )
 
@@ -112,6 +117,7 @@ def sheet_place(video: Path, rules: NamingRules, run_started: datetime, parts: t
     """The folder and names of the sheets: part 0 is the main sheet, 1 and up the parts of Multi-Files; `tag` is the mark of a web
     address with a query string (D-027). The number of the naming scheme Based on the Folder name and of a taken name is added
     when the sheet is saved (take_name). Raises SheetNameError and OSError."""
+    new_run(run_started)
     base = sheet_base(video, rules, tag)
     outer = base_folder(video, rules, mount_of(video))
     run = run_folder_for(outer, run_started) if rules.folder_per_run else None
@@ -131,7 +137,19 @@ type SourceReader = Callable[[Path], str]  # the source a saved picture holds; "
 
 
 _held_names: dict[str, int] = {}  # the names videos of this run are writing right now, and how many videos hold each
+_written_sources: dict[str, str] = {}  # the video each name was given to in this run, for a format that keeps no video in the file
+_run_mark: datetime | None = None  # the run those names belong to
 _held_lock = threading.Lock()
+
+
+def new_run(started: datetime) -> None:
+    """A run that is not the one before it forgets which video got which name, so only the names of this run tell videos apart
+    (D-026 item 5)."""
+    global _run_mark
+    with _held_lock:
+        if _run_mark != started:
+            _run_mark = started
+            _written_sources.clear()
 
 
 def _is_empty(path: Path) -> bool:
@@ -167,7 +185,7 @@ FREE, COLLISIONS, OVERWRITE = "free", "collisions", "overwrite"  # what a video 
 MADE, STALE, MINE, OTHER, BUSY = "made", "stale", "mine", "other", "busy"  # what it got
 
 
-def _hold(path: Path, source: str, read_source: SourceReader | None, mode: str) -> str:
+def _hold(path: Path, source: str, read_source: SourceReader | None, mode: str, source_kept: bool = True) -> str:
     """Hold a name for this video and say what it is, in one step under the lock, so two videos never decide about one name at the
     same time (D-026 item 5):
 
@@ -183,6 +201,8 @@ def _hold(path: Path, source: str, read_source: SourceReader | None, mode: str) 
 
         def hold(state: str) -> str:
             _held_names[key] = _held_names.get(key, 0) + 1
+            if source:
+                _written_sources[key] = source  # this run gave the name to this video, also after it lets the name go again
             return state
 
         if busy:
@@ -204,7 +224,14 @@ def _hold(path: Path, source: str, read_source: SourceReader | None, mode: str) 
         if mode == OVERWRITE:
             return hold(MINE)
         held = read_source(path) if read_source is not None else ""
-        return hold(MINE) if not held or held == source else OTHER
+        if held:
+            return hold(MINE) if held == source else OTHER
+        if source_kept:
+            return hold(MINE)  # a picture that holds no video is written over
+        # the format keeps no video in the file (BMP, TIFF): a name another video of this run wrote is kept and this video takes
+        # a number instead; a sheet from before this run is this video's own and is written over (D-026 item 5)
+        written = _written_sources.get(key)
+        return OTHER if written is not None and written != source else hold(MINE)
 
 
 def existing_sheet(folder: Path, base: str, rules: NamingRules) -> Path | None:
@@ -259,7 +286,8 @@ def take_name(folder: Path, base: str, rules: NamingRules, source: str = "", rea
        get none;
     2. Incremental filenames takes the first free "clip.mp4_(COPY_0001)", and never overwrites;
     3. Prevent collisions overwrites the file when the sheet there holds this video or holds no video at all, and otherwise takes
-       the first "clip.mp4_(COPY_0001)" that is free or holds this video;
+       the first "clip.mp4_(COPY_0001)" that is free or holds this video; with a format that keeps no video in the file (BMP,
+       TIFF) a name another video of this run wrote counts as another video's, and anything older as this video's own;
     4. with neither of those on, the file is overwritten.
 
     Raises OSError and SheetNameError."""
@@ -267,7 +295,7 @@ def take_name(folder: Path, base: str, rules: NamingRules, source: str = "", rea
         return folder / sheet_file_name(base, number, rules)
 
     def hold(path: Path, mode: str) -> str:
-        return _hold(path, source, read_source, mode)
+        return _hold(path, source, read_source, mode, rules.source_kept)
 
     if scheme and rules.naming is Naming.FOLDER_NAME:
         for number in range(1, LAST_COPY + 1):

@@ -4,16 +4,18 @@ and checked once per video, before any frame is taken, so a bad value or an unre
 from dataclasses import dataclass
 from pathlib import Path
 
-from PySide6.QtCore import QRectF, Qt
-from PySide6.QtGui import QColor, QImage, QImageReader, QPainter, QPainterPath
+from PySide6.QtCore import QPointF, QRectF, Qt
+from PySide6.QtGui import QColor, QImage, QImageReader, QPainter, QPainterPath, QPolygonF
 
 from chrono_thumbnails.config.fields import BY_KEY
 from chrono_thumbnails.config.profile import Profile
+from chrono_thumbnails.core.sheetshape import Corners, tile_corners
 
 # --- Version ------------------------------------------------------------
-__version__ = "sheeteffects.py 0.0.67"
+__version__ = "sheeteffects.py 0.0.70"
 
 # --- Version history ----------------------------------------------------
+# v0.0.70: Cut Corners cuts a corner off straight, by the template chosen, instead of rounding every corner (D-025)
 # v0.0.67: The Outside border is a line of one pixel at the very edge of the sheet, as in the reference program (D-025)
 # v0.0.60: A background or watermark over 256 MB decoded is read too
 # v0.0.59: Initial: the tile effects, the outside border, the own background and the watermark (D-025)
@@ -45,7 +47,7 @@ class Effects:
     shadow: Shadow | None
     greyscale: bool
     outside_border: QColor | None  # a line of one pixel around the whole sheet in this colour; None when off
-    corner_radius: int  # Cut Corners: the radius of each tile's rounded corners; 0 when off
+    corners: Corners | None  # Cut Corners: which corners are cut off straight; None when off (D-025)
     background: QImage | None  # Your background
     watermark: Watermark | None
     zoom_small: bool  # Zoom-in small imported pictures: a picture smaller than its room is scaled up
@@ -53,7 +55,7 @@ class Effects:
     @property
     def plain_tiles(self) -> bool:
         """True when a frame is drawn as it is, without rounded corners or grey."""
-        return self.corner_radius == 0 and not self.greyscale
+        return self.corners is None and not self.greyscale
 
 
 def _label(key: str) -> str:
@@ -120,20 +122,19 @@ def effects_of(profile: Profile) -> Effects:
         shadow=shadow,
         greyscale=profile.flag("greyscale"),
         outside_border=QColor(profile.text("outside_border_colour")) if profile.flag("outside_border_on") else None,
-        corner_radius=_not_below_zero(profile, "cut_corners_px") if profile.flag("cut_corners") else 0,
+        corners=Corners(profile.text("cut_corners_template")) if profile.flag("cut_corners") else None,
         background=_picture(profile, "background_image_on", "background_image") if profile.flag("background_image_on") else None,
         watermark=watermark,
         zoom_small=profile.flag("zoom_small_pictures"),
     )
 
 
-def tile_path(left: float, top: float, width: float, height: float, radius: float) -> QPainterPath:
-    """The shape of a tile: a rectangle, with rounded corners of this radius above 0."""
+def tile_path(left: float, top: float, width: float, height: float, corners: Corners | None) -> QPainterPath:
+    """The shape of a tile: a rectangle, with the corners of the template cut off straight (D-025)."""
     path = QPainterPath()
-    if radius > 0:
-        path.addRoundedRect(QRectF(left, top, width, height), radius, radius)
-    else:
-        path.addRect(QRectF(left, top, width, height))
+    points = tile_corners(left, top, width, height, corners)
+    path.addPolygon(QPolygonF([QPointF(x, y) for x, y in points]))
+    path.closeSubpath()
     return path
 
 
@@ -184,32 +185,33 @@ def draw_shadow(painter: QPainter, effects: Effects, left: int, top: int, width:
         return
     if shadow.contour:
         path = tile_path(left - shadow.offset, top - shadow.offset, width + 2 * shadow.offset, height + 2 * shadow.offset,
-                         effects.corner_radius + shadow.offset if effects.corner_radius > 0 else 0)
+                         effects.corners)
     else:
-        path = tile_path(left + shadow.offset, top + shadow.offset, width, height, effects.corner_radius)
+        path = tile_path(left + shadow.offset, top + shadow.offset, width, height, effects.corners)
     painter.save()
     painter.setOpacity(shadow.opacity)
     painter.fillPath(path, shadow.colour)
     painter.restore()
 
 
-def _edge(painter: QPainter, colour: QColor, left: int, top: int, width: int, height: int, radius: int, inset: int, thickness: int) -> None:
-    """A band of this thickness just inside the tile's edge, from inset pixels in."""
+def _edge(painter: QPainter, colour: QColor, left: int, top: int, width: int, height: int, corners: Corners | None, inset: int,
+          thickness: int) -> None:
+    """A band of this thickness just inside the tile's edge, from inset pixels in; it follows a cut corner."""
     if thickness <= 0 or width - 2 * inset <= 0 or height - 2 * inset <= 0:
         return
-    outer = tile_path(left + inset, top + inset, width - 2 * inset, height - 2 * inset, max(0, radius - inset))
+    outer = tile_path(left + inset, top + inset, width - 2 * inset, height - 2 * inset, corners)
     inside = inset + thickness
     if width - 2 * inside > 0 and height - 2 * inside > 0:
-        outer = outer.subtracted(tile_path(left + inside, top + inside, width - 2 * inside, height - 2 * inside, max(0, radius - inside)))
+        outer = outer.subtracted(tile_path(left + inside, top + inside, width - 2 * inside, height - 2 * inside, corners))
     painter.fillPath(outer, colour)
 
 
 def draw_tile_edges(painter: QPainter, effects: Effects, left: int, top: int, width: int, height: int) -> None:
     """The outline at the tile's very edge and the white border just inside it, both inside the tile."""
     outline = effects.outline_px if effects.outline is not None else 0
-    _edge(painter, QColor("#ffffff"), left, top, width, height, effects.corner_radius, outline, effects.white_border_px)
+    _edge(painter, QColor("#ffffff"), left, top, width, height, effects.corners, outline, effects.white_border_px)
     if effects.outline is not None:
-        _edge(painter, effects.outline, left, top, width, height, effects.corner_radius, 0, outline)
+        _edge(painter, effects.outline, left, top, width, height, effects.corners, 0, outline)
 
 
 def draw_watermark(painter: QPainter, effects: Effects, width: int, height: int, margin: int) -> None:

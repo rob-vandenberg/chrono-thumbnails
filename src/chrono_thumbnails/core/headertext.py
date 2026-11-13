@@ -1,14 +1,18 @@
 """The header of a sheet as the person types it (decision D-020): a text with variables such as %filename%, each replaced by that detail
 of the video. Text that is no variable stays exactly as typed, so labels, colons and spaces are the person's own. Pure: no Qt here."""
 import re
+from datetime import date
+from pathlib import Path
 
 from chrono_thumbnails.core.videoinfo import VideoInfo
 from chrono_thumbnails.core.webaddress import Video, video_folder, video_name
 
 # --- Version ------------------------------------------------------------
-__version__ = "headertext.py 0.0.61"
+__version__ = "headertext.py 0.0.70"
 
 # --- Version history ----------------------------------------------------
+# v0.0.70: Four variables more, as the reference program has them: the audio languages, the full path, today\'s date and the
+#          date the video was last written (D-020)
 # v0.0.61: A video by web address: its folder and name are those of the address (D-027)
 # v0.0.59: Separate thousands by spaces: the file size in bytes, MB and GB with a space between each three digits (D-025)
 # v0.0.20: Initial: the header template with its variables; replaces the tick boxes of the header
@@ -26,6 +30,10 @@ VARIABLES: tuple[tuple[str, str], ...] = (  # (variable, what it shows), in the 
     ("%videotech%", "Video tech"),
     ("%audiotech%", "Audio tech"),
     ("%subtitles%", "Subtitles"),
+    ("%audiolanguages%", "Audio languages"),
+    ("%path%", "Full path"),
+    ("%date%", "Today's date"),
+    ("%filedate%", "File date"),
 )
 DEFAULT_TEMPLATE: str = "File Name  : %filename%\nResolution : %resolution%\nDuration   : %duration%"
 _VARIABLE = re.compile(r"%[a-z_]+%")
@@ -42,7 +50,7 @@ def grouped(number: float, decimals: int, spaces: bool) -> str:
     return text.replace(",", " " if spaces else "")
 
 
-def variable_values(path: Video, info: VideoInfo, thousands_with_spaces: bool = False) -> dict[str, str]:
+def variable_values(path: Video, info: VideoInfo, thousands_with_spaces: bool = False, today: date | None = None) -> dict[str, str]:
     """Every variable's text for this video; a detail the file does not hold is an empty text. With thousands_with_spaces the file
     sizes get a space between each three digits (D-025)."""
     size = info.file_size_bytes
@@ -62,7 +70,26 @@ def variable_values(path: Video, info: VideoInfo, thousands_with_spaces: bool = 
         "%videotech%": info.video_codec,
         "%audiotech%": info.audio_codec or "none",
         "%subtitles%": "yes" if info.has_subtitles else "no",
+        "%audiolanguages%": ", ".join(info.audio_languages),
+        "%path%": video_path(path),
+        "%date%": (today or date.today()).isoformat(),
+        "%filedate%": file_date(path),
     }
+
+
+def video_path(path: Video) -> str:
+    """%path%: the video's full path, or its web address (D-020)."""
+    return str(Path(path).resolve()) if isinstance(path, Path) else str(path)
+
+
+def file_date(path: Video) -> str:
+    """%filedate%: the day the video file was last written; empty for a web address or a file that cannot be read (D-020)."""
+    if not isinstance(path, Path):
+        return ""
+    try:
+        return date.fromtimestamp(path.stat().st_mtime).isoformat()
+    except OSError:
+        return ""
 
 
 def filled_lines(template: str, values: dict[str, str]) -> list[str]:

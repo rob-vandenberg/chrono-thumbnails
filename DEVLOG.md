@@ -330,3 +330,17 @@ Landed: Delete orphan Screenlists goes through the output folder in a run of its
 share never freezes the window; the place of Progress says what it is doing, Cancel stops it, and the videos start as soon as it
 is done (D-026 item 10). Cancel stops the walk and the deleting at once; the rows are made ready when the videos start, not at
 Start, so a cancel during the clean-up leaves the marks and sizes of an earlier run where they were (D-018 item 11).
+
+## 2026-11-13: Groups 2 and 3 of the later list, version 0.0.70
+Landed: Cut Corners cuts a corner off straight, like the folded corner of a page, a fifth of the tile's height, in one of the six
+patterns of the reference program; the rounded corners and the Corner radius are gone. The picture format offers JPG, BMP, PNG
+and TIFF. The header text has four variables more: the audio languages, the full path, today's date and the date the video was
+last written; MD5 was left out by the owner, because working it out means reading the whole video file. Two small sort buttons
+stand at the right edge above the list, Name and Date, each walking through up, down and off, with the arrows off while a sort is
+on. Import List and Export List write and read a plain list of videos. The keys of the reference program work: Ins, Shift+Ins,
+Del, Ctrl+Del, Ctrl+Enter, Esc, F2, F3 and Ctrl+S (D-017, D-018, D-020, D-025).
+Note: a profile with Cut Corners on now cuts one corner straight (Top Left by default) instead of rounding all four, and a BMP
+or TIFF sheet holds no video, so with Prevent collisions the run itself remembers which video got which name: a sheet of another
+video of the same run is never written over (the video gets a number), while the video's own sheet of an earlier run is written
+over as before.
+Open: nothing of the comparison with the reference program; the owner tests 0.0.65 to 0.0.70.

@@ -18,9 +18,10 @@ from chrono_thumbnails.config.settings import Settings, save_settings
 from chrono_thumbnails.ui.colours import apply_colours
 
 # --- Version ------------------------------------------------------------
-__version__ = "optionwindows.py 0.0.68"
+__version__ = "optionwindows.py 0.0.70"
 
 # --- Version history ----------------------------------------------------
+# v0.0.70: The header variables stand in lines of six, so the window does not grow with their number (D-020)
 # v0.0.68: The Video Extensions window and the Load Defaults button of the Environment window (D-017)
 # v0.0.59: Outline width sits beside Outline color, Corner radius beside Cut Corners (D-025)
 # v0.0.57: The Special matrix: the preset's number with its picture, and a fixed-width box of several lines for an own set (D-023)
@@ -329,7 +330,8 @@ class FieldEditor:
         text.setMinimumHeight(QFontMetrics(typing_font).lineSpacing() * TEMPLATE_LINES + 2 * (text.frameWidth() + int(text.document().documentMargin())))
         links = [f'<a href="{number}" style="text-decoration:none">{variable}</a>' for number, (variable, _) in enumerate(VARIABLES)]
         # two fixed lines as on the owner's design; no word wrap, which would let the scroll area squeeze every group below its size
-        variables = QLabel(" ".join(links[:VARIABLES_PER_LINE]) + "<br>" + " ".join(links[VARIABLES_PER_LINE:]))
+        lines = [" ".join(links[start:start + VARIABLES_PER_LINE]) for start in range(0, len(links), VARIABLES_PER_LINE)]
+        variables = QLabel("<br>".join(lines))
         variables.setTextFormat(Qt.TextFormat.RichText)
         variables.setTextInteractionFlags(Qt.TextInteractionFlag.LinksAccessibleByMouse)
         legend = QHBoxLayout()
@@ -380,7 +382,7 @@ class FieldEditor:
 
 BESIDE: frozenset[str] = frozenset({  # fields shown on the same line as the field before them, as in the reference program
     "sheet_max_height", "most_rows_square", "simple_rows", "simple_fit_screen", "simple_force_16_9", "header_colour", "header_position",
-    "white_border_px", "outside_border_colour", "cut_corners_px",
+    "white_border_px", "outside_border_colour", "cut_corners_template",
     "time_colour", "time_contour_colour", "time_contour", "time_corner", "outline_colour", "outline_px", "shadow_colour",
     "shadow_contour", "shadow_offset", "background_image", "watermark_image", "watermark_position", "background_for_16_9", "gap_height",
     "specific_step_seconds", "main_screenlist", "randomize_percent", "cut_start_unit", "cut_start_percent", "cut_start_seconds",
@@ -392,7 +394,7 @@ BESIDE: frozenset[str] = frozenset({  # fields shown on the same line as the fie
 NUMBER_WIDTH = 80  # pixels: a number box is as wide as its number, not as its column
 TEXT_WIDTH = 170
 TEMPLATE_WIDTH = 260  # pixels: the narrowest the header text box gets
-VARIABLES_PER_LINE = 6  # the first line of variables ends after %resolution%, as on the owner's design
+VARIABLES_PER_LINE = 6  # the variables stand in lines of six, so the window does not grow wide with their number (D-020)
 TEMPLATE_LINES = 6  # the header text box shows at least this many lines; room left over in its section goes to it too
 UNTITLED: frozenset[str] = frozenset({HEADER_FONT})  # groups shown as a box without a title, as on the owner's design (D-020)
 EDITING_FONT = "Roboto Mono"  # the header text is typed in the default header font, which comes with the program (D-020)

@@ -9,9 +9,10 @@ from dataclasses import dataclass
 from fractions import Fraction
 
 # --- Version ------------------------------------------------------------
-__version__ = "videoinfo.py 0.0.49"
+__version__ = "videoinfo.py 0.0.70"
 
 # --- Version history ----------------------------------------------------
+# v0.0.70: The language of each audio track, for the header (D-020)
 # v0.0.49: A turn that is no quarter turn is kept, and the frame's size is the box around the turned frame (D-005)
 # v0.0.2: The length of the video stream wins over the length of the file; the stream number is kept
 # v0.0.1: Initial: length, size, pixel shape, rotation in both stored ways, codecs, bitrate, frame rate, file size
@@ -35,6 +36,7 @@ class VideoInfo:
     bitrate_bits_per_second: int | None
     file_size_bytes: int | None
     has_subtitles: bool
+    audio_languages: tuple[str, ...] = ()  # the language of each audio track, as the file names them (D-020)
     odd_rotation_clockwise: float | None = None  # a turn that is no quarter turn, in degrees clockwise: the frame is turned
     #                                          whole and drawn in the box around it, so no corner is cut off (D-005, 0.0.49)
 
@@ -113,6 +115,19 @@ def _degrees_clockwise(stream: dict[str, object]) -> float | None:
     return degrees
 
 
+def _audio_languages(streams: list[dict[str, object]]) -> tuple[str, ...]:
+    """The language of every audio track, in the file's own order; a track without one is left out (D-020)."""
+    found: list[str] = []
+    for stream in streams:
+        if stream.get("codec_type") != "audio":
+            continue
+        tags = stream.get("tags")
+        language = tags.get("language") if isinstance(tags, dict) else None
+        if isinstance(language, str) and language.strip() and language.strip().lower() != "und":
+            found.append(language.strip())
+    return tuple(found)
+
+
 def _rotation_clockwise(stream: dict[str, object]) -> int:
     """The quarter turn nearest to the stored rotation."""
     degrees = _degrees_clockwise(stream)
@@ -170,4 +185,5 @@ def parse_ffprobe_json(text: str) -> VideoInfo:
         bitrate_bits_per_second=int(bitrate) if bitrate is not None and bitrate >= 0 else None,
         file_size_bytes=int(size) if size is not None and size >= 0 else None,
         has_subtitles=any(stream.get("codec_type") == "subtitle" for stream in streams),
+        audio_languages=_audio_languages(streams),
     )

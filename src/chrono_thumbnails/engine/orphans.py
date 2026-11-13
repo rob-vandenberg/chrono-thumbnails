@@ -9,13 +9,14 @@ from pathlib import Path
 from chrono_thumbnails.core.webaddress import web_address
 
 # --- Version ------------------------------------------------------------
-__version__ = "orphans.py 0.0.69"
+__version__ = "orphans.py 0.0.70"
 
 # --- Version history ----------------------------------------------------
+# v0.0.70: BMP and TIFF count as pictures of ours too (D-017)
 # v0.0.69: A cancel stops the walk and the deleting at once (D-026 item 10)
 # v0.0.68: Initial: the pictures in Your folder whose video has gone (D-026 item 10)
 
-PICTURE_SUFFIXES: frozenset[str] = frozenset({".jpg", ".jpeg", ".png"})  # the formats the program writes
+PICTURE_SUFFIXES: frozenset[str] = frozenset({".jpg", ".jpeg", ".bmp", ".png", ".tiff", ".tif"})  # the formats the program writes
 
 type SourceReader = Callable[[Path], str]  # the video a saved picture holds; "" when it holds none or cannot be read
 

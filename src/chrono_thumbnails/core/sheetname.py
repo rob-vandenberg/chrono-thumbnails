@@ -95,6 +95,8 @@ class NamingRules:
     numbered: bool = False  # Incremental filenames
     prevent_collisions: bool = False
     extension: str = "jpg"
+    source_kept: bool = True  # whether the picture format can hold the video it was made from (JPG and PNG can, BMP and TIFF
+    #                           cannot); without it a sheet of an unknown video is never written over (D-026 item 5)
     windows: bool = False  # the system's rules for names are those of Windows
 
 

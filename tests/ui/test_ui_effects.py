@@ -18,9 +18,10 @@ from chrono_thumbnails.ui.sheetjob import fitted_size, make_sheet_image
 from tests.conftest import VideoSamples
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_effects.py 0.0.67"
+__version__ = "test_ui_effects.py 0.0.70"
 
 # --- Version history ----------------------------------------------------
+# v0.0.70: Cut Corners cuts a corner off straight (D-025)
 # v0.0.67: Force 16:9 with bars, the white border around the frame, the Outside border as a line (D-022, D-025)
 # v0.0.64: The stand-ins for reading and grabbing take the Cancel argument of 0.0.63
 # v0.0.60: A large background picture is read
@@ -61,7 +62,7 @@ def picture(path: Path, width: int, height: int, colour: str, centre: str | None
 
 def test_every_effect_takes_effect_now() -> None:
     # D-025: none of them is greyed out as a later option any more
-    for key in (*EFFECT_KEYS, "white_border_px", "outside_border_colour", "cut_corners_px", "outline_colour", "outline_px", "shadow_colour",
+    for key in (*EFFECT_KEYS, "white_border_px", "outside_border_colour", "cut_corners_template", "outline_colour", "outline_px", "shadow_colour",
                 "shadow_contour", "shadow_opacity", "shadow_offset", "background_image", "watermark_image", "watermark_transparent_colour",
                 "watermark_opacity", "watermark_position", "thousands_with_spaces"):
         assert BY_KEY[key].takes_effect, key
@@ -106,9 +107,15 @@ def test_the_outside_border_is_a_line_of_one_pixel_at_the_edge(qtbot: QtBot) -> 
     assert (rgb(image, 1, 1), rgb(image, 4, 15)) == ((0, 0, 0), (0, 0, 0))  # inside the line the margin is background again
 
 
-def test_cut_corners_round_the_corners_of_each_tile(qtbot: QtBot) -> None:
-    image = draw_sheet(LAYOUT, FRAMES, plain_profile(cut_corners=True, cut_corners_px=8))
-    assert (rgb(image, 5, 5), rgb(image, 44, 24), rgb(image, 25, 15), rgb(image, 25, 5)) == ((0, 0, 0), (0, 0, 0), BLUE, BLUE)
+def test_cut_corners_cuts_a_corner_off_straight(qtbot: QtBot) -> None:
+    # D-025 (0.0.70): a dog-ear, a fifth of the tile's height, in the corners of the template
+    top_left = draw_sheet(LAYOUT, FRAMES, plain_profile(cut_corners=True, cut_corners_template="top_left"))
+    assert rgb(top_left, 6, 6) == (0, 0, 0)  # the top left corner of the first tile is cut away
+    assert rgb(top_left, 44, 6) == BLUE and rgb(top_left, 25, 15) == BLUE  # the other corners and the middle stay
+    bottom_right = draw_sheet(LAYOUT, FRAMES, plain_profile(cut_corners=True, cut_corners_template="bottom_right"))
+    assert rgb(bottom_right, 6, 6) == BLUE and rgb(bottom_right, 44, 24) == (0, 0, 0)
+    both = draw_sheet(LAYOUT, FRAMES, plain_profile(cut_corners=True, cut_corners_template="tl_br"))
+    assert rgb(both, 6, 6) == (0, 0, 0) and rgb(both, 44, 24) == (0, 0, 0)
 
 
 def test_your_background_covers_the_sheet_and_a_small_one_needs_zoom(qtbot: QtBot, tmp_path: Path) -> None:
@@ -143,7 +150,6 @@ def test_the_watermark_lies_over_the_sheet_without_its_transparency_colour(qtbot
     ({"watermark_on": False, "watermark_opacity": 101, "shadow_on": True, "shadow_opacity": -1}, "Shadow opacity must be from 0 to 100"),
     ({"white_border_on": True, "white_border_px": -1}, "pixels must be 0 or more"),
     ({"outline_on": True, "outline_px": -2}, "Outline width must be 0 or more"),
-    ({"cut_corners": True, "cut_corners_px": -3}, "Corner radius must be 0 or more"),
 ])
 def test_a_bad_value_or_picture_gives_a_message(qtbot: QtBot, tmp_path: Path, values: dict[str, int | str | bool], message: str) -> None:
     # OR-4: a value of an option that is off is not checked; one that is on fails with a message naming it

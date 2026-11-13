@@ -9,9 +9,11 @@ from chrono_thumbnails.core.videonames import DEFAULT_EXTENSIONS
 from chrono_thumbnails.core.specialgrid import LAYOUT_HELP, PRESETS
 
 # --- Version ------------------------------------------------------------
-__version__ = "fields.py 0.0.68"
+__version__ = "fields.py 0.0.70"
 
 # --- Version history ----------------------------------------------------
+# v0.0.70: Cut Corners has the six templates of the reference program instead of a radius; BMP and TIFF; four header
+#          variables more (D-025, D-017, D-020)
 # v0.0.68: One Level Up (Folder) and Folder name are gone; Preserve folders structure, Delete orphan Screenlists, Video
 #          Extensions, the sheet timeout and Tile Height are new (D-017, D-022, D-026)
 # v0.0.67: The hover texts of Fit Screen, Force 16:9, the white border and the Outside border follow the reference program
@@ -79,6 +81,8 @@ class Field:
 
 CORNERS = (("top_left", "Top Left"), ("top_right", "Top Right"), ("bottom_right", "Bottom Right"), ("bottom_left", "Bottom Left"))
 CUT_UNITS = (("percent", "%"), ("seconds", "sec"))
+CORNER_TEMPLATES = (("top_left", "Top Left"), ("top_right", "Top Right"), ("bottom_right", "Bottom Right"),
+                    ("bottom_left", "Bottom Left"), ("tl_br", "TL + BR"), ("tr_bl", "TR + BL"))  # Cut Corners (D-025)
 # the longest time one sheet may take, as the reference program offers it (D-017)
 TIMEOUTS = (("15", "15 sec"), ("30", "30 sec"), ("45", "45 sec"), ("60", "1 min"), ("90", "1.5 min"), ("120", "2 min"),
             ("180", "3 min"), ("240", "4 min"), ("300", "5 min"), ("420", "7 min"), ("540", "9 min"), ("600", "10 min"),
@@ -169,8 +173,10 @@ def _fields() -> list[Field]:
               hover="A line of one pixel in this color around the whole sheet, at its very edge, as in the reference program"),
         Field("outside_border_colour", EFFECTS, "Other Effects", "Color", COL, "#ffffff"),
         Field("cut_corners", EFFECTS, "Other Effects", "Cut Corners", B, False,
-              hover="Each tile gets rounded corners of this radius; the background shows in the corners"),
-        Field("cut_corners_px", EFFECTS, "Other Effects", "Corner radius", I, 10),
+              hover="A corner of each tile is cut off straight, like the folded corner of a page, as big as a fifth of the tile's "
+                    "height; the background shows in the cut"),
+        Field("cut_corners_template", EFFECTS, "Other Effects", "Corners", C, "top_left", CORNER_TEMPLATES, style=MENU,
+              hover="Which corners are cut: one of the four, or two opposite ones"),
 
         Field("time_on", EFFECTS, "Tile Effects", "Timestamp (00:00:00)", B, True),
         Field("time_font", EFFECTS, "Tile Effects", "Choose font", FONT, "Arial", parts=("time_font_size", "time_bold"),
@@ -329,7 +335,10 @@ def _fields() -> list[Field]:
         Field("custom_suffix_on", en, "File naming scheme", "Add custom suffix to filenames:", B, False,
               hover="The text is added to the name just before the extension, exactly as typed (clip.mp4_sheet.jpg)"),
         Field("custom_suffix", en, "File naming scheme", "Suffix", T, ""),
-        Field("output_format", en, "Picture", "Picture format", C, "jpg", (("jpg", "JPEG"), ("png", "PNG"))),
+        Field("output_format", en, "Picture", "Picture format", C, "jpg",
+              (("jpg", "JPG"), ("bmp", "BMP"), ("png", "PNG"), ("tiff", "TIFF")),
+              hover="The file type of the sheets, the frame files and the combined picture; BMP and TIFF files are many times "
+                    "larger than JPG"),
         Field("jpeg_quality", en, "Picture", "JPEG quality", I, 90),
         Field("video_extensions", en, "Videos", "Video Extensions", T, DEFAULT_EXTENSIONS, style=EXTENSIONS,
               hover="The extensions a file must have to count as a video, for Add Folders, Add Files and a drop on the window; "

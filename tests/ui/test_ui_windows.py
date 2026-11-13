@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 from PySide6.QtCore import QEvent, QMimeData, QPoint, QPointF, QRect, QSize, Qt, QUrl
-from PySide6.QtGui import QColor, QGuiApplication, QDragEnterEvent, QDragLeaveEvent, QDropEvent, QFont, QFontDatabase, QFontMetrics, QPalette, QScreen
+from PySide6.QtGui import QShortcut, QColor, QGuiApplication, QDragEnterEvent, QDragLeaveEvent, QDropEvent, QFont, QFontDatabase, QFontMetrics, QPalette, QScreen
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import (QComboBox, QApplication, QCheckBox, QDialog, QFileDialog, QFontDialog, QGroupBox, QLabel, QMessageBox, QPlainTextEdit, QProgressBar,
                                QPushButton, QRadioButton, QSpinBox, QStyle, QWidget)
@@ -21,6 +21,7 @@ from chrono_thumbnails.ui import colours, mainwindow, optionwindows, profileedit
 from chrono_thumbnails.ui.app import name_the_application
 from chrono_thumbnails.ui.bundledfonts import register_bundled_fonts
 from chrono_thumbnails.ui.mainwindow import MainWindow
+from chrono_thumbnails.ui.runner import BackgroundRun
 from chrono_thumbnails.config.fields import BY_KEY, ENVIRONMENT
 from chrono_thumbnails.core.videonames import KNOWN_EXTENSIONS, chosen_extensions
 from chrono_thumbnails.ui.optionwindows import ExtensionsWindow, SettingsWindow
@@ -30,9 +31,10 @@ from tests.conftest import VideoSamples
 from tests.ui.test_ui_sheet import fast_profile
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_windows.py 0.0.68"
+__version__ = "test_ui_windows.py 0.0.70"
 
 # --- Version history ----------------------------------------------------
+# v0.0.70: The sort buttons, Import and Export of the list, and the keys of the reference program (D-018)
 # v0.0.68: The Matrix Type is a dropdown with one section per type; the Sheet group; no Layout window (D-015)
 # v0.0.61: A dropped web link and Add URL add videos by web address; another address that is no file is still named; the fakes
 #          of make_sheet take the folder for web addresses (D-027, D-014)
@@ -1012,6 +1014,103 @@ def test_a_size_saved_for_another_layout_of_the_profile_window_is_not_used(qtbot
     editor.show()
     qtbot.waitExposed(editor)
     assert editor.size() == editor.natural_size() != QSize(780, 700)
+
+
+def test_the_sort_buttons_walk_through_up_down_and_off(qtbot: QtBot, test_videos: VideoSamples, tmp_path: Path) -> None:
+    # D-018 item 12 (0.0.70): each button goes up, down, off; off gives the order the files were added in
+    window = MainWindow()
+    qtbot.addWidget(window)
+    names = ["c.mp4", "a.mp4", "b.mp4"]
+    for name in names:
+        (tmp_path / name).write_bytes(b"v")
+    for name in names:  # one by one, so the list holds the order they were added in
+        window.add_videos([tmp_path / name], [])
+    assert [Path(str(path)).name for path in window.queued_paths()] == names
+    window.sort_name_button.click()
+    assert [Path(str(path)).name for path in window.queued_paths()] == ["a.mp4", "b.mp4", "c.mp4"]
+    assert window.sort_name_button.text().endswith("↑") and window.sort_date_button.text().endswith("↕")
+    assert not window.up_button.isEnabled() and not window.down_button.isEnabled()  # the arrows are off while a sort is on
+    window.sort_name_button.click()
+    assert [Path(str(path)).name for path in window.queued_paths()] == ["c.mp4", "b.mp4", "a.mp4"]
+    assert window.sort_name_button.text().endswith("↓")
+    window.sort_name_button.click()
+    assert [Path(str(path)).name for path in window.queued_paths()] == names  # off: the order they were added in
+    assert window.sort_name_button.text().endswith("↕")
+    window.sort_date_button.click()  # the other button takes over, starting at up
+    assert window.sort_date_button.text().endswith("↑") and window.sort_name_button.text().endswith("↕")
+    (tmp_path / "d.mp4").write_bytes(b"v")
+    window.add_videos([tmp_path / "d.mp4"], [])
+    assert len(window.queued_paths()) == 4  # a file added while a sort is on lands in its place
+    qtbot.waitUntil(lambda: not window._length_runs, timeout=15000)
+
+
+def test_the_list_is_written_and_read_back(qtbot: QtBot, test_videos: VideoSamples, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    # D-018 item 13 (0.0.70): one full path per line, and Import adds them to the list
+    window = MainWindow()
+    qtbot.addWidget(window)
+    for name in ("one.mp4", "two.mp4"):
+        (tmp_path / name).write_bytes(b"v")
+    window.add_videos([tmp_path / "one.mp4", tmp_path / "two.mp4"], [])
+    listing = tmp_path / "videos.txt"
+    monkeypatch.setattr(QFileDialog, "getSaveFileName",
+                        staticmethod(lambda *args: (str(listing), "")))  # pyrefly: ignore[implicit-any-lambda]
+    window.export_list()
+    assert listing.read_text(encoding="utf-8").splitlines() == [str(tmp_path / "one.mp4"), str(tmp_path / "two.mp4")]
+    window.clear_queue()
+    assert window.queued_paths() == []
+    monkeypatch.setattr(QFileDialog, "getOpenFileName",
+                        staticmethod(lambda *args: (str(listing), "")))  # pyrefly: ignore[implicit-any-lambda]
+    window.import_list()
+    assert [Path(str(path)).name for path in window.queued_paths()] == ["one.mp4", "two.mp4"]
+    window.import_list()  # again: the videos are already there, so nothing is added twice
+    assert len(window.queued_paths()) == 2
+    qtbot.waitUntil(lambda: not window._length_runs, timeout=15000)
+
+
+def test_the_keys_of_the_reference_program_work(qtbot: QtBot, test_videos: VideoSamples, tmp_path: Path,
+                                                monkeypatch: pytest.MonkeyPatch) -> None:
+    # D-018 item 14 (0.0.70): Ins, Shift+Ins, Del, Ctrl+Del, Ctrl+Enter, Esc, F2, F3, Ctrl+S
+    window = MainWindow()
+    qtbot.addWidget(window)
+    keys = {shortcut.key().toString(): shortcut for shortcut in window.findChildren(QShortcut)}
+    assert set(keys) >= {"Ins", "Shift+Ins", "Del", "Ctrl+Del", "Ctrl+Return", "Esc", "F2", "F3", "Ctrl+S"}
+    (tmp_path / "one.mp4").write_bytes(b"v")
+    (tmp_path / "two.mp4").write_bytes(b"v")
+    window.add_videos([tmp_path / "one.mp4", tmp_path / "two.mp4"], [])
+    window.queue_items()[0].setSelected(True)
+    keys["Del"].activated.emit()  # Del removes the chosen row
+    assert len(window.queued_paths()) == 1
+    keys["Ctrl+Del"].activated.emit()  # Ctrl+Del clears the list
+    assert window.queued_paths() == []
+    asked: list[str] = []
+    monkeypatch.setattr(window, "ask_files", lambda: asked.append("files"))
+    monkeypatch.setattr(window, "ask_folders", lambda: asked.append("folders"))
+    window.add_shortcuts()  # the keys hold the methods, so they are bound again after the patch
+    added = {shortcut.key().toString(): shortcut for shortcut in window.findChildren(QShortcut)[len(keys):]}
+    added["Ins"].activated.emit()
+    added["Shift+Ins"].activated.emit()
+    assert asked == ["files", "folders"]
+    qtbot.waitUntil(lambda: not window._length_runs, timeout=15000)
+
+
+def test_a_key_can_never_do_what_its_button_cannot(qtbot: QtBot, test_videos: VideoSamples, tmp_path: Path) -> None:
+    # D-018 item 14 (0.0.70): the keys press their own buttons, so nothing happens while that button is off
+    window = MainWindow()
+    qtbot.addWidget(window)
+    keys = {shortcut.key().toString(): shortcut for shortcut in window.findChildren(QShortcut)}
+    (tmp_path / "one.mp4").write_bytes(b"v")
+    window.add_videos([tmp_path / "one.mp4"], [])
+    window.queue_items()[0].setSelected(True)
+    window._run = BackgroundRun([tmp_path / "one.mp4"], lambda *args: None, 1)  # as during a run
+    window.update_buttons()
+    keys["Del"].activated.emit()
+    keys["Ctrl+Del"].activated.emit()
+    assert len(window.queued_paths()) == 1  # the list is untouched while a run is going
+    window._run = None
+    window.update_buttons()
+    keys["Ctrl+Del"].activated.emit()
+    assert window.queued_paths() == []  # and it works again afterwards
+    qtbot.waitUntil(lambda: not window._length_runs, timeout=15000)
 
 
 def test_the_video_extensions_window_ticks_the_extensions(qtbot: QtBot) -> None:

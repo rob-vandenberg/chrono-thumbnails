@@ -1,16 +1,39 @@
+from datetime import date
+import os
+import dataclasses
 from pathlib import Path
 
 from chrono_thumbnails.core.headertext import DEFAULT_TEMPLATE, VARIABLES, filled_lines, variable_values
 from chrono_thumbnails.core.videoinfo import parse_ffprobe_json
+from chrono_thumbnails.core.webaddress import WebAddress
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_headertext.py 0.0.59"
+__version__ = "test_headertext.py 0.0.70"
 
 # --- Version history ----------------------------------------------------
+# v0.0.70: The four variables of the reference program that we lacked (D-020)
 # v0.0.59: Separate thousands by spaces (D-025)
 # v0.0.20: Initial: the header text and its variables (D-020)
 
 BARE = parse_ffprobe_json('{"streams": [{"codec_type": "video", "codec_name": "hevc", "width": 640, "height": 360}], "format": {"duration": "61"}}')
+
+
+def test_the_four_variables_of_the_reference_program(tmp_path: Path) -> None:
+    # D-020 (0.0.70): the audio languages, the full path, today's date and the date the file was last written
+    video = tmp_path / "clip.mp4"
+    video.write_bytes(b"v")
+    os.utime(video, (1_600_000_000, 1_600_000_000))
+    info = dataclasses.replace(BARE, audio_languages=("eng", "nld"))
+    values = variable_values(video, info, today=date(2026, 11, 13))
+    assert values["%audiolanguages%"] == "eng, nld"
+    assert values["%path%"] == str(video.resolve())
+    assert values["%date%"] == "2026-11-13"
+    assert values["%filedate%"] == date.fromtimestamp(1_600_000_000).isoformat()
+    plain = variable_values(video, BARE, today=date(2026, 11, 13))
+    assert plain["%audiolanguages%"] == ""  # a video without languages shows nothing
+    address = WebAddress("https://example.com/v/clip.mp4")
+    web = variable_values(address, BARE, today=date(2026, 11, 13))
+    assert web["%path%"] == str(address) and web["%filedate%"] == ""  # a web address has no file date
 
 
 def test_a_detail_the_file_does_not_hold_is_an_empty_text() -> None:

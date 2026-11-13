@@ -34,3 +34,7 @@ def chosen_extensions(text: str) -> frozenset[str]:
 def extensions_text(extensions: frozenset[str]) -> str:
     """The text the ticked extensions are kept in, in the order the program knows them."""
     return " ".join(extension for extension in KNOWN_EXTENSIONS if extension in extensions)
+
+
+FORMATS_WITH_SOURCE: frozenset[str] = frozenset({"jpg", "png"})  # the picture formats that can hold the video a sheet was made
+#                                                                 from; BMP and TIFF keep no such text (D-026 item 5)

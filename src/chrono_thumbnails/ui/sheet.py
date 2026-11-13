@@ -18,9 +18,10 @@ from chrono_thumbnails.ui.sheeteffects import (Effects, draw_background, draw_ou
                                                 draw_watermark, effects_of, tile_path)
 
 # --- Version ------------------------------------------------------------
-__version__ = "sheet.py 0.0.67"
+__version__ = "sheet.py 0.0.70"
 
 # --- Version history ----------------------------------------------------
+# v0.0.70: The tile's shape follows the Cut Corners template (D-025)
 # v0.0.67: Force 16:9 draws bars around the frame instead of stretching it (D-022, D-025)
 # v0.0.65: A part of Multi-Files carries its stamp "[001 / 003]" in the top corner away from the header (D-026 item 6)
 # v0.0.61: One frame as a picture of its own, with or without the tile effects and the watermark; a video by web address (D-027)
@@ -124,12 +125,12 @@ def _draw_frame(painter: QPainter, effects: Effects, frame: Frame, place_left: i
     if effects.greyscale:
         image = image.convertToFormat(QImage.Format.Format_Grayscale8)
     left, top = place_left + (width - frame.width) // 2, place_top + (height - frame.height) // 2
-    if effects.corner_radius == 0:
+    if effects.corners is None:
         painter.drawImage(left, top, image)
         return
     brush = QBrush(image)
     brush.setTransform(QTransform.fromTranslate(left, top))
-    shape = tile_path(place_left, place_top, width, height, effects.corner_radius).intersected(tile_path(left, top, frame.width, frame.height, 0))
+    shape = tile_path(place_left, place_top, width, height, effects.corners).intersected(tile_path(left, top, frame.width, frame.height, None))
     painter.fillPath(shape, brush)
 
 
@@ -177,7 +178,7 @@ def draw_sheet(layout: SheetLayout, frames: Sequence[Frame | None], profile: Pro
         for place, frame in filled:
             left, top = margin + place.left, grid_top + place.top
             if bars is not None:  # Force 16:9: the frame keeps its shape and the bars fill the rest of the tile
-                painter.fillPath(tile_path(left, top, place.width, place.height, effects.corner_radius), bars)
+                painter.fillPath(tile_path(left, top, place.width, place.height, effects.corners), bars)
             _draw_frame(painter, effects, frame, left, top, place.width, place.height)
             draw_tile_edges(painter, effects, left, top, place.width, place.height)
             if profile.flag("time_on"):
@@ -208,7 +209,7 @@ def draw_shot(frame: Frame, profile: Profile, effects: Effects, with_effects: bo
         painter.setRenderHint(QPainter.RenderHint.TextAntialiasing)
         if with_effects:
             if bars is not None:
-                painter.fillPath(tile_path(0, 0, width, height, effects.corner_radius), bars)
+                painter.fillPath(tile_path(0, 0, width, height, effects.corners), bars)
             _draw_frame(painter, effects, frame, 0, 0, width, height)
             draw_tile_edges(painter, effects, 0, 0, width, height)
             if profile.flag("time_on"):
