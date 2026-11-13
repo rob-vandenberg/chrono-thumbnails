@@ -1,4 +1,5 @@
 import os
+import sys
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 from pathlib import Path
@@ -7,12 +8,15 @@ import pytest
 
 from chrono_thumbnails.config.settings import ProgramSettings
 from chrono_thumbnails.core.sheetname import Naming, NamingRules, SheetNameError
-from chrono_thumbnails.engine.sheetfiles import all_exist, copy_date, make_folder, naming_rules, sheet_place, take_name
+from chrono_thumbnails.core.webaddress import WebAddress
+from chrono_thumbnails.engine.sheetfiles import (check_writable, copy_date, existing_sheet, existing_sheets, make_folder, naming_rules,
+                                                 sheet_place, take_name, video_source)
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_sheetfiles.py 0.0.60"
+__version__ = "test_sheetfiles.py 0.0.62"
 
 # --- Version history ----------------------------------------------------
+# v0.0.62: Skip counts only the sheets that hold this video as their source; a folder that cannot be written fails (D-026)
 # v0.0.60: Initial: the naming rules from the settings, folders, free names, Skip and the date and time (D-026)
 
 STARTED = datetime(2026, 11, 13, 14, 5, 9)
@@ -76,12 +80,72 @@ def test_skip_looks_for_the_first_name_of_every_sheet(tmp_path: Path) -> None:
     rules = NamingRules(numbered=True, folder_per_job=True)
     place = sheet_place(video, rules, STARTED, (1, 2))
     assert place.folder == tmp_path / "clip" and place.bases == ("clip.mp4 - 1", "clip.mp4 - 2")
-    assert not all_exist(place, rules)
+    assert existing_sheets(place, rules, "clip", no_source) is None
     make_folder(place.folder)
     (place.folder / "clip.mp4 - 1 (1).jpg").write_text("x")
-    assert not all_exist(place, rules)
+    assert existing_sheets(place, rules, "clip", no_source) is None
     (place.folder / "clip.mp4 - 2 (1).jpg").write_text("x")
-    assert all_exist(place, rules)
+    assert existing_sheets(place, rules, "clip", no_source) == [place.folder / "clip.mp4 - 1 (1).jpg", place.folder / "clip.mp4 - 2 (1).jpg"]
+
+
+def no_source(_: Path) -> str:
+    return ""
+
+
+def test_skip_counts_only_a_sheet_of_this_video(tmp_path: Path) -> None:
+    # D-026 item 8: /a/clip.mp4 and /b/clip.mp4 in one Output folder; each counts only its own sheet, at the first name or a later number
+    sources = {tmp_path / "clip.mp4.jpg": "/a/clip.mp4", tmp_path / "clip.mp4 (2).jpg": "/b/clip.mp4"}
+    for path in sources:
+        path.write_text("x")
+
+    def read(path: Path) -> str:
+        return sources.get(path, "")
+
+    rules = NamingRules(prevent_collisions=True)
+    assert existing_sheet(tmp_path, "clip.mp4", rules, "/a/clip.mp4", read) == tmp_path / "clip.mp4.jpg"
+    assert existing_sheet(tmp_path, "clip.mp4", rules, "/b/clip.mp4", read) == tmp_path / "clip.mp4 (2).jpg"
+    assert existing_sheet(tmp_path, "clip.mp4", rules, "/c/clip.mp4", read) is None  # stops at the first missing name, (3)
+    assert existing_sheet(tmp_path, "clip.mp4", NamingRules(), "/b/clip.mp4", read) is None  # without numbers only the plain name
+
+
+def test_a_sheet_without_a_source_counts_only_at_its_first_name(tmp_path: Path) -> None:
+    # D-026 item 8: a sheet made before 0.0.62 holds no source
+    rules = NamingRules(prevent_collisions=True)
+    (tmp_path / "clip.mp4.jpg").write_text("x")
+    assert existing_sheet(tmp_path, "clip.mp4", rules, "/a/clip.mp4", no_source) == tmp_path / "clip.mp4.jpg"
+
+    def other_first(path: Path) -> str:
+        return "/b/clip.mp4" if path.name == "clip.mp4.jpg" else ""
+
+    (tmp_path / "clip.mp4 (2).jpg").write_text("x")
+    assert existing_sheet(tmp_path, "clip.mp4", rules, "/a/clip.mp4", other_first) is None  # never at a numbered name
+
+
+def test_the_source_is_the_full_path_or_the_web_address(tmp_path: Path) -> None:
+    assert video_source(tmp_path / "clip.mp4") == os.path.abspath(tmp_path / "clip.mp4")
+    assert video_source(WebAddress("https://example.com/a/clip.mp4")) == "https://example.com/a/clip.mp4"
+
+
+def cannot_lock_a_folder() -> bool:
+    """A folder is made read-only by its mode on Linux only, and root writes in it all the same."""
+    if sys.platform != "win32":
+        return os.geteuid() == 0
+    return True
+
+
+@pytest.mark.skipif(cannot_lock_a_folder(), reason="no read-only folder on this system for this user")
+def test_a_folder_that_cannot_be_written_fails_with_a_message(tmp_path: Path) -> None:
+    # D-026 item 7, OR-4
+    check_writable(tmp_path)
+    assert list(tmp_path.iterdir()) == []  # the check leaves nothing behind
+    locked = tmp_path / "locked"
+    locked.mkdir()
+    locked.chmod(0o555)
+    try:
+        with pytest.raises(OSError, match="could not be saved"):
+            check_writable(locked)
+    finally:
+        locked.chmod(0o755)
 
 
 def test_a_name_that_is_not_allowed_fails_before_any_frame(tmp_path: Path) -> None:

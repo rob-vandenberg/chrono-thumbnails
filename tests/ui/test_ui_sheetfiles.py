@@ -1,6 +1,8 @@
+import gc
 import math
 import os
 import threading
+import weakref
 from datetime import datetime
 from pathlib import Path
 
@@ -12,14 +14,20 @@ from chrono_thumbnails.config.fields import BY_KEY
 from chrono_thumbnails.config.profile import Profile
 from chrono_thumbnails.config.settings import ProgramSettings
 from chrono_thumbnails.core.timeline import places_needed
+from chrono_thumbnails.core.webaddress import Video
+from chrono_thumbnails.engine.grab import Frame
 from chrono_thumbnails.engine.probe import probe_video
-from chrono_thumbnails.ui.sheetjob import make_sheet, plan_sheets, timeline_rules
+from chrono_thumbnails.ui import sheetjob
+from chrono_thumbnails.ui.sheetjob import make_sheet, plan_sheets, read_source, timeline_rules
 from tests.conftest import VideoSamples
+from tests.test_sheetfiles import cannot_lock_a_folder
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_sheetfiles.py 0.0.60"
+__version__ = "test_ui_sheetfiles.py 0.0.62"
 
 # --- Version history ----------------------------------------------------
+# v0.0.62: Skip with two videos of one name in one folder; a folder that cannot be written fails before the first frame; each part
+#          of Multi-Files is saved before the next is drawn (D-026)
 # v0.0.60: Initial: the place and name of the sheets, Skip, the date and time, Multi-Files with the Main Screenlist (D-026)
 
 STARTED = datetime(2026, 11, 13, 14, 5, 9)
@@ -148,3 +156,82 @@ def test_the_main_screenlist_comes_first_and_multi_files_off_gives_one_sheet(qtb
     assert plan_sheets(video, stepped_profile(specific_step_seconds=10.0), multi_files=True).parts == (0,)  # the steps fit one sheet
     extended = plan_sheets(video, stepped_profile(main_screenlist=True, specific_step_extend=True), multi_files=True)
     assert len(extended.sheets[0].layout.places()) > 2 and len(extended.sheets[1].layout.places()) == 2  # the main sheet grows
+
+
+def test_two_videos_of_one_name_in_one_output_folder_each_keep_their_own_sheet(qtbot: QtBot, test_videos: VideoSamples,
+                                                                                tmp_path: Path) -> None:
+    # D-026 item 8: Skip with Prevent collisions counts only a sheet made from this video
+    first, second = video_in(tmp_path, test_videos, "a"), video_in(tmp_path, test_videos, "b")
+    out = tmp_path / "out"
+    settings = program(own_folder_on=True, own_folder=str(out), prevent_collisions=True, skip_existing=True)
+    made = [make_sheet(video, fast_profile(), settings, threading.Event()) for video in (first, second)]
+    assert [(result.output.name, result.skipped) for result in made] == [("clip.mp4.jpg", False), ("clip.mp4 (2).jpg", False)]
+    assert [read_source(result.output) for result in made] == [str(first), str(second)]
+    again = [make_sheet(video, fast_profile(), settings, threading.Event()) for video in (first, second)]
+    assert [(result.output, result.skipped) for result in again] == [(made[0].output, True), (made[1].output, True)]
+    assert sorted(path.name for path in out.iterdir()) == ["clip.mp4 (2).jpg", "clip.mp4.jpg"]
+
+
+def test_a_sheet_made_before_it_held_its_video_counts_by_its_first_name(qtbot: QtBot, test_videos: VideoSamples, tmp_path: Path) -> None:
+    # D-026 item 8: a sheet without the source text counts at the plain name only
+    video = video_in(tmp_path, test_videos)
+    old = video.parent / "clip.mp4.jpg"
+    assert QImage(8, 8, QImage.Format.Format_RGB32).save(str(old))
+    settings = program(prevent_collisions=True, skip_existing=True)
+    skipped = make_sheet(video, fast_profile(), settings, threading.Event())
+    assert (skipped.output, skipped.skipped, read_source(old)) == (old, True, "")
+    sheetjob.save_image(QImage(8, 8, QImage.Format.Format_RGB32), old, settings, str(tmp_path / "Other" / "clip.mp4"))  # another video's
+    numbered = video.parent / "clip.mp4 (2).jpg"
+    assert QImage(8, 8, QImage.Format.Format_RGB32).save(str(numbered))  # an old sheet at a numbered name is not this video's
+    result = make_sheet(video, fast_profile(), settings, threading.Event())
+    assert (result.output.name, result.skipped, read_source(result.output)) == ("clip.mp4 (3).jpg", False, str(video))
+
+
+@pytest.mark.skipif(cannot_lock_a_folder(), reason="no read-only folder on this system for this user")
+def test_a_folder_that_cannot_be_written_fails_before_the_first_frame(qtbot: QtBot, test_videos: VideoSamples, tmp_path: Path) -> None:
+    # D-026 item 7, OR-4: found before any frame is taken, with the message of a sheet that cannot be saved
+    video = video_in(tmp_path, test_videos)
+    locked = tmp_path / "locked"
+    locked.mkdir()
+    locked.chmod(0o555)
+    frames_taken: list[int] = []
+
+    def progress(_: Video, done: int, __: int) -> None:
+        frames_taken.append(done)
+
+    try:
+        with pytest.raises(OSError, match="could not be saved"):
+            make_sheet(video, fast_profile(), program(own_folder_on=True, own_folder=str(locked)), threading.Event(), progress)
+    finally:
+        locked.chmod(0o755)
+    assert frames_taken == []
+
+
+def test_each_part_is_saved_before_the_next_is_drawn_and_its_frames_let_go(qtbot: QtBot, test_videos: VideoSamples, tmp_path: Path,
+                                                                           monkeypatch: pytest.MonkeyPatch) -> None:
+    # D-026 item 6: Multi-Files keeps no drawn sheet and no frame a later sheet does not need
+    video = video_in(tmp_path, test_videos)
+    profile = stepped_profile()
+    plan = plan_sheets(video, profile, multi_files=True)
+    assert len(plan.sheets) >= 3 and all(len(sheet.positions) == 2 for sheet in plan.sheets[:-1])
+    grabbed: list[weakref.ref[Frame]] = []
+    original_grab = sheetjob.grab_frame
+
+    def grab(path: Video, stream_index: int, position_seconds: float, width: int, height: int,
+             odd_rotation_clockwise: float | None = None) -> Frame:
+        frame = original_grab(path, stream_index, position_seconds, width, height, odd_rotation_clockwise)
+        grabbed.append(weakref.ref(frame))
+        return frame
+
+    seen: list[tuple[int, int, int]] = []  # at the first frame of each later sheet: sheets saved, frames of earlier sheets still held
+
+    def progress(_: Video, done: int, __: int) -> None:
+        if done > 2 and done % 2 == 1:
+            gc.collect()
+            earlier = grabbed[:done - 1]
+            seen.append((done, len(list(video.parent.glob("clip.mp4 - *.jpg"))), sum(reference() is not None for reference in earlier)))
+
+    monkeypatch.setattr(sheetjob, "grab_frame", grab)
+    result = make_sheet(video, profile, program(multi_files_on=True), threading.Event(), progress)
+    assert [path.name for path in result.outputs] == [f"clip.mp4 - {part}.jpg" for part in range(1, len(plan.sheets) + 1)]
+    assert seen == [(done, (done - 1) // 2, 0) for done in range(3, 2 * len(plan.sheets), 2)]

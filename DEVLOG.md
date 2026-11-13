@@ -254,3 +254,11 @@ original size and time in the name as options; after a run the sheets combined i
 square, in packs; videos by web address through Add URL or a dropped link, their sheets in Your folder or the folder chosen
 last; Import and Export of profiles in the profile editor. The tests serve videos over http on 127.0.0.1 only.
 Open: the owner's look at the frame files and the combined picture.
+
+## 2026-11-13: Skip, early folder check and saving parts at once, version 0.0.62
+Landed (D-026 items 7 and 8 changed): every sheet and frame file holds the video it was made from in its picture text, and Skip
+counts a sheet only when it holds this video, at its first name or a later number of it, so /a/clip.mp4 and /b/clip.mp4 in one
+Output folder each keep their own sheet; a sheet from before 0.0.62 counts by its first name only. The folder is made and checked
+for writing before the first frame. Multi-Files saves each sheet as soon as it is drawn and lets go of the frames no later sheet
+needs; the names and the order of saving are as before.
+Open: a run cancelled or failed during Multi-Files now leaves the parts saved before it.

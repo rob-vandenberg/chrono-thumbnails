@@ -3,6 +3,8 @@ when it is missing, a free name taken so no other sheet is overwritten, the chec
 sheet. Every failure is an OSError or a SheetNameError with a message for the person, for that video only (OR-4)."""
 import os
 import sys
+import tempfile
+from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
@@ -10,11 +12,14 @@ from pathlib import Path
 from chrono_thumbnails.config.profile import FieldValues
 from chrono_thumbnails.core.sheetname import (Naming, NamingRules, first_number, next_number, part_text, sheet_base, sheet_file_name,
                                               sheet_folder)
+from chrono_thumbnails.core.webaddress import Video
 
 # --- Version ------------------------------------------------------------
-__version__ = "sheetfiles.py 0.0.60"
+__version__ = "sheetfiles.py 0.0.62"
 
 # --- Version history ----------------------------------------------------
+# v0.0.62: Skip counts a sheet only when it holds this video as its source, at its first name or a later number of it; the folder
+#          is checked for writing before the first frame (D-026 items 7 and 8)
 # v0.0.60: Initial: the naming rules, the folder, a free name, Skip, the video's date and time on the sheet (D-026)
 
 
@@ -54,9 +59,42 @@ def sheet_place(video: Path, rules: NamingRules, run_started: datetime, parts: t
     return place
 
 
-def all_exist(place: SheetPlace, rules: NamingRules) -> bool:
-    """Skip the video file if ALL output files already EXIST: each sheet's first name, the one it gets in an empty folder."""
-    return all((place.folder / sheet_file_name(base, first_number(rules), rules)).exists() for base in place.bases)
+def video_source(video: Video) -> str:
+    """The text a saved sheet keeps of the video it was made from: the video's full path, or its web address (D-026 item 8)."""
+    return os.path.abspath(video) if isinstance(video, Path) else str(video)
+
+
+type SourceReader = Callable[[Path], str]  # the source a saved picture holds; "" when it holds none or cannot be read
+
+
+def existing_sheet(folder: Path, base: str, rules: NamingRules, source: str, read_source: SourceReader) -> Path | None:
+    """The sheet of this video under one of the names it would get: its first name and, with Prevent collisions or Incremental
+    filenames, the numbered names in order until the first missing one. A sheet counts only when it holds this video as its source;
+    one without a source (made before 0.0.62) counts by its name, at the first name only. None when there is none (D-026 item 8)."""
+    first = first_number(rules)
+    number = first
+    while True:
+        path = folder / sheet_file_name(base, number, rules)
+        if not path.exists():
+            return None
+        held = read_source(path)
+        if held == source or (not held and number == first):
+            return path
+        if not rules.numbered and not rules.prevent_collisions:
+            return None
+        number = next_number(number)
+
+
+def existing_sheets(place: SheetPlace, rules: NamingRules, source: str, read_source: SourceReader) -> list[Path] | None:
+    """Skip the video file if ALL output files already EXIST: the existing file of every name of the place, in order; None when one
+    is missing (D-026 item 8)."""
+    found: list[Path] = []
+    for base in place.bases:
+        path = existing_sheet(place.folder, base, rules, source, read_source)
+        if path is None:
+            return None
+        found.append(path)
+    return found
 
 
 def make_folder(folder: Path) -> None:
@@ -65,6 +103,17 @@ def make_folder(folder: Path) -> None:
         folder.mkdir(parents=True, exist_ok=True)
     except OSError as error:
         raise OSError(f"the folder {folder} could not be made ({error.strerror or error})") from error
+
+
+def check_writable(folder: Path) -> None:
+    """A small temporary file is made in the folder and removed again, so a folder that cannot be written fails the video before the
+    first frame is taken (D-026 item 7). Raises OSError with the message of a sheet that cannot be saved."""
+    try:
+        handle, name = tempfile.mkstemp(prefix=".chrono-thumbnails-", suffix=".check", dir=folder)
+        os.close(handle)
+        os.remove(name)
+    except OSError as error:
+        raise OSError(f"the sheet could not be saved in {folder} ({error.strerror or error})") from error
 
 
 def take_name(folder: Path, base: str, rules: NamingRules) -> tuple[Path, bool]:
