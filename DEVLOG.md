@@ -324,3 +324,9 @@ Note: a profile with Auto Height off and As Original, Fit Screen and Force 16:9 
 (156 by default) instead of the video's shape. That is the reference program's rule; profiles with Auto Height on, which is the
 default, are unchanged.
 Open: groups 2 and 3 of the later list in HANDOVER.md section 8.
+
+## 2026-11-13: The orphan clean-up in the background, version 0.0.69
+Landed: Delete orphan Screenlists goes through the output folder in a run of its own before the videos start, so a slow or hung
+share never freezes the window; the place of Progress says what it is doing, Cancel stops it, and the videos start as soon as it
+is done (D-026 item 10). Cancel stops the walk and the deleting at once; the rows are made ready when the videos start, not at
+Start, so a cancel during the clean-up leaves the marks and sizes of an earlier run where they were (D-018 item 11).

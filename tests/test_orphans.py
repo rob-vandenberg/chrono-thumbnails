@@ -1,11 +1,13 @@
+import threading
 from pathlib import Path
 
 from chrono_thumbnails.engine.orphans import delete_orphans, is_orphan, orphan_pictures
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_orphans.py 0.0.68"
+__version__ = "test_orphans.py 0.0.69"
 
 # --- Version history ----------------------------------------------------
+# v0.0.69: A cancel stops the clean-up at once (D-026 item 10)
 # v0.0.68: Initial: Delete orphan Screenlists in the Output Folder (D-026 item 10)
 
 
@@ -48,3 +50,25 @@ def test_the_orphans_of_a_folder_are_deleted_and_the_rest_is_kept(tmp_path: Path
     deleted, problems = delete_orphans(out, read)
     assert (deleted, problems) == ([gone], [])
     assert kept.exists() and other.exists() and text.exists() and not gone.exists()
+
+
+def test_a_cancel_stops_the_clean_up_at_once(tmp_path: Path) -> None:
+    # D-026 item 10 (0.0.69): the walk and the deleting stop as soon as the person cancels
+    out = tmp_path / "out"
+    out.mkdir()
+    for number in range(5):
+        (out / f"{number}.jpg").write_bytes(b"x")
+    gone = tmp_path / "videos"
+    gone.mkdir()
+    (gone / "kept.mp4").write_bytes(b"v")
+
+    def read(path: Path) -> str:
+        return str(gone / "missing.mp4")
+
+    cancelled = threading.Event()
+    cancelled.set()
+    assert orphan_pictures(out, read, cancelled) == []
+    assert delete_orphans(out, read, cancelled) == ([], [])
+    assert sorted(path.name for path in out.iterdir()) == [f"{number}.jpg" for number in range(5)]
+    deleted, problems = delete_orphans(out, read)  # without a cancel they all go
+    assert len(deleted) == 5 and problems == []

@@ -32,9 +32,10 @@ from chrono_thumbnails.ui.sheet import clock
 from chrono_thumbnails.ui.sheetjob import SheetResult, make_sheet, not_yet_working, read_source
 
 # --- Version ------------------------------------------------------------
-__version__ = "mainwindow.py 0.0.68"
+__version__ = "mainwindow.py 0.0.69"
 
 # --- Version history ----------------------------------------------------
+# v0.0.69: The orphan clean-up goes through the output folder in the background, so the window never waits (D-026 item 10)
 # v0.0.68: The ticked video extensions decide what is added; the orphan sheets of Your folder go at Start (D-017, D-026)
 # v0.0.65: The combined picture is named after the folder of the first video; a sheet of a web address goes to the "Internet"
 #          folder of the settings folder (D-027)
@@ -346,19 +347,14 @@ class MainWindow(QMainWindow):
         problems = [f"{shortened(line)}: not a web address of a video" for line in lines if web_address(line) is None]
         self.add_videos([], [], problems, addresses)
 
-    def delete_orphans_now(self, program: ProgramSettings) -> None:
-        """Delete orphan Screenlists in the Output Folder (D-026 item 10): with Output folder on, every picture in Your folder
-        whose video has gone goes at the start of the run; what went and what could not go is said under the list."""
+    @staticmethod
+    def orphan_folder(program: ProgramSettings) -> Path | None:
+        """The folder the orphan clean-up goes through: Your folder, when Delete orphan Screenlists and Output folder are both on
+        and a folder is chosen; None when there is nothing to do (D-026 item 10)."""
         if not (program.flag("delete_orphans") and program.flag("own_folder_on")):
-            return
+            return None
         folder = program.text("own_folder").strip()
-        if not folder:
-            return
-        deleted, problems = delete_orphans(Path(folder), read_source)
-        lines = [f"Deleted {len(deleted)} sheet{'' if len(deleted) == 1 else 's'} whose video is gone"] if deleted else []
-        if lines or problems:  # under what is already there, so a profile's problems are not covered up
-            said = [line for line in self.message.text().splitlines() if line]
-            self.show_message("\n".join(said + lines + problems))
+        return Path(folder) if folder else None
 
     def video_extensions(self) -> frozenset[str]:
         """The extensions ticked in the Video Extensions window (Environment), for Add Folders, Add Files and a drop (D-017)."""
@@ -589,6 +585,54 @@ class MainWindow(QMainWindow):
                                     + "\n\nChoose other settings in Profiles or Settings to make sheets now.")
             return
         paths = self.queued_paths()  # every row, finished ones too: Clear Completed takes those out (D-018)
+        self.show_message("\n".join(loaded.problems))
+
+        if self.clean_orphans_first(profile, program, paths):  # Delete orphan Screenlists, in the background (D-026 item 10)
+            return
+        self.begin_run(profile, program, paths)
+
+    def clean_orphans_first(self, profile: Profile, program: ProgramSettings, paths: list[Video]) -> bool:
+        """Delete orphan Screenlists in the Output Folder (D-026 item 10): the output folder is gone through in the background, so
+        a slow share never holds up the window; the videos start as soon as it is done. True when it started."""
+        folder = self.orphan_folder(program)
+        if folder is None:
+            return False
+
+        def clean(path: Video, cancelled: threading.Event, run: BackgroundRun) -> object:
+            return delete_orphans(Path(str(path)), read_source, cancelled)
+
+        self._run = BackgroundRun([folder], clean, 1)
+        self._run.finished.connect(self.orphans_cleaned)
+        self._run.all_done.connect(lambda: self.orphans_done(profile, program, paths))
+        self.done_label.setText("Progress: looking for sheets whose video is gone…")
+        self.update_buttons()
+        self._run.start()
+        return True
+
+    def orphans_cleaned(self, path: str, value: object, error: str) -> None:
+        """What the clean-up found, under the list; it never stops the run (OR-4)."""
+        said = [line for line in self.message.text().splitlines() if line]
+        if error:
+            self.show_message("\n".join([*said, f"The output folder could not be gone through ({error})"]))
+            return
+        if isinstance(value, tuple) and len(value) == 2:
+            deleted, problems = value
+            lines = [f"Deleted {len(deleted)} sheet{'' if len(deleted) == 1 else 's'} whose video is gone"] if deleted else []
+            if lines or problems:
+                self.show_message("\n".join([*said, *lines, *problems]))
+
+    def orphans_done(self, profile: Profile, program: ProgramSettings, paths: list[Video]) -> None:
+        """The clean-up is over: the videos start, unless the person cancelled while it ran."""
+        run, self._run = self._run, None
+        self.done_label.setText("Progress")
+        if run is not None and run.cancelled.is_set():  # the rows were never made ready, so they are as they were (D-018)
+            self.update_buttons()
+            return
+        self.begin_run(profile, program, paths)
+
+    def begin_run(self, profile: Profile, program: ProgramSettings, paths: list[Video]) -> None:
+        """The videos of this run, one job per video (D-011). The rows are made ready here, not at Start, so a cancel during the
+        clean-up of the output folder leaves the marks of earlier runs as they were (D-018)."""
         for path in paths:
             item = self._items[str(path)]
             item.setText(MARK, "")
@@ -597,9 +641,6 @@ class MainWindow(QMainWindow):
         self._finished = 0
         self.progress.setRange(0, len(paths))
         self.progress.setValue(0)
-        self.show_message("\n".join(loaded.problems))
-
-        self.delete_orphans_now(program)  # Delete orphan Screenlists: before the first video (D-026 item 10)
         started = datetime.now()  # tells the videos of this run apart, so they share the folder of the run (D-026)
         self._results = {}
         self._combine = (program, profile.text("background_colour")) if program.flag("combine_on") else None
@@ -714,10 +755,14 @@ class MainWindow(QMainWindow):
         self._run = None
         self.queue.setSelectionMode(QAbstractItemView.SelectionMode.ExtendedSelection)
         self.queue.setFocusPolicy(self._list_focus)
-        for item in self.queue_items():  # a video a cancel kept from starting is back as before the start
+        self.show_sizes_again()
+        self.update_buttons()
+
+    def show_sizes_again(self) -> None:
+        """A video a cancel kept from starting is back as before the Start: its size in the Size cell (D-018)."""
+        for item in self.queue_items():
             if item.text(SIZE) == READY or self.queue.itemWidget(item, SIZE) is not None:
                 self.show_in_size_cell(item, str(item.data(SIZE, SIZE_ROLE)))
-        self.update_buttons()
 
     def cancel(self) -> None:
         if self._run is not None:

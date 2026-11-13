@@ -1,7 +1,7 @@
 # Status
 
 ## Now
-Version 0.0.68 has every planned option (steps 1 to 5); 0.0.55 was tested by the owner on Linux and Windows. Since 0.0.64 the
+Version 0.0.69 has every planned option (steps 1 to 5); 0.0.55 was tested by the owner on Linux and Windows. Since 0.0.64 the
 file names and the output follow the reference program exactly (stage A of the list in HANDOVER.md section 8): `_(COPY_0001)` for a
 taken name, `Run_000001` for the folder of a run, `clip.mp4_multi.0001.jpg` with the stamp `[001 / 003]` for the parts of
 Multi-Files, `clip.mp4.0000.jpg` for a frame file, `_Holiday.all.jpg` for the combined picture, and Skip that looks only at the

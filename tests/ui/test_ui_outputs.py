@@ -17,7 +17,7 @@ from chrono_thumbnails.config.profile import Profile, list_profiles, load_profil
 from chrono_thumbnails.config.settings import ProgramSettings, Settings
 from chrono_thumbnails.core.webaddress import WebAddress
 from chrono_thumbnails.engine.jobs import Cancelled
-from chrono_thumbnails.ui import profileeditor
+from chrono_thumbnails.ui import profileeditor, sheetjob
 from chrono_thumbnails.ui.combine import combine_sheets
 from chrono_thumbnails.ui.mainwindow import MainWindow
 from chrono_thumbnails.ui.profileeditor import ProfileEditor
@@ -27,9 +27,10 @@ from tests.ui.test_ui_sheetfiles import fast_profile, program, stepped_profile, 
 from tests.ui.test_ui_windows import Answers
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_outputs.py 0.0.67"
+__version__ = "test_ui_outputs.py 0.0.69"
 
 # --- Version history ----------------------------------------------------
+# v0.0.69: The orphan clean-up runs in the background (D-026 item 10)
 # v0.0.67: A frame file with effects is the whole tile (D-027)
 # v0.0.65: The names of the frame files and of the combined picture, the "Internet" folder (D-026, D-027)
 # v0.0.63: Frame files are named by the planned time, so Skip finds them; Combine takes every part of a skipped video; Cancel stops
@@ -203,6 +204,56 @@ def test_a_bad_pack_a_huge_picture_or_a_lost_sheet_fails_with_a_message(qtbot: Q
     with pytest.raises(Cancelled):
         combine_sheets(sheets, ProgramSettings(), "#000000", "Holiday", cancelled)
     assert not list(tmp_path.glob("_Holiday*"))  # nothing half made is left
+
+
+def test_a_run_deletes_the_orphan_sheets_first_without_freezing(qtbot: QtBot, test_videos: VideoSamples, tmp_path: Path) -> None:
+    # D-026 item 10 (0.0.68): the output folder is gone through in the background; the videos start as soon as it is done
+    video = video_in(tmp_path, test_videos)
+    out = tmp_path / "out"
+    out.mkdir()
+    gone = out / "gone.mp4.jpg"
+    sheetjob.save_image(QImage(8, 8, QImage.Format.Format_RGB32), gone, ProgramSettings(), str(tmp_path / "videos" / "gone.mp4"))
+    save_profile(fast_profile())
+    window = MainWindow()
+    qtbot.addWidget(window)
+    window.profile_box.setCurrentText("fast")
+    for key, value in (("own_folder_on", True), ("own_folder", str(out)), ("delete_orphans", True)):
+        window.settings.program.set(key, value)
+    window.add_videos([video], [])
+    window.start_button.click()
+    qtbot.waitUntil(lambda: not window.running(), timeout=15000)
+    assert not gone.exists()  # the sheet of a video that is gone went
+    assert (out / "clip.mp4.jpg").is_file()  # and the run itself made its own sheet
+    assert "Deleted 1 sheet" in window.message.text()
+    qtbot.waitUntil(lambda: not window._length_runs, timeout=15000)
+
+
+def test_a_cancel_while_the_output_folder_is_gone_through_keeps_the_marks(qtbot: QtBot, test_videos: VideoSamples,
+                                                                          tmp_path: Path) -> None:
+    # D-018 with D-026 item 10 (0.0.69): the rows are made ready only when the videos start, so a cancel during the clean-up
+    # leaves the ticks of an earlier run where they were
+    video = video_in(tmp_path, test_videos)
+    out = tmp_path / "out"
+    out.mkdir()
+    save_profile(fast_profile())
+    window = MainWindow()
+    qtbot.addWidget(window)
+    window.profile_box.setCurrentText("fast")
+    for key, value in (("own_folder_on", True), ("own_folder", str(out)), ("delete_orphans", True)):
+        window.settings.program.set(key, value)
+    window.add_videos([video], [])
+    window.start_button.click()  # the first run makes the sheet, so the row gets its tick
+    qtbot.waitUntil(lambda: not window.running(), timeout=15000)
+    [row] = window.queue_items()
+    assert row.text(0) == "✔"
+    size = row.text(2)
+    window.start_button.click()
+    window.cancel()  # while the output folder is being gone through
+    qtbot.waitUntil(lambda: not window.running(), timeout=15000)
+    assert (row.text(0), row.text(2)) == ("✔", size)  # the tick and the size are still there
+    assert window.done_label.text() == "Progress"
+    assert window.start_button.isEnabled() and not window.cancel_button.isEnabled()
+    qtbot.waitUntil(lambda: not window._length_runs, timeout=15000)
 
 
 def test_a_run_combines_its_sheets_in_the_folder_of_the_first(qtbot: QtBot, test_videos: VideoSamples, tmp_path: Path) -> None:

@@ -2,15 +2,17 @@
 video has gone is taken away. A picture that holds no video is never touched, and one whose video's folder cannot be reached or
 is empty is kept, so sheets are never lost because a share or a disk is not mounted at that moment."""
 import os
+import threading
 from collections.abc import Callable
 from pathlib import Path
 
 from chrono_thumbnails.core.webaddress import web_address
 
 # --- Version ------------------------------------------------------------
-__version__ = "orphans.py 0.0.68"
+__version__ = "orphans.py 0.0.69"
 
 # --- Version history ----------------------------------------------------
+# v0.0.69: A cancel stops the walk and the deleting at once (D-026 item 10)
 # v0.0.68: Initial: the pictures in Your folder whose video has gone (D-026 item 10)
 
 PICTURE_SUFFIXES: frozenset[str] = frozenset({".jpg", ".jpeg", ".png"})  # the formats the program writes
@@ -35,11 +37,16 @@ def is_orphan(picture: Path, source: str) -> bool:
         return False
 
 
-def orphan_pictures(folder: Path, read_source: SourceReader) -> list[Path]:
-    """Every picture in `folder` and its subfolders whose video has gone, in order. A folder that cannot be read is skipped."""
+def orphan_pictures(folder: Path, read_source: SourceReader, cancelled: threading.Event | None = None) -> list[Path]:
+    """Every picture in `folder` and its subfolders whose video has gone, in order. A folder that cannot be read is skipped, and
+    a cancel stops the walk at once (OR-4)."""
     found: list[Path] = []
     for current, _, names in os.walk(folder, onerror=lambda error: None):
+        if cancelled is not None and cancelled.is_set():
+            return found
         for name in sorted(names):
+            if cancelled is not None and cancelled.is_set():
+                return found
             path = Path(current, name)
             if path.suffix.lower() not in PICTURE_SUFFIXES:
                 continue
@@ -51,12 +58,14 @@ def orphan_pictures(folder: Path, read_source: SourceReader) -> list[Path]:
     return found
 
 
-def delete_orphans(folder: Path, read_source: SourceReader) -> tuple[list[Path], list[str]]:
+def delete_orphans(folder: Path, read_source: SourceReader, cancelled: threading.Event | None = None) -> tuple[list[Path], list[str]]:
     """Deletes the orphan pictures of `folder`; gives the ones that went and a line per picture that could not be deleted, for
-    the person (OR-4: a picture that cannot be deleted never stops the run)."""
+    the person (OR-4: a picture that cannot be deleted never stops the run). A cancel stops it at once."""
     deleted: list[Path] = []
     problems: list[str] = []
-    for path in orphan_pictures(folder, read_source):
+    for path in orphan_pictures(folder, read_source, cancelled):
+        if cancelled is not None and cancelled.is_set():
+            break
         try:
             path.unlink()
             deleted.append(path)
