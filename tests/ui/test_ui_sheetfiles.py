@@ -16,6 +16,7 @@ from chrono_thumbnails.config.settings import ProgramSettings
 from chrono_thumbnails.core.timeline import places_needed
 from chrono_thumbnails.core.webaddress import Video
 from chrono_thumbnails.engine.grab import Frame
+from chrono_thumbnails.engine.jobs import Cancelled
 from chrono_thumbnails.engine.probe import probe_video
 from chrono_thumbnails.ui import sheetjob
 from chrono_thumbnails.ui.sheetjob import make_sheet, plan_sheets, read_source, timeline_rules
@@ -23,9 +24,10 @@ from tests.conftest import VideoSamples
 from tests.test_sheetfiles import cannot_lock_a_folder
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_sheetfiles.py 0.0.62"
+__version__ = "test_ui_sheetfiles.py 0.0.63"
 
 # --- Version history ----------------------------------------------------
+# v0.0.63: A video cancelled at a later part of Multi-Files, or whose date cannot be set, keeps none of its sheets (D-026)
 # v0.0.62: Skip with two videos of one name in one folder; a folder that cannot be written fails before the first frame; each part
 #          of Multi-Files is saved before the next is drawn (D-026)
 # v0.0.60: Initial: the place and name of the sheets, Skip, the date and time, Multi-Files with the Main Screenlist (D-026)
@@ -218,8 +220,8 @@ def test_each_part_is_saved_before_the_next_is_drawn_and_its_frames_let_go(qtbot
     original_grab = sheetjob.grab_frame
 
     def grab(path: Video, stream_index: int, position_seconds: float, width: int, height: int,
-             odd_rotation_clockwise: float | None = None) -> Frame:
-        frame = original_grab(path, stream_index, position_seconds, width, height, odd_rotation_clockwise)
+             odd_rotation_clockwise: float | None = None, cancelled: threading.Event | None = None) -> Frame:
+        frame = original_grab(path, stream_index, position_seconds, width, height, odd_rotation_clockwise, cancelled)
         grabbed.append(weakref.ref(frame))
         return frame
 
@@ -235,3 +237,36 @@ def test_each_part_is_saved_before_the_next_is_drawn_and_its_frames_let_go(qtbot
     result = make_sheet(video, profile, program(multi_files_on=True), threading.Event(), progress)
     assert [path.name for path in result.outputs] == [f"clip.mp4 - {part}.jpg" for part in range(1, len(plan.sheets) + 1)]
     assert seen == [(done, (done - 1) // 2, 0) for done in range(3, 2 * len(plan.sheets), 2)]
+
+
+def test_a_video_cancelled_at_a_later_part_keeps_none_of_its_sheets(qtbot: QtBot, test_videos: VideoSamples, tmp_path: Path) -> None:
+    # D-026 item 8 (0.0.63): each part of Multi-Files is saved at once; a cancel at part 2 of 3 left part 1 behind
+    video = video_in(tmp_path, test_videos)
+    profile = stepped_profile()
+    assert len(plan_sheets(video, profile, multi_files=True).sheets) >= 3
+    cancelled = threading.Event()
+    parts_saved: list[int] = []
+
+    def progress(_: Video, done: int, __: int) -> None:
+        if done == 3:  # the first frame of part 2: part 1 is saved
+            parts_saved.append(len(list(video.parent.glob("clip.mp4 - *.jpg"))))
+            cancelled.set()
+
+    with pytest.raises(Cancelled):
+        make_sheet(video, profile, program(multi_files_on=True, frame_files_on=True), cancelled, progress)
+    assert parts_saved == [1]
+    assert sorted(path.name for path in video.parent.iterdir()) == ["clip.mp4"]
+
+
+def test_a_date_that_cannot_be_set_keeps_the_sheets_with_a_note(qtbot: QtBot, test_videos: VideoSamples, tmp_path: Path,
+                                                                monkeypatch: pytest.MonkeyPatch) -> None:
+    # D-026 item 9 (0.0.63): a share that refuses dates still gets its sheets; the problem is reported, not fatal
+    video = video_in(tmp_path, test_videos)
+
+    def no_date(video: Path, sheet: Path) -> None:
+        raise OSError(f"the video's date and time could not be set on {sheet} (test)")
+
+    monkeypatch.setattr(sheetjob, "copy_date", no_date)
+    result = make_sheet(video, stepped_profile(main_screenlist=True), program(multi_files_on=True), threading.Event())
+    assert len(result.outputs) > 1 and all(path.is_file() for path in result.outputs)
+    assert len(result.notes) == len(result.outputs) and all("could not be set" in note for note in result.notes)

@@ -11,9 +11,10 @@ from chrono_thumbnails.core.headertext import clock
 from chrono_thumbnails.core.webaddress import Video
 
 # --- Version ------------------------------------------------------------
-__version__ = "sheetname.py 0.0.61"
+__version__ = "sheetname.py 0.0.63"
 
 # --- Version history ----------------------------------------------------
+# v0.0.63: The mark of a web address with a query string follows the video's name, with or without its extension (D-027)
 # v0.0.61: The place of a video by web address, the names of the frame files and of the combined picture (D-027)
 # v0.0.60: Initial: the output folder, One Level Up, One Level Up Folder, a folder per job and per run, the naming scheme, the
 #          own suffix, the parts of Multi-Files and the numbers of Incremental filenames and Prevent collisions (D-026)
@@ -87,9 +88,10 @@ def run_folder_name(started: datetime) -> str:
     return started.strftime("%Y-%m-%d %H-%M-%S")
 
 
-def sheet_folder(video: Path, rules: NamingRules, run_started: datetime) -> Path:
+def sheet_folder(video: Path, rules: NamingRules, run_started: datetime, tag: str = "") -> Path:
     """The folder of the sheet: the first that is on of Output folder, One Level Up Folder and One Level Up, else the video's own
-    folder; inside it the run's folder, inside that the job's folder named after the video (D-026 items 1 to 3)."""
+    folder; inside it the run's folder, inside that the job's folder named after the video and `tag`, the mark of a web address
+    with a query string (D-026 items 1 to 3, D-027)."""
     if rules.own_folder is not None:
         if not rules.own_folder.strip():
             raise SheetNameError("Output folder is on, but no folder is chosen in Your folder (Environment)")
@@ -108,14 +110,15 @@ def sheet_folder(video: Path, rules: NamingRules, run_started: datetime) -> Path
     if rules.folder_per_run:
         folder = folder / run_folder_name(run_started)
     if rules.folder_per_job:
-        folder = folder / _checked(video.stem, "the job's folder", rules.windows)
+        folder = folder / _checked(video.stem + tag, "the job's folder", rules.windows)
     return folder
 
 
-def sheet_base(video: Path, rules: NamingRules) -> str:
-    """The name of the sheet without part, number and extension: the naming scheme, the video's extension kept or removed, and the
-    own suffix (D-026 item 4). A video in a folder without a name (the top of a drive) is named as by Default."""
-    file_part = video.stem if rules.remove_extension else video.name
+def sheet_base(video: Path, rules: NamingRules, tag: str = "") -> str:
+    """The name of the sheet without part, number and extension: the naming scheme, the video's extension kept or removed, `tag`
+    (the mark of a web address with a query string, D-027) and the own suffix (D-026 item 4). A video in a folder without a name
+    (the top of a drive) is named as by Default."""
+    file_part = (video.stem if rules.remove_extension else video.name) + tag
     folder_part = video.parent.name
     if rules.naming is Naming.FOLDER_NAME and folder_part:
         base = folder_part

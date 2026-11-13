@@ -15,9 +15,11 @@ from chrono_thumbnails.core.sheetname import (Naming, NamingRules, first_number,
 from chrono_thumbnails.core.webaddress import Video
 
 # --- Version ------------------------------------------------------------
-__version__ = "sheetfiles.py 0.0.62"
+__version__ = "sheetfiles.py 0.0.63"
 
 # --- Version history ----------------------------------------------------
+# v0.0.63: The place takes the mark of a web address with a query string (D-027); a date that cannot be set says the sheets were
+#          not kept (D-026 item 9)
 # v0.0.62: Skip counts a sheet only when it holds this video as its source, at its first name or a later number of it; the folder
 #          is checked for writing before the first frame (D-026 items 7 and 8)
 # v0.0.60: Initial: the naming rules, the folder, a free name, Skip, the video's date and time on the sheet (D-026)
@@ -49,11 +51,12 @@ class SheetPlace:
     bases: tuple[str, ...]  # the main sheet or the parts of Multi-Files, in order
 
 
-def sheet_place(video: Path, rules: NamingRules, run_started: datetime, parts: tuple[int, ...] = (0,)) -> SheetPlace:
-    """The folder and names of the sheets: part 0 is the main sheet, 1 and up the parts of Multi-Files. Raises SheetNameError."""
-    base = sheet_base(video, rules)
+def sheet_place(video: Path, rules: NamingRules, run_started: datetime, parts: tuple[int, ...] = (0,), tag: str = "") -> SheetPlace:
+    """The folder and names of the sheets: part 0 is the main sheet, 1 and up the parts of Multi-Files; `tag` is the mark of a web
+    address with a query string (D-027). Raises SheetNameError."""
+    base = sheet_base(video, rules, tag)
     count = max(parts)
-    place = SheetPlace(sheet_folder(video, rules, run_started), tuple(base + part_text(part, count) for part in parts))
+    place = SheetPlace(sheet_folder(video, rules, run_started, tag), tuple(base + part_text(part, count) for part in parts))
     for name in place.bases:
         sheet_file_name(name, first_number(rules), rules)  # a name the system does not allow fails before any frame is taken
     return place
@@ -146,4 +149,4 @@ def copy_date(video: Path, sheet: Path) -> None:
         times = os.stat(video)
         os.utime(sheet, ns=(times.st_atime_ns, times.st_mtime_ns))
     except OSError as error:
-        raise OSError(f"the sheet {sheet} was saved, but the video's date and time could not be set on it ({error.strerror or error})") from error
+        raise OSError(f"the video's date and time could not be set on {sheet} ({error.strerror or error})") from error

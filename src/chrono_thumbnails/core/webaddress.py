@@ -1,17 +1,21 @@
 """A video by web address (decision D-027): an address such as https://example.com/clip.mp4 that ffprobe and ffmpeg read
 themselves. The address reaches them exactly as given; only the name of its sheet is made from it. Pure: no process, no file."""
+import hashlib
 from dataclasses import dataclass
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
 # --- Version ------------------------------------------------------------
-__version__ = "webaddress.py 0.0.61"
+__version__ = "webaddress.py 0.0.63"
 
 # --- Version history ----------------------------------------------------
+# v0.0.63: An address with a query string gets a mark of the whole address in its sheet's name (D-027)
 # v0.0.61: Initial: a web address as a video, its name and folder for the sheet and the header (D-027)
 
 WEB_SCHEMES: frozenset[str] = frozenset({"http", "https", "ftp", "ftps", "sftp", "rtmp", "rtmps", "rtsp", "rtsps", "mms", "mmsh",
                                          "srt"})  # the network protocols ffmpeg reads a video from
+TAG_SEPARATOR: str = " - "  # "get.php - 1a2b3c4d.jpg": the sheet of an address with a query string (D-027)
+TAG_DIGITS: int = 8  # hex digits of the SHA-1 of the whole address in that mark
 UNSAFE_IN_NAMES: str = '<>:"/\\|?*'  # characters a file name may not hold on some system: each becomes "_" in the sheet's name
 
 
@@ -38,6 +42,14 @@ class WebAddress:
         return cleaned.rstrip(". ") or "video"
 
     @property
+    def tag(self) -> str:
+        """For an address with a query string, " - " and the first 8 hex digits of the SHA-1 of the whole address, so get.php?id=1 and
+        get.php?id=2 get sheets of their own, the same in every run; "" for an address without one (D-027)."""
+        if not urlsplit(self.address).query:
+            return ""
+        return TAG_SEPARATOR + hashlib.sha1(self.address.encode("utf-8"), usedforsecurity=False).hexdigest()[:TAG_DIGITS]
+
+    @property
     def folder(self) -> str:
         """The address without its last part, for the header's %folder%."""
         stripped = self.address.rstrip("/")
@@ -62,6 +74,11 @@ def video_of(text: str) -> Video:
     """A video as the item list keeps it, as text: a web address, or else a path."""
     address = web_address(text)
     return address if address is not None else Path(text)
+
+
+def video_tag(video: Video) -> str:
+    """The mark a sheet's name gets after the video's name: "" for a file (D-027)."""
+    return "" if isinstance(video, Path) else video.tag
 
 
 def video_name(video: Video) -> str:

@@ -5,16 +5,17 @@ from pathlib import Path
 import pytest
 
 from chrono_thumbnails.core.headertext import variable_values
-from chrono_thumbnails.core.sheetname import (NamingRules, SheetNameError, combined_base, frame_base, sheet_base, sheet_folder,
+from chrono_thumbnails.core.sheetname import (Naming, NamingRules, SheetNameError, combined_base, frame_base, sheet_base, sheet_folder,
                                               stand_in_path)
 from chrono_thumbnails.core.videoinfo import VideoInfo
-from chrono_thumbnails.core.webaddress import WebAddress, video_of, web_address
+from chrono_thumbnails.core.webaddress import WebAddress, video_of, video_tag, web_address
 from chrono_thumbnails.engine.tools import input_argument
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_webaddress.py 0.0.61"
+__version__ = "test_webaddress.py 0.0.63"
 
 # --- Version history ----------------------------------------------------
+# v0.0.63: Two addresses that differ only in their query string get sheets of their own names (D-027)
 # v0.0.61: Initial: web addresses, the place of their sheets, the names of frame files and the combined picture (D-027)
 
 STARTED = datetime(2026, 11, 13, 14, 5, 9)
@@ -79,3 +80,19 @@ def test_the_names_of_frame_files_and_the_combined_picture() -> None:
     assert frame_base("clip.mp4 - 2", 1, 9, 3725.6) == "clip.mp4 - 2 - frame 1 - 01-02-05"
     assert combined_base(STARTED, 0, 1) == "Combined 2026-11-13 14-05-09"
     assert combined_base(STARTED, 2, 12) == "Combined 2026-11-13 14-05-09 - 02"
+
+
+def test_addresses_that_differ_only_in_their_query_get_their_own_sheet_names(tmp_path: Path) -> None:
+    # D-027 (0.0.63): get.php?id=1 and get.php?id=2 got the same sheet name; the mark is the SHA-1 of the whole address, the same in
+    # every run, and stays with Remove video extension, Folder name + File name and the job's folder
+    first, second = WebAddress("https://example.com/v/get.php?id=1"), WebAddress("https://example.com/v/get.php?id=2")
+    assert first.tag == " - e98d23d1" and video_tag(first) == first.tag  # the first 8 hex digits of sha1(b"https://example.com/v/get.php?id=1")
+    assert second.tag not in ("", first.tag)
+    assert WebAddress("https://example.com/v/clip.mp4").tag == "" and video_tag(tmp_path / "clip.mp4") == ""  # no query: the plain name
+    folder = str(tmp_path / "last")
+    names = {sheet_base(stand_in_path(address, NamingRules(), folder), NamingRules(), address.tag) for address in (first, second)}
+    assert names == {"get.php" + first.tag, "get.php" + second.tag}
+    without = NamingRules(remove_extension=True, naming=Naming.FOLDER_AND_FILE, suffix="!")
+    assert sheet_base(stand_in_path(first, without, folder), without, first.tag) == "last - get" + first.tag + "!"
+    per_job = NamingRules(folder_per_job=True)
+    assert sheet_folder(stand_in_path(first, per_job, folder), per_job, STARTED, first.tag) == Path(folder) / ("get" + first.tag)  # named as the video without its extension

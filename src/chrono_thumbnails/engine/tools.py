@@ -3,14 +3,19 @@ prints nonsense gives a ToolError for that one call, never a crash; the message 
 import shutil
 import subprocess
 import sys
+import threading
+import time
 from pathlib import Path
 
 from chrono_thumbnails.core.webaddress import Video
+from chrono_thumbnails.engine.jobs import Cancelled
 
 # --- Version ------------------------------------------------------------
-__version__ = "tools.py 0.0.61"
+__version__ = "tools.py 0.0.63"
 
 # --- Version history ----------------------------------------------------
+# v0.0.63: Cancel stops a running ffprobe or ffmpeg at once; a web address fails after 30 s without data and has 600 s per call
+#          (D-027)
 # v0.0.61: A web address reaches ffprobe and ffmpeg exactly as given (D-027)
 # v0.0.51: ffprobe and ffmpeg next to the program's executable come first, then the PATH (D-021)
 # v0.0.37: On Windows ffprobe and ffmpeg open no console window
@@ -18,6 +23,9 @@ __version__ = "tools.py 0.0.61"
 # v0.0.1: Initial: one call of ffprobe or ffmpeg with a time limit, its output as bytes
 
 TIME_LIMIT_SECONDS: float = 60.0  # one probe or one frame of a healthy file takes well under a second
+WEB_TIME_LIMIT_SECONDS: float = 600.0  # one call for a web address: a slow server is no broken file (D-027)
+WEB_STALL_MICROSECONDS: int = 30_000_000  # a web address that sends no data for 30 s fails that call (ffmpeg's -rw_timeout, D-027)
+CANCEL_CHECK_SECONDS: float = 0.1  # how often a running call looks whether the run was cancelled
 # Windows opens a console window for every call of a console program unless told not to (CREATE_NO_WINDOW); elsewhere 0
 NO_WINDOW: int = 0x08000000 if sys.platform == "win32" else 0
 
@@ -38,19 +46,33 @@ def tool_path(name: str) -> str:
     return found
 
 
-def run_tool(name: str, arguments: list[str], time_limit_seconds: float = TIME_LIMIT_SECONDS) -> bytes:
-    """The standard output of one call. Every argument goes to the program as it is: no shell is involved."""
+def run_tool(name: str, arguments: list[str], time_limit_seconds: float = TIME_LIMIT_SECONDS,
+             cancelled: threading.Event | None = None) -> bytes:
+    """The standard output of one call. Every argument goes to the program as it is: no shell is involved. When `cancelled` is set
+    while the program runs, the program is stopped at once and Cancelled is raised (D-027)."""
     try:
-        result = subprocess.run([tool_path(name), *arguments], capture_output=True, timeout=time_limit_seconds, stdin=subprocess.DEVNULL,
-                                creationflags=NO_WINDOW)
-    except subprocess.TimeoutExpired:
-        raise ToolError(f"{name} did not finish within {time_limit_seconds:g} seconds") from None
+        process = subprocess.Popen([tool_path(name), *arguments], stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                                   stdin=subprocess.DEVNULL, creationflags=NO_WINDOW)
     except OSError as error:
         raise ToolError(f"{name} could not be started ({error.strerror or type(error).__name__})") from None
-    if result.returncode != 0:
-        last_line = next((line for line in reversed(result.stderr.decode("utf-8", "replace").splitlines()) if line.strip()), "")
+    deadline = time.monotonic() + time_limit_seconds
+    with process:
+        while True:
+            try:
+                stdout, stderr = process.communicate(timeout=max(0.0, min(CANCEL_CHECK_SECONDS, deadline - time.monotonic())))
+                break
+            except subprocess.TimeoutExpired:
+                stopped = cancelled is not None and cancelled.is_set()
+                if stopped or time.monotonic() >= deadline:
+                    process.kill()
+                    process.communicate()
+                    if stopped:
+                        raise Cancelled from None
+                    raise ToolError(f"{name} did not finish within {time_limit_seconds:g} seconds") from None
+    if process.returncode != 0:
+        last_line = next((line for line in reversed(stderr.decode("utf-8", "replace").splitlines()) if line.strip()), "")
         raise ToolError(f"{name} could not read the file{': ' + last_line.strip() if last_line else ''}")
-    return result.stdout
+    return stdout
 
 
 def input_argument(video: Video) -> str:
@@ -59,3 +81,14 @@ def input_argument(video: Video) -> str:
     if not isinstance(video, Path):
         return video.address
     return "file:" + str(video.resolve())
+
+
+def input_options(video: Video) -> list[str]:
+    """The options that go before a video's input: none for a file; for a web address a limit on the time without data, so a stalled
+    server fails that call after 30 s (D-027)."""
+    return [] if isinstance(video, Path) else ["-rw_timeout", str(WEB_STALL_MICROSECONDS)]
+
+
+def time_limit(video: Video) -> float:
+    """The time one call may take: 60 s for a file, 600 s for a web address, which a slow server sends slowly (D-027)."""
+    return TIME_LIMIT_SECONDS if isinstance(video, Path) else WEB_TIME_LIMIT_SECONDS

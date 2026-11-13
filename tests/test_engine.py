@@ -1,4 +1,5 @@
 import shutil
+import socket
 import subprocess
 import sys
 import threading
@@ -9,6 +10,7 @@ import pytest
 
 from chrono_thumbnails.core.positions import Cut
 from chrono_thumbnails.core.videoinfo import VideoInfoError
+from chrono_thumbnails.core.webaddress import WebAddress
 from chrono_thumbnails.engine import tools
 from chrono_thumbnails.engine.filelist import collect_videos
 from chrono_thumbnails.engine import grab
@@ -20,9 +22,10 @@ from chrono_thumbnails.engine.videoframes import grab_video_frames
 from tests.conftest import VideoSamples
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_engine.py 0.0.51"
+__version__ = "test_engine.py 0.0.63"
 
 # --- Version history ----------------------------------------------------
+# v0.0.63: Cancel stops a running tool at once; a stalled web address fails on its own time without data (D-027)
 # v0.0.51: ffprobe and ffmpeg next to the program come first
 # v0.0.49: A turn that is no quarter turn shows the whole frame
 # v0.0.47: An MPEG-TS video with few keyframes gives every frame
@@ -137,6 +140,46 @@ def test_a_hanging_tool_is_stopped(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 
+def python_path(name: str) -> str:
+    return sys.executable  # a program that is there on every system
+
+
+def test_cancel_stops_a_running_tool_at_once(monkeypatch: pytest.MonkeyPatch) -> None:
+    # D-027 (0.0.63): Cancel waited up to the time limit for a call that was running
+    monkeypatch.setattr(tools, "tool_path", python_path)
+    cancelled = threading.Event()
+    timer = threading.Timer(0.3, cancelled.set)
+    timer.start()
+    started = time.monotonic()
+    try:
+        with pytest.raises(Cancelled):
+            tools.run_tool("python", ["-c", "import time; time.sleep(15)"], 30.0, cancelled)
+    finally:
+        timer.cancel()
+    assert time.monotonic() - started < 5
+    assert tools.run_tool("python", ["-c", "print('done')"], 30.0, threading.Event()).strip() == b"done"  # not set: runs to its end
+
+
+def test_a_web_address_gets_its_own_limits_and_a_file_keeps_the_old() -> None:
+    # D-027 (0.0.63): 30 s without data fails a call for a web address; such a call may take 600 s; a file is as before
+    address = WebAddress("http://127.0.0.1:9/clip.mp4")
+    assert tools.input_options(address) == ["-rw_timeout", "30000000"] and tools.time_limit(address) == 600.0
+    assert tools.input_options(Path("clip.mp4")) == [] and tools.time_limit(Path("clip.mp4")) == 60.0
+
+
+def test_a_stalled_web_address_fails_on_its_time_without_data(monkeypatch: pytest.MonkeyPatch) -> None:
+    # D-027 (0.0.63): a server that answers nothing fails ffprobe and ffmpeg after the time without data, not after the time limit
+    monkeypatch.setattr(tools, "WEB_STALL_MICROSECONDS", 1_000_000)
+    with socket.create_server(("127.0.0.1", 0)) as server:  # accepts, never answers
+        address = WebAddress(f"http://127.0.0.1:{server.getsockname()[1]}/clip.mp4")
+        started = time.monotonic()
+        with pytest.raises(ToolError):
+            probe_video(address)
+        with pytest.raises(ToolError):
+            grab_frame(address, 0, 0.0, 16, 9)
+        assert time.monotonic() - started < 15
+
+
 def test_a_turn_that_is_no_quarter_turn_shows_the_whole_frame(test_videos: VideoSamples, tmp_path: Path) -> None:
     # D-005 (0.0.49): a video stored turned by 45 degrees shows its whole picture turned, in the box around it; no corner is cut off
     video = tmp_path / "turned 45.mp4"
@@ -172,9 +215,10 @@ def test_a_frame_that_does_not_exist_fails_after_a_few_tries(test_videos: VideoS
     calls: list[list[str]] = []
     real_run_tool = grab.run_tool
 
-    def counted(name: str, arguments: list[str], time_limit_seconds: float = tools.TIME_LIMIT_SECONDS) -> bytes:
+    def counted(name: str, arguments: list[str], time_limit_seconds: float = tools.TIME_LIMIT_SECONDS,
+                cancelled: threading.Event | None = None) -> bytes:
         calls.append(arguments)
-        return real_run_tool(name, arguments, time_limit_seconds)
+        return real_run_tool(name, arguments, time_limit_seconds, cancelled)
 
     monkeypatch.setattr(grab, "run_tool", counted)
     with pytest.raises(ToolError, match="no frame at 3600.0 seconds"):
@@ -196,12 +240,13 @@ def test_a_tool_next_to_the_program_comes_before_the_one_on_the_path(tmp_path: P
 def test_a_tool_opens_no_window_on_windows(monkeypatch: pytest.MonkeyPatch) -> None:
     # G-2: on Windows every call of ffprobe or ffmpeg popped up a console window during a run
     seen: dict[str, object] = {}
+    real_popen = subprocess.Popen
 
-    def run(command: list[str], **options: object) -> subprocess.CompletedProcess[bytes]:
+    def popen(command: list[str], **options: object) -> "subprocess.Popen[bytes]":
         seen.update(options)
-        return subprocess.CompletedProcess(command, 0, b"", b"")
+        return real_popen([sys.executable, "-c", "pass"], stdout=subprocess.PIPE, stderr=subprocess.PIPE, stdin=subprocess.DEVNULL)
 
-    monkeypatch.setattr(tools.subprocess, "run", run)
+    monkeypatch.setattr(tools.subprocess, "Popen", popen)
     tools.run_tool("ffprobe", ["-version"])
     assert seen["creationflags"] == (0x08000000 if sys.platform == "win32" else 0)  # CREATE_NO_WINDOW on Windows
 

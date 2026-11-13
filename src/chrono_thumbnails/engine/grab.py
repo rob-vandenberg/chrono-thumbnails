@@ -5,14 +5,16 @@ one. ffmpeg turns the frame upright itself from the rotation stored in the file,
 upright size. The frame comes back as raw RGB, ready for the window layer to draw without another decode.
 """
 import math
+import threading
 from dataclasses import dataclass
 from chrono_thumbnails.core.webaddress import Video
-from chrono_thumbnails.engine.tools import ToolError, input_argument, run_tool
+from chrono_thumbnails.engine.tools import ToolError, input_argument, input_options, run_tool, time_limit
 
 # --- Version ------------------------------------------------------------
-__version__ = "grab.py 0.0.61"
+__version__ = "grab.py 0.0.63"
 
 # --- Version history ----------------------------------------------------
+# v0.0.63: A web address fails after 30 s without data and has 600 s per call; Cancel stops ffmpeg at once (D-027)
 # v0.0.61: A video by web address too (D-027)
 # v0.0.58: A frame of one colour is recognised, for "Try substituting for any color frames" (D-024)
 # v0.0.49: A turn that is no quarter turn: the whole frame is turned inside the box around it, no corner cut off (D-005)
@@ -56,7 +58,7 @@ def _milliseconds(seconds: float) -> int:
 
 
 def _run_grab(path: Video, stream_index: int, jump_milliseconds: int, forward_milliseconds: int, width: int, height: int,
-              odd_rotation_clockwise: float | None) -> bytes:
+              odd_rotation_clockwise: float | None, cancelled: threading.Event | None) -> bytes:
     """ffmpeg jumps to `jump` before it opens the decoder, then decodes `forward` further to the frame."""
     forward = ["-ss", f"{forward_milliseconds / 1000:.3f}"] if forward_milliseconds > 0 else []
     turn: list[str] = []
@@ -67,16 +69,16 @@ def _run_grab(path: Video, stream_index: int, jump_milliseconds: int, forward_mi
         picture = f"rotate={angle}:ow=rotw({angle}):oh=roth({angle}):c=black,{picture}"
     return run_tool("ffmpeg", [
         "-v", "error", "-nostdin", *turn,
-        "-ss", f"{jump_milliseconds / 1000:.3f}", "-i", input_argument(path), *forward,
+        "-ss", f"{jump_milliseconds / 1000:.3f}", *input_options(path), "-i", input_argument(path), *forward,
         "-map", f"0:{stream_index}", "-frames:v", "1",
         "-vf", picture,
         "-pix_fmt", "rgb24", "-f", "rawvideo", "-",
-    ])
+    ], time_limit(path), cancelled)
 
 
 def grab_frame(path: Video, stream_index: int, position_seconds: float, width: int, height: int,
-               odd_rotation_clockwise: float | None = None) -> Frame:
-    """Raises ToolError when ffmpeg gives no complete frame at that position.
+               odd_rotation_clockwise: float | None = None, cancelled: threading.Event | None = None) -> Frame:
+    """Raises ToolError when ffmpeg gives no complete frame at that position, Cancelled when `cancelled` is set while ffmpeg runs.
 
     ffmpeg first jumps straight to the position. In some files (an MPEG-TS file with few keyframes) that jump lands just after a
     keyframe, where no frame can be decoded, and ffmpeg gives nothing. Then it jumps to an earlier point (10 s before, then 20, 40 and
@@ -85,12 +87,12 @@ def grab_frame(path: Video, stream_index: int, position_seconds: float, width: i
         raise ValueError(f"a frame must be at least 1 x 1 pixels, not {width} x {height}")
     expected = width * height * 3
     position = _milliseconds(position_seconds)  # rounded down: rounded up, the last position could pass the last frame
-    output = _run_grab(path, stream_index, position, 0, width, height, odd_rotation_clockwise)
+    output = _run_grab(path, stream_index, position, 0, width, height, odd_rotation_clockwise, cancelled)
     step_back = FIRST_STEP_BACK_SECONDS
     jump = position
     while len(output) != expected and jump > 0 and step_back <= LAST_STEP_BACK_SECONDS:
         jump = _milliseconds(position / 1000 - step_back)
-        output = _run_grab(path, stream_index, jump, position - jump, width, height, odd_rotation_clockwise)
+        output = _run_grab(path, stream_index, jump, position - jump, width, height, odd_rotation_clockwise, cancelled)
         step_back *= 2
     if len(output) != expected:
         raise ToolError(f"ffmpeg gave no frame at {position_seconds:.1f} seconds")

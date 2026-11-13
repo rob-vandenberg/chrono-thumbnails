@@ -262,3 +262,13 @@ Output folder each keep their own sheet; a sheet from before 0.0.62 counts by it
 for writing before the first frame. Multi-Files saves each sheet as soon as it is drawn and lets go of the frames no later sheet
 needs; the names and the order of saving are as before.
 Open: a run cancelled or failed during Multi-Files now leaves the parts saved before it.
+
+## 2026-11-13: Web names, Cancel, frame-file names, Combine and Export, version 0.0.63
+Landed (D-026 items 8 and 9, D-027 items 1, 8, 9 and 10 changed): a web address with a query string gets " - " and 8 hex digits
+of the SHA-1 of the whole address in its sheet's name, so get.php?id=1 and get.php?id=2 no longer share a sheet; a web address
+fails after 30 s without data (-rw_timeout) and may take 600 s per call; Cancel stops a running ffprobe or ffmpeg at once; frame
+files are named by the planned time, so Skip with a replaced one-colour frame no longer redoes the video; a skipped Multi-Files
+video gives Combine all its parts; Export asks before it replaces the .json file really written; a video cancelled or failed
+after its first sheet keeps none of its sheets and frame files, also when the date and time cannot be set.
+Open: none.
+A sheet whose date cannot be set is kept; the problem is named under the list (the owner's autonomous run overrode removing it).

@@ -22,9 +22,10 @@ from chrono_thumbnails.ui.runner import BackgroundRun
 from chrono_thumbnails.ui.sheetjob import Sheet, make_sheet_image, not_yet_working
 
 # --- Version ------------------------------------------------------------
-__version__ = "profileeditor.py 0.0.61"
+__version__ = "profileeditor.py 0.0.63"
 
 # --- Version history ----------------------------------------------------
+# v0.0.63: Export's dialog adds .json itself, so it asks before it replaces the file really written (D-027)
 # v0.0.61: Import and Export of profiles; the preview's work takes a video by web address too (D-027)
 # v0.0.32: The button bar sits outside the scroll area at the right edge, so it is never scrolled out of view (D-015)
 # v0.0.31: Spare width goes to the groups, so the button bar stays at the right edge at its own width (D-015)
@@ -329,7 +330,13 @@ class ProfileEditor(QDialog):
         if self.profile is None:
             return
         start = str(Path(self.settings.last_folder) / (self.profile.name + SUFFIX)) if self.settings.last_folder else self.profile.name + SUFFIX
-        chosen, _ = QFileDialog.getSaveFileName(self, "Export the profile", start, f"Profiles (*{SUFFIX})")
+        dialog = QFileDialog(self, "Export the profile", start, f"Profiles (*{SUFFIX})")
+        dialog.setAcceptMode(QFileDialog.AcceptMode.AcceptSave)
+        dialog.setDefaultSuffix(SUFFIX.removeprefix("."))  # "backup" is backup.json before the dialog asks about replacing it
+        dialog.setOption(QFileDialog.Option.DontConfirmOverwrite, False)
+        accepted = dialog.exec() == QDialog.DialogCode.Accepted
+        chosen = dialog.selectedFiles()[0] if accepted and dialog.selectedFiles() else ""
+        dialog.deleteLater()
         if not chosen:
             return
         path = Path(chosen) if Path(chosen).suffix else Path(chosen + SUFFIX)
