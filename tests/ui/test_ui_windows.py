@@ -28,9 +28,10 @@ from tests.conftest import VideoSamples
 from tests.ui.test_ui_sheet import fast_profile
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_windows.py 0.0.52"
+__version__ = "test_ui_windows.py 0.0.53"
 
 # --- Version history ----------------------------------------------------
+# v0.0.53: Colours is the first line of the Settings group
 # v0.0.52: The Colours setting
 # v0.0.48: Add Files leaves files that are no video out; a dropped address that is no local file is named
 # v0.0.46: The text on both progress bars is drawn plainly in the normal text colour, no white, no shadow
@@ -154,6 +155,7 @@ def test_colours_follow_the_system_by_default_and_a_choice_applies_at_once_and_i
     qtbot.addWidget(settings)
     colours = settings.editors["colour_scheme"]
     assert [text for _, text in colours.spec.choices] == ["Follow the system", "Light", "Dark"]
+    assert [spec.key for spec in FIELDS if spec.tab == "Settings" and spec.group == "Settings"][0] == "colour_scheme"  # the first line
     settings.changed("colour_scheme", "dark")
     assert applied == ["system", "dark"] and load_settings().program.text("colour_scheme") == "dark"
     again = MainWindow()

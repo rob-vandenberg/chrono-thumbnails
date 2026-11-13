@@ -7,9 +7,10 @@ from enum import Enum
 from chrono_thumbnails.core.headertext import DEFAULT_TEMPLATE
 
 # --- Version ------------------------------------------------------------
-__version__ = "fields.py 0.0.52"
+__version__ = "fields.py 0.0.53"
 
 # --- Version history ----------------------------------------------------
+# v0.0.53: Colours is the first line inside the Settings group (D-017)
 # v0.0.52: Colours in the Settings window: Follow the system, Light or Dark (D-017)
 # v0.0.38: Fewest rows and Most rows of a square video replace the largest and smallest tile sizes in pixels (D-003)
 # v0.0.30: Layout and Gaps in a Layout window, Tile Effects and Other Effects in an Effects window (D-015)
@@ -232,6 +233,9 @@ def _fields() -> list[Field]:
         Field("output_format", en, "Picture", "Picture format", C, "jpg", (("jpg", "JPEG"), ("png", "PNG"))),
         Field("jpeg_quality", en, "Picture", "JPEG quality", I, 90),
 
+        Field("colour_scheme", st, "Settings", "Colours", C, "system",
+              choices=(("system", "Follow the system"), ("light", "Light"), ("dark", "Dark")),
+              hover="Light or dark windows; Follow the system switches along with the system"),
         Field("own_folder_on", st, "Settings", "Output folder", B, False, hover=later_place),
         Field("one_level_up", st, "Settings", "One Level Up", B, False, hover=later_place),
         Field("one_level_up_folder_on", st, "Settings", "One Level Up Folder", B, False, hover=later_place),
@@ -242,9 +246,6 @@ def _fields() -> list[Field]:
         Field("folder_per_job", st, "Settings", "Save each job in its own folder", B, False, step=5),
         Field("folder_per_run", st, "Settings", "Create a new folder for each run", B, False, step=5),
         Field("skip_existing", st, "Settings", "Skip the video file if ALL output files already EXIST on the disk (content is NOT checked)", B, False),
-        Field("colour_scheme", st, "Colours", "Colours", C, "system",
-              choices=(("system", "Follow the system"), ("light", "Light"), ("dark", "Dark")),
-              hover="Light or dark windows; Follow the system switches along with the system"),
     ]
 
 
