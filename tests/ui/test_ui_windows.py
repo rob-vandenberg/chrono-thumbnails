@@ -28,9 +28,10 @@ from tests.conftest import VideoSamples
 from tests.ui.test_ui_sheet import fast_profile
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_windows.py 0.0.54"
+__version__ = "test_ui_windows.py 0.0.55"
 
 # --- Version history ----------------------------------------------------
+# v0.0.55: The progress bars are drawn by the style in use
 # v0.0.54: On Windows the program gives Fusion the light or dark colours
 # v0.0.53: Colours is the first line of the Settings group
 # v0.0.52: The Colours setting
@@ -191,6 +192,21 @@ def test_on_windows_fusion_gets_the_light_or_dark_colours_from_the_program(qtbot
     finally:
         colours.apply_colours("system", "linux")
         QApplication.setPalette(earlier)
+
+
+def test_the_progress_bars_are_drawn_by_the_style_in_use(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch) -> None:
+    # D-017 (0.0.55): on Windows the program uses Fusion; a bar drawn by the system's native style stayed light in Dark
+    application = QApplication.instance()
+    assert isinstance(application, QApplication)
+    earlier = application.style().name()
+    monkeypatch.setattr(mainwindow, "_plain_progress_text", [])
+    try:
+        application.setStyle("Windows")
+        bar = mainwindow.centred_bar(QProgressBar())
+        style = bar.style()
+        assert isinstance(style, mainwindow.PlainProgressText) and style.baseStyle().name().lower() == "windows"
+    finally:
+        application.setStyle(earlier)
 
 def test_a_first_start_makes_the_default_profile(qtbot: QtBot) -> None:
     window = MainWindow()

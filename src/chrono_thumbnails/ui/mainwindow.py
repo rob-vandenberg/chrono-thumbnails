@@ -7,8 +7,8 @@ from typing import override
 
 from PySide6.QtCore import QByteArray, QEvent, QObject, QSize, Qt
 from PySide6.QtGui import QCloseEvent, QDragEnterEvent, QDragLeaveEvent, QDropEvent, QPainter, QPalette
-from PySide6.QtWidgets import (QAbstractItemView, QCheckBox, QComboBox, QFileDialog, QGridLayout, QGroupBox, QHBoxLayout, QHeaderView, QLabel,
-                               QMainWindow, QMessageBox, QProgressBar, QProxyStyle, QPushButton, QSpinBox, QStyle, QStyleOption,
+from PySide6.QtWidgets import (QAbstractItemView, QApplication, QCheckBox, QComboBox, QFileDialog, QGridLayout, QGroupBox, QHBoxLayout, QHeaderView, QLabel,
+                               QMainWindow, QMessageBox, QProgressBar, QProxyStyle, QPushButton, QSpinBox, QStyle, QStyleFactory, QStyleOption,
                                QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget)
 
 from chrono_thumbnails.config.fields import ENVIRONMENT, SETTINGS
@@ -26,9 +26,10 @@ from chrono_thumbnails.ui.sheet import clock
 from chrono_thumbnails.ui.sheetjob import SheetResult, make_sheet, not_yet_working
 
 # --- Version ------------------------------------------------------------
-__version__ = "mainwindow.py 0.0.52"
+__version__ = "mainwindow.py 0.0.55"
 
 # --- Version history ----------------------------------------------------
+# v0.0.55: The progress bars are drawn by the style in use (Fusion on Windows), so they are dark in Dark too
 # v0.0.52: The saved Colours choice is applied at start (D-017)
 # v0.0.50: The two Tab order calls of 0.0.44 are gone: they ran before the buttons were in the window and only gave a warning
 # v0.0.48: Add Files leaves a file that is no video out silently; a dropped address that is no local file is named under the list (D-014)
@@ -105,8 +106,8 @@ def centred_bar(bar: QProgressBar) -> QProgressBar:
     """The text on the bar, plain black from 0 to 100 % (D-018): centred, because Windows otherwise puts the text beside a shorter
     bar, and drawn by PlainProgressText, without the white or the shadow Windows gives it past the middle."""
     bar.setAlignment(Qt.AlignmentFlag.AlignCenter)
-    if not _plain_progress_text:
-        _plain_progress_text.append(PlainProgressText())
+    if not _plain_progress_text:  # around the style in use: without one Qt takes the system's native style (Windows: light only)
+        _plain_progress_text.append(PlainProgressText(QStyleFactory.create(QApplication.style().name())))
     bar.setStyle(_plain_progress_text[0])
     return bar
 
