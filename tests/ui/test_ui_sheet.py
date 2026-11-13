@@ -17,9 +17,10 @@ from chrono_thumbnails.ui.sheetjob import make_sheet, make_sheet_image, not_yet_
 from tests.conftest import VideoSamples
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_sheet.py 0.0.56"
+__version__ = "test_ui_sheet.py 0.0.57"
 
 # --- Version history ----------------------------------------------------
+# v0.0.57: The Special matrix is no longer a later choice (D-023)
 # v0.0.56: The Simple matrix makes its sheet; Special matrix is the later choice; a sheet too large fails before the frames
 # v0.0.38: The quick profile asks for one row instead of tiny tile sizes
 # v0.0.35: The expected folder is written as the system writes it; a sheet no computer can hold, so the test means the same everywhere
@@ -121,7 +122,7 @@ def test_the_output_is_named_after_the_video() -> None:
     assert output_path(Path("/v/clip.mp4"), profile) == Path("/v/clip.png")
 
 
-@pytest.mark.parametrize(("key", "value"), [("grid_mode", "special"), ("own_folder_on", True), ("one_level_up", True), ("one_level_up_folder_on", True),
+@pytest.mark.parametrize(("key", "value"), [("own_folder_on", True), ("one_level_up", True), ("one_level_up_folder_on", True),
                                             ("naming", "folder_name")])
 def test_choices_of_a_later_version_are_named(key: str, value: str | bool) -> None:
     profile = Profile("x")

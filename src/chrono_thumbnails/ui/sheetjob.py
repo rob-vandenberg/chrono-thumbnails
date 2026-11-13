@@ -15,15 +15,17 @@ from chrono_thumbnails.config.settings import ProgramSettings
 from chrono_thumbnails.core.autogrid import AutoGridRules, GridError, automatic_grid, sheet_size
 from chrono_thumbnails.core.positions import Cut, CutUnit, frame_positions
 from chrono_thumbnails.core.simplegrid import SimpleGridRules, simple_grid
+from chrono_thumbnails.core.specialgrid import PRESETS, SpecialLayout, parse_layout, special_grid
 from chrono_thumbnails.engine.grab import Frame, grab_frame
 from chrono_thumbnails.engine.jobs import Cancelled
 from chrono_thumbnails.engine.probe import probe_video
 from chrono_thumbnails.ui.sheet import SheetLayout, draw_sheet, header_height, header_lines
 
 # --- Version ------------------------------------------------------------
-__version__ = "sheetjob.py 0.0.56"
+__version__ = "sheetjob.py 0.0.57"
 
 # --- Version history ----------------------------------------------------
+# v0.0.57: The Special matrix takes effect: a preset or an own set, each frame grabbed at its tile's size (D-023)
 # v0.0.56: The Simple matrix takes effect: the grid comes from the Matrix Type; a sheet too large is found before the frames (D-022)
 # v0.0.49: A turn that is no quarter turn reaches the frame grab (D-005)
 # v0.0.38: The grid gets the profile's fewest and most rows instead of tile sizes in pixels (D-003)
@@ -38,7 +40,7 @@ __version__ = "sheetjob.py 0.0.56"
 
 type Progress = Callable[[Path, int, int], None]  # (video, frames taken, frames in all)
 
-LATER: dict[str, tuple[str, ...]] = {"grid_mode": ("automatic", "simple")}  # the profile's values that take effect now
+LATER: dict[str, tuple[str, ...]] = {}  # the profile's values that take effect now, by key; every Matrix Type does (D-023)
 LATER_PROGRAM: dict[str, tuple[str, ...]] = {"naming": ("default",)}  # the same for the Environment settings
 LATER_FLAGS: tuple[str, ...] = ("own_folder_on", "one_level_up", "one_level_up_folder_on")  # another place for the sheet: a later version
 
@@ -87,6 +89,26 @@ def _simple_rules(profile: Profile) -> SimpleGridRules:
     )
 
 
+OWN_SETS: dict[str, str] = {"construction_set": "special_layout", "slot_1": "special_slot_1", "slot_2": "special_slot_2",
+                            "slot_3": "special_slot_3"}  # the Special matrix's own sets: the value of Use, the field of its text
+
+
+def special_layout(profile: Profile) -> SpecialLayout:
+    """The layout the Special Matrix window's Use chooses: a preset, the Construction Set or a slot (D-023). Raises GridError, naming
+    the set, when there is no such preset or the set's text cannot be read."""
+    use = profile.text("special_use")
+    if use not in OWN_SETS:
+        number = profile.whole("special_preset")
+        if not 1 <= number <= len(PRESETS):
+            raise GridError(f"there is no preset {number}: the presets are 1 to {len(PRESETS)}")
+        return PRESETS[number - 1]
+    key = OWN_SETS[use]
+    try:
+        return parse_layout(profile.text(key))
+    except GridError as error:
+        raise GridError(f"{BY_KEY[key].label}: {error}") from error
+
+
 QT_LARGEST_SIZE: int = 2**31 - 1  # Qt holds a picture's width and height in a 32-bit number
 
 
@@ -123,19 +145,23 @@ def make_sheet_image(video: Path, profile: Profile, cancelled: threading.Event, 
     )
     cut_start, cut_end = _cut(profile, "cut_start"), _cut(profile, "cut_end")
     span = info.duration_seconds - cut_start.seconds_of(info.duration_seconds) - cut_end.seconds_of(info.duration_seconds)
+    special: SpecialLayout | None = None
     if profile.text("grid_mode") == "simple":
         grid = simple_grid(info.display_width, info.display_height, _simple_rules(profile), rules)
+    elif profile.text("grid_mode") == "special":
+        special = special_layout(profile)
+        grid = special_grid(info.display_width, info.display_height, special, rules)
     else:
         grid = automatic_grid(span if span > 0 else info.duration_seconds, info.display_width / info.display_height, rules)
-    layout = SheetLayout(grid, rules, lines)
+    layout = SheetLayout(grid, rules, lines, special)
     _check_sheet_size(layout)
-    positions = frame_positions(info.duration_seconds, info.frame_seconds, grid.frames, cut_start, cut_end)
+    places = layout.places()
+    positions = frame_positions(info.duration_seconds, info.frame_seconds, len(places), cut_start, cut_end)
     frames: list[Frame] = []
-    for position in positions:
+    for place, position in zip(places, positions):
         if cancelled.is_set():
             raise Cancelled
-        frames.append(grab_frame(video, info.stream_index, position, grid.thumbnail_width, grid.thumbnail_height,
-                                 info.odd_rotation_clockwise))
+        frames.append(grab_frame(video, info.stream_index, position, place.width, place.height, info.odd_rotation_clockwise))
         if progress is not None:
             progress(video, len(frames), len(positions))
     return Sheet(draw_sheet(layout, frames, profile), layout)

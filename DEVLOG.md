@@ -218,3 +218,10 @@ for vertical videos; fitting a video that is not 16:9 to the screen's shape re-l
 closest to that shape (a choice made during the owner's autonomous run, D-022 item 4). A sheet too large to make is refused
 before any frame is taken.
 Open: the owner's look at Simple sheets.
+
+## 2026-11-13: The Special matrix, version 0.0.57
+Landed: the Special matrix works (D-023): the reference program's 30 presets of large and small tiles, each one row of a table,
+drawn by one layout routine; own sets in the Construction Set and three slots, typed as a small picture in text; "Use" picks
+the preset, the Construction Set or a slot. The sheet fits the largest sheet size like Fit Screen; each frame is taken at its
+own tile's size. An unreadable or overlapping set fails only that video.
+Open: the owner's look at Special sheets; the reference program's clickable grid and its Save and Load buttons are not built.

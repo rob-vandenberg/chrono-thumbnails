@@ -32,6 +32,7 @@ A module imports only from its own layer or a lower one; only `ui` imports PySid
 | `engine/jobs.py` | Several videos at the same time, each failure alone, cancel |
 | `core/autogrid.py` | The Automatic grid (D-003) and the size of the sheet (D-006) |
 | `core/simplegrid.py` | The Simple matrix: X by Y tiles, the height options and the Non-16:9 Adjustments (D-022) |
+| `core/specialgrid.py` | The Special matrix: the presets, the picture text of the own sets, the places of the tiles of every grid (D-023) |
 | `config/fields.py` | Every field of a profile: key, tab, kind, default, the step it takes effect in; the editor is built from it |
 | `config/profile.py` | Profile files: read, write, list, rename, delete; old, new and damaged files (D-007, D-012) |
 | `config/settings.py` | The program's own settings, the fields of the Environment and Settings windows among them (D-017) |

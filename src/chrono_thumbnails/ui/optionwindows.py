@@ -9,15 +9,18 @@ from PySide6.QtWidgets import (QButtonGroup, QCheckBox, QColorDialog, QComboBox,
                                QGroupBox, QHBoxLayout, QLabel, QLineEdit, QMenu, QPlainTextEdit, QPushButton,
                                QRadioButton, QSpinBox, QVBoxLayout, QWidget)
 
-from chrono_thumbnails.config.fields import ENVIRONMENT, FIELDS, HEADER_FONT, MENU, RADIO, SETTINGS, TEMPLATE, Field, FieldValue, Kind
+from chrono_thumbnails.config.fields import (ENVIRONMENT, FIELDS, HEADER_FONT, MENU, PICTURE, PRESET, RADIO, SETTINGS, TEMPLATE, Field,
+                                             FieldValue, Kind)
 from chrono_thumbnails.core.headertext import VARIABLES
+from chrono_thumbnails.core.specialgrid import PRESETS, layout_picture
 from chrono_thumbnails.config.settings import Settings, save_settings
 from chrono_thumbnails.ui.colours import apply_colours
 
 # --- Version ------------------------------------------------------------
-__version__ = "optionwindows.py 0.0.52"
+__version__ = "optionwindows.py 0.0.57"
 
 # --- Version history ----------------------------------------------------
+# v0.0.57: The Special matrix: the preset's number with its picture, and a fixed-width box of several lines for an own set (D-023)
 # v0.0.52: A change of Colours applies at once (D-017)
 # v0.0.38: Most rows sits beside Fewest rows (D-003)
 # v0.0.21: The header text over the whole width with the variables as links below it; font, color and position in a section of their own (D-020)
@@ -78,6 +81,8 @@ class FieldEditor:
                     box.setChecked(bool(value))
 
                 self.widget, self._show = box, show_bool
+            case Kind.INT if spec.style == PRESET:
+                self.widget, self._show = self._preset(changed)
             case Kind.INT:
                 spin = QSpinBox()
                 spin.setRange(-WIDE, WIDE)
@@ -123,6 +128,8 @@ class FieldEditor:
                 self.widget, self._show = button, show_colour
             case Kind.FONT:
                 self.widget, self._show = self._font(spec, on_change, current)
+            case Kind.TEXT if spec.style == PICTURE:
+                self.widget, self._show = self._picture(changed)
             case Kind.TEXT if spec.style == TEMPLATE:
                 self.widget, self._show = self._template(changed)
             case Kind.TEXT | Kind.PATH:
@@ -233,6 +240,53 @@ class FieldEditor:
         return row, show_font
 
     @staticmethod
+    def _preset(changed: Callable[[FieldValue], None]) -> tuple[QWidget, Callable[[FieldValue], None]]:
+        """The preset's number and, beside it, its picture: # a small tile, a letter a larger one (D-023)."""
+        field = QWidget()
+        layout = QHBoxLayout(field)
+        layout.setContentsMargins(0, 0, 0, 0)
+        spin = QSpinBox()
+        spin.setRange(-WIDE, WIDE)  # no limit of the program's own: a number without a preset fails its video with a message (D-007)
+        spin.setMaximumWidth(NUMBER_WIDTH)
+        picture = QLabel()
+        picture.setFont(_fixed_font())
+        picture.setTextFormat(Qt.TextFormat.PlainText)
+        layout.addWidget(spin, 0, Qt.AlignmentFlag.AlignTop)
+        layout.addWidget(picture, 0, Qt.AlignmentFlag.AlignTop)
+
+        def draw(number: int) -> None:
+            picture.setText(layout_picture(PRESETS[number - 1]) if 1 <= number <= len(PRESETS) else f"No preset {number}")
+
+        def picked(number: int) -> None:
+            draw(number)
+            changed(number)
+
+        def show_preset(value: FieldValue) -> None:
+            spin.setValue(int(value))
+            draw(int(value))
+
+        spin.valueChanged.connect(picked)
+        return field, show_preset
+
+    @staticmethod
+    def _picture(changed: Callable[[FieldValue], None]) -> tuple[QWidget, Callable[[FieldValue], None]]:
+        """An own set of the Special matrix: a box of several lines in a fixed-width font, so the picture's cells line up (D-023)."""
+        text = QPlainTextEdit()
+        text.setTabChangesFocus(True)
+        text.setLineWrapMode(QPlainTextEdit.LineWrapMode.NoWrap)  # a line of the box is a row of cells
+        font = _fixed_font()
+        text.setFont(font)
+        metrics = QFontMetrics(font)
+        frame = 2 * (text.frameWidth() + int(text.document().documentMargin()))
+        text.setMinimumSize(metrics.horizontalAdvance("#" * PICTURE_COLUMNS) + frame, metrics.lineSpacing() * PICTURE_LINES + frame)
+        text.textChanged.connect(lambda: changed(text.toPlainText()))
+
+        def show_picture(value: FieldValue) -> None:
+            text.setPlainText(str(value))
+
+        return text, show_picture
+
+    @staticmethod
     def _template(changed: Callable[[FieldValue], None]) -> tuple[QWidget, Callable[[FieldValue], None]]:
         """The text box over the whole width and, below it, the variables as links: a click puts one where the cursor is, the hover
         text says what it shows (D-020). Tab moves on to the next field, as everywhere else."""
@@ -316,6 +370,17 @@ VARIABLES_PER_LINE = 6  # the first line of variables ends after %resolution%, a
 TEMPLATE_LINES = 6  # the header text box shows at least this many lines; room left over in its section goes to it too
 UNTITLED: frozenset[str] = frozenset({HEADER_FONT})  # groups shown as a box without a title, as on the owner's design (D-020)
 EDITING_FONT = "Roboto Mono"  # the header text is typed in the default header font, which comes with the program (D-020)
+
+
+PICTURE_COLUMNS = 10  # the box of an own set of the Special matrix shows at least this many cells across
+PICTURE_LINES = 8  # and this many rows
+
+
+def _fixed_font() -> QFont:
+    """The font of a layout's picture: fixed-width, so its cells line up; the editing font comes with the program."""
+    font = QFont(EDITING_FONT)
+    font.setStyleHint(QFont.StyleHint.Monospace)
+    return font
 
 
 def _compact(editor: FieldEditor) -> None:

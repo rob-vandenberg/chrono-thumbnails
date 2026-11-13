@@ -10,13 +10,15 @@ from PySide6.QtGui import QColor, QFont, QFontMetrics, QImage, QPainter, QPainte
 from chrono_thumbnails.config.profile import Profile
 from chrono_thumbnails.core.autogrid import AutoGridRules, Grid, GridError, sheet_size
 from chrono_thumbnails.core.headertext import clock, filled_lines, variable_values
+from chrono_thumbnails.core.specialgrid import Place, SpecialLayout, tile_places
 from chrono_thumbnails.core.videoinfo import VideoInfo
 from chrono_thumbnails.engine.grab import Frame
 
 # --- Version ------------------------------------------------------------
-__version__ = "sheet.py 0.0.20"
+__version__ = "sheet.py 0.0.57"
 
 # --- Version history ----------------------------------------------------
+# v0.0.57: A layout of the Special matrix: tiles of different sizes, each frame in its own tile (D-023)
 # v0.0.20: The header is the profile's header text with its variables filled in (D-020)
 # v0.0.4: The project is called Chrono Thumbnails
 # v0.0.3: The contour has its own on and off, and Contour 1, 2 or 3
@@ -94,10 +96,15 @@ class SheetLayout:
     grid: Grid
     rules: AutoGridRules
     lines: list[str]
+    special: SpecialLayout | None = None  # the Special matrix's tiles on the grid's cells; None: every cell is a tile (D-023)
+
+    def places(self) -> list[Place]:
+        """Where the frames go, in their order, from the top left corner of the thumbnails."""
+        return tile_places(self.grid, self.special, self.rules.gap_width, self.rules.gap_height)
 
 
 def draw_sheet(layout: SheetLayout, frames: list[Frame], profile: Profile) -> QImage:
-    """The sheet as large as its content. Frames fill the places row by row; a place without a frame stays background."""
+    """The sheet as large as its content. Frames fill the places in their order; a place without a frame stays background."""
     width, height = sheet_size(layout.grid, layout.rules)
     image = QImage(width, height, QImage.Format.Format_RGB32)
     if image.isNull():
@@ -120,13 +127,11 @@ def draw_sheet(layout: SheetLayout, frames: list[Frame], profile: Profile) -> QI
             alignment = Qt.AlignmentFlag.AlignRight if position.endswith("right") else Qt.AlignmentFlag.AlignLeft
             for number, line in enumerate(layout.lines):
                 painter.drawText(margin, header_top + number * spacing, width - 2 * margin, spacing, int(alignment | Qt.AlignmentFlag.AlignVCenter), line)
-        for index, frame in enumerate(frames[: layout.grid.frames]):
-            row, column = divmod(index, layout.grid.columns)
-            left = margin + column * (layout.grid.thumbnail_width + layout.rules.gap_width)
-            top = grid_top + row * (layout.grid.thumbnail_height + layout.rules.gap_height)
+        for place, frame in zip(layout.places(), frames):
+            left, top = margin + place.left, grid_top + place.top
             painter.drawImage(left, top, _image_of(frame))
             if profile.flag("time_on"):
-                _draw_time(painter, profile, left, top, layout.grid.thumbnail_width, layout.grid.thumbnail_height, frame.position_seconds)
+                _draw_time(painter, profile, left, top, place.width, place.height, frame.position_seconds)
     finally:
         painter.end()
     return image

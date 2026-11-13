@@ -5,11 +5,13 @@ from dataclasses import dataclass, replace
 from enum import Enum
 
 from chrono_thumbnails.core.headertext import DEFAULT_TEMPLATE
+from chrono_thumbnails.core.specialgrid import LAYOUT_HELP, PRESETS
 
 # --- Version ------------------------------------------------------------
-__version__ = "fields.py 0.0.56"
+__version__ = "fields.py 0.0.57"
 
 # --- Version history ----------------------------------------------------
+# v0.0.57: The Special matrix takes effect: Use chooses a preset, the Construction Set or a slot; the sets are picture texts (D-023)
 # v0.0.56: The Simple matrix and the Non-16:9 Adjustments take effect; the height options say their order (D-022)
 # v0.0.53: Colours is the first line inside the Settings group (D-017)
 # v0.0.52: Colours in the Settings window: Follow the system, Light or Dark (D-017)
@@ -50,7 +52,8 @@ class Field:
     choices: tuple[tuple[str, str], ...] = ()  # (value in the file, text in the editor)
     step: int = WORKING_STEP
     hover: str = ""
-    style: str = ""  # for a choice: "radio" or "menu", otherwise a list; for a text: "template", otherwise one line
+    style: str = ""  # for a choice: "radio" or "menu", otherwise a list; for a text: "template" or "picture", otherwise one line;
+    # for a whole number: "preset", otherwise a number box
     shown: bool = True  # False for the size and bold of a font: the font's "Choose font" sets them
     parts: tuple[str, ...] = ()  # for a font: the keys of its size and its bold
     program: bool = False  # True for a setting of the program, kept in settings.json and the same for every profile (D-017)
@@ -66,6 +69,8 @@ DENSITY = (("oftener", "times oftener"), ("rarely", "times rarely"), ("each", "e
 B, I, F, T, C, COL, FONT, P = Kind.BOOL, Kind.INT, Kind.FLOAT, Kind.TEXT, Kind.CHOICE, Kind.COLOUR, Kind.FONT, Kind.PATH
 RADIO, MENU = "radio", "menu"  # a choice shown as radio buttons, or as a "Change" button with a menu
 TEMPLATE = "template"  # a text of several lines with the clickable variables below it (D-020)
+PICTURE = "picture"  # a layout of the Special matrix: a text of several lines in a fixed-width font (D-023)
+PRESET = "preset"  # the number of a preset of the Special matrix, shown with its picture (D-023)
 SIMPLE_HEIGHT_ORDER = "When several height options are on, the first of As Original, Fit Screen, Force 16:9 and Auto Height counts"  # the Simple matrix's height options (D-022)
 HEADER_TEXT, HEADER_FONT = "Header text", "Header font"  # the two sections of the header; the second shows no title (D-020)
 
@@ -95,7 +100,7 @@ def _fields() -> list[Field]:
         Field("grid_mode", o, "Matrix Type", "Matrix Type", C, "automatic",
               (("automatic", "Automatic Matrix"), ("simple", "Simple Matrix"), ("special", "Special Matrix")), style=RADIO,
               hover="Automatic Matrix works out the grid per video from its length and shape; Simple Matrix uses the X and Y Tiles of the "
-                    "Layout window; Special Matrix takes effect in a later version"),
+                    "Layout window; Special Matrix uses a preset or an own set of the Special Matrix window"),
 
         Field("sheet_max_width", o, "Automatic Matrix", "Largest sheet width (px)", I, 1920),
         Field("sheet_max_height", o, "Automatic Matrix", "Largest sheet height (px)", I, 1080),
@@ -207,11 +212,15 @@ def _fields() -> list[Field]:
 
         Field("timeline_flow", sm, "Timeline Flow", "Timeline Flow", C, "column_by_column",
               (("row_by_row", "Row by Row (default)"), ("column_by_column", "Column by Column"), ("shuffle", "Shuffle times")), style=RADIO, step=5),
-        Field("special_preset", sm, "Presets", "Preset", I, 1, step=4),
-        Field("special_layout", sm, "Construction Set", "Construction Set", T, "", step=4),
-        Field("special_slot_1", sm, "Slots for your Sets", "Slot 1", T, "", step=4),
-        Field("special_slot_2", sm, "Slots for your Sets", "Slot 2", T, "", step=4),
-        Field("special_slot_3", sm, "Slots for your Sets", "Slot 3", T, "", step=4),
+        Field("special_use", sm, "Presets", "Use", C, "preset",
+              (("preset", "Preset"), ("construction_set", "Construction Set"), ("slot_1", "Slot 1"), ("slot_2", "Slot 2"),
+               ("slot_3", "Slot 3")), style=RADIO, hover="The layout of the Special Matrix: the preset below, or one of your own sets"),
+        Field("special_preset", sm, "Presets", "Preset", I, 1, style=PRESET,
+              hover=f"The presets 1 to {len(PRESETS)}; # is a small tile, a letter a larger one"),
+        Field("special_layout", sm, "Construction Set", "Construction Set", T, "", style=PICTURE, hover=LAYOUT_HELP),
+        Field("special_slot_1", sm, "Slots for your Sets", "Slot 1", T, "", style=PICTURE, hover=LAYOUT_HELP),
+        Field("special_slot_2", sm, "Slots for your Sets", "Slot 2", T, "", style=PICTURE, hover=LAYOUT_HELP),
+        Field("special_slot_3", sm, "Slots for your Sets", "Slot 3", T, "", style=PICTURE, hover=LAYOUT_HELP),
 
         Field("simple_fit_screen_shape", ns, "Non-16:9 Adjustments", "Adjust Simple Matrix to fit your Screen's Aspect Ratio", B, False,
               hover="For videos that are not 16:9; only with Simple Matrix, Auto Height on and Force 16:9 off: the X x Y tiles "

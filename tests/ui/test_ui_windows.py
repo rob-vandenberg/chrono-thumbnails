@@ -28,9 +28,10 @@ from tests.conftest import VideoSamples
 from tests.ui.test_ui_sheet import fast_profile
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_windows.py 0.0.56"
+__version__ = "test_ui_windows.py 0.0.57"
 
 # --- Version history ----------------------------------------------------
+# v0.0.57: The later choice is a file naming scheme, now that the Special matrix works; the Special Matrix window's sets (D-023)
 # v0.0.56: A Simple matrix profile starts a run; the Special matrix is the later choice (D-022)
 # v0.0.55: The progress bars are drawn by the style in use
 # v0.0.54: On Windows the program gives Fusion the light or dark colours
@@ -240,8 +241,10 @@ def test_a_run_makes_a_sheet_per_video_and_a_bad_video_fails_alone(qtbot: QtBot,
 def test_a_profile_with_a_later_choice_starts_no_run(qtbot: QtBot, test_videos: VideoSamples, monkeypatch: pytest.MonkeyPatch) -> None:
     answers = Answers(monkeypatch, QMessageBox.StandardButton.Yes)
     profile = fast_profile()
-    profile.set("grid_mode", "special")
     save_profile(profile)
+    settings = Settings()
+    settings.program.set("naming", "folder_name")  # D-023: every Matrix Type works now; this naming scheme still comes later
+    save_settings(settings)
     window = MainWindow()
     qtbot.addWidget(window)
     window.profile_box.setCurrentText("fast")
