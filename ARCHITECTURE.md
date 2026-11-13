@@ -43,3 +43,11 @@ A module imports only from its own layer or a lower one; only `ui` imports PySid
 | `ui/singlecopy.py` | One copy at a time: a second start brings the running copy to the front (D-019) |
 | `ui/bundledfonts.py` | The fonts that come with the program, in `ui/fonts/`: Roboto Mono, the header's default (D-020) |
 | `ui/app.py` | Starts the program (`chrono-thumbnails`); a second start ends at once (D-019); registers the fonts that come with it |
+
+## 4. Packaging
+
+`packaging/` builds the installers (D-021, `packaging/PACKAGING.md`): `chrono_thumbnails_main.py` is the start of the
+packaged program; the Linux program folder is built in an Ubuntu 22.04 container (`build_linux.sh`, `build_in_container.sh`,
+the builder image of `Containerfile.builder` and `builder_setup.sh`) and packed into a `.deb` and an `.rpm` by nFPM
+(`package_linux.sh`, `nfpm.yaml`, the menu entry and the app information); the Windows setup is built by
+`build_windows.ps1` with Inno Setup (`chrono-thumbnails.iss`). The icon is `src/chrono_thumbnails/ui/resources/icons/chrono-thumbnails.svg` and `.ico`.

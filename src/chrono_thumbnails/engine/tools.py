@@ -6,9 +6,10 @@ import sys
 from pathlib import Path
 
 # --- Version ------------------------------------------------------------
-__version__ = "tools.py 0.0.37"
+__version__ = "tools.py 0.0.51"
 
 # --- Version history ----------------------------------------------------
+# v0.0.51: ffprobe and ffmpeg next to the program's executable come first, then the PATH (D-021)
 # v0.0.37: On Windows ffprobe and ffmpeg open no console window
 # v0.0.2: The project is called Chrono Thumbnails
 # v0.0.1: Initial: one call of ffprobe or ffmpeg with a time limit, its output as bytes
@@ -23,6 +24,11 @@ class ToolError(Exception):
 
 
 def tool_path(name: str) -> str:
+    """The program's own copy first, next to its executable (the Windows setup puts ffmpeg there when the computer has none,
+    D-021); else the one on the PATH."""
+    own = Path(sys.executable).parent / (f"{name}.exe" if sys.platform == "win32" else name)  # not resolved: a venv's python is a link
+    if own.is_file():
+        return str(own)
     found = shutil.which(name)
     if found is None:
         raise ToolError(f"{name} is not installed; Chrono Thumbnails needs it to read videos")

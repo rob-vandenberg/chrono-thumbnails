@@ -20,9 +20,10 @@ from chrono_thumbnails.engine.videoframes import grab_video_frames
 from tests.conftest import VideoSamples
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_engine.py 0.0.49"
+__version__ = "test_engine.py 0.0.51"
 
 # --- Version history ----------------------------------------------------
+# v0.0.51: ffprobe and ffmpeg next to the program come first
 # v0.0.49: A turn that is no quarter turn shows the whole frame
 # v0.0.47: An MPEG-TS video with few keyframes gives every frame
 # v0.0.37: On Windows ffprobe and ffmpeg open no console window
@@ -180,6 +181,17 @@ def test_a_frame_that_does_not_exist_fails_after_a_few_tries(test_videos: VideoS
         grab_frame(test_videos.plain, 0, 3600, 16, 9)
     assert len(calls) == 5  # the jump itself, then 10, 20, 40 and 80 s before it
 
+
+
+def test_a_tool_next_to_the_program_comes_before_the_one_on_the_path(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    # D-021: the Windows setup puts ffmpeg next to the program when the computer has none; that copy is used first
+    program = tmp_path / "Chrono Thumbnails"
+    program.mkdir()
+    monkeypatch.setattr(tools.sys, "executable", str(program / "chrono-thumbnails"))
+    assert tools.tool_path("ffprobe") == shutil.which("ffprobe")  # nothing next to the program: the PATH
+    own = program / ("ffprobe.exe" if sys.platform == "win32" else "ffprobe")
+    own.write_bytes(b"")
+    assert tools.tool_path("ffprobe") == str(own)
 
 def test_a_tool_opens_no_window_on_windows(monkeypatch: pytest.MonkeyPatch) -> None:
     # G-2: on Windows every call of ffprobe or ffmpeg popped up a console window during a run

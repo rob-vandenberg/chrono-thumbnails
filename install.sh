@@ -1,15 +1,17 @@
 #!/usr/bin/env bash
 # --- Version ------------------------------------------------------------
-# install.sh 0.0.34
+# install.sh 0.0.51
 # --- Version history ----------------------------------------------------
+# v0.0.51: The icon comes from src/chrono_thumbnails/ui/resources/icons/, part of the project (D-021)
 # v0.0.34: Initial: makes the menu entry of Chrono Thumbnails with its SVG icon
 #
 # Makes the menu entry of Chrono Thumbnails for the current user: ./install.sh
-# The entry starts chrono-thumbnails.sh in this folder and uses art/chrono-thumbnails.svg as its icon.
+# The entry starts chrono-thumbnails.sh in this folder and uses src/chrono_thumbnails/ui/resources/icons/chrono-thumbnails.svg
+# as its icon.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")" && pwd)"
-ICON="$ROOT/art/chrono-thumbnails.svg"
+ICON="$ROOT/src/chrono_thumbnails/ui/resources/icons/chrono-thumbnails.svg"
 START="$ROOT/chrono-thumbnails.sh"
 MENU="${XDG_DATA_HOME:-$HOME/.local/share}/applications"
 ENTRY="$MENU/chrono-thumbnails.desktop"

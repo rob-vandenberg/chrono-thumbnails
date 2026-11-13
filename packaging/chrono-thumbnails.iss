@@ -1,0 +1,87 @@
+; --- Version ------------------------------------------------------------
+; chrono-thumbnails.iss 0.0.51
+; --- Version history ----------------------------------------------------
+; v0.0.51: Initial: the Windows setup (Inno Setup 6), made by packaging\build_windows.ps1; installs ffmpeg and ffprobe
+;          next to the program only when the computer has none on its PATH (D-021)
+;
+; packaging\build_windows.ps1 passes Version (from pyproject.toml), Source (the program folder Nuitka made) and Ffmpeg (the
+; folder with ffmpeg.exe, ffprobe.exe and their LICENSE). The AppId must never change: Windows recognises updates and the
+; uninstaller by it.
+
+#ifndef Version
+  #error Version is not given: run packaging\build_windows.ps1
+#endif
+#ifndef Source
+  #error Source is not given: run packaging\build_windows.ps1
+#endif
+#ifndef Ffmpeg
+  #error Ffmpeg is not given: run packaging\build_windows.ps1
+#endif
+
+[Setup]
+AppId={{6C1E0B57-3F2A-4D8E-9B71-2E5A8C4D9F13}
+AppName=Chrono Thumbnails
+AppVersion={#Version}
+AppVerName=Chrono Thumbnails {#Version}
+AppPublisher=Rob Vandenberg
+AppPublisherURL=https://github.com/rob-vandenberg/chrono-thumbnails
+AppSupportURL=https://github.com/rob-vandenberg/chrono-thumbnails/issues
+DefaultDirName={autopf}\Chrono Thumbnails
+DefaultGroupName=Chrono Thumbnails
+DisableProgramGroupPage=yes
+LicenseFile=..\LICENSE
+OutputBaseFilename=chrono-thumbnails_{#Version}_x64_setup
+SetupIconFile=..\src\chrono_thumbnails\ui\resources\icons\chrono-thumbnails.ico
+UninstallDisplayIcon={app}\chrono-thumbnails.exe
+UninstallDisplayName=Chrono Thumbnails
+Compression=lzma2/max
+SolidCompression=yes
+ArchitecturesAllowed=x64compatible
+ArchitecturesInstallIn64BitMode=x64compatible
+WizardStyle=modern
+; Installs for all users (asks for administrator rights); the person may choose to install for themselves only.
+PrivilegesRequiredOverridesAllowed=dialog
+CloseApplications=yes
+
+[Tasks]
+Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
+
+[Files]
+Source: "{#Source}\*"; DestDir: "{app}"; Flags: recursesubdirs createallsubdirs ignoreversion
+; ffmpeg and ffprobe only when the computer has none: the program looks next to itself first, then on the PATH.
+Source: "{#Ffmpeg}\ffmpeg.exe"; DestDir: "{app}"; Flags: ignoreversion; Check: NoFfmpegOnPath
+Source: "{#Ffmpeg}\ffprobe.exe"; DestDir: "{app}"; Flags: ignoreversion; Check: NoFfmpegOnPath
+Source: "{#Ffmpeg}\LICENSE"; DestDir: "{app}\ffmpeg"; DestName: "LICENSE.txt"; Flags: ignoreversion; Check: NoFfmpegOnPath
+Source: "{#Ffmpeg}\README.txt"; DestDir: "{app}\ffmpeg"; Flags: ignoreversion; Check: NoFfmpegOnPath
+
+[Icons]
+Name: "{autoprograms}\Chrono Thumbnails"; Filename: "{app}\chrono-thumbnails.exe"
+Name: "{autodesktop}\Chrono Thumbnails"; Filename: "{app}\chrono-thumbnails.exe"; Tasks: desktopicon
+
+[Run]
+Filename: "{app}\chrono-thumbnails.exe"; Description: "{cm:LaunchProgram,Chrono Thumbnails}"; Flags: nowait postinstall skipifsilent
+
+[Code]
+{ True when a folder of the PATH (the machine's and the person's) holds the program. }
+function OnPath(const Name: String): Boolean;
+var
+  Folders, Folder: String;
+  Position: Integer;
+begin
+  Result := False;
+  Folders := GetEnv('PATH') + ';';
+  while (not Result) and (Length(Folders) > 0) do
+  begin
+    Position := Pos(';', Folders);
+    Folder := Trim(Copy(Folders, 1, Position - 1));
+    Delete(Folders, 1, Position);
+    if (Folder <> '') and FileExists(AddBackslash(RemoveQuotes(Folder)) + Name) then
+      Result := True;
+  end;
+end;
+
+{ ffmpeg is installed along when either program is missing from the PATH. }
+function NoFfmpegOnPath: Boolean;
+begin
+  Result := not (OnPath('ffmpeg.exe') and OnPath('ffprobe.exe'));
+end;

@@ -1,0 +1,77 @@
+# --- Version ------------------------------------------------------------
+# nfpm.yaml 0.0.51
+# --- Version history ----------------------------------------------------
+# v0.0.51: Initial: the .deb and .rpm of Chrono Thumbnails, made by packaging/package_linux.sh (D-021)
+#
+# The program folder (build/linux/chrono-thumbnails.dist) carries its own Python and Qt; the packages ask for ffmpeg and
+# ffprobe and for the system libraries a desktop may not have yet, so the package manager installs what is missing.
+# Run from the project root.
+name: chrono-thumbnails
+arch: amd64
+platform: linux
+version: ${VERSION}
+release: 1
+section: video
+priority: optional
+maintainer: Rob Vandenberg <robvandenberg64@gmail.com>
+description: |
+  Chrono Thumbnails: thumbnail sheets of whole folders of videos.
+  Per video it reads the length and the shape and chooses the grid itself; every frame stands upright.
+vendor: Chrono Thumbnails
+homepage: https://github.com/rob-vandenberg/chrono-thumbnails
+license: AGPL-3.0-only
+
+contents:
+  - src: build/linux/chrono-thumbnails.dist
+    dst: /opt/chrono-thumbnails
+    type: tree
+  - src: /opt/chrono-thumbnails/chrono-thumbnails
+    dst: /usr/bin/chrono-thumbnails
+    type: symlink
+  - src: packaging/chrono-thumbnails.desktop
+    dst: /usr/share/applications/chrono-thumbnails.desktop
+  - src: packaging/chrono-thumbnails.metainfo.xml
+    dst: /usr/share/metainfo/io.github.rob_vandenberg.chrono_thumbnails.metainfo.xml
+  - src: src/chrono_thumbnails/ui/resources/icons/chrono-thumbnails.svg
+    dst: /usr/share/icons/hicolor/scalable/apps/chrono-thumbnails.svg
+  - src: LICENSE
+    dst: /usr/share/doc/chrono-thumbnails/LICENSE
+
+overrides:
+  deb:
+    depends:
+      - ffmpeg
+      - libxcb-cursor0
+      - libxcb-icccm4
+      - libxcb-image0
+      - libxcb-keysyms1
+      - libxcb-render-util0
+      - libxcb-shape0
+      - libxkbcommon0
+      - libxkbcommon-x11-0
+      - libegl1
+      - libgl1
+      - libfontconfig1
+      - libdbus-1-3
+      - libwayland-cursor0
+      - libwayland-egl1
+      - libglib2.0-0 | libglib2.0-0t64
+  rpm:
+    depends:
+      - /usr/bin/ffmpeg
+      - /usr/bin/ffprobe
+      - libxcb-cursor.so.0()(64bit)
+      - libxcb-icccm.so.4()(64bit)
+      - libxcb-image.so.0()(64bit)
+      - libxcb-keysyms.so.1()(64bit)
+      - libxcb-render-util.so.0()(64bit)
+      - libxcb-shape.so.0()(64bit)
+      - libxkbcommon.so.0()(64bit)
+      - libxkbcommon-x11.so.0()(64bit)
+      - libEGL.so.1()(64bit)
+      - libGL.so.1()(64bit)
+      - libfontconfig.so.1()(64bit)
+      - libdbus-1.so.3()(64bit)
+      - libwayland-cursor.so.0()(64bit)
+      - libwayland-egl.so.1()(64bit)
+      - libglib-2.0.so.0()(64bit)

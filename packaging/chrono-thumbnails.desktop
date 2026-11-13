@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Version=1.5
+Name=Chrono Thumbnails
+GenericName=Video thumbnail sheets
+Comment=Thumbnail sheets of whole folders of videos
+Exec=/usr/bin/chrono-thumbnails
+TryExec=/usr/bin/chrono-thumbnails
+Icon=chrono-thumbnails
+Terminal=false
+Categories=AudioVideo;Video;
+Keywords=video;thumbnail;contact sheet;screenshot;
+StartupWMClass=chrono-thumbnails

@@ -17,6 +17,7 @@ scratchpad/
 # release scripts (private)
 gitpush.sh
 build-release.sh
+build-release.bat
 
 # the owner's rules, short-term list and feature plan (private)
 OWNER-RULES.md
