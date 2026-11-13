@@ -1,5 +1,6 @@
 import dataclasses
 import time
+from dataclasses import replace
 
 import pytest
 
@@ -7,14 +8,26 @@ from chrono_thumbnails.core.autogrid import AutoGridRules, Grid, GridError, shee
 from chrono_thumbnails.core.simplegrid import SimpleGridRules, TileHeight, is_wide, simple_grid, tile_height_option
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_simplegrid.py 0.0.56"
+__version__ = "test_simplegrid.py 0.0.67"
 
 # --- Version history ----------------------------------------------------
+# v0.0.67: Fit Screen with Use Specific timestep fits the width only (D-022)
 # v0.0.56: Initial: the Simple matrix, its height options and the Non-16:9 Adjustments (D-022)
 
 SHEET = AutoGridRules(sheet_max_width=1920, sheet_max_height=1080, margin=5, header_height=60, gap_width=5, gap_height=5,
                       max_seconds_between_frames=60, fewest_rows_square=3, most_rows_square=9)
 AUTO = SimpleGridRules(columns=8, rows=7, tile_width=278, auto_height=True, fit_screen=False, as_original=False, force_16_9=False)
+
+
+def test_fit_screen_with_a_specific_timestep_fits_the_width_only() -> None:
+    # D-022 (0.0.67): the reference program lets the height of the sheet run free then
+    sheet = AutoGridRules(1000, 200, 0, 0, 0, 0, 60, 3, 9, 25)
+    simple = SimpleGridRules(4, 4, 100, False, True, False, False)
+    fitted = simple_grid(160, 90, simple, sheet)
+    assert fitted.thumbnail_width * 4 <= 1000 and fitted.thumbnail_height * 4 <= 200  # the whole sheet fits
+    stepped = simple_grid(160, 90, replace(simple, stepped=True), sheet)
+    assert stepped.thumbnail_width == 250 and stepped.thumbnail_height == 140  # the width is filled, the height is free
+    assert stepped.thumbnail_height * 4 > 200
 
 
 def test_auto_height_takes_the_tile_height_from_the_video_shape_and_the_sheet_is_trimmed() -> None:

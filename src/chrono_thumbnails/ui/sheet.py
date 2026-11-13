@@ -18,9 +18,10 @@ from chrono_thumbnails.ui.sheeteffects import (Effects, draw_background, draw_ou
                                                 draw_watermark, effects_of, tile_path)
 
 # --- Version ------------------------------------------------------------
-__version__ = "sheet.py 0.0.65"
+__version__ = "sheet.py 0.0.67"
 
 # --- Version history ----------------------------------------------------
+# v0.0.67: Force 16:9 draws bars around the frame instead of stretching it (D-022, D-025)
 # v0.0.65: A part of Multi-Files carries its stamp "[001 / 003]" in the top corner away from the header (D-026 item 6)
 # v0.0.61: One frame as a picture of its own, with or without the tile effects and the watermark; a video by web address (D-027)
 # v0.0.59: The tile effects, the outside border, the own background and the watermark; a frame smaller than its tile is centred in
@@ -133,11 +134,12 @@ def _draw_frame(painter: QPainter, effects: Effects, frame: Frame, place_left: i
 
 
 def draw_sheet(layout: SheetLayout, frames: Sequence[Frame | None], profile: Profile, effects: Effects | None = None,
-               stamp: str = "") -> QImage:
+               stamp: str = "", bars: QColor | None = None) -> QImage:
     """The sheet as large as its content. The frames go to the places in the places' order; a place without a frame (None, or past
     the last frame) stays background. `stamp` is the mark of a part of Multi-Files ("[001 / 003]"), drawn in the header's font and
     colour in the top right corner, on a line of its own that the layout keeps free for it (stamp_band, D-026 item 6). The effects are those of the profile unless given; reading them
-    raises ValueError for a bad value or picture (D-025)."""
+    raises ValueError for a bad value or picture (D-025). `bars` fills the room a frame leaves in its tile, for Force 16:9
+    without Use it for 16:9: the reference program's black bars (D-022)."""
     effects = effects_of(profile) if effects is None else effects
     width, height = sheet_size(layout.grid, layout.rules)
     image = QImage(width, height, QImage.Format.Format_RGB32)
@@ -150,7 +152,7 @@ def draw_sheet(layout: SheetLayout, frames: Sequence[Frame | None], profile: Pro
         painter.setRenderHint(QPainter.RenderHint.TextAntialiasing)
         margin = layout.rules.margin
         draw_background(painter, effects, width, height)
-        draw_outside_border(painter, effects, width, height, margin)
+        draw_outside_border(painter, effects, width, height)
         position = profile.text("header_position")
         header_at_top = position.startswith("top")
         band = stamp_band(profile) if stamp else 0  # the stamp has a line of its own at the top, so it covers nothing (D-026 item 6)
@@ -174,6 +176,8 @@ def draw_sheet(layout: SheetLayout, frames: Sequence[Frame | None], profile: Pro
             draw_shadow(painter, effects, margin + place.left, grid_top + place.top, place.width, place.height)
         for place, frame in filled:
             left, top = margin + place.left, grid_top + place.top
+            if bars is not None:  # Force 16:9: the frame keeps its shape and the bars fill the rest of the tile
+                painter.fillPath(tile_path(left, top, place.width, place.height, effects.corner_radius), bars)
             _draw_frame(painter, effects, frame, left, top, place.width, place.height)
             draw_tile_edges(painter, effects, left, top, place.width, place.height)
             if profile.flag("time_on"):
@@ -184,28 +188,35 @@ def draw_sheet(layout: SheetLayout, frames: Sequence[Frame | None], profile: Pro
     return image
 
 
-def draw_shot(frame: Frame, profile: Profile, effects: Effects, with_effects: bool, with_watermark: bool) -> QImage:
+def draw_shot(frame: Frame, profile: Profile, effects: Effects, with_effects: bool, with_watermark: bool,
+              tile: tuple[int, int] | None = None, bars: QColor | None = None) -> QImage:
     """One frame as a picture of its own, for Save each frame capture as a separate output file (D-027): the frame as it is; with
-    Apply effects on shot as one tile of the sheet, with the tile effects and the time text but without the shadow, which lies
-    outside the tile; with Apply watermark on shot the profile's watermark over it, without a margin."""
+    Apply effects on shot the whole tile of the sheet, so it looks the same as there: `tile` is the tile's size (the frame plus
+    the white border around it, and the 16:9 tile with Force 16:9), `bars` fills the room the frame leaves in it, and the tile
+    effects and the time text follow the tile, without the shadow, which lies outside it; with Apply watermark on shot the
+    profile's watermark over it, without a margin."""
     image = _image_of(frame)
     if not with_effects and (not with_watermark or effects.watermark is None):
         return image
-    shot = QImage(frame.width, frame.height, QImage.Format.Format_RGB32)
+    width, height = tile if tile is not None and with_effects else (frame.width, frame.height)
+    width, height = max(width, frame.width), max(height, frame.height)
+    shot = QImage(width, height, QImage.Format.Format_RGB32)
     shot.fill(QColor(profile.text("background_colour")))
     painter = QPainter(shot)
     try:
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
         painter.setRenderHint(QPainter.RenderHint.TextAntialiasing)
         if with_effects:
-            _draw_frame(painter, effects, frame, 0, 0, frame.width, frame.height)
-            draw_tile_edges(painter, effects, 0, 0, frame.width, frame.height)
+            if bars is not None:
+                painter.fillPath(tile_path(0, 0, width, height, effects.corner_radius), bars)
+            _draw_frame(painter, effects, frame, 0, 0, width, height)
+            draw_tile_edges(painter, effects, 0, 0, width, height)
             if profile.flag("time_on"):
-                _draw_time(painter, profile, 0, 0, frame.width, frame.height, frame.position_seconds)
+                _draw_time(painter, profile, 0, 0, width, height, frame.position_seconds)
         else:
             painter.drawImage(0, 0, image)
         if with_watermark:
-            draw_watermark(painter, effects, frame.width, frame.height, 0)
+            draw_watermark(painter, effects, width, height, 0)
     finally:
         painter.end()
     return shot

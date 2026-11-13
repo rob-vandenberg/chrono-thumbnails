@@ -27,9 +27,10 @@ from tests.ui.test_ui_sheetfiles import fast_profile, program, stepped_profile, 
 from tests.ui.test_ui_windows import Answers
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_outputs.py 0.0.65"
+__version__ = "test_ui_outputs.py 0.0.67"
 
 # --- Version history ----------------------------------------------------
+# v0.0.67: A frame file with effects is the whole tile (D-027)
 # v0.0.65: The names of the frame files and of the combined picture, the "Internet" folder (D-026, D-027)
 # v0.0.63: Frame files are named by the planned time, so Skip finds them; Combine takes every part of a skipped video; Cancel stops
 #          the reading of a stalled web address; Export asks before it replaces the file really written (D-027)
@@ -105,6 +106,19 @@ def test_apply_effects_and_watermark_on_shot(qtbot: QtBot, test_videos: VideoSam
     assert inside.red() == inside.green() == inside.blue()
     marked = QImage(str(make_sheet(video, profile, program(**lossless, frame_files_watermark=True), threading.Event()).frame_files[0]))
     assert marked.pixelColor(63, 35) == QColor("#ff0000") and marked.pixelColor(0, 0) == plain.pixelColor(0, 0)
+
+
+def test_a_frame_file_with_effects_is_the_whole_tile(qtbot: QtBot, test_videos: VideoSamples, tmp_path: Path) -> None:
+    # D-027 (0.0.67): the white border lies around the frame on the sheet, so the frame file is the tile, not the frame alone
+    video = video_in(tmp_path, test_videos)
+    profile = fast_profile(grid_mode="simple", simple_columns=1, simple_rows=1, simple_tile_width=64, time_on=False,
+                           outline_on=False, white_border_on=True, white_border_px=4)
+    lossless = {"frame_files_on": True, "output_format": "png", "frame_files_effects": True}
+    result = make_sheet(video, profile, program(**lossless), threading.Event())
+    shot = QImage(str(result.frame_files[0]))
+    assert (shot.width(), shot.height()) == (64, 36)  # the whole tile of this 16:9 video, not the smaller frame
+    assert shot.pixelColor(1, 18) == QColor("#ffffff") and shot.pixelColor(62, 18) == QColor("#ffffff")  # the band around it
+    assert shot.pixelColor(32, 18) != QColor("#ffffff")  # the frame itself
 
 
 def test_the_frame_files_of_multi_files_are_named_after_each_sheet(qtbot: QtBot, test_videos: VideoSamples, tmp_path: Path) -> None:

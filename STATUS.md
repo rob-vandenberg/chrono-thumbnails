@@ -1,13 +1,15 @@
 # Status
 
 ## Now
-Version 0.0.66 has every planned option (steps 1 to 5); 0.0.55 was tested by the owner on Linux and Windows. Since 0.0.64 the
+Version 0.0.67 has every planned option (steps 1 to 5); 0.0.55 was tested by the owner on Linux and Windows. Since 0.0.64 the
 file names and the output follow the reference program exactly (stage A of the list in HANDOVER.md section 8): `_(COPY_0001)` for a
 taken name, `Run_000001` for the folder of a run, `clip.mp4_multi.0001.jpg` with the stamp `[001 / 003]` for the parts of
 Multi-Files, `clip.mp4.0000.jpg` for a frame file, `_Holiday.all.jpg` for the combined picture, and Skip that looks only at the
 names (D-026, D-027). Since 0.0.65 the timeline follows it too (stage B): the step comes from the Capture boxes, the intro and
 the outro change the step while the frames fall in them, Randomize draws again every run, and a frame of one colour is tried once
-(D-024). It makes one sheet per video with the Automatic grid:
+(D-024). Since 0.0.66 the matrix and the effects follow it as well (stage C): Force 16:9 puts bars around the frame, Fit Screen
+with a timestep fills the width only, the white border lies around the frame and the Outside border is a line of one pixel
+(D-022, D-025). It makes one sheet per video with the Automatic grid:
 row by row from the fewest to the most rows for the video's shape ("Fewest rows (square)" 3 and "Most rows (square)" 9 times the
 square root of the shape, rounded down), one frame per "Longest time between frames" (60 s) of length (D-003). Every frame stands
 upright, also for mirrored videos and turns that are no quarter turn (D-005). The main window takes folders, files and drops;
@@ -17,7 +19,9 @@ uses the Fusion style, and ffmpeg opens no console windows. Installers: `.deb` a
 Windows (D-021). The title bar shows the version. Start it with `chrono-thumbnails.sh`, `chrono-thumbnails.bat` or from the menu.
 
 ## Next
-Stage C (the matrix and the effects) of the same list. The owner tests steps 4 and 5 (0.0.56 to 0.0.65)
+The later list of HANDOVER.md section 8, to go over with the owner one by one: the fields the reference program has and we lack,
+Tile Height, the corner templates of Cut Corners, BMP and TIFF, the five header variables, sorting and import and export of the
+file list, and the keyboard shortcuts. The owner tests steps 4 and 5 (0.0.56 to 0.0.65)
 on Linux and Windows: the Simple and Special matrix (the 30 presets against
 the reference program), the timeline and time positions, the effects and background, the output folders and names, frame
 files, the combined picture, web addresses and profile import and export. Then drag and drop from Explorer and the single-copy

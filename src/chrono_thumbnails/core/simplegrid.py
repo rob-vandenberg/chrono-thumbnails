@@ -8,9 +8,10 @@ from enum import Enum
 from chrono_thumbnails.core.autogrid import AutoGridRules, Grid, GridError
 
 # --- Version ------------------------------------------------------------
-__version__ = "simplegrid.py 0.0.66"
+__version__ = "simplegrid.py 0.0.67"
 
 # --- Version history ----------------------------------------------------
+# v0.0.67: Fit Screen with Use Specific timestep fits the width only (D-022)
 # v0.0.66: With Use Specific timestep and without Extend Matrix the rows follow the steps (D-024)
 # v0.0.58: Extend Matrix: rows are added until every step of the specific timestep has a place (D-024)
 # v0.0.56: Initial: the Simple matrix with its height options and the Non-16:9 Adjustments (D-022)
@@ -37,6 +38,7 @@ class SimpleGridRules:
     force_16_9: bool
     fit_screen_shape: bool = False  # Non-16:9 Adjustments: the matrix is adjusted to the screen's shape
     swap_for_vertical: bool = False  # Non-16:9 Adjustments: for a vertical video the tile width is used as the tile height
+    stepped: bool = False  # Use Specific timestep: Fit Screen then fits the width only, the height of the sheet being free
 
 
 def tile_height_option(rules: SimpleGridRules) -> TileHeight:
@@ -64,12 +66,13 @@ def _space(sheet: AutoGridRules) -> tuple[int, int]:
     return width, height
 
 
-def _fit_screen_tile(columns: int, rows: int, aspect: float, sheet: AutoGridRules) -> tuple[int, int]:
-    """The largest tile at the video's shape whose sheet fits the largest sheet width and height."""
+def _fit_screen_tile(columns: int, rows: int, aspect: float, sheet: AutoGridRules, stepped: bool = False) -> tuple[int, int]:
+    """The largest tile at the video's shape whose sheet fits the largest sheet width and height. With Use Specific timestep only
+    the width is fitted and the height of the sheet is free, as in the reference program (D-022)."""
     space_width, space_height = _space(sheet)
     width_by_columns = (space_width - (columns - 1) * sheet.gap_width) / columns
     height_by_rows = (space_height - (rows - 1) * sheet.gap_height) / rows
-    width = math.floor(min(width_by_columns, height_by_rows * aspect))
+    width = math.floor(width_by_columns if stepped else min(width_by_columns, height_by_rows * aspect))
     height = math.floor(width / aspect) if width >= 1 else 0
     if width < 1 or height < 1:
         raise GridError(f"{columns} x {rows} tiles do not fit on a sheet of the largest size")
@@ -126,7 +129,7 @@ def simple_grid(video_width: int, video_height: int, simple: SimpleGridRules, sh
     if option is TileHeight.AS_ORIGINAL:
         return Grid(simple.columns, simple.rows, video_width, video_height)
     if option is TileHeight.FIT_SCREEN:
-        return Grid(simple.columns, simple.rows, *_fit_screen_tile(simple.columns, simple.rows, aspect, sheet))
+        return Grid(simple.columns, simple.rows, *_fit_screen_tile(simple.columns, simple.rows, aspect, sheet, simple.stepped))
     if simple.tile_width < 1:
         raise GridError("the Tile Width must be at least 1")
     swapped = simple.swap_for_vertical and video_height > video_width

@@ -8,9 +8,11 @@ from chrono_thumbnails.core.headertext import DEFAULT_TEMPLATE
 from chrono_thumbnails.core.specialgrid import LAYOUT_HELP, PRESETS
 
 # --- Version ------------------------------------------------------------
-__version__ = "fields.py 0.0.66"
+__version__ = "fields.py 0.0.67"
 
 # --- Version history ----------------------------------------------------
+# v0.0.67: The hover texts of Fit Screen, Force 16:9, the white border and the Outside border follow the reference program
+#          (D-022, D-025)
 # v0.0.66: The hover texts of the timeline options follow the stepping of the reference program (D-024)
 # v0.0.65: The hover texts of the output options follow the names of the reference program (D-026, D-027)
 # v0.0.61: Save each frame capture as a separate output file with its four options, and Combine all files into one picture with
@@ -128,11 +130,13 @@ def _fields() -> list[Field]:
         Field("simple_auto_height", LAYOUT, "Layout", "Auto Height", B, True,
               hover="The tile height from the video's own shape. " + SIMPLE_HEIGHT_ORDER),
         Field("simple_fit_screen", LAYOUT, "Layout", "Fit Screen", B, False,
-              hover="The tiles as large as fits the Largest sheet width and height, at the video's shape. " + SIMPLE_HEIGHT_ORDER),
+              hover="The tiles as large as fits the Largest sheet width and height, at the video's shape; with Use Specific timestep "
+                    "only the width is filled and the height of the sheet is free. " + SIMPLE_HEIGHT_ORDER),
         Field("simple_as_original", LAYOUT, "Layout", "As Original", B, False,
               hover="The tiles at the video's own size; Tile Width is not used. " + SIMPLE_HEIGHT_ORDER),
         Field("simple_force_16_9", LAYOUT, "Layout", "Force 16:9", B, False,
-              hover="The tile height is the Tile Width x 9 / 16; the frame is stretched to it. " + SIMPLE_HEIGHT_ORDER),
+              hover="The tile is the Tile Width by 9 / 16 of it; the frame keeps the video's own shape inside it, with black bars "
+                    "around it, or the background colour with Use it for 16:9. " + SIMPLE_HEIGHT_ORDER),
 
         Field("header_template", o, HEADER_TEXT, "Header text", T, DEFAULT_TEMPLATE, style=TEMPLATE,
               hover="Each line is a line of the header; a click on a variable in the list puts it where the cursor is. Empty: no header"),
@@ -143,11 +147,11 @@ def _fields() -> list[Field]:
         Field("header_position", o, HEADER_FONT, "Position", C, "top_left", CORNERS, style=MENU),
 
         Field("white_border_on", EFFECTS, "Other Effects", "Draw a White Border around each tile", B, False,
-              hover="A white band of this many pixels just inside the edge of each tile, inside the outline"),
+              hover="A white band of this many pixels around the frame of each tile: the frame is that much smaller than its tile"),
         Field("white_border_px", EFFECTS, "Other Effects", "pixels", I, 5),
         Field("greyscale", EFFECTS, "Other Effects", "Gray Scale Tiles", B, False, hover="The frames in grey; the time text keeps its color"),
         Field("outside_border_on", EFFECTS, "Other Effects", "Outside border", B, False,
-              hover="The margin around the whole sheet in this color; Margin (Layout window) sets its width"),
+              hover="A line of one pixel in this color around the whole sheet, at its very edge, as in the reference program"),
         Field("outside_border_colour", EFFECTS, "Other Effects", "Color", COL, "#ffffff"),
         Field("cut_corners", EFFECTS, "Other Effects", "Cut Corners", B, False,
               hover="Each tile gets rounded corners of this radius; the background shows in the corners"),
@@ -192,8 +196,7 @@ def _fields() -> list[Field]:
         Field("watermark_position", o, "Background", "Position", C, "bottom_right", CORNERS, style=MENU),
         Field("background_colour", o, "Background", "Background color", COL, "#000000"),
         Field("background_for_16_9", o, "Background", "Use it for 16:9", B, False,
-              hover="With Force 16:9 (Simple Matrix), a video of another shape keeps its shape in the 16:9 tile, with the background "
-                    "around it, instead of being stretched"),
+              hover="With Force 16:9 (Simple Matrix): the bars around the frame are in the background color instead of black"),
 
         Field("gap_width", LAYOUT, "Gaps", "Gap Width", I, 5),
         Field("gap_height", LAYOUT, "Gaps", "Gap Height", I, 5),

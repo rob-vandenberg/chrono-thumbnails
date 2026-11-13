@@ -11,9 +11,10 @@ from chrono_thumbnails.config.fields import BY_KEY
 from chrono_thumbnails.config.profile import Profile
 
 # --- Version ------------------------------------------------------------
-__version__ = "sheeteffects.py 0.0.60"
+__version__ = "sheeteffects.py 0.0.67"
 
 # --- Version history ----------------------------------------------------
+# v0.0.67: The Outside border is a line of one pixel at the very edge of the sheet, as in the reference program (D-025)
 # v0.0.60: A background or watermark over 256 MB decoded is read too
 # v0.0.59: Initial: the tile effects, the outside border, the own background and the watermark (D-025)
 
@@ -43,7 +44,7 @@ class Effects:
     white_border_px: int  # 0 when off
     shadow: Shadow | None
     greyscale: bool
-    outside_border: QColor | None  # the margin around the whole sheet in this colour; None when off
+    outside_border: QColor | None  # a line of one pixel around the whole sheet in this colour; None when off
     corner_radius: int  # Cut Corners: the radius of each tile's rounded corners; 0 when off
     background: QImage | None  # Your background
     watermark: Watermark | None
@@ -157,15 +158,20 @@ def draw_background(painter: QPainter, effects: Effects, width: int, height: int
     painter.restore()
 
 
-def draw_outside_border(painter: QPainter, effects: Effects, width: int, height: int, margin: int) -> None:
-    """Outside border: the margin around the whole sheet in the border's colour."""
-    if effects.outside_border is None or margin <= 0:
+OUTSIDE_BORDER_PX: int = 1  # the reference program draws the perimeter of the sheet as a line of one pixel (D-025)
+
+
+def draw_outside_border(painter: QPainter, effects: Effects, width: int, height: int) -> None:
+    """Outside border: a line of one pixel in the border's colour around the whole sheet, at its very edge, as the reference
+    program draws it (D-025)."""
+    if effects.outside_border is None or width <= 0 or height <= 0:
         return
     frame = QPainterPath()
     frame.addRect(QRectF(0, 0, width, height))
-    if width - 2 * margin > 0 and height - 2 * margin > 0:
+    inner_width, inner_height = width - 2 * OUTSIDE_BORDER_PX, height - 2 * OUTSIDE_BORDER_PX
+    if inner_width > 0 and inner_height > 0:
         inner = QPainterPath()
-        inner.addRect(QRectF(margin, margin, width - 2 * margin, height - 2 * margin))
+        inner.addRect(QRectF(OUTSIDE_BORDER_PX, OUTSIDE_BORDER_PX, inner_width, inner_height))
         frame = frame.subtracted(inner)
     painter.fillPath(frame, effects.outside_border)
 

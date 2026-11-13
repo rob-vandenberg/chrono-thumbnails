@@ -18,9 +18,10 @@ from chrono_thumbnails.ui.sheetjob import fitted_size, make_sheet_image
 from tests.conftest import VideoSamples
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_effects.py 0.0.64"
+__version__ = "test_ui_effects.py 0.0.67"
 
 # --- Version history ----------------------------------------------------
+# v0.0.67: Force 16:9 with bars, the white border around the frame, the Outside border as a line (D-022, D-025)
 # v0.0.64: The stand-ins for reading and grabbing take the Cancel argument of 0.0.63
 # v0.0.60: A large background picture is read
 # v0.0.59: Initial: the tile effects, the outside border, the own background, the watermark and Use it for 16:9 (D-025)
@@ -98,9 +99,11 @@ def test_gray_scale_tiles_make_the_frames_grey(qtbot: QtBot) -> None:
     assert red == green == blue and red > 0
 
 
-def test_the_outside_border_is_the_margin_in_its_colour(qtbot: QtBot) -> None:
+def test_the_outside_border_is_a_line_of_one_pixel_at_the_edge(qtbot: QtBot) -> None:
+    # D-025 (0.0.67): the reference program draws the perimeter of the sheet, not the whole margin
     image = draw_sheet(LAYOUT, FRAMES, plain_profile(outside_border_on=True, outside_border_colour="#00ff00"))
-    assert (rgb(image, 0, 0), rgb(image, 4, 15), rgb(image, 49, 29), rgb(image, 5, 5)) == ((0, 255, 0), (0, 255, 0), (0, 255, 0), BLUE)
+    assert (rgb(image, 0, 0), rgb(image, 0, 15), rgb(image, 49, 29), rgb(image, 25, 0)) == ((0, 255, 0),) * 4
+    assert (rgb(image, 1, 1), rgb(image, 4, 15)) == ((0, 0, 0), (0, 0, 0))  # inside the line the margin is background again
 
 
 def test_cut_corners_round_the_corners_of_each_tile(qtbot: QtBot) -> None:
@@ -174,10 +177,11 @@ def test_the_largest_size_of_the_video_shape_fits_inside_the_tile() -> None:
     assert (fitted_size(640, 480, 160, 90), fitted_size(1920, 1080, 160, 90), fitted_size(1, 1000, 160, 90)) == ((120, 90), (160, 90), (1, 90))
 
 
-@pytest.mark.parametrize(("keep_shape", "grabbed", "left_edge"), [(False, (160, 90), (255, 0, 0)), (True, (120, 90), (0, 0, 0))])
-def test_use_it_for_16_9_keeps_the_video_shape_inside_a_16_9_tile(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch, keep_shape: bool,
-                                                                    grabbed: tuple[int, int], left_edge: tuple[int, int, int]) -> None:
-    # D-025 item 5: with Force 16:9 a 4:3 video is stretched to the tile, or with Use it for 16:9 centred in it on the background
+@pytest.mark.parametrize(("own_colour", "grabbed", "left_edge"), [(False, (120, 90), (0, 0, 0)), (True, (120, 90), (0, 0, 255))])
+def test_force_16_9_puts_bars_around_the_frame(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch, own_colour: bool,
+                                                grabbed: tuple[int, int], left_edge: tuple[int, int, int]) -> None:
+    # D-022, D-025 (0.0.67): the reference program never stretches the frame: it keeps its shape and fills the rest with black
+    # bars, or with the background colour when Use it for 16:9 is on
     grabs: list[tuple[int, int]] = []
 
     def fake(video: Path, stream: int, position: float, width: int, height: int, odd: float | None,
@@ -191,12 +195,35 @@ def test_use_it_for_16_9_keeps_the_video_shape_inside_a_16_9_tile(qtbot: QtBot, 
     monkeypatch.setattr(sheetjob, "probe_video", probe)
     monkeypatch.setattr(sheetjob, "grab_frame", fake)
     profile = plain_profile(grid_mode="simple", simple_columns=1, simple_rows=1, simple_tile_width=160, simple_force_16_9=True,
-                            header_template="", background_for_16_9=keep_shape)
+                            header_template="", background_for_16_9=own_colour, background_colour="#0000ff")
     image = make_sheet_image(Path("/v/clip.mp4"), profile, threading.Event()).image
     assert grabs == [grabbed]
     margin = profile.whole("margin")
     assert (image.width(), image.height()) == (160 + 2 * margin, 90 + 2 * margin)
     assert (rgb(image, margin, margin + 45), rgb(image, margin + 80, margin + 45)) == (left_edge, (255, 0, 0))
+
+
+def test_the_white_border_lies_around_the_frame(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch) -> None:
+    # D-025 (0.0.67): the reference program draws the border around the tile's frame, so the frame is that much smaller
+    grabs: list[tuple[int, int]] = []
+
+    def fake(video: Path, stream: int, position: float, width: int, height: int, odd: float | None,
+             cancelled: object = None) -> Frame:
+        grabs.append((width, height))
+        return Frame(position, width, height, bytes([255, 0, 0]) * (width * height))
+
+    def probe(video: Path, cancelled: object = None) -> VideoInfo:
+        return FOUR_THREE
+
+    monkeypatch.setattr(sheetjob, "probe_video", probe)
+    monkeypatch.setattr(sheetjob, "grab_frame", fake)
+    profile = plain_profile(grid_mode="simple", simple_columns=1, simple_rows=1, simple_tile_width=160, header_template="",
+                            white_border_on=True, white_border_px=4, outline_on=False)
+    image = make_sheet_image(Path("/v/clip.mp4"), profile, threading.Event()).image
+    assert grabs == [(152, 112)]  # the tile is 160 x 120 for this 4:3 video: 4 pixels of border on every side
+    margin = profile.whole("margin")
+    assert rgb(image, margin + 2, margin + 60) == (255, 255, 255)  # the band around the frame
+    assert rgb(image, margin + 80, margin + 60) == (255, 0, 0)  # the frame itself
 
 
 def test_a_large_background_picture_is_read(qtbot: QtBot, tmp_path: Path) -> None:

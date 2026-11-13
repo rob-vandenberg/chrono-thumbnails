@@ -301,3 +301,11 @@ every run. A frame of one colour is tried once, at the middle of the step. Witho
 the steps do not fill them. A specific timestep gives its positions once per video, so the grid, the main sheet and the parts of
 Multi-Files agree (D-024).
 Open: stage C (the matrix and the effects) of the list in HANDOVER.md section 8.
+
+## 2026-11-13: Stage C of "work like the reference program": the matrix and the effects, version 0.0.67
+Landed: Force 16:9 never stretches a frame any more; the frame keeps the video's own shape in the 16:9 tile and black bars fill
+the rest, or the background colour with Use it for 16:9. Fit Screen with Use Specific timestep fills the width only and leaves the
+height of the sheet free. The white border lies around the frame instead of over it: the frame is two times the border smaller
+than its tile. The Outside border is a line of one pixel at the very edge of the sheet instead of the whole margin in its colour.
+A frame file with Apply effects on shot is the whole tile again, so it looks exactly as on the sheet (D-022, D-025, D-027).
+Open: the later list of HANDOVER.md section 8 (new fields, the main window, the header variables), to go over with the owner.

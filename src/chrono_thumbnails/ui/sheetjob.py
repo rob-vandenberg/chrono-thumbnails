@@ -8,7 +8,7 @@ from datetime import datetime
 from pathlib import Path
 
 from PySide6.QtCore import QByteArray, QFile, QFileDevice, QIODevice
-from PySide6.QtGui import QImage, QImageReader, QImageWriter
+from PySide6.QtGui import QColor, QImage, QImageReader, QImageWriter
 
 from chrono_thumbnails.config.fields import BY_KEY
 from chrono_thumbnails.config.profile import Profile, config_folder
@@ -32,9 +32,11 @@ from chrono_thumbnails.ui.sheet import SheetLayout, draw_sheet, draw_shot, heade
 from chrono_thumbnails.ui.sheeteffects import effects_of
 
 # --- Version ------------------------------------------------------------
-__version__ = "sheetjob.py 0.0.66"
+__version__ = "sheetjob.py 0.0.67"
 
 # --- Version history ----------------------------------------------------
+# v0.0.67: Force 16:9 keeps the frame's shape with bars around it, the white border lies around the frame, and a frame file
+#          is the whole tile (D-022, D-025, D-027)
 # v0.0.66: The timeline of the reference program: the rows follow the steps without Extend Matrix, a specific timestep gives
 #          its positions once per video, and a frame of one colour is tried once (D-024)
 # v0.0.65: Multi-Files asks for Extend Matrix as well, its parts are named "_multi.0001" and carry the part stamp, the frame
@@ -142,6 +144,7 @@ def _simple_rules(profile: Profile) -> SimpleGridRules:
         force_16_9=profile.flag("simple_force_16_9"),
         fit_screen_shape=profile.flag("simple_fit_screen_shape"),
         swap_for_vertical=profile.flag("simple_swap_for_vertical"),
+        stepped=profile.flag("specific_step_on"),
     )
 
 
@@ -224,7 +227,8 @@ class SheetPlan:
     info: VideoInfo
     profile: Profile
     sheets: list[PlannedSheet]
-    keep_shape: bool  # Use it for 16:9: a frame keeps the video's shape inside its 16:9 tile
+    frame_border: int = 0  # the white border around each frame, in pixels; 0 when it is off
+    keep_shape: bool = False  # Force 16:9: the frame keeps the video's shape inside its 16:9 tile, with bars around it
 
     @property
     def parts(self) -> tuple[int, ...]:
@@ -258,7 +262,8 @@ def plan_sheets(video: Video, profile: Profile, multi_files: bool = False, cance
     needed = len(stepped_positions) if stepped_positions is not None else None
     if extend and needed is not None and needed >= MOST_STEPS:
         raise ValueError(f"a specific timestep of {timeline.step_seconds} seconds gives too many frames for Extend Matrix")
-    effects_of(profile)  # a bad value or picture fails the video before any frame is taken (D-025)
+    effects = effects_of(profile)  # a bad value or picture fails the video before any frame is taken (D-025)
+    border = effects.white_border_px  # the white border lies around the frame, so the frame is smaller than its tile (D-025)
     keep_shape = False
 
     def layout_of(places_for: int | None, sheet_rules: AutoGridRules | None = None) -> SheetLayout:
@@ -267,7 +272,8 @@ def plan_sheets(video: Video, profile: Profile, multi_files: bool = False, cance
         special: SpecialLayout | None = None
         if profile.text("grid_mode") == "simple":
             simple = _simple_rules(profile)
-            keep_shape = profile.flag("background_for_16_9") and tile_height_option(simple) is TileHeight.FORCE_16_9
+            # Force 16:9 never stretches the frame: it keeps its shape and bars fill the rest of the tile (D-022, D-025)
+            keep_shape = tile_height_option(simple) is TileHeight.FORCE_16_9
             if places_for is not None:
                 simple = extended(simple, places_for)  # Extend Matrix: rows are added until every step has a place
             elif needed is not None and not extend:
@@ -299,18 +305,20 @@ def plan_sheets(video: Video, profile: Profile, multi_files: bool = False, cance
             sheets = [planned(index + 1, part_layout, every[start:start + room]) for index, start in enumerate(range(0, len(every), room))]
             if profile.flag("main_screenlist"):  # the main sheet holds the same frames, so each is taken once (D-026 item 6)
                 sheets.insert(0, planned(0, main, every[:len(main.places())]))
-            return SheetPlan(video, info, profile, sheets, keep_shape)
+            return SheetPlan(video, info, profile, sheets, border, keep_shape)
     if stepped_positions is not None:
         positions = stepped_positions[:len(main.places())]
     else:
         positions = timeline_positions(info.duration_seconds, info.frame_seconds, len(main.places()), timeline)
-    return SheetPlan(video, info, profile, [planned(0, main, positions)], keep_shape)
+    return SheetPlan(video, info, profile, [planned(0, main, positions)], border, keep_shape)
 
 
 def _frame_key(plan: SheetPlan, sheet: PlannedSheet, number: int, position: float) -> tuple[float, int, int]:
-    """The frame at a sheet's place `number` in time order: its time and its size; two sheets share a frame of the same key."""
+    """The frame at a sheet's place `number` in time order: its time and its size; two sheets share a frame of the same key. The
+    white border lies around the frame, so the frame is that much smaller than its tile (D-025)."""
     place = sheet.layout.places()[sheet.order[number]]
-    width, height = place.width, place.height
+    border = 2 * plan.frame_border
+    width, height = max(1, place.width - border), max(1, place.height - border)
     if plan.keep_shape:
         width, height = fitted_size(plan.info.display_width, plan.info.display_height, width, height)
     return position, width, height
@@ -348,7 +356,9 @@ def each_sheet(plan: SheetPlan, cancelled: threading.Event, progress: Progress |
                 progress(video, done, total)
         later = set[tuple[float, int, int]]().union(*keys[index + 1:])
         taken = {key: frame for key, frame in taken.items() if key in later}
-        image = draw_sheet(sheet.layout, frames, profile, effects, part_stamp(sheet.part, max(plan.parts)))
+        # Force 16:9 without Use it for 16:9: black bars fill the room the frame leaves in its tile (D-022)
+        bars = QColor("#000000") if plan.keep_shape and not profile.flag("background_for_16_9") else None
+        image = draw_sheet(sheet.layout, frames, profile, effects, part_stamp(sheet.part, max(plan.parts)), bars)
         del frames
         yield Sheet(image, sheet.layout, sheet.part, tuple(shots))
         del image  # the caller has saved it: it is not kept while the next sheet is drawn
@@ -462,6 +472,7 @@ def _save_frame_files(plan: SheetPlan, shots_of_sheets: list[tuple[Frame, ...]],
     effects = effects_of(plan.profile)
     with_effects, with_watermark = program.flag("frame_files_effects"), program.flag("frame_files_watermark")
     original, with_time = program.flag("frame_files_original_size"), program.flag("frame_files_time_in_name")
+    bars = QColor("#000000") if plan.keep_shape and not plan.profile.flag("background_for_16_9") else None
     for shots, path, sheet in zip(shots_of_sheets, sheets, plan.sheets, strict=True):
         for index, (shot, planned) in enumerate(zip(shots, sheet.positions, strict=True)):
             if cancelled.is_set():
@@ -469,7 +480,10 @@ def _save_frame_files(plan: SheetPlan, shots_of_sheets: list[tuple[Frame, ...]],
             if original:
                 shot = grab_frame(plan.video, info.stream_index, shot.position_seconds, info.display_width, info.display_height,
                                   info.odd_rotation_clockwise, cancelled)
-            image = draw_shot(shot, plan.profile, effects, with_effects, with_watermark)
+            place = sheet.layout.places()[sheet.order[index]]
+            # the frame file is the whole tile, as on the sheet: the white border around the frame and the bars of Force 16:9
+            tile = (shot.width + 2 * plan.frame_border, shot.height + 2 * plan.frame_border) if original else (place.width, place.height)
+            image = draw_shot(shot, plan.profile, effects, with_effects, with_watermark, tile, bars)
             # named by the planned time, also when a frame of one colour was replaced by a later one, so Skip finds it (D-027)
             name = frame_base(path.stem, index, planned if with_time else None)
             saved.append(_save_output(image, path.parent, name, rules, program, plan.video, notes))
