@@ -28,9 +28,10 @@ from tests.conftest import VideoSamples
 from tests.ui.test_ui_sheet import fast_profile
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_windows.py 0.0.53"
+__version__ = "test_ui_windows.py 0.0.54"
 
 # --- Version history ----------------------------------------------------
+# v0.0.54: On Windows the program gives Fusion the light or dark colours
 # v0.0.53: Colours is the first line of the Settings group
 # v0.0.52: The Colours setting
 # v0.0.48: Add Files leaves files that are no video out; a dropped address that is no local file is named
@@ -174,6 +175,22 @@ def test_apply_colours_asks_qt_for_the_scheme(qtbot: QtBot, monkeypatch: pytest.
     for choice in ("light", "dark", "system", "nonsense"):
         colours.apply_colours(choice)
     assert asked == [Qt.ColorScheme.Light, Qt.ColorScheme.Dark, Qt.ColorScheme.Unknown, Qt.ColorScheme.Unknown]
+
+
+def test_on_windows_fusion_gets_the_light_or_dark_colours_from_the_program(qtbot: QtBot) -> None:
+    # D-017 (0.0.54): the Windows style draws only light; on Windows Fusion is used and the program gives it the colours
+    application = QApplication.instance()
+    assert isinstance(application, QApplication)
+    earlier = QApplication.palette()
+    try:
+        colours.apply_colours("dark", "win32")
+        assert QApplication.palette().color(QPalette.ColorRole.Window).lightness() < 80
+        assert QApplication.palette().color(QPalette.ColorRole.Text).lightness() > 180
+        colours.apply_colours("light", "win32")
+        assert QApplication.palette().color(QPalette.ColorRole.Window).lightness() > 180
+    finally:
+        colours.apply_colours("system", "linux")
+        QApplication.setPalette(earlier)
 
 def test_a_first_start_makes_the_default_profile(qtbot: QtBot) -> None:
     window = MainWindow()
