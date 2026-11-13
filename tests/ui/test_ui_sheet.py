@@ -13,13 +13,14 @@ from chrono_thumbnails.engine.grab import Frame
 from chrono_thumbnails.ui.sheet import SheetLayout, clock, draw_sheet, header_font, header_height, header_lines, time_font
 from chrono_thumbnails.core.positions import Cut, CutUnit
 from chrono_thumbnails.ui import sheetjob
-from chrono_thumbnails.ui.sheetjob import make_sheet, make_sheet_image, not_yet_working, output_path
+from chrono_thumbnails.ui.sheetjob import make_sheet, make_sheet_image, not_yet_working
 from tests.conftest import VideoSamples
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_sheet.py 0.0.59"
+__version__ = "test_ui_sheet.py 0.0.60"
 
 # --- Version history ----------------------------------------------------
+# v0.0.60: Every place and name of a sheet takes effect; the name itself is tested in tests/test_sheetname.py (D-026)
 # v0.0.59: The file size in bytes has its thousands separated by spaces by default (D-025)
 # v0.0.57: The Special matrix is no longer a later choice (D-023)
 # v0.0.56: The Simple matrix makes its sheet; Special matrix is the later choice; a sheet too large fails before the frames
@@ -116,23 +117,14 @@ def test_a_rotated_video_gives_an_upright_sheet(qtbot: QtBot, test_videos: Video
     assert sheet.layout.grid.thumbnail_height > sheet.layout.grid.thumbnail_width
 
 
-def test_the_output_is_named_after_the_video() -> None:
-    profile = ProgramSettings()  # D-017: the name and format come from the Environment window
-    assert output_path(Path("/v/clip.mp4"), profile) == Path("/v/clip.mp4.jpg")  # D-015: the extension stays, so clip.mkv never collides
-    profile.set("remove_video_extension", True)
-    assert output_path(Path("/v/clip.final.mp4"), profile) == Path("/v/clip.final.jpg")
-    profile.set("output_format", "png")
-    assert output_path(Path("/v/clip.mp4"), profile) == Path("/v/clip.png")
-
-
 @pytest.mark.parametrize(("key", "value"), [("own_folder_on", True), ("one_level_up", True), ("one_level_up_folder_on", True),
-                                            ("naming", "folder_name")])
-def test_choices_of_a_later_version_are_named(key: str, value: str | bool) -> None:
-    profile = Profile("x")
+                                            ("naming", "folder_name"), ("naming", "folder_and_file"), ("multi_files_on", True),
+                                            ("numbered_names", True), ("folder_per_job", True), ("folder_per_run", True)])
+def test_every_place_and_name_of_a_sheet_takes_effect_now(key: str, value: str | bool) -> None:
+    # D-026: the place and name choices of the Settings and Environment windows start a run
     program = ProgramSettings()
-    assert not_yet_working(profile, program) == []
-    (program if key in program.values else profile).set(key, value)  # D-017: the output folder choices are in Settings
-    assert len(not_yet_working(profile, program)) == 1
+    program.set(key, value)
+    assert not_yet_working(Profile("x"), program) == []
 
 
 def simple_profile() -> Profile:

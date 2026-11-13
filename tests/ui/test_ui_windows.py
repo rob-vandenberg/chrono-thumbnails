@@ -17,7 +17,7 @@ from chrono_thumbnails.core.headertext import DEFAULT_TEMPLATE, VARIABLES
 from chrono_thumbnails.config.settings import ProgramSettings, Settings, load_settings, save_settings
 from chrono_thumbnails.engine.jobs import Cancelled
 from chrono_thumbnails.core.programversion import program_version
-from chrono_thumbnails.ui import colours, mainwindow, optionwindows, profileeditor
+from chrono_thumbnails.ui import colours, mainwindow, optionwindows, profileeditor, sheetjob
 from chrono_thumbnails.ui.app import name_the_application
 from chrono_thumbnails.ui.bundledfonts import register_bundled_fonts
 from chrono_thumbnails.ui.mainwindow import MainWindow
@@ -28,9 +28,11 @@ from tests.conftest import VideoSamples
 from tests.ui.test_ui_sheet import fast_profile
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_windows.py 0.0.57"
+__version__ = "test_ui_windows.py 0.0.60"
 
 # --- Version history ----------------------------------------------------
+# v0.0.60: Every place and name of a sheet works, so a Setting of a later step stands in for the later choice; the videos of
+#          one run share the folder of the run; the fakes of make_sheet take the run's start (D-026)
 # v0.0.57: The later choice is a file naming scheme, now that the Special matrix works; the Special Matrix window's sets (D-023)
 # v0.0.56: A Simple matrix profile starts a run; the Special matrix is the later choice (D-022)
 # v0.0.55: The progress bars are drawn by the style in use
@@ -243,14 +245,36 @@ def test_a_profile_with_a_later_choice_starts_no_run(qtbot: QtBot, test_videos: 
     profile = fast_profile()
     save_profile(profile)
     settings = Settings()
-    settings.program.set("naming", "folder_name")  # D-023: every Matrix Type works now; this naming scheme still comes later
+    settings.program.set("frame_files_on", True)  # D-026: every place and name works now; a Setting of a later step stands in for one
     save_settings(settings)
+    monkeypatch.setattr(sheetjob, "LATER_FLAGS", ("frame_files_on",))
     window = MainWindow()
     qtbot.addWidget(window)
     window.profile_box.setCurrentText("fast")
     window.add_videos([test_videos.plain], [])
     window.start_button.click()
     assert not window.running() and len(answers.shown) == 1
+
+
+def test_the_videos_of_one_run_share_the_folder_of_the_run(qtbot: QtBot, test_videos: VideoSamples, tmp_path: Path,
+                                                          monkeypatch: pytest.MonkeyPatch) -> None:
+    # D-026 item 3: Create a new folder for each run: one folder per Start, named after its date and time, for every video in it
+    answers = Answers(monkeypatch, QMessageBox.StandardButton.Yes)
+    settings = Settings()
+    settings.program.set("folder_per_run", True)
+    save_settings(settings)
+    folder = tmp_path / "videos"
+    folder.mkdir()
+    videos = []
+    for name in ("a.mp4", "b.mp4"):
+        (folder / name).write_bytes(test_videos.plain.read_bytes())
+        videos.append(folder / name)
+    window = window_with_videos(qtbot, videos)
+    window.start_button.click()
+    qtbot.waitUntil(lambda: not window.running(), timeout=15000)
+    folders = [path for path in folder.iterdir() if path.is_dir()]
+    assert len(folders) == 1 and sorted(path.name for path in folders[0].iterdir()) == ["a.mp4.jpg", "b.mp4.jpg"]
+    assert window._items[str(videos[0])].toolTip(mainwindow.SIZE) == str(folders[0] / "a.mp4.jpg") and answers.shown == []
 
 
 def test_a_profile_with_the_simple_matrix_makes_its_sheet(qtbot: QtBot, test_videos: VideoSamples, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -292,7 +316,8 @@ def test_closing_during_a_run_asks_first(qtbot: QtBot, test_videos: VideoSamples
     answers = Answers(monkeypatch, QMessageBox.StandardButton.No)
     release = threading.Event()
 
-    def held_sheet(video: Path, profile: Profile, program: ProgramSettings, cancelled: threading.Event, progress: object = None) -> SheetResult:
+    def held_sheet(video: Path, profile: Profile, program: ProgramSettings, cancelled: threading.Event, progress: object = None,
+                   run_started: object = None) -> SheetResult:
         release.wait(5)
         raise Cancelled
 
@@ -646,7 +671,8 @@ def test_a_drop_during_a_run_is_not_taken(qtbot: QtBot, test_videos: VideoSample
     Answers(monkeypatch, QMessageBox.StandardButton.Yes)  # a failure closes the window during the run: its question is answered
     release = threading.Event()
 
-    def held_sheet(video: Path, profile: Profile, program: ProgramSettings, cancelled: threading.Event, progress: object = None) -> SheetResult:
+    def held_sheet(video: Path, profile: Profile, program: ProgramSettings, cancelled: threading.Event, progress: object = None,
+                   run_started: object = None) -> SheetResult:
         release.wait(5)
         raise Cancelled
 
@@ -1109,7 +1135,7 @@ def test_the_size_cell_shows_ready_then_the_frames_then_the_size_again(qtbot: Qt
     release = threading.Event()
 
     def slow_sheet(video: Path, profile: Profile, program: ProgramSettings, cancelled: threading.Event,
-                   progress: Callable[[Path, int, int], None] | None = None) -> SheetResult:
+                   progress: Callable[[Path, int, int], None] | None = None, run_started: object = None) -> SheetResult:
         if progress is not None:
             progress(video, 1, 4)
         release.wait(10)
@@ -1150,7 +1176,8 @@ def test_the_remove_mark_removes_its_row_but_not_during_a_run(qtbot: QtBot, tmp_
     Answers(monkeypatch, QMessageBox.StandardButton.Yes)  # a failing test may close the window during its run: the question is answered
     release = threading.Event()
 
-    def held_sheet(video: Path, profile: Profile, program: ProgramSettings, cancelled: threading.Event, progress: object = None) -> SheetResult:
+    def held_sheet(video: Path, profile: Profile, program: ProgramSettings, cancelled: threading.Event, progress: object = None,
+                   run_started: object = None) -> SheetResult:
         release.wait(10)
         return SheetResult(video.with_name(video.name + ".jpg"), False)
 
@@ -1179,7 +1206,8 @@ def test_clear_completed_removes_only_finished_rows_and_start_makes_every_row_ag
     Answers(monkeypatch, QMessageBox.StandardButton.Yes)  # a failing test may close the window during its run: the question is answered
     made: list[str] = []
 
-    def sheet(video: Path, profile: Profile, program: ProgramSettings, cancelled: threading.Event, progress: object = None) -> SheetResult:
+    def sheet(video: Path, profile: Profile, program: ProgramSettings, cancelled: threading.Event, progress: object = None,
+                   run_started: object = None) -> SheetResult:
         made.append(video.name)
         if video.name == "bad.mp4":
             raise ValueError("unreadable")
@@ -1211,7 +1239,8 @@ def test_start_can_run_a_list_again_when_every_row_is_finished(qtbot: QtBot, tmp
     Answers(monkeypatch, QMessageBox.StandardButton.Yes)  # a failing test may close the window during its run: the question is answered
     made: list[str] = []
 
-    def sheet(video: Path, profile: Profile, program: ProgramSettings, cancelled: threading.Event, progress: object = None) -> SheetResult:
+    def sheet(video: Path, profile: Profile, program: ProgramSettings, cancelled: threading.Event, progress: object = None,
+                   run_started: object = None) -> SheetResult:
         made.append(video.name)
         return SheetResult(video.with_name(video.name + ".jpg"), False)
 
@@ -1232,7 +1261,8 @@ def test_the_list_follows_the_work_during_a_run(qtbot: QtBot, tmp_path: Path, mo
     # D-018: each video that starts comes into view, so the rows being worked on are always visible
     Answers(monkeypatch, QMessageBox.StandardButton.Yes)  # a failing test may close the window during its run: the question is answered
 
-    def sheet(video: Path, profile: Profile, program: ProgramSettings, cancelled: threading.Event, progress: object = None) -> SheetResult:
+    def sheet(video: Path, profile: Profile, program: ProgramSettings, cancelled: threading.Event, progress: object = None,
+                   run_started: object = None) -> SheetResult:
         return SheetResult(video.with_name(video.name + ".jpg"), False)
 
     monkeypatch.setattr(mainwindow, "make_sheet", sheet)
@@ -1260,7 +1290,8 @@ def test_no_row_is_selected_during_a_run(qtbot: QtBot, tmp_path: Path, monkeypat
     Answers(monkeypatch, QMessageBox.StandardButton.Yes)  # a failing test may close the window during its run: the question is answered
     release = threading.Event()
 
-    def sheet(video: Path, profile: Profile, program: ProgramSettings, cancelled: threading.Event, progress: object = None) -> SheetResult:
+    def sheet(video: Path, profile: Profile, program: ProgramSettings, cancelled: threading.Event, progress: object = None,
+                   run_started: object = None) -> SheetResult:
         release.wait(10)
         return SheetResult(video.with_name(video.name + ".jpg"), False)
 

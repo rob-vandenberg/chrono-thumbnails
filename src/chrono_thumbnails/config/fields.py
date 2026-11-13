@@ -8,9 +8,11 @@ from chrono_thumbnails.core.headertext import DEFAULT_TEMPLATE
 from chrono_thumbnails.core.specialgrid import LAYOUT_HELP, PRESETS
 
 # --- Version ------------------------------------------------------------
-__version__ = "fields.py 0.0.59"
+__version__ = "fields.py 0.0.60"
 
 # --- Version history ----------------------------------------------------
+# v0.0.60: The place and name of the sheet, the folders per job and per run, the original date and time (on by default, the
+#          owner's choice) and Multi-Files with Create the Main Screenlist take effect, with hover texts (D-026)
 # v0.0.59: The tile effects, the other effects, the background, the watermark and the two Miscellaneous options take effect,
 #          with hover texts; Outline width and Corner radius are new fields (D-025)
 # v0.0.58: The Advanced Timeline Control and the Timeline Flow take effect, with hover texts that say what they do (D-024)
@@ -98,7 +100,6 @@ def _fields() -> list[Field]:
     mi = "Miscellaneous"
     en = ENVIRONMENT
     st = SETTINGS
-    later_place = "Next to the video takes effect now; this choice in a later version"
     return [
         Field("grid_mode", o, "Matrix Type", "Matrix Type", C, "automatic",
               (("automatic", "Automatic Matrix"), ("simple", "Simple Matrix"), ("special", "Special Matrix")), style=RADIO,
@@ -201,7 +202,9 @@ def _fields() -> list[Field]:
         Field("specific_step_extend", tl, "Specific timestep", "Extend Matrix", B, False,
               hover="The matrix grows until every step has a place: the Automatic Matrix picks a larger grid, the Simple Matrix adds rows; "
                     "a Special Matrix cannot grow, its tiles take the first steps"),
-        Field("main_screenlist", tl, "Specific timestep", "Create the Main Screenlist", B, False, step=5),
+        Field("main_screenlist", tl, "Specific timestep", "Create the Main Screenlist", B, False,
+              hover="With Multi-Files for the \"Specific timestep\" (Settings): also the one sheet the profile gives without "
+                    "Multi-Files, saved under the plain name before the numbered sheets"),
         Field("randomize_on", tl, "Randomize", "Randomize actual positions at the rate of", B, False,
               hover="Each position moves by a random amount up to this share of the time to its neighbour, never outside the cuts; the same "
                     "video always gets the same positions"),
@@ -273,31 +276,46 @@ def _fields() -> list[Field]:
         Field("frame_files_time_in_name", en, "Frame captures", "Add time to filename", B, False, step=5),
         Field("combine_horizontally", en, "Combine", "Horizontally", B, False, step=5),
         Field("combine_pack", en, "Combine", "in pack", T, "All", step=5),
-        Field("own_folder", en, "Output folder", "Your folder", P, "", step=5),
-        Field("named_folder", en, "Output folder", "Folder name", T, "", step=5),
-        Field("keep_original_date", en, "Date and time", "Save files with the original Date/Time", B, False, step=5),
+        Field("own_folder", en, "Output folder", "Your folder", P, "",
+              hover="The folder for every sheet when Output folder is on (Settings); it is made when it is missing"),
+        Field("named_folder", en, "Output folder", "Folder name", T, "",
+              hover="The folder one level up from the video's folder that gets the sheets when One Level Up Folder is on (Settings)"),
+        Field("keep_original_date", en, "Date and time", "Save files with the original Date/Time", B, True,
+              hover="The sheet gets the date and time of the video's last change"),
         Field("naming", en, "File naming scheme", "File naming scheme", C, "default",
               (("default", "Default"), ("folder_name", "Based on the Folder name"), ("folder_and_file", "Folder name + File name")), style=RADIO,
-              hover="Default takes effect now; the others in a later version"),
-        Field("prevent_collisions", en, "File naming scheme", "Prevent collisions", B, False, step=5),
+              hover="Default: the video's name (clip.mp4.jpg); Based on the Folder name: the name of the video's folder (Holiday.jpg); "
+                    "Folder name + File name: both (Holiday - clip.mp4.jpg)"),
+        Field("prevent_collisions", en, "File naming scheme", "Prevent collisions", B, False,
+              hover="A sheet never overwrites another file: when the name is taken, the first free number is added (clip.mp4 (2).jpg)"),
         Field("remove_video_extension", en, "File naming scheme", "Remove video extension", B, False),
-        Field("custom_suffix_on", en, "File naming scheme", "Add custom suffix to filenames:", B, False, step=5),
-        Field("custom_suffix", en, "File naming scheme", "Suffix", T, "", step=5),
+        Field("custom_suffix_on", en, "File naming scheme", "Add custom suffix to filenames:", B, False,
+              hover="The text is added to the name just before the extension, exactly as typed (clip.mp4_sheet.jpg)"),
+        Field("custom_suffix", en, "File naming scheme", "Suffix", T, ""),
         Field("output_format", en, "Picture", "Picture format", C, "jpg", (("jpg", "JPEG"), ("png", "PNG"))),
         Field("jpeg_quality", en, "Picture", "JPEG quality", I, 90),
 
         Field("colour_scheme", st, "Settings", "Colours", C, "system",
               choices=(("system", "Follow the system"), ("light", "Light"), ("dark", "Dark")),
               hover="Light or dark windows; Follow the system switches along with the system"),
-        Field("own_folder_on", st, "Settings", "Output folder", B, False, hover=later_place),
-        Field("one_level_up", st, "Settings", "One Level Up", B, False, hover=later_place),
-        Field("one_level_up_folder_on", st, "Settings", "One Level Up Folder", B, False, hover=later_place),
-        Field("multi_files_on", st, "Settings", "Multi-Files for the \"Specific timestep\"", B, False, step=5),
+        Field("own_folder_on", st, "Settings", "Output folder", B, False,
+              hover="The sheets go to Your folder (Environment) instead of next to the video; this wins over One Level Up (Folder)"),
+        Field("one_level_up", st, "Settings", "One Level Up", B, False,
+              hover="The sheets go to the folder above the video's folder"),
+        Field("one_level_up_folder_on", st, "Settings", "One Level Up Folder", B, False,
+              hover="The sheets go to the folder of the Folder name (Environment) in the folder above the video's folder; this wins over "
+                    "One Level Up"),
+        Field("multi_files_on", st, "Settings", "Multi-Files for the \"Specific timestep\"", B, False,
+              hover="When the specific timestep gives more frames than one sheet holds: several sheets of the profile's grid, numbered "
+                    "(clip.mp4 - 1.jpg, clip.mp4 - 2.jpg), instead of one larger sheet"),
         Field("frame_files_on", st, "Settings", "Save each frame capture as a separate output file", B, False, step=5),
         Field("combine_on", st, "Settings", "Combine all files into one picture", B, False, step=5),
-        Field("numbered_names", st, "Settings", "Incremental filenames", B, False, step=5),
-        Field("folder_per_job", st, "Settings", "Save each job in its own folder", B, False, step=5),
-        Field("folder_per_run", st, "Settings", "Create a new folder for each run", B, False, step=5),
+        Field("numbered_names", st, "Settings", "Incremental filenames", B, False,
+              hover="Every sheet gets a number, the first that is free: clip.mp4 (1).jpg, the next run clip.mp4 (2).jpg"),
+        Field("folder_per_job", st, "Settings", "Save each job in its own folder", B, False,
+              hover="Each video's sheets go to a folder of their own, named after the video without its extension"),
+        Field("folder_per_run", st, "Settings", "Create a new folder for each run", B, False,
+              hover="Each Start puts its sheets in a new folder named after the date and time it started (2026-11-13 14-05-09)"),
         Field("skip_existing", st, "Settings", "Skip the video file if ALL output files already EXIST on the disk (content is NOT checked)", B, False),
     ]
 

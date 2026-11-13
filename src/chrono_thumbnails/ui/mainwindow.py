@@ -2,6 +2,7 @@
 the progress bar below the queue of videos with its arrows, Add Folders and Add Files below that, and the profile, the videos at the same time,
 Start and Cancel."""
 import threading
+from datetime import datetime
 from pathlib import Path
 from typing import override
 
@@ -26,9 +27,10 @@ from chrono_thumbnails.ui.sheet import clock
 from chrono_thumbnails.ui.sheetjob import SheetResult, make_sheet, not_yet_working
 
 # --- Version ------------------------------------------------------------
-__version__ = "mainwindow.py 0.0.55"
+__version__ = "mainwindow.py 0.0.60"
 
 # --- Version history ----------------------------------------------------
+# v0.0.60: A run passes its start to every video for the folder of the run; the Size cell's hover names every sheet saved (D-026)
 # v0.0.55: The progress bars are drawn by the style in use (Fusion on Windows), so they are dark in Dark too
 # v0.0.52: The saved Colours choice is applied at start (D-017)
 # v0.0.50: The two Tab order calls of 0.0.44 are gone: they ran before the buttons were in the window and only gave a warning
@@ -528,8 +530,11 @@ class MainWindow(QMainWindow):
         self.progress.setValue(0)
         self.show_message("\n".join(loaded.problems))
 
+        started = datetime.now()  # the folder of this run, the same for every video in it (D-026)
+
         def sheet(path: Path, cancelled: threading.Event, run: BackgroundRun) -> object:
-            return make_sheet(path, profile, program, cancelled, lambda video, done, total: run.progress.emit(str(video), done, total))
+            return make_sheet(path, profile, program, cancelled, lambda video, done, total: run.progress.emit(str(video), done, total),
+                              run_started=started)
 
         self._run = BackgroundRun(paths, sheet, self.parallel_videos())
         self._run.started.connect(self.video_started)
@@ -576,7 +581,8 @@ class MainWindow(QMainWindow):
             if isinstance(value, SheetResult):
                 item.setText(MARK, DONE_MARK)
                 self.show_in_size_cell(item, "Skipped: sheet exists" if value.skipped else str(item.data(SIZE, SIZE_ROLE)),
-                                       f"{value.output} already existed" if value.skipped else str(value.output))
+                                       f"{value.output} already existed" if value.skipped
+                                       else "\n".join(str(output) for output in value.outputs or (value.output,)))
             elif error == "cancelled":
                 self.show_in_size_cell(item, "Cancelled")
             else:

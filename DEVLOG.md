@@ -240,3 +240,10 @@ greyscale, outside border and rounded corners; an own background picture, a wate
 pictures, and the background colour around a 16:9 tile. The owner's profiles already held Outline and thousands-spacing on, so
 default sheets now show a 1 px black outline per tile and a spaced file size. A bad picture fails only that video.
 Open: the owner's look at the effects.
+
+## 2026-11-13: Where and under which name a sheet is saved, version 0.0.60
+Landed (D-026): your own output folder, One Level Up, a named folder one level up, a folder per video and per Start; naming by
+folder name or folder and file name, Prevent collisions, numbered names and an own suffix, all checked against the Windows
+rules too; the sheet gets its video's date and time; Multi-Files splits a specific time step over numbered sheets, with the
+main sheet if asked. Skip still works with every option. A background or watermark picture over 256 MB decoded is read too.
+Open: the owner's settings.json stores "original Date/Time" off, so it must be ticked once.

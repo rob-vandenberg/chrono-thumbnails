@@ -11,9 +11,10 @@ from chrono_thumbnails.config.fields import BY_KEY
 from chrono_thumbnails.config.profile import Profile
 
 # --- Version ------------------------------------------------------------
-__version__ = "sheeteffects.py 0.0.59"
+__version__ = "sheeteffects.py 0.0.60"
 
 # --- Version history ----------------------------------------------------
+# v0.0.60: A background or watermark over 256 MB decoded is read too
 # v0.0.59: Initial: the tile effects, the outside border, the own background and the watermark (D-025)
 
 __all__ = ["Effects", "Shadow", "Watermark", "draw_background", "draw_outside_border", "draw_shadow", "draw_tile_edges",
@@ -79,6 +80,7 @@ def _picture(profile: Profile, on_key: str, path_key: str) -> QImage:
         raise ValueError(f"{_label(on_key)}: no picture is chosen")
     reader = QImageReader(str(Path(text)))
     reader.setAutoTransform(True)
+    QImageReader.setAllocationLimit(0)  # Qt refuses pictures over 256 MB decoded (a large panorama); the program sets no limit (OR-2)
     image = reader.read()
     if image.isNull():
         raise ValueError(f"{_label(on_key)}: the picture {text} cannot be read ({reader.errorString()})")

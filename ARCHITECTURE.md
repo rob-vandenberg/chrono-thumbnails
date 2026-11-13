@@ -24,12 +24,14 @@ A module imports only from its own layer or a lower one; only `ui` imports PySid
 | `core/headertext.py` | The header text: its variables and the details of a video that fill them (D-020) |
 | `core/positions.py` | Where the frames are taken (D-003, step 6) |
 | `core/timeline.py` | The Advanced Timeline Control and the Timeline Flow: the positions with the very start and end, the specific timestep, Randomize, the intro and outro, the order of the places, the tries for a frame of one colour (D-024) |
+| `core/sheetname.py` | Where and under which name a sheet is saved: the output folder, the folders per run and per job, the naming scheme, the numbers and the parts of Multi-Files, the names the system allows (D-026) |
 | `core/programversion.py` | The program's version from `pyproject.toml`, for the main window's title |
 | `engine/tools.py` | One call of ffprobe or ffmpeg with a time limit; every failure becomes a ToolError |
 | `engine/probe.py` | Reads one video's properties |
 | `engine/grab.py` | Takes one frame, upright, at the asked size, as raw RGB; tells a frame of one colour (D-024) |
 | `engine/videoframes.py` | All frames of one video: probe, positions, frames |
 | `engine/filelist.py` | The video files of chosen files and folders |
+| `engine/sheetfiles.py` | The naming rules from the settings, the folders made, a free name taken, Skip, the video's date and time on the sheet (D-026) |
 | `engine/jobs.py` | Several videos at the same time, each failure alone, cancel |
 | `core/autogrid.py` | The Automatic grid (D-003) and the size of the sheet (D-006) |
 | `core/simplegrid.py` | The Simple matrix: X by Y tiles, the height options and the Non-16:9 Adjustments (D-022) |
@@ -40,7 +42,7 @@ A module imports only from its own layer or a lower one; only `ui` imports PySid
 | `ui/sheet.py` | Draws the sheet: header (D-020), thumbnails, time text (D-004), with the effects of `ui/sheeteffects.py` |
 | `ui/sheeteffects.py` | The tile effects, the outside border, the own background and the watermark: read and checked per video, and drawn (D-025) |
 | `ui/colours.py` | Light or dark windows from the Colours setting (D-017) |
-| `ui/sheetjob.py` | The work for one video: grid, frames, drawing, saving (D-013) |
+| `ui/sheetjob.py` | The work for one video: grid, frames, drawing, saving; the sheets of Multi-Files (D-013, D-026) |
 | `ui/runner.py` | Runs work in the background and reports to the window through Qt signals |
 | `ui/mainwindow.py` | Profiles, Environment and Settings, the queue, the profile for the run, Start and Cancel (D-017) |
 | `ui/profileeditor.py` | The profiles, the Options window with its groups, the buttons of the smaller windows, the preview (D-015) |

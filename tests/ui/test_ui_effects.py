@@ -3,7 +3,7 @@ import threading
 from pathlib import Path
 
 import pytest
-from PySide6.QtGui import QColor, QImage
+from PySide6.QtGui import QColor, QImage, QImageReader
 from pytestqt.qtbot import QtBot
 
 from chrono_thumbnails.config.fields import BY_KEY
@@ -11,16 +11,17 @@ from chrono_thumbnails.config.profile import Profile
 from chrono_thumbnails.core.autogrid import AutoGridRules, Grid
 from chrono_thumbnails.core.videoinfo import VideoInfo, parse_ffprobe_json
 from chrono_thumbnails.engine.grab import Frame
-from chrono_thumbnails.ui import sheetjob
+from chrono_thumbnails.ui import sheeteffects, sheetjob
 from chrono_thumbnails.ui.sheet import SheetLayout, draw_sheet
 from chrono_thumbnails.ui.sheeteffects import effects_of
 from chrono_thumbnails.ui.sheetjob import fitted_size, make_sheet_image
 from tests.conftest import VideoSamples
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_effects.py 0.0.59"
+__version__ = "test_ui_effects.py 0.0.60"
 
 # --- Version history ----------------------------------------------------
+# v0.0.60: A large background picture is read
 # v0.0.59: Initial: the tile effects, the outside border, the own background, the watermark and Use it for 16:9 (D-025)
 
 # One blue tile of 40 x 20 at (5, 5) on a black sheet of 50 x 30: margin 5, no header, no time text.
@@ -193,3 +194,20 @@ def test_use_it_for_16_9_keeps_the_video_shape_inside_a_16_9_tile(qtbot: QtBot, 
     margin = profile.whole("margin")
     assert (image.width(), image.height()) == (160 + 2 * margin, 90 + 2 * margin)
     assert (rgb(image, margin, margin + 45), rgb(image, margin + 80, margin + 45)) == (left_edge, (255, 0, 0))
+
+
+def test_a_large_background_picture_is_read(qtbot: QtBot, tmp_path: Path) -> None:
+    # OR-2 (0.0.60): Qt's reader refuses pictures over a memory limit (256 MB by default); a large panorama must still be read
+    picture = tmp_path / "large.png"
+    image = QImage(800, 600, QImage.Format.Format_RGB32)
+    image.fill(QColor("red"))
+    assert image.save(str(picture))
+    earlier = QImageReader.allocationLimit()
+    QImageReader.setAllocationLimit(1)  # 1 MB: the 800 x 600 picture (1.9 MB decoded) stands for one over the real limit
+    try:
+        profile = Profile("x")
+        profile.set("background_image_on", True)
+        profile.set("background_image", str(picture))
+        assert sheeteffects._picture(profile, "background_image_on", "background_image").width() == 800
+    finally:
+        QImageReader.setAllocationLimit(earlier)
