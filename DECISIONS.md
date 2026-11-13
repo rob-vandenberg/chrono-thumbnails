@@ -26,3 +26,4 @@ through a Proceed. A changed decision keeps its number; its older wording moves 
 | [D-019](decisions/D-019.md) | One Chrono Thumbnails at a time |
 | [D-020](decisions/D-020.md) | The header is a text the person types |
 | [D-021](decisions/D-021.md) | The installers |
+| [D-022](decisions/D-022.md) | The Simple matrix |

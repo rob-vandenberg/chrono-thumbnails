@@ -28,9 +28,10 @@ from tests.conftest import VideoSamples
 from tests.ui.test_ui_sheet import fast_profile
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_windows.py 0.0.55"
+__version__ = "test_ui_windows.py 0.0.56"
 
 # --- Version history ----------------------------------------------------
+# v0.0.56: A Simple matrix profile starts a run; the Special matrix is the later choice (D-022)
 # v0.0.55: The progress bars are drawn by the style in use
 # v0.0.54: On Windows the program gives Fusion the light or dark colours
 # v0.0.53: Colours is the first line of the Settings group
@@ -239,7 +240,7 @@ def test_a_run_makes_a_sheet_per_video_and_a_bad_video_fails_alone(qtbot: QtBot,
 def test_a_profile_with_a_later_choice_starts_no_run(qtbot: QtBot, test_videos: VideoSamples, monkeypatch: pytest.MonkeyPatch) -> None:
     answers = Answers(monkeypatch, QMessageBox.StandardButton.Yes)
     profile = fast_profile()
-    profile.set("grid_mode", "simple")
+    profile.set("grid_mode", "special")
     save_profile(profile)
     window = MainWindow()
     qtbot.addWidget(window)
@@ -247,6 +248,25 @@ def test_a_profile_with_a_later_choice_starts_no_run(qtbot: QtBot, test_videos: 
     window.add_videos([test_videos.plain], [])
     window.start_button.click()
     assert not window.running() and len(answers.shown) == 1
+
+
+def test_a_profile_with_the_simple_matrix_makes_its_sheet(qtbot: QtBot, test_videos: VideoSamples, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    # D-022: the Simple matrix takes effect, so its run starts
+    answers = Answers(monkeypatch, QMessageBox.StandardButton.Yes)
+    profile = fast_profile()
+    profile.set("grid_mode", "simple")
+    save_profile(profile)
+    video = tmp_path / "a.mp4"
+    video.write_bytes(test_videos.plain.read_bytes())
+    window = MainWindow()
+    qtbot.addWidget(window)
+    window.profile_box.setCurrentText("fast")
+    window.add_videos([video], [])
+    window.start_button.click()
+    assert window.running()
+    qtbot.waitUntil(lambda: not window.running(), timeout=15000)
+    assert window._items[str(video)].text(mainwindow.MARK) == mainwindow.DONE_MARK
+    assert (tmp_path / "a.mp4.jpg").exists() and answers.shown == []
 
 
 def test_the_queue_takes_each_video_once_and_moves_removes_and_clears(qtbot: QtBot, test_videos: VideoSamples) -> None:

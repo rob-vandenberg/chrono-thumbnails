@@ -7,9 +7,10 @@ from enum import Enum
 from chrono_thumbnails.core.headertext import DEFAULT_TEMPLATE
 
 # --- Version ------------------------------------------------------------
-__version__ = "fields.py 0.0.53"
+__version__ = "fields.py 0.0.56"
 
 # --- Version history ----------------------------------------------------
+# v0.0.56: The Simple matrix and the Non-16:9 Adjustments take effect; the height options say their order (D-022)
 # v0.0.53: Colours is the first line inside the Settings group (D-017)
 # v0.0.52: Colours in the Settings window: Follow the system, Light or Dark (D-017)
 # v0.0.38: Fewest rows and Most rows of a square video replace the largest and smallest tile sizes in pixels (D-003)
@@ -65,6 +66,7 @@ DENSITY = (("oftener", "times oftener"), ("rarely", "times rarely"), ("each", "e
 B, I, F, T, C, COL, FONT, P = Kind.BOOL, Kind.INT, Kind.FLOAT, Kind.TEXT, Kind.CHOICE, Kind.COLOUR, Kind.FONT, Kind.PATH
 RADIO, MENU = "radio", "menu"  # a choice shown as radio buttons, or as a "Change" button with a menu
 TEMPLATE = "template"  # a text of several lines with the clickable variables below it (D-020)
+SIMPLE_HEIGHT_ORDER = "When several height options are on, the first of As Original, Fit Screen, Force 16:9 and Auto Height counts"  # the Simple matrix's height options (D-022)
 HEADER_TEXT, HEADER_FONT = "Header text", "Header font"  # the two sections of the header; the second shows no title (D-020)
 
 
@@ -92,7 +94,8 @@ def _fields() -> list[Field]:
     return [
         Field("grid_mode", o, "Matrix Type", "Matrix Type", C, "automatic",
               (("automatic", "Automatic Matrix"), ("simple", "Simple Matrix"), ("special", "Special Matrix")), style=RADIO,
-              hover="Automatic Matrix works out the grid per video from its length and shape; the others take effect in a later version"),
+              hover="Automatic Matrix works out the grid per video from its length and shape; Simple Matrix uses the X and Y Tiles of the "
+                    "Layout window; Special Matrix takes effect in a later version"),
 
         Field("sheet_max_width", o, "Automatic Matrix", "Largest sheet width (px)", I, 1920),
         Field("sheet_max_height", o, "Automatic Matrix", "Largest sheet height (px)", I, 1080),
@@ -106,13 +109,17 @@ def _fields() -> list[Field]:
         Field("extra_column_percent", o, "Automatic Matrix", "Extra column from (% of a tile left over)", I, 25,
               hover="When at least this share of a tile's width would stay empty, a column more is taken and the tiles get a bit smaller"),
 
-        Field("simple_columns", LAYOUT, "Layout", "X Tiles", I, 8, step=4),
-        Field("simple_rows", LAYOUT, "Layout", "Y Tiles", I, 7, step=4),
-        Field("simple_tile_width", LAYOUT, "Layout", "Tile Width", I, 278, step=4),
-        Field("simple_auto_height", LAYOUT, "Layout", "Auto Height", B, True, step=4),
-        Field("simple_fit_screen", LAYOUT, "Layout", "Fit Screen", B, False, step=4),
-        Field("simple_as_original", LAYOUT, "Layout", "As Original", B, False, step=4),
-        Field("simple_force_16_9", LAYOUT, "Layout", "Force 16:9", B, False, step=4),
+        Field("simple_columns", LAYOUT, "Layout", "X Tiles", I, 8),
+        Field("simple_rows", LAYOUT, "Layout", "Y Tiles", I, 7),
+        Field("simple_tile_width", LAYOUT, "Layout", "Tile Width", I, 278),
+        Field("simple_auto_height", LAYOUT, "Layout", "Auto Height", B, True,
+              hover="The tile height from the video's own shape. " + SIMPLE_HEIGHT_ORDER),
+        Field("simple_fit_screen", LAYOUT, "Layout", "Fit Screen", B, False,
+              hover="The tiles as large as fits the Largest sheet width and height, at the video's shape. " + SIMPLE_HEIGHT_ORDER),
+        Field("simple_as_original", LAYOUT, "Layout", "As Original", B, False,
+              hover="The tiles at the video's own size; Tile Width is not used. " + SIMPLE_HEIGHT_ORDER),
+        Field("simple_force_16_9", LAYOUT, "Layout", "Force 16:9", B, False,
+              hover="The tile height is the Tile Width x 9 / 16; the frame is stretched to it. " + SIMPLE_HEIGHT_ORDER),
 
         Field("header_template", o, HEADER_TEXT, "Header text", T, DEFAULT_TEMPLATE, style=TEMPLATE,
               hover="Each line is a line of the header; a click on a variable in the list puts it where the cursor is. Empty: no header"),
@@ -206,9 +213,10 @@ def _fields() -> list[Field]:
         Field("special_slot_2", sm, "Slots for your Sets", "Slot 2", T, "", step=4),
         Field("special_slot_3", sm, "Slots for your Sets", "Slot 3", T, "", step=4),
 
-        Field("simple_fit_screen_shape", ns, "Non-16:9 Adjustments", "Adjust Simple Matrix to fit your Screen's Aspect Ratio", B, False, step=4,
-              hover="For videos that are not 16:9; only with Simple Matrix, Auto Height on and Force 16:9 off"),
-        Field("simple_swap_for_vertical", ns, "Non-16:9 Adjustments", "Swap Tile Width and Height for Vertical Videos", B, True, step=4,
+        Field("simple_fit_screen_shape", ns, "Non-16:9 Adjustments", "Adjust Simple Matrix to fit your Screen's Aspect Ratio", B, False,
+              hover="For videos that are not 16:9; only with Simple Matrix, Auto Height on and Force 16:9 off: the X x Y tiles "
+                    "are laid out in the columns and rows whose sheet comes closest to the shape of the Largest sheet width and height"),
+        Field("simple_swap_for_vertical", ns, "Non-16:9 Adjustments", "Swap Tile Width and Height for Vertical Videos", B, True,
               hover="Tile Width 400 gives 224x400 instead of 400x224 for a vertical video"),
 
         Field("thousands_with_spaces", mi, "Miscellaneous", "Separate thousands by spaces (2 324 MB vs 2324 MB)", B, True, step=5),

@@ -210,3 +210,11 @@ Landed: "Colours" as the first line of the Settings window: Follow the system, L
 Fusion and sets the colours itself, because the Windows style draws only light; the progress bars are drawn by the style in use.
 Tested by the owner on Linux and Windows.
 Open: drag and drop from Explorer and the single-copy check on Windows, P18, P31.
+
+## 2026-11-13: The Simple matrix, version 0.0.56
+Landed: the Simple matrix works (D-022): X by Y tiles of a set width; the height from the video (Auto Height), forced to 16:9,
+as the original, or the whole grid fitted to the largest sheet size, in that order of precedence; Swap Tile Width and Height
+for vertical videos; fitting a video that is not 16:9 to the screen's shape re-lays the X by Y tiles into the columns and rows
+closest to that shape (a choice made during the owner's autonomous run, D-022 item 4). A sheet too large to make is refused
+before any frame is taken.
+Open: the owner's look at Simple sheets.

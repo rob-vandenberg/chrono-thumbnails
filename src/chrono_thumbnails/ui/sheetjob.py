@@ -12,17 +12,19 @@ from PySide6.QtGui import QImage, QImageWriter
 from chrono_thumbnails.config.fields import BY_KEY
 from chrono_thumbnails.config.profile import Profile
 from chrono_thumbnails.config.settings import ProgramSettings
-from chrono_thumbnails.core.autogrid import AutoGridRules, automatic_grid
+from chrono_thumbnails.core.autogrid import AutoGridRules, GridError, automatic_grid, sheet_size
 from chrono_thumbnails.core.positions import Cut, CutUnit, frame_positions
+from chrono_thumbnails.core.simplegrid import SimpleGridRules, simple_grid
 from chrono_thumbnails.engine.grab import Frame, grab_frame
 from chrono_thumbnails.engine.jobs import Cancelled
 from chrono_thumbnails.engine.probe import probe_video
 from chrono_thumbnails.ui.sheet import SheetLayout, draw_sheet, header_height, header_lines
 
 # --- Version ------------------------------------------------------------
-__version__ = "sheetjob.py 0.0.49"
+__version__ = "sheetjob.py 0.0.56"
 
 # --- Version history ----------------------------------------------------
+# v0.0.56: The Simple matrix takes effect: the grid comes from the Matrix Type; a sheet too large is found before the frames (D-022)
 # v0.0.49: A turn that is no quarter turn reaches the frame grab (D-005)
 # v0.0.38: The grid gets the profile's fewest and most rows instead of tile sizes in pixels (D-003)
 # v0.0.35: The sheet's file is closed before it is renamed, so sheets are saved on Windows too
@@ -36,8 +38,8 @@ __version__ = "sheetjob.py 0.0.49"
 
 type Progress = Callable[[Path, int, int], None]  # (video, frames taken, frames in all)
 
-LATER: dict[str, str] = {"grid_mode": "automatic"}  # the profile's values that take effect now
-LATER_PROGRAM: dict[str, str] = {"naming": "default"}  # the same for the Environment settings
+LATER: dict[str, tuple[str, ...]] = {"grid_mode": ("automatic", "simple")}  # the profile's values that take effect now
+LATER_PROGRAM: dict[str, tuple[str, ...]] = {"naming": ("default",)}  # the same for the Environment settings
 LATER_FLAGS: tuple[str, ...] = ("own_folder_on", "one_level_up", "one_level_up_folder_on")  # another place for the sheet: a later version
 
 
@@ -47,7 +49,7 @@ def not_yet_working(profile: Profile, program: ProgramSettings) -> list[str]:
     for values, later in ((profile, LATER), (program, LATER_PROGRAM)):
         for key, working in later.items():
             value = values.text(key)
-            if value != working:
+            if value not in working:
                 text = dict(BY_KEY[key].choices).get(value, value)
                 found.append(f"{BY_KEY[key].label}: \"{text}\" takes effect in a later version")
     for key in LATER_FLAGS:
@@ -68,6 +70,32 @@ def _cut(profile: Profile, prefix: str) -> Cut:
     if profile.text(f"{prefix}_unit") == "percent":
         return Cut(profile.number(f"{prefix}_percent"), CutUnit.PERCENT)
     return Cut(profile.number(f"{prefix}_seconds"), CutUnit.SECONDS)
+
+
+def _simple_rules(profile: Profile) -> SimpleGridRules:
+    """The Simple matrix's fields of the Layout window and the Non-16:9 Adjustments window (D-022)."""
+    return SimpleGridRules(
+        columns=profile.whole("simple_columns"),
+        rows=profile.whole("simple_rows"),
+        tile_width=profile.whole("simple_tile_width"),
+        auto_height=profile.flag("simple_auto_height"),
+        fit_screen=profile.flag("simple_fit_screen"),
+        as_original=profile.flag("simple_as_original"),
+        force_16_9=profile.flag("simple_force_16_9"),
+        fit_screen_shape=profile.flag("simple_fit_screen_shape"),
+        swap_for_vertical=profile.flag("simple_swap_for_vertical"),
+    )
+
+
+QT_LARGEST_SIZE: int = 2**31 - 1  # Qt holds a picture's width and height in a 32-bit number
+
+
+def _check_sheet_size(layout: SheetLayout) -> None:
+    """A sheet this computer cannot hold fails before any frame is taken: the Simple matrix's sizes have no limit of the program's own
+    (D-007), so X Tiles of a million would otherwise take a million frames first."""
+    width, height = sheet_size(layout.grid, layout.rules)
+    if width > QT_LARGEST_SIZE or height > QT_LARGEST_SIZE or QImage(width, height, QImage.Format.Format_RGB32).isNull():
+        raise GridError(f"a sheet of {width} x {height} pixels is too large to make on this computer")
 
 
 @dataclass(frozen=True)
@@ -95,7 +123,12 @@ def make_sheet_image(video: Path, profile: Profile, cancelled: threading.Event, 
     )
     cut_start, cut_end = _cut(profile, "cut_start"), _cut(profile, "cut_end")
     span = info.duration_seconds - cut_start.seconds_of(info.duration_seconds) - cut_end.seconds_of(info.duration_seconds)
-    grid = automatic_grid(span if span > 0 else info.duration_seconds, info.display_width / info.display_height, rules)
+    if profile.text("grid_mode") == "simple":
+        grid = simple_grid(info.display_width, info.display_height, _simple_rules(profile), rules)
+    else:
+        grid = automatic_grid(span if span > 0 else info.duration_seconds, info.display_width / info.display_height, rules)
+    layout = SheetLayout(grid, rules, lines)
+    _check_sheet_size(layout)
     positions = frame_positions(info.duration_seconds, info.frame_seconds, grid.frames, cut_start, cut_end)
     frames: list[Frame] = []
     for position in positions:
@@ -105,7 +138,6 @@ def make_sheet_image(video: Path, profile: Profile, cancelled: threading.Event, 
                                  info.odd_rotation_clockwise))
         if progress is not None:
             progress(video, len(frames), len(positions))
-    layout = SheetLayout(grid, rules, lines)
     return Sheet(draw_sheet(layout, frames, profile), layout)
 
 

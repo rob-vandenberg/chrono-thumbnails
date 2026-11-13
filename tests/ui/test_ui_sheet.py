@@ -17,9 +17,10 @@ from chrono_thumbnails.ui.sheetjob import make_sheet, make_sheet_image, not_yet_
 from tests.conftest import VideoSamples
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_sheet.py 0.0.38"
+__version__ = "test_ui_sheet.py 0.0.56"
 
 # --- Version history ----------------------------------------------------
+# v0.0.56: The Simple matrix makes its sheet; Special matrix is the later choice; a sheet too large fails before the frames
 # v0.0.38: The quick profile asks for one row instead of tiny tile sizes
 # v0.0.35: The expected folder is written as the system writes it; a sheet no computer can hold, so the test means the same everywhere
 # v0.0.26: The fast profile no longer sets the fewest frames, which is gone (D-003)
@@ -120,7 +121,7 @@ def test_the_output_is_named_after_the_video() -> None:
     assert output_path(Path("/v/clip.mp4"), profile) == Path("/v/clip.png")
 
 
-@pytest.mark.parametrize(("key", "value"), [("grid_mode", "simple"), ("own_folder_on", True), ("one_level_up", True), ("one_level_up_folder_on", True),
+@pytest.mark.parametrize(("key", "value"), [("grid_mode", "special"), ("own_folder_on", True), ("one_level_up", True), ("one_level_up_folder_on", True),
                                             ("naming", "folder_name")])
 def test_choices_of_a_later_version_are_named(key: str, value: str | bool) -> None:
     profile = Profile("x")
@@ -128,6 +129,41 @@ def test_choices_of_a_later_version_are_named(key: str, value: str | bool) -> No
     assert not_yet_working(profile, program) == []
     (program if key in program.values else profile).set(key, value)  # D-017: the output folder choices are in Settings
     assert len(not_yet_working(profile, program)) == 1
+
+
+def simple_profile() -> Profile:
+    profile = fast_profile()
+    for key, value in (("grid_mode", "simple"), ("simple_columns", 3), ("simple_rows", 2), ("simple_tile_width", 32)):
+        profile.set(key, value)
+    return profile
+
+
+def test_the_simple_matrix_makes_its_sheet(qtbot: QtBot, test_videos: VideoSamples) -> None:
+    # D-022: X by Y tiles of the Tile Width, the height from the video's shape, the sheet trimmed (D-006)
+    profile = simple_profile()
+    assert not_yet_working(profile, ProgramSettings()) == []
+    sheet = make_sheet_image(test_videos.plain, profile, threading.Event())
+    assert sheet.layout.grid == Grid(3, 2, 32, 18)  # 64 x 36: 32 * 36 / 64 = 18
+    assert (sheet.image.width(), sheet.image.height()) == sheet_size(sheet.layout.grid, sheet.layout.rules)
+    upright = make_sheet_image(test_videos.rotated[90], profile, threading.Event())
+    assert upright.layout.grid == Grid(3, 2, 18, 32)  # D-022: a vertical video swaps the Tile Width to the height by default
+
+
+def test_a_simple_sheet_too_large_fails_before_any_frame(qtbot: QtBot, test_videos: VideoSamples, monkeypatch: pytest.MonkeyPatch) -> None:
+    # owner rule OR-4: X Tiles of a million is the person's choice (D-007), but fails that video with a message, at once
+    taken: list[float] = []
+
+    def counted(*arguments: object) -> Frame:
+        taken.append(0.0)
+        raise AssertionError("no frame should be taken")
+
+    monkeypatch.setattr(sheetjob, "grab_frame", counted)
+    profile = simple_profile()
+    profile.set("simple_columns", 1000000)
+    profile.set("simple_rows", 1000000)
+    with pytest.raises(GridError):
+        make_sheet_image(test_videos.plain, profile, threading.Event())
+    assert taken == []
 
 
 def test_a_long_video_name_still_gets_its_sheet(qtbot: QtBot, test_videos: VideoSamples, tmp_path: Path) -> None:
