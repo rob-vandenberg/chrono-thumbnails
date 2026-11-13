@@ -25,9 +25,10 @@ from chrono_thumbnails.ui.sheet import clock
 from chrono_thumbnails.ui.sheetjob import SheetResult, make_sheet, not_yet_working
 
 # --- Version ------------------------------------------------------------
-__version__ = "mainwindow.py 0.0.48"
+__version__ = "mainwindow.py 0.0.50"
 
 # --- Version history ----------------------------------------------------
+# v0.0.50: The two Tab order calls of 0.0.44 are gone: they ran before the buttons were in the window and only gave a warning
 # v0.0.48: Add Files leaves a file that is no video out silently; a dropped address that is no local file is named under the list (D-014)
 # v0.0.46: The text on both progress bars is drawn plainly in the normal text colour, also past 50 %: no white, no shadow
 # v0.0.45: The text on both progress bars keeps the normal text colour past 50 % instead of turning white
@@ -189,11 +190,10 @@ class MainWindow(QMainWindow):
         self.clear_completed_button = QPushButton("Clear Completed")
         self.clear_completed_button.setToolTip("Remove the videos marked " + DONE_MARK)
         arrows = QVBoxLayout()
-        for button in (self.up_button, self.down_button, self.remove_button, self.clear_completed_button, self.clear_button):  # Clear All last (D-018)
+        for button in (self.up_button, self.down_button, self.remove_button, self.clear_completed_button, self.clear_button):  # Clear All last
+            # (D-018); Tab follows the order in which the buttons join the window, so it goes down the column too
             arrows.addWidget(button)
         arrows.addStretch()
-        QWidget.setTabOrder(self.remove_button, self.clear_completed_button)  # Tab goes down the column, as the buttons stand
-        QWidget.setTabOrder(self.clear_completed_button, self.clear_button)
         self.items_label = QLabel("Items: 0")  # inside the border, as Progress is; a box title would sit on top of the border
         self.items_box = QGroupBox()
         items_layout = QGridLayout(self.items_box)  # the progress bar shares the list's column, so both have the same width
