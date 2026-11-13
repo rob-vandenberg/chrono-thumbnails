@@ -6,19 +6,106 @@ import threading
 from collections.abc import Callable, Iterator, Sequence
 from concurrent.futures import FIRST_COMPLETED, Future, ThreadPoolExecutor, wait
 from dataclasses import dataclass
+from typing import Protocol, override, runtime_checkable
 
 from chrono_thumbnails.core.webaddress import Video
 
 # --- Version ------------------------------------------------------------
-__version__ = "jobs.py 0.0.61"
+__version__ = "jobs.py 1.0.73"
 
 # --- Version history ----------------------------------------------------
+# v1.0.73: The run signal can hold the workers between their steps and let them go on again, and tells what watches it
+#          (the clock of one sheet), so no time limit counts the held time (D-018 item 15)
 # v0.0.61: A job is a video file or a video by web address (D-027)
 # v0.0.1: Initial
 
 
 class Cancelled(Exception):
     """A job stopped because the person cancelled the run."""
+
+
+@runtime_checkable
+class Holdable(Protocol):
+    """A signal that can hold its workers; a plain threading.Event cannot, and then nothing waits."""
+
+    def wait_while_held(self) -> None: ...
+
+
+class RunSignal(threading.Event):
+    """The signal of one run: set means cancelled, as a plain event does, and on top of that the run can be held. A held run
+    starts no new video and every worker waits at its next step until the run goes on again (D-018 item 15)."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self._going = threading.Event()
+        self._going.set()  # a run goes until it is held
+        self._watchers: list[Callable[[bool], None]] = []  # told when the run is held and when it goes on, for the sheet's clock
+        self._watchers_lock = threading.Lock()
+
+    @override
+    def set(self) -> None:
+        """Cancels the run, and lets it go, so a worker waiting on the hold never stays there after a cancel."""
+        super().set()
+        self._going.set()
+
+    def hold(self) -> None:
+        """Holds the run: every worker stops at its next step."""
+        self._going.clear()
+        if self.is_set():  # a cancel of this very moment: a cancelled run is never left held
+            self._going.set()
+        self._tell(held=True)
+
+    def go(self) -> None:
+        """Lets a held run go on exactly where its workers stand."""
+        self._going.set()
+        self._tell(held=False)
+
+    def watch(self, listener: Callable[[bool], None]) -> None:
+        """Asks to be told when this run is held (True) and when it goes on again (False)."""
+        with self._watchers_lock:
+            self._watchers.append(listener)
+
+    def unwatch(self, listener: Callable[[bool], None]) -> None:
+        with self._watchers_lock:
+            if listener in self._watchers:
+                self._watchers.remove(listener)
+
+    def _tell(self, held: bool) -> None:
+        with self._watchers_lock:
+            watchers = list(self._watchers)
+        for listener in watchers:
+            listener(held)
+
+    @property
+    def held(self) -> bool:
+        return not self._going.is_set()
+
+    def wait_while_held(self) -> None:
+        self._going.wait()
+
+
+def watch_hold(signal: threading.Event | None, listener: Callable[[bool], None]) -> None:
+    """Asks the run's signal to tell this listener when the run is held and when it goes on; a signal that cannot be held tells
+    nothing, so the listener simply never hears from it."""
+    if isinstance(signal, RunSignal):
+        signal.watch(listener)
+
+
+def unwatch_hold(signal: threading.Event | None, listener: Callable[[bool], None]) -> None:
+    if isinstance(signal, RunSignal):
+        signal.unwatch(listener)
+
+
+def is_held(signal: threading.Event | None) -> bool:
+    """True while this run stands held; a signal that cannot be held is never held."""
+    return isinstance(signal, RunSignal) and signal.held
+
+
+def wait_while_held(signal: threading.Event | None) -> None:
+    """A worker's step point: waits here while the run is held and goes on at once when it is not. Whether the run was
+    cancelled is asked as before, next to this call."""
+    if isinstance(signal, Holdable):
+        signal.wait_while_held()
 
 
 @dataclass(frozen=True)
@@ -47,6 +134,9 @@ def run_jobs[K: Video, T](paths: Sequence[K], work: Callable[[K, threading.Event
         running: set[Future[JobResult[T]]] = set()
         while waiting or running:
             while waiting and len(running) < parallel and not cancelled.is_set():
+                wait_while_held(cancelled)  # a held run starts no new video (D-018 item 15)
+                if cancelled.is_set():
+                    break
                 running.add(pool.submit(one, waiting.pop()))
             if not running:
                 return

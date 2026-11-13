@@ -1,6 +1,7 @@
 import gc
 import math
 import os
+import time
 import threading
 import weakref
 from datetime import datetime
@@ -22,12 +23,13 @@ from chrono_thumbnails.engine.probe import probe_video
 from chrono_thumbnails.engine.sheetfiles import mount_of
 from chrono_thumbnails.ui import sheetjob
 from chrono_thumbnails.ui.sheet import draw_sheet, stamp_band
-from chrono_thumbnails.ui.sheetjob import make_sheet, plan_sheets, read_source, sheet_timeout_seconds, timeline_rules
+from chrono_thumbnails.engine.jobs import RunSignal
+from chrono_thumbnails.ui.sheetjob import SheetClock, make_sheet, plan_sheets, read_source, sheet_timeout_seconds, timeline_rules
 from tests.conftest import VideoSamples
 from tests.test_sheetfiles import cannot_lock_a_folder
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_sheetfiles.py 0.0.68"
+__version__ = "test_ui_sheetfiles.py 1.0.73"
 
 # --- Version history ----------------------------------------------------
 # v0.0.68: Preserve folders structure instead of One Level Up (D-026 item 1)
@@ -347,3 +349,123 @@ def test_a_date_that_cannot_be_set_keeps_the_sheets_with_a_note(qtbot: QtBot, te
     result = make_sheet(video, stepped_profile(main_screenlist=True), program(multi_files_on=True), threading.Event())
     assert len(result.outputs) > 1 and all(path.is_file() for path in result.outputs)
     assert len(result.notes) == len(result.outputs) and all("could not be set" in note for note in result.notes)
+
+
+def test_the_clock_of_one_sheet_stands_still_while_the_run_is_held() -> None:
+    # D-018 item 15: a person who reads the Stop question never loses the video, and the clock goes on with the time it had left
+    signal = RunSignal()
+    over = threading.Event()
+    clock = SheetClock(6.0, over.set, signal)
+    started = time.monotonic()
+    clock.start()
+    try:
+        threading.Event().wait(2.0)
+        ran = time.monotonic() - started  # what really ran, so a slow machine never makes this test wrong
+        signal.hold()  # the person pressed Stop
+        assert not over.wait(5.0)  # longer than the time the clock had left: one that kept running would have fired here
+        signal.go()  # Continue processing
+        went_on = time.monotonic()
+        assert over.wait(20)  # the sheet really takes too long, so the video is still stopped
+        waited = time.monotonic() - went_on
+        assert 1.0 < waited < 6.0 - ran + 1.0  # it went on with the time it had left, not with the whole time again
+    finally:
+        clock.stop()
+
+
+def test_a_video_that_begins_while_the_run_is_held_gets_no_clock_yet() -> None:
+    # D-018 item 15: a video the pool had just started when Stop was pressed must not have its clock running either
+    signal = RunSignal()
+    over = threading.Event()
+    signal.hold()
+    clock = SheetClock(0.4, over.set, signal)
+    clock.start()
+    try:
+        assert not over.wait(1.0)  # no clock runs while the run is held
+        signal.go()
+        assert over.wait(5)  # it begins when the run goes on
+    finally:
+        clock.stop()
+
+
+def test_the_clock_of_one_sheet_is_stopped_with_the_video() -> None:
+    # D-017: when the video is done the clock is gone, and a hold or a go afterwards starts no new one
+    signal = RunSignal()
+    over = threading.Event()
+    clock = SheetClock(30.0, over.set, signal)
+    clock.start()
+    clock.stop()
+    signal.hold()
+    signal.go()
+    assert clock._timer is None and not over.is_set()  # no clock is left running for a video that is done
+
+
+def test_a_video_stands_still_at_its_step_point_while_the_run_is_held(qtbot: QtBot, test_videos: VideoSamples, tmp_path: Path) -> None:
+    # D-018 item 15: the hold really bites inside a video: no frame is taken while the run is held
+    video = tmp_path / "held.mp4"
+    video.write_bytes(test_videos.plain.read_bytes())
+    signal = RunSignal()
+    steps: list[int] = []
+    done = threading.Event()
+
+    def progress(_video: object, number: int, _total: int) -> None:
+        steps.append(number)
+        if number == 1:
+            signal.hold()  # the person presses Stop after the first frame
+
+    def work() -> None:
+        try:
+            make_sheet(video, stepped_profile(), program(), signal, progress)
+        finally:
+            done.set()
+
+    worker = threading.Thread(target=work)
+    worker.start()
+    try:
+        while not steps and not done.is_set():
+            threading.Event().wait(0.05)  # waiting for the first frame
+        threading.Event().wait(1.0)
+        held_at = len(steps)
+        threading.Event().wait(1.0)
+        assert len(steps) == held_at  # no frame is taken while the run is held
+        assert not done.is_set()  # and the video is not finished either
+    finally:
+        signal.go()  # Continue processing
+        worker.join(60)
+    assert done.is_set() and len(steps) > held_at  # it went on where it stood and finished the video
+    assert (tmp_path / "held.mp4.jpg").exists()
+
+
+def test_a_video_held_longer_than_its_time_limit_is_still_made(qtbot: QtBot, test_videos: VideoSamples, tmp_path: Path,
+                                                               monkeypatch: pytest.MonkeyPatch) -> None:
+    # D-018 item 15: the Longest time for one sheet does not count the time the person spends reading the Stop question
+    video = tmp_path / "slow.mp4"
+    video.write_bytes(test_videos.plain.read_bytes())
+    # room enough for the real work of one small video, so only the held time can make this limit run out
+    monkeypatch.setattr(sheetjob, "sheet_timeout_seconds", lambda settings: 5.0)  # pyrefly: ignore[implicit-any-lambda]
+    signal = RunSignal()
+    held_once = threading.Event()
+    result: list[object] = []
+
+    def progress(_video: object, number: int, _total: int) -> None:
+        if number == 1 and not held_once.is_set():
+            held_once.set()
+            signal.hold()  # the person presses Stop after the first frame
+
+    def work() -> None:
+        try:
+            result.append(make_sheet(video, stepped_profile(), program(), signal, progress))
+        except Exception as error:  # noqa: BLE001 - the test says what went wrong
+            result.append(error)
+
+    worker = threading.Thread(target=work)
+    worker.start()
+    try:
+        assert held_once.wait(30)
+        threading.Event().wait(7.0)  # longer than the Longest time for one sheet, spent reading the question
+        assert not result  # the video is held, not thrown away
+    finally:
+        signal.go()  # Continue processing
+        worker.join(60)
+    assert not worker.is_alive() and len(result) == 1
+    assert not isinstance(result[0], Exception), result[0]  # the time limit did not count the held time
+    assert (tmp_path / "slow.mp4.jpg").exists()  # the sheet of that video is really there

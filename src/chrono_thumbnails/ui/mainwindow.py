@@ -1,6 +1,7 @@
 """The main window, laid out as the reference program's (decisions D-015, D-017): Profiles, Environment and Settings on the left, Progress with
-the progress bar below the queue of videos with its arrows, Add Folders and Add Files below that, and the profile, the videos at the same time,
-Start and Cancel. Videos are files, or web addresses added with Add URL or dropped (D-027)."""
+the progress bar below the queue of videos, the four move buttons above it, Add Folders and Add Files below it, and the profile with the videos at
+the same time. Start, Stop and the list buttons stand in the column right of the list (D-018 item 15). Videos are files, or web addresses added
+with Add URL or dropped (D-027)."""
 import threading
 from collections.abc import Callable
 from enum import Enum
@@ -8,8 +9,9 @@ from datetime import datetime
 from pathlib import Path
 from typing import override
 
-from PySide6.QtCore import QByteArray, QEvent, QObject, QSize, Qt, QUrl
-from PySide6.QtGui import QColor, QKeySequence, QShortcut, QCloseEvent, QDragEnterEvent, QDragLeaveEvent, QDropEvent, QPainter, QPalette
+from PySide6.QtCore import QByteArray, QEvent, QItemSelectionModel, QObject, QPointF, QRect, QSize, Qt, QUrl
+from PySide6.QtGui import (QColor, QIcon, QKeySequence, QShortcut, QCloseEvent, QDragEnterEvent, QDragLeaveEvent, QDropEvent, QPainter,
+                           QPalette, QPixmap, QPolygonF)
 from PySide6.QtWidgets import (QAbstractItemView, QApplication, QCheckBox, QComboBox, QFileDialog, QGridLayout, QGroupBox, QHBoxLayout, QHeaderView, QInputDialog, QLabel,
                                QMainWindow, QMessageBox, QProgressBar, QProxyStyle, QPushButton, QSpinBox, QStyle, QStyleFactory, QStyleOption,
                                QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget)
@@ -34,9 +36,11 @@ from chrono_thumbnails.ui.sheet import clock
 from chrono_thumbnails.ui.sheetjob import SheetResult, make_sheet, not_yet_working, read_source
 
 # --- Version ------------------------------------------------------------
-__version__ = "mainwindow.py 0.0.72"
+__version__ = "mainwindow.py 1.0.73"
 
 # --- Version history ----------------------------------------------------
+# v1.0.73: Top, Up, Down and Bottom above the list; Start and Stop at the top of the column beside it; Stop asks first and
+#          holds the run while it asks (D-018 item 15)
 # v0.0.72: The sort in use is drawn in the window\'s selection colour: the button is on (checkable), not held down (D-018 item 12)
 # v0.0.70: Two sort buttons above the list, each up, down or off; Import and Export of the file list; the keyboard shortcuts
 #          of the reference program (D-018)
@@ -154,6 +158,35 @@ def program_title() -> str:
     return f"Chrono Thumbnails {program_version()}".strip()
 
 
+def move_icon(upwards: bool, to_end: bool, colour: QColor, size: int = 14, sharpness: float = 1.0) -> QIcon:
+    """The sign of one of the four move buttons: a triangle for one place, a triangle against a bar for the end of the list. It is
+    drawn by the program, so no font decides whether the sign is there and how it looks (D-018 item 15). It is drawn at the
+    screen's own number of dots per point, so it stays sharp on a screen that shows everything larger."""
+    dots = max(1, round(size * max(sharpness, 1.0)))
+    pixmap = QPixmap(dots, dots)
+    pixmap.setDevicePixelRatio(dots / size)
+    pixmap.fill(Qt.GlobalColor.transparent)
+    painter = QPainter(pixmap)
+    try:
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        painter.setPen(Qt.PenStyle.NoPen)
+        painter.setBrush(colour)  # the picture carries its dots per point, so the drawing below is in the sign's own measures
+        thick = max(2, size // 7)
+        top, bottom = 1.0, float(size - 1)
+        if to_end:
+            if upwards:
+                painter.drawRect(QRect(1, 0, size - 2, thick))
+                top = float(thick + 2)
+            else:
+                painter.drawRect(QRect(1, size - thick, size - 2, thick))
+                bottom = float(size - thick - 2)
+        point, base = (top, bottom) if upwards else (bottom, top)
+        painter.drawPolygon(QPolygonF([QPointF(size / 2, point), QPointF(size - 2, base), QPointF(2.0, base)]))
+    finally:
+        painter.end()
+    return QIcon(pixmap)
+
+
 class SortBy(Enum):
     """The two sorts of the file list (D-018 item 12)."""
 
@@ -168,6 +201,7 @@ class MainWindow(QMainWindow):
         self.settings: Settings = load_settings()
         apply_colours(self.settings.program.text("colour_scheme"))  # the saved choice of light or dark windows (D-017)
         self._run: BackgroundRun | None = None
+        self._asking = False  # the Stop question stands: a run that takes over meanwhile starts held (D-018 item 15)
         self._length_runs: list[BackgroundRun] = []  # one per add; none stops another, so every added video gets its length
         self._items: dict[str, QTreeWidgetItem] = {}
         self._added: list[str] = []  # the order the videos were added in, to go back to when no sort is on (D-018 item 12)
@@ -222,10 +256,18 @@ class MainWindow(QMainWindow):
         self._row_height = QProgressBar().sizeHint().height()  # every row as high as a row with its progress bar
         header.sectionResized.connect(self.fit_columns)
         self.queue.viewport().installEventFilter(self)
-        self.up_button = QPushButton("↑")
-        self.up_button.setToolTip("Move up")
-        self.down_button = QPushButton("↓")
-        self.down_button.setToolTip("Move down")
+        self.top_button = QPushButton()  # the four move buttons stand above the list, left of the two sorts (D-018 item 15)
+        self.top_button.setToolTip("Move the chosen videos to the top of the list")
+        self.up_button = QPushButton()
+        self.up_button.setToolTip("Move the chosen videos one place up")
+        self.down_button = QPushButton()
+        self.down_button.setToolTip("Move the chosen videos one place down")
+        self.bottom_button = QPushButton()
+        self.bottom_button.setToolTip("Move the chosen videos to the bottom of the list")
+        for button in (self.top_button, self.up_button, self.down_button, self.bottom_button):
+            button.setFocusPolicy(Qt.FocusPolicy.NoFocus)  # as the sort buttons beside them, so Tab stays in the list and its buttons
+        self.stop_button = QPushButton("Stop")
+        self.stop_button.setToolTip("Stop making sheets; the work waits while you are asked")
         self.remove_button = QPushButton("Remove")
         self.clear_button = QPushButton("Clear All")
         self.clear_button.setToolTip("Remove every video from the list")
@@ -237,12 +279,17 @@ class MainWindow(QMainWindow):
         self.export_list_button.setToolTip("Write this list of videos to a file")
         self.import_list_button.clicked.connect(self.import_list)
         self.export_list_button.clicked.connect(self.export_list)
-        arrows = QVBoxLayout()
-        for button in (self.up_button, self.down_button, self.remove_button, self.clear_completed_button, self.clear_button,
-                       self.import_list_button, self.export_list_button):  # Clear All last of the list buttons
-            # (D-018); Tab follows the order in which the buttons join the window, so it goes down the column too
-            arrows.addWidget(button)
-        arrows.addStretch()
+        self.start_button = QPushButton("Start")
+        list_buttons = QVBoxLayout()  # Start and Stop first, then the three that change the list, then the two list files (D-018 item 15)
+        groups = ((self.start_button, self.stop_button), (self.remove_button, self.clear_completed_button, self.clear_button),
+                  (self.import_list_button, self.export_list_button))
+        for number, group in enumerate(groups, 1):
+            # Tab follows the order in which the buttons join the window, so it goes down the column too
+            for button in group:
+                list_buttons.addWidget(button)
+            if number < len(groups):
+                list_buttons.addSpacing(QPushButton().sizeHint().height() // 2)  # a little air between the groups
+        list_buttons.addStretch()
         self.items_label = QLabel("Items: 0")  # inside the border, as Progress is; a box title would sit on top of the border
         self.items_box = QGroupBox()
         items_layout = QGridLayout(self.items_box)  # the progress bar shares the list's column, so both have the same width
@@ -261,11 +308,14 @@ class MainWindow(QMainWindow):
         items_line.setContentsMargins(0, 0, 0, 0)
         items_line.addWidget(self.items_label)
         items_line.addStretch()
+        for button in (self.top_button, self.up_button, self.down_button, self.bottom_button):
+            items_line.addWidget(button)
+        items_line.addSpacing(16)  # the move buttons and the sorts are two sets: a gap tells them apart
         items_line.addWidget(self.sort_name_button)
         items_line.addWidget(self.sort_date_button)
         items_layout.addLayout(items_line, 0, 0)
         items_layout.addWidget(self.queue, 1, 0)
-        items_layout.addLayout(arrows, 1, 1)
+        items_layout.addLayout(list_buttons, 1, 1)
         items_layout.addLayout(done_column, 2, 0)
 
         self.profiles_button = QPushButton("Profiles")
@@ -282,8 +332,6 @@ class MainWindow(QMainWindow):
 
         self.profile_box = QComboBox()
         self.profile_box.setToolTip("The profile used for every video in the run")
-        self.start_button = QPushButton("Start")
-        self.cancel_button = QPushButton("Cancel")
         bottom = QHBoxLayout()
         self.parallel_box = QSpinBox()
         self.parallel_box.setRange(1, 1024)
@@ -292,8 +340,6 @@ class MainWindow(QMainWindow):
         for widget in (QLabel("Profile:"), self.profile_box, QLabel("Videos at the same time:"), self.parallel_box):
             bottom.addWidget(widget)
         bottom.addStretch()
-        bottom.addWidget(self.start_button)
-        bottom.addWidget(self.cancel_button)
 
         main = QVBoxLayout()
         main.addWidget(self.items_box, 1)
@@ -313,13 +359,15 @@ class MainWindow(QMainWindow):
         self.clear_button.clicked.connect(self.clear_queue)
         self.clear_completed_button.clicked.connect(self.clear_completed)
         self.queue.itemClicked.connect(self.row_clicked)
+        self.top_button.clicked.connect(lambda: self.move_to_end(upwards=True))
         self.up_button.clicked.connect(lambda: self.move_selected(-1))
         self.down_button.clicked.connect(lambda: self.move_selected(1))
+        self.bottom_button.clicked.connect(lambda: self.move_to_end(upwards=False))
         self.profiles_button.clicked.connect(lambda: self.edit_profiles())
         self.environment_button.clicked.connect(lambda: self.edit_settings(ENVIRONMENT))
         self.settings_button.clicked.connect(lambda: self.edit_settings(SETTINGS))
         self.start_button.clicked.connect(self.start)
-        self.cancel_button.clicked.connect(self.cancel)
+        self.stop_button.clicked.connect(self.stop)
         self.queue.itemSelectionChanged.connect(self.update_buttons)
         self.setAcceptDrops(True)  # the list takes no drops of its own, so a drop anywhere in the window comes here
 
@@ -329,6 +377,7 @@ class MainWindow(QMainWindow):
         else:
             self.resize(1200, 700)
         self.add_shortcuts()
+        self.show_move_buttons()
         self.show_sort_buttons()
         self.update_buttons()
 
@@ -484,13 +533,13 @@ class MainWindow(QMainWindow):
 
     def add_shortcuts(self) -> None:
         """The keys of the reference program (D-018 item 14): Ins adds files, Shift+Ins adds folders, Del removes the chosen rows,
-        Ctrl+Del clears the list, Ctrl+Enter starts, Esc cancels, F2 opens Profiles, F3 the Environment, Ctrl+S the Settings."""
+        Ctrl+Del clears the list, Ctrl+Enter starts, Esc stops, F2 opens Profiles, F3 the Environment, Ctrl+S the Settings."""
         # every key presses its own button, so a key can never do what the button cannot do at that moment (a run, for one)
         keys: tuple[tuple[str, Callable[[], None]], ...] = (
             ("Ins", self.add_files_button.click), ("Shift+Ins", self.add_folders_button.click),
             ("Del", self.remove_button.click), ("Ctrl+Del", self.clear_button.click),
             ("Ctrl+Return", self.start_button.click), ("Ctrl+Enter", self.start_button.click),
-            ("Esc", self.cancel_button.click), ("F2", self.profiles_button.click), ("F3", self.environment_button.click),
+            ("Esc", self.stop_button.click), ("F2", self.profiles_button.click), ("F3", self.environment_button.click),
             ("Ctrl+S", self.settings_button.click))
         for key, action in keys:
             shortcut = QShortcut(QKeySequence(key), self)
@@ -553,6 +602,15 @@ class MainWindow(QMainWindow):
         self.show_sort_buttons()
         self.update_buttons()
 
+    def show_move_buttons(self) -> None:
+        """The four move buttons get their sign in the window's own text colour, so they follow a change of light or dark
+        windows (D-018 item 15)."""
+        colour = self.palette().color(QPalette.ColorRole.ButtonText)
+        sharpness = self.devicePixelRatioF()
+        for button, (upwards, to_end) in ((self.top_button, (True, True)), (self.up_button, (True, False)),
+                                          (self.down_button, (False, False)), (self.bottom_button, (False, True))):
+            button.setIcon(move_icon(upwards, to_end, colour, sharpness=sharpness))
+
     def show_sort_buttons(self) -> None:
         """Each button shows its name and an arrow: up, down, or the double arrow when that sort is not in use (D-018 item 12)."""
         for sort, button in ((SortBy.NAME, self.sort_name_button), (SortBy.DATE, self.sort_date_button)):
@@ -589,9 +647,11 @@ class MainWindow(QMainWindow):
 
     @override
     def changeEvent(self, event: QEvent) -> None:
-        """A change of light or dark windows: the sort buttons take the new selection colour (D-018 item 12)."""
+        """A change of light or dark windows: the sort buttons take the new selection colour (D-018 item 12) and the move buttons
+        the new text colour (D-018 item 15)."""
         super().changeEvent(event)
         if event.type() is QEvent.Type.PaletteChange:
+            self.show_move_buttons()
             self.show_sort_buttons()
 
     def sort_rows(self) -> None:
@@ -627,6 +687,25 @@ class MainWindow(QMainWindow):
         except OSError:
             return float("inf"), path.lower()
 
+    def put_rows(self, order: list[QTreeWidgetItem], chosen: list[bool]) -> None:
+        """The list in this order, with these rows chosen. The rows that were moved are brought into view and the first of them
+        becomes the current row, so a move in a long list never throws the person back to the top (D-018 item 15)."""
+        standing = [self.queue.topLevelItem(row) for row in range(self.queue.topLevelItemCount())]
+        if order == [item for item in standing if item is not None]:
+            return  # nothing moves: the list is left exactly as it is
+        moved = [item for item, picked in zip(order, chosen, strict=True) if picked]
+        self.queue.blockSignals(True)
+        while self.queue.topLevelItemCount():
+            self.queue.takeTopLevelItem(0)
+        self.queue.addTopLevelItems(order)
+        for item, picked in zip(order, chosen, strict=True):
+            item.setSelected(picked)
+        self.queue.blockSignals(False)
+        if moved:
+            self.queue.setCurrentItem(moved[0], FILE, QItemSelectionModel.SelectionFlag.NoUpdate)
+            self.queue.scrollToItem(moved[0])
+        self.update_buttons()
+
     def move_selected(self, step: int) -> None:
         """Every selected row one place up (step -1) or down (step 1), unless the row next to it is selected and cannot move either."""
         items = [self.queue.topLevelItem(row) for row in range(self.queue.topLevelItemCount())]
@@ -638,14 +717,16 @@ class MainWindow(QMainWindow):
             if chosen[index] and not chosen[other]:
                 order[index], order[other] = order[other], order[index]
                 chosen[index], chosen[other] = chosen[other], chosen[index]
-        self.queue.blockSignals(True)
-        while self.queue.topLevelItemCount():
-            self.queue.takeTopLevelItem(0)
-        self.queue.addTopLevelItems(order)
-        for item, selected in zip(order, chosen):
-            item.setSelected(selected)
-        self.queue.blockSignals(False)
-        self.update_buttons()
+        self.put_rows(order, chosen)
+
+    def move_to_end(self, upwards: bool) -> None:
+        """Every chosen row to the top of the list (upwards) or to the bottom, keeping the order they stand in (D-018 item 15)."""
+        items = [self.queue.topLevelItem(row) for row in range(self.queue.topLevelItemCount())]
+        standing = [item for item in items if item is not None]
+        chosen = [item for item in standing if item.isSelected()]
+        rest = [item for item in standing if not item.isSelected()]
+        order = chosen + rest if upwards else rest + chosen
+        self.put_rows(order, [True] * len(chosen) + [False] * len(rest) if upwards else [False] * len(rest) + [True] * len(chosen))
 
     def fit_columns(self, changed: int = -1, old: int = 0, new: int = 0) -> None:
         """The File column takes the rest of the width, so the columns fill the list exactly. Dragging the edge between File and Size
@@ -752,14 +833,17 @@ class MainWindow(QMainWindow):
         for button, usable in ((self.add_folders_button, not running), (self.add_files_button, not running), (self.add_url_button, not running),
                                (self.subfolders_box, not running),
                                (self.remove_button, selected and not running), (self.clear_button, has_rows and not running),
+                               (self.top_button, selected and not running and self._sort is None),
                                (self.up_button, selected and not running and self._sort is None),
                                (self.down_button, selected and not running and self._sort is None),
+                               (self.bottom_button, selected and not running and self._sort is None),
                                (self.sort_name_button, not running), (self.sort_date_button, not running),
-                               (self.import_list_button, not running), (self.export_list_button, has_rows and not running),
+                               # the list can be written out while a run is going: it only reads the rows (D-018 item 15)
+                               (self.import_list_button, not running), (self.export_list_button, has_rows),
                                (self.profile_box, not running), (self.profiles_button, not running), (self.environment_button, not running),
                                (self.settings_button, not running), (self.parallel_box, not running),
                                (self.clear_completed_button, any(completed) and not running),
-                               (self.start_button, has_rows and not running), (self.cancel_button, running)):
+                               (self.start_button, has_rows and not running), (self.stop_button, running)):
             button.setEnabled(usable)
         self.items_label.setText(f"Items: {self.queue.topLevelItemCount()}")
 
@@ -793,7 +877,7 @@ class MainWindow(QMainWindow):
         def clean(path: Video, cancelled: threading.Event, run: BackgroundRun) -> object:
             return delete_orphans(Path(str(path)), read_source, cancelled)
 
-        self._run = BackgroundRun([folder], clean, 1)
+        self._run = self.taken_over(BackgroundRun([folder], clean, 1))
         self._run.finished.connect(self.orphans_cleaned)
         self._run.all_done.connect(lambda: self.orphans_done(profile, program, paths))
         self.done_label.setText("Progress: looking for sheets whose video is gone…")
@@ -841,7 +925,7 @@ class MainWindow(QMainWindow):
             return make_sheet(path, profile, program, cancelled, lambda video, done, total: run.progress.emit(str(video), done, total),
                               run_started=started)
 
-        self._run = BackgroundRun(paths, sheet, self.parallel_videos())
+        self._run = self.taken_over(BackgroundRun(paths, sheet, self.parallel_videos()))
         self._run.started.connect(self.video_started)
         self._run.progress.connect(self.video_progress)
         self._run.finished.connect(self.video_finished)
@@ -924,7 +1008,7 @@ class MainWindow(QMainWindow):
         def combined(folder: Video, cancelled: threading.Event, run: BackgroundRun) -> object:
             return combine_sheets(sheets, program, background, folder_name, cancelled)
 
-        self._run = BackgroundRun([sheets[0].parent], combined, 1)
+        self._run = self.taken_over(BackgroundRun([sheets[0].parent], combined, 1))
         self._run.finished.connect(self.combine_finished)
         self._run.all_done.connect(self.run_finished)
         self.done_label.setText("Progress: combining the sheets into one picture…")
@@ -956,10 +1040,40 @@ class MainWindow(QMainWindow):
             if item.text(SIZE) == READY or self.queue.itemWidget(item, SIZE) is not None:
                 self.show_in_size_cell(item, str(item.data(SIZE, SIZE_ROLE)))
 
-    def cancel(self) -> None:
-        if self._run is not None:
-            self._run.cancel()
-            self.cancel_button.setEnabled(False)
+    def taken_over(self, run: BackgroundRun) -> BackgroundRun:
+        """The window's new run. While the Stop question stands it starts held, so the work that takes over from a run that just
+        ended — the videos after the orphan scan, Combine after the videos — waits for the answer too (D-018 item 15)."""
+        if self._asking:
+            run.hold()
+        return run
+
+    def stop(self) -> None:
+        """Stop: the run is held at once, so no new frame and no new video starts, and the person is asked whether to throw it
+        away. Continue processing lets it go on where it stands; Yes, abort ends it as Cancel did (D-018 item 15)."""
+        run = self._run
+        if run is None:
+            return
+        run.hold()
+        question = QMessageBox(QMessageBox.Icon.Question, "Stop", "Are you sure you want to abort the running process?", parent=self)
+        abort = question.addButton("Yes, abort", QMessageBox.ButtonRole.DestructiveRole)
+        go_on = question.addButton("Continue processing", QMessageBox.ButtonRole.RejectRole)
+        question.setDefaultButton(go_on)  # Esc and the window's cross answer with this one, so a stray key never throws a run away
+        question.setEscapeButton(go_on)
+        self._asking = True  # a run that takes over while the question stands starts held as well
+        try:
+            question.exec()
+        finally:
+            self._asking = False
+        # the question has its own event loop, so the run may have ended and been taken over meanwhile: the orphan scan by the
+        # videos, the videos by Combine. The answer is about the work as a whole, so it holds for the run that is going now too
+        running_now = [one for one in (run, self._run) if one is not None]
+        if question.clickedButton() is abort:
+            for one in running_now:
+                one.cancel()
+            self.stop_button.setEnabled(False)
+        else:
+            for one in running_now:
+                one.go()
 
     def come_forward(self) -> None:
         """Another start of Chrono Thumbnails: this window comes to the front instead (D-019)."""

@@ -9,7 +9,7 @@ from PySide6.QtGui import QColor, QImage, QImageReader, QPainter
 from chrono_thumbnails.config.settings import ProgramSettings
 from chrono_thumbnails.core.combine import pack, pack_size, packs
 from chrono_thumbnails.core.sheetname import combined_base
-from chrono_thumbnails.engine.jobs import Cancelled
+from chrono_thumbnails.engine.jobs import Cancelled, wait_while_held
 from chrono_thumbnails.engine.sheetfiles import naming_rules, release_name, take_name
 from chrono_thumbnails.ui.sheetjob import QT_LARGEST_SIZE, save_image
 
@@ -54,6 +54,7 @@ def combine_sheets(sheets: list[Path], program: ProgramSettings, background: str
     for number, group in enumerate(groups, 1):
         images: list[QImage] = []
         for path in group:
+            wait_while_held(cancelled)  # Stop holds Combine between sheets (D-018 item 15)
             if cancelled.is_set():
                 raise Cancelled
             images.append(_read(path))

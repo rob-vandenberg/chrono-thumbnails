@@ -363,3 +363,26 @@ eye really sees, so a text is never grey on grey (D-018 item 12).
 Note: the owner saw that the buttons did not turn blue; the cause was setDown, which only means "being pressed right now".
 Open: a row moved by hand with the arrows is lost as soon as a sort is turned on and off again, because the order the files were
 added in is the only order kept; the owner decides whether a hand-made order must be kept.
+
+## 2026-11-14: Top, Up, Down and Bottom; Start and Stop beside the list, version 1.0.73
+Landed: four move buttons on the "Items" line left of Name and Date, with air between the two sets. Top and Bottom put every
+chosen row at an end of the list, Up and Down move them one place; the chosen rows keep their own order and stay chosen. Their
+sign is drawn by the program (a triangle, against a bar for the ends) in the window's own text colour, so no font decides whether
+the sign is there, and it is drawn again when the windows go from light to dark. The two arrow buttons are gone from the column
+beside the list. That column now holds Start and Stop, then Remove, Clear Completed and Clear All, then Import List and Export
+List, in three groups with air between them; the bottom line of the window holds no Start and no Cancel any more, and there is no
+Exit button. Export List is the one button that stays usable while a run is going: writing the list out only reads the rows.
+Stop asks "Are you sure you want to abort the running process?" with [Yes, abort] and [Continue processing], and holds the run
+while it asks. The hold is in the run signal itself (engine/jobs.py): a held run starts no new video, and every worker waits at
+its next step, which it reaches as soon as the ffmpeg call it is in returns, so the frames, the orphan scan and Combine all come
+to a stand. A cancel always lets a held run go, so Yes, abort never leaves a worker waiting. Esc presses Stop (D-018 items 14 and
+15).
+Found by the reviewers and fixed before the push: the Longest time for one sheet went on running while the run stood held, so a
+person who read the question for three minutes lost the video that was being made; the clock of one sheet now stands still with
+the run and goes on with the time it had left. And the videos can end while the question stands, after which Combine takes the
+run over: a run that takes over while the question stands now starts held as well, and the answer holds for it too. Further
+rounds brought: the sign of a move button is drawn at the screen's own number of dots, so it stays sharp where everything is
+shown larger; a move keeps the moved rows in view with the first of them as the current row, instead of throwing a long list
+back to its top; and a move that changes nothing leaves the list alone.
+Note: the reference program's Pause is not taken over; the run is held only while the question stands.
+Open: the owner tests 0.0.65 to 1.0.73.

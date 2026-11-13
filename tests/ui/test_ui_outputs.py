@@ -16,7 +16,7 @@ from chrono_thumbnails.config.fields import BY_KEY
 from chrono_thumbnails.config.profile import Profile, list_profiles, load_profile, save_profile
 from chrono_thumbnails.config.settings import ProgramSettings, Settings
 from chrono_thumbnails.core.webaddress import WebAddress
-from chrono_thumbnails.engine.jobs import Cancelled
+from chrono_thumbnails.engine.jobs import Cancelled, RunSignal
 from chrono_thumbnails.ui import profileeditor, sheetjob
 from chrono_thumbnails.ui.combine import combine_sheets
 from chrono_thumbnails.ui.mainwindow import MainWindow
@@ -24,10 +24,10 @@ from chrono_thumbnails.ui.profileeditor import ProfileEditor
 from chrono_thumbnails.ui.sheetjob import internet_folder_path, make_sheet, make_sheet_image
 from tests.conftest import VideoSamples
 from tests.ui.test_ui_sheetfiles import fast_profile, program, stepped_profile, video_in
-from tests.ui.test_ui_windows import Answers
+from tests.ui.test_ui_windows import Answers, press_stop
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_outputs.py 0.0.69"
+__version__ = "test_ui_outputs.py 1.0.73"
 
 # --- Version history ----------------------------------------------------
 # v0.0.69: The orphan clean-up runs in the background (D-026 item 10)
@@ -183,6 +183,23 @@ def test_the_sheets_are_combined_in_one_column_or_in_one_row(qtbot: QtBot, tmp_p
     assert column.name == "_Holiday.all.png" and (image.width(), image.height()) == (30, 80)  # one under the other, overwritten
 
 
+def test_combining_waits_while_the_run_is_held(qtbot: QtBot, tmp_path: Path) -> None:
+    # D-018 item 15: Stop holds Combine too, between the sheets it reads
+    sheets = [picture(tmp_path / f"{number}.png", 10, 10, "#ff0000") for number in range(6)]
+    signal = RunSignal()
+    signal.hold()
+    made: list[list[Path]] = []
+    work = threading.Thread(target=lambda: made.append(combine_sheets(sheets, program(output_format="png"), "#000000", "Holiday", signal)))
+    work.start()
+    try:
+        threading.Event().wait(0.5)
+        assert not made and not (tmp_path / "_Holiday.all.png").exists()  # nothing is combined while the run is held
+    finally:
+        signal.go()
+        work.join(20)
+    assert not work.is_alive() and made and made[0] == [tmp_path / "_Holiday.all.png"]  # it goes on and writes the picture
+
+
 def test_in_pack_makes_a_picture_per_so_many_sheets(qtbot: QtBot, tmp_path: Path) -> None:
     sheets = [picture(tmp_path / f"{number}.png", 10, 10, "#ff0000") for number in range(3)]
     made = combine_sheets(sheets, program(output_format="png", combine_pack="2"), "#000000", "Holiday", threading.Event())
@@ -248,11 +265,11 @@ def test_a_cancel_while_the_output_folder_is_gone_through_keeps_the_marks(qtbot:
     assert row.text(0) == "✔"
     size = row.text(2)
     window.start_button.click()
-    window.cancel()  # while the output folder is being gone through
+    press_stop(window, abort=True)  # Stop while the output folder is being gone through, answered with Yes, abort
     qtbot.waitUntil(lambda: not window.running(), timeout=15000)
     assert (row.text(0), row.text(2)) == ("✔", size)  # the tick and the size are still there
     assert window.done_label.text() == "Progress"
-    assert window.start_button.isEnabled() and not window.cancel_button.isEnabled()
+    assert window.start_button.isEnabled() and not window.stop_button.isEnabled()
     qtbot.waitUntil(lambda: not window._length_runs, timeout=15000)
 
 

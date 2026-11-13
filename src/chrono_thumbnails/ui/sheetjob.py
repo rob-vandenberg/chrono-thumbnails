@@ -3,6 +3,7 @@ thread (engine/jobs.py); reports its progress through a callback."""
 import math
 import os
 import threading
+import time
 from typing import override
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass, replace
@@ -26,7 +27,7 @@ from chrono_thumbnails.core.timeline import (MOST_STEPS, Density, Flow, Part, Ti
                                             timeline_positions)
 from chrono_thumbnails.engine.grab import Frame, grab_frame, is_single_colour
 from chrono_thumbnails.engine.tools import ToolError
-from chrono_thumbnails.engine.jobs import Cancelled
+from chrono_thumbnails.engine.jobs import Cancelled, is_held, unwatch_hold, wait_while_held, watch_hold
 from chrono_thumbnails.engine.probe import probe_video
 from chrono_thumbnails.engine.sheetfiles import (SheetPlace, check_writable, copy_date, existing_sheets, make_folder, naming_rules,
                                                   release_name, sheet_place, take_name, video_source)
@@ -34,9 +35,10 @@ from chrono_thumbnails.ui.sheet import SheetLayout, draw_sheet, draw_shot, heade
 from chrono_thumbnails.ui.sheeteffects import effects_of
 
 # --- Version ------------------------------------------------------------
-__version__ = "sheetjob.py 0.0.68"
+__version__ = "sheetjob.py 1.0.73"
 
 # --- Version history ----------------------------------------------------
+# v1.0.73: A video waits at its next step while the run is held, and the clock of one sheet stands still with it (D-018 item 15)
 # v0.0.68: A video whose sheet takes longer than the Longest time for one sheet is stopped with a message (D-017)
 # v0.0.67: Force 16:9 keeps the frame's shape with bars around it, the white border lies around the frame, and a frame file
 #          is the whole tile (D-022, D-025, D-027)
@@ -344,6 +346,7 @@ def each_sheet(plan: SheetPlan, cancelled: threading.Event, progress: Progress |
         frames: list[Frame | None] = [None] * len(places)  # a place without a frame stays background (D-024 item 4)
         shots: list[Frame] = []
         for number, position in enumerate(sheet.positions):
+            wait_while_held(cancelled)  # Stop holds the video between frames (D-018 item 15)
             if cancelled.is_set():
                 raise Cancelled
             key = _frame_key(plan, sheet, number, position)
@@ -479,6 +482,7 @@ def _save_frame_files(plan: SheetPlan, shots_of_sheets: list[tuple[Frame, ...]],
     bars = QColor("#000000") if plan.keep_shape and not plan.profile.flag("background_for_16_9") else None
     for shots, path, sheet in zip(shots_of_sheets, sheets, plan.sheets, strict=True):
         for index, (shot, planned) in enumerate(zip(shots, sheet.positions, strict=True)):
+            wait_while_held(cancelled)  # Stop holds the video between frames (D-018 item 15)
             if cancelled.is_set():
                 raise Cancelled
             if original:
@@ -501,6 +505,10 @@ class SheetDeadline(threading.Event):
         super().__init__()
         self._cancelled = cancelled
 
+    def wait_while_held(self) -> None:
+        """The hold of the run this video belongs to (D-018 item 15)."""
+        wait_while_held(self._cancelled)
+
     @override
     def is_set(self) -> bool:
         return super().is_set() or self._cancelled.is_set()
@@ -509,6 +517,52 @@ class SheetDeadline(threading.Event):
     def timed_out(self) -> bool:
         """True when the time ran out, False when the person cancelled."""
         return super().is_set() and not self._cancelled.is_set()
+
+
+class SheetClock:
+    """The Longest time for one sheet (D-017), which does not count the time the run stands held by Stop: a video is never lost
+    because the person took a while to answer the question (D-018 item 15). It is started once and stopped once."""
+
+    def __init__(self, seconds: float, when_over: Callable[[], None], signal: threading.Event) -> None:
+        self._left = seconds
+        self._when_over = when_over
+        self._signal = signal
+        self._lock = threading.Lock()
+        self._timer: threading.Timer | None = None
+        self._since = 0.0
+        self._done = False
+
+    def start(self) -> None:
+        watch_hold(self._signal, self._held)  # first, so no word about a hold or a go is missed
+        with self._lock:  # a video that begins while the run stands held gets no clock before the run goes on again
+            if not is_held(self._signal) and self._timer is None:
+                self._begin()
+
+    def stop(self) -> None:
+        unwatch_hold(self._signal, self._held)
+        with self._lock:
+            self._done = True  # the video is over: a word about the hold that is still on its way starts no new clock
+            if self._timer is not None:
+                self._timer.cancel()
+                self._timer = None
+
+    def _begin(self) -> None:
+        if self._done:
+            return
+        self._since = time.monotonic()
+        self._timer = threading.Timer(self._left, self._when_over)
+        self._timer.daemon = True  # a clock never keeps the program from closing
+        self._timer.start()
+
+    def _held(self, held: bool) -> None:
+        """The run was held or let go: the clock stands still while it is held, and goes on with the time it had left."""
+        with self._lock:
+            if held and self._timer is not None:
+                self._timer.cancel()
+                self._left = max(0.0, self._left - (time.monotonic() - self._since))
+                self._timer = None
+            elif not held and self._timer is None:
+                self._begin()
 
 
 def sheet_timeout_seconds(program: ProgramSettings) -> float:
@@ -532,8 +586,8 @@ def make_sheet(video: Video, profile: Profile, program: ProgramSettings, cancell
     if limit <= 0:
         return _make_sheet(video, profile, program, cancelled, progress, run_started, internet_folder)
     deadline = SheetDeadline(cancelled)
-    timer = threading.Timer(limit, deadline.set)
-    timer.start()
+    clock = SheetClock(limit, deadline.set, cancelled)  # it stands still while the run is held (D-018 item 15)
+    clock.start()
     try:
         return _make_sheet(video, profile, program, deadline, progress, run_started, internet_folder)
     except Cancelled:
@@ -542,7 +596,7 @@ def make_sheet(video: Video, profile: Profile, program: ProgramSettings, cancell
                              f"Environment), so this video was stopped") from None
         raise
     finally:
-        timer.cancel()
+        clock.stop()
 
 
 def _make_sheet(video: Video, profile: Profile, program: ProgramSettings, cancelled: threading.Event, progress: Progress | None,
@@ -575,6 +629,7 @@ def _make_sheet(video: Video, profile: Profile, program: ProgramSettings, cancel
     try:
         shots_of_sheets: list[tuple[Frame, ...]] = []  # kept only for the frame files, saved after every sheet as before
         for sheet in each_sheet(plan, cancelled, progress):  # no zip: it would hold the sheet saved last while the next is drawn
+            wait_while_held(cancelled)  # Stop holds the video between sheets (D-018 item 15)
             if cancelled.is_set():  # a cancel or the longest time for one sheet: nothing of this video is kept (D-017)
                 raise Cancelled
             # a sheet gets the number of the naming scheme Based on the Folder name; its frame files are named after it (D-026 item 4)

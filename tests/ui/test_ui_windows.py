@@ -4,8 +4,8 @@ from collections.abc import Callable
 from pathlib import Path
 
 import pytest
-from PySide6.QtCore import QEvent, QMimeData, QPoint, QPointF, QRect, QSize, Qt, QUrl
-from PySide6.QtGui import QShortcut, QColor, QGuiApplication, QDragEnterEvent, QDragLeaveEvent, QDropEvent, QFont, QFontDatabase, QFontMetrics, QPalette, QScreen
+from PySide6.QtCore import QEvent, QMimeData, QPoint, QPointF, QRect, QSize, Qt, QTimer, QUrl
+from PySide6.QtGui import QShortcut, QColor, QGuiApplication, QImage, QDragEnterEvent, QDragLeaveEvent, QDropEvent, QFont, QFontDatabase, QFontMetrics, QPalette, QScreen
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import (QComboBox, QApplication, QCheckBox, QDialog, QFileDialog, QFontDialog, QGroupBox, QLabel, QMessageBox, QPlainTextEdit, QProgressBar,
                                QPushButton, QRadioButton, QSpinBox, QStyle, QWidget)
@@ -32,7 +32,7 @@ from tests.conftest import VideoSamples
 from tests.ui.test_ui_sheet import fast_profile
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_windows.py 0.0.72"
+__version__ = "test_ui_windows.py 1.0.73"
 
 # --- Version history ----------------------------------------------------
 # v0.0.72: A sort in use shows as a button that is on, in the selection colour (D-018 item 12)
@@ -102,6 +102,48 @@ class Answers:
 
         monkeypatch.setattr(QMessageBox, "information", information)
         monkeypatch.setattr(QMessageBox, "question", question)
+
+
+def when_the_question_stands(what: Callable[[QMessageBox], None], tries: int = 300) -> None:
+    """Does `what` with the Stop question as soon as it stands on screen: the question has its own event loop, so it may take a
+    turn of the loop before it is there."""
+
+    def look() -> None:
+        box = QApplication.activeModalWidget()
+        if isinstance(box, QMessageBox):
+            what(box)
+        elif tries > 1:
+            when_the_question_stands(what, tries - 1)
+        else:  # no question came: anything that is standing is closed, so the test fails instead of waiting for ever
+            standing = QApplication.activeModalWidget()
+            if standing is not None:
+                standing.close()
+            raise AssertionError("no question was asked")
+
+    QTimer.singleShot(10, look)
+
+
+def answer_the_question(box: QMessageBox, wanted: str) -> None:
+    """Presses the button with this text, as the person does."""
+    for button in box.buttons():
+        if button.text().replace("&", "") == wanted:
+            button.click()
+            return
+    raise AssertionError(f"the question has no button {wanted}")
+
+
+def press_stop(window: MainWindow, abort: bool) -> str:
+    """Presses Stop and answers its question as the person would; gives the question that was asked (D-018 item 15)."""
+    asked: list[str] = []
+
+    def answer(box: QMessageBox) -> None:
+        asked.append(box.text())
+        answer_the_question(box, "Yes, abort" if abort else "Continue processing")
+
+    when_the_question_stands(answer)  # the question waits for an answer, so it is answered from inside its own window
+    window.stop_button.click()
+    assert asked, "Stop asked nothing"
+    return asked[0]
 
 
 def window_with_videos(qtbot: QtBot, videos: list[Path]) -> MainWindow:
@@ -225,7 +267,7 @@ def test_a_first_start_makes_the_default_profile(qtbot: QtBot) -> None:
     window = MainWindow()
     qtbot.addWidget(window)
     assert list_profiles() == ["Default"]
-    assert not window.start_button.isEnabled() and not window.cancel_button.isEnabled()
+    assert not window.start_button.isEnabled() and not window.stop_button.isEnabled()
 
 
 def test_a_run_makes_a_sheet_per_video_and_a_bad_video_fails_alone(qtbot: QtBot, test_videos: VideoSamples, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -238,7 +280,7 @@ def test_a_run_makes_a_sheet_per_video_and_a_bad_video_fails_alone(qtbot: QtBot,
     qtbot.waitUntil(lambda: all(window._items[str(path)].text(mainwindow.LENGTH) for path in videos), timeout=10000)
     assert window._items[str(videos[2])].text(mainwindow.LENGTH) == "unreadable"
     window.start_button.click()
-    assert window.cancel_button.isEnabled() and not window.start_button.isEnabled()
+    assert window.stop_button.isEnabled() and not window.start_button.isEnabled()
     qtbot.waitUntil(lambda: not window.running(), timeout=15000)
     marks = [window._items[str(path)].text(mainwindow.MARK) for path in videos]
     assert marks == [mainwindow.DONE_MARK, mainwindow.DONE_MARK, mainwindow.FAILED_MARK]
@@ -1018,6 +1060,374 @@ def test_a_size_saved_for_another_layout_of_the_profile_window_is_not_used(qtbot
     assert editor.size() == editor.natural_size() != QSize(780, 700)
 
 
+def test_the_four_move_buttons_move_the_chosen_rows(qtbot: QtBot, tmp_path: Path) -> None:
+    # D-018 item 15: Top, Up, Down and Bottom stand above the list and move every chosen row
+    window = MainWindow()
+    qtbot.addWidget(window)
+    names = ["a.mp4", "b.mp4", "c.mp4", "d.mp4"]
+    for name in names:
+        (tmp_path / name).write_bytes(b"v")
+        window.add_videos([tmp_path / name], [])
+
+    def order() -> list[str]:
+        return [Path(str(path)).name for path in window.queued_paths()]
+
+    def choose(*wanted: str) -> None:
+        for item in window.queue_items():
+            item.setSelected(Path(str(item.data(mainwindow.FILE, mainwindow.PATH_ROLE))).name in wanted)
+
+    choose("c.mp4")
+    window.up_button.click()
+    assert order() == ["a.mp4", "c.mp4", "b.mp4", "d.mp4"]
+    window.down_button.click()
+    assert order() == names
+    window.top_button.click()
+    assert order() == ["c.mp4", "a.mp4", "b.mp4", "d.mp4"]
+    window.bottom_button.click()
+    assert order() == ["a.mp4", "b.mp4", "d.mp4", "c.mp4"]
+    choose("a.mp4", "d.mp4")  # two rows that do not stand together keep their own order and move together
+    window.bottom_button.click()
+    assert order() == ["b.mp4", "c.mp4", "a.mp4", "d.mp4"]
+    window.top_button.click()
+    assert order() == ["a.mp4", "d.mp4", "b.mp4", "c.mp4"]
+    assert [item.isSelected() for item in window.queue_items()] == [True, True, False, False]  # the moved rows stay chosen
+    window.top_button.click()  # at the top already: nothing moves
+    assert order() == ["a.mp4", "d.mp4", "b.mp4", "c.mp4"]
+    window.up_button.click()  # a block at the top cannot move up either
+    assert order() == ["a.mp4", "d.mp4", "b.mp4", "c.mp4"]
+    window.down_button.click()  # two chosen rows move one place together
+    assert order() == ["b.mp4", "a.mp4", "d.mp4", "c.mp4"]
+    assert [item.isSelected() for item in window.queue_items()] == [False, True, True, False]
+    choose("b.mp4", "c.mp4")  # chosen rows with others in between keep their distance when they move
+    window.up_button.click()
+    assert order() == ["b.mp4", "a.mp4", "c.mp4", "d.mp4"]
+    qtbot.waitUntil(lambda: not window._length_runs, timeout=15000)
+
+
+def test_the_move_buttons_are_off_without_a_chosen_row_and_show_a_sign(qtbot: QtBot, tmp_path: Path) -> None:
+    # D-018 item 15: the four are off while nothing is chosen, while a sort is on and during a run; their sign is drawn, not typed
+    window = MainWindow()
+    qtbot.addWidget(window)
+    movers = (window.top_button, window.up_button, window.down_button, window.bottom_button)
+    assert not any(button.isEnabled() for button in movers)  # an empty list
+    for button in movers:
+        assert button.text() == "" and not button.icon().isNull()  # a drawn sign, so no font can leave the button empty
+        drawn = button.icon().pixmap(QSize(14, 14)).toImage()
+        assert any(drawn.pixelColor(x, y).alpha() for x in range(14) for y in range(14))  # the sign is really drawn
+        assert button.toolTip()  # every button says what it does
+    (tmp_path / "a.mp4").write_bytes(b"v")
+    window.add_videos([tmp_path / "a.mp4"], [])
+    assert not any(button.isEnabled() for button in movers)  # a row, but none chosen
+    window.queue_items()[0].setSelected(True)
+    assert all(button.isEnabled() for button in movers)
+    window.sort_name_button.click()  # a sort takes the order over
+    assert not any(button.isEnabled() for button in movers)
+    window.sort_name_button.click()
+    window.sort_name_button.click()  # off again
+    assert all(button.isEnabled() for button in movers)
+    qtbot.waitUntil(lambda: not window._length_runs, timeout=15000)
+
+
+def test_the_buttons_beside_the_list_stand_in_their_groups(qtbot: QtBot, tmp_path: Path) -> None:
+    # D-018 item 15: Start and Stop first, then Remove, Clear Completed and Clear All, then Import List and Export List
+    window = MainWindow()
+    qtbot.addWidget(window)
+    window.show()
+    qtbot.waitExposed(window)
+    wanted = [window.start_button, window.stop_button, window.remove_button, window.clear_completed_button, window.clear_button,
+              window.import_list_button, window.export_list_button]
+    def place(widget: QWidget) -> QRect:
+        return QRect(widget.mapTo(window, QPoint(0, 0)), widget.size())
+
+    tops = [place(button).top() for button in wanted]
+    assert tops == sorted(tops) and len(set(tops)) == len(tops)  # one under the other, in this order, never two side by side
+    assert all(place(one).bottom() < place(other).top() for one, other in zip(wanted, wanted[1:], strict=False))
+    assert all(place(button).left() >= place(window.queue).right() for button in wanted)  # all of them right of the list
+    movers = [window.top_button, window.up_button, window.down_button, window.bottom_button]
+    assert all(place(button).bottom() <= place(window.queue).top() for button in movers)  # the four stand above the list
+    lefts = [place(button).left() for button in movers]
+    assert lefts == sorted(lefts) and len(set(lefts)) == len(lefts)  # Top, Up, Down, Bottom from left to right
+    # the air between the groups of the column: Start and Stop, then the three, then the two list files (D-018 item 15)
+    gaps = [place(other).top() - place(one).bottom() for one, other in zip(wanted, wanted[1:], strict=False)]
+    assert gaps[1] > gaps[0] and gaps[4] > gaps[3]  # after Stop and after Clear All there is more room than inside a group
+    # left of the two sorts, with air between the two sets (D-018 item 15)
+    assert place(window.bottom_button).right() + 8 < place(window.sort_name_button).left()
+    assert place(window.sort_name_button).right() < place(window.sort_date_button).left()
+    assert window.start_button.text() == "Start" and window.stop_button.text() == "Stop"
+    assert not any(button.text() in ("Cancel", "Exit") for button in window.findChildren(QPushButton))  # no Cancel, no Exit
+
+
+def test_which_button_beside_the_list_is_usable_when(qtbot: QtBot, tmp_path: Path) -> None:
+    # D-018 item 15: the grey rules of the seven buttons beside the list
+    window = MainWindow()
+    qtbot.addWidget(window)
+    def usable() -> dict[str, bool]:
+        return {button.text(): button.isEnabled() for button in
+                (window.start_button, window.stop_button, window.remove_button, window.clear_completed_button,
+                 window.clear_button, window.import_list_button, window.export_list_button)}
+    assert usable() == {"Start": False, "Stop": False, "Remove": False, "Clear Completed": False, "Clear All": False,
+                        "Import List": True, "Export List": False}  # an empty list
+    (tmp_path / "a.mp4").write_bytes(b"v")
+    window.add_videos([tmp_path / "a.mp4"], [])
+    assert usable() == {"Start": True, "Stop": False, "Remove": False, "Clear Completed": False, "Clear All": True,
+                        "Import List": True, "Export List": True}
+    window.queue_items()[0].setSelected(True)
+    assert usable()["Remove"]
+    window.queue_items()[0].setText(mainwindow.MARK, mainwindow.DONE_MARK)  # a video that is done
+    window.update_buttons()
+    assert usable()["Clear Completed"]  # now the button can be used
+    qtbot.waitUntil(lambda: not window._length_runs, timeout=15000)
+
+
+def test_a_run_leaves_only_stop_and_export_list_usable(qtbot: QtBot, test_videos: VideoSamples, tmp_path: Path) -> None:
+    # D-018 item 15: during a run only Stop and Export List can be used; the list can be written out while videos are worked on
+    video = tmp_path / "a.mp4"
+    video.write_bytes(test_videos.plain.read_bytes())
+    window = window_with_videos(qtbot, [video])
+    qtbot.waitUntil(lambda: window._items[str(video)].text(mainwindow.LENGTH) != "", timeout=15000)
+    window.queue_items()[0].setSelected(True)
+    window.start_button.click()
+    assert window.running()
+    window.queue_items()[0].setText(mainwindow.MARK, mainwindow.DONE_MARK)  # a row that is done, as after a first run
+    window.update_buttons()
+    assert window.stop_button.isEnabled() and window.export_list_button.isEnabled()
+    for button in (window.start_button, window.remove_button, window.clear_button, window.clear_completed_button,
+                   window.import_list_button, window.top_button, window.up_button, window.down_button, window.bottom_button,
+                   window.sort_name_button, window.sort_date_button):
+        assert not button.isEnabled(), button.text() or button.toolTip()
+    qtbot.waitUntil(lambda: not window.running(), timeout=20000)
+    assert window.start_button.isEnabled() and not window.stop_button.isEnabled()
+    qtbot.waitUntil(lambda: not window._length_runs, timeout=15000)
+
+
+def test_stop_holds_the_run_while_it_asks_and_continue_lets_it_go_on(qtbot: QtBot, test_videos: VideoSamples, tmp_path: Path) -> None:
+    # D-018 item 15: Stop holds the run at once; Continue processing lets it go on where it stands
+    videos = []
+    for name in ("a.mp4", "b.mp4", "c.mp4"):
+        (tmp_path / name).write_bytes(test_videos.plain.read_bytes())
+        videos.append(tmp_path / name)
+    window = window_with_videos(qtbot, videos)
+    qtbot.waitUntil(lambda: all(window._items[str(path)].text(mainwindow.LENGTH) for path in videos), timeout=20000)
+    window.parallel_box.setValue(1)
+    window.start_button.click()
+    held: list[bool] = []
+    run = window._run
+    assert run is not None
+
+    def watch() -> None:
+        held.append(run.held)  # the run is held while the question stands
+
+    QTimer.singleShot(0, watch)
+    asked = press_stop(window, abort=False)
+    assert asked == "Are you sure you want to abort the running process?"
+    assert held == [True]
+    assert not run.held and window.running()  # Continue processing: the run goes on where it stood
+    qtbot.waitUntil(lambda: not window.running(), timeout=30000)
+    assert [window._items[str(path)].text(mainwindow.MARK) for path in videos] == [mainwindow.DONE_MARK] * 3
+    assert window.start_button.isEnabled() and not window.stop_button.isEnabled()
+    qtbot.waitUntil(lambda: not window._length_runs, timeout=15000)
+
+
+def test_stop_with_yes_abort_ends_the_run(qtbot: QtBot, test_videos: VideoSamples, tmp_path: Path) -> None:
+    # D-018 item 15: Yes, abort ends the run, as Cancel did
+    videos = []
+    for name in ("a.mp4", "b.mp4", "c.mp4", "d.mp4"):
+        (tmp_path / name).write_bytes(test_videos.plain.read_bytes())
+        videos.append(tmp_path / name)
+    window = window_with_videos(qtbot, videos)
+    qtbot.waitUntil(lambda: all(window._items[str(path)].text(mainwindow.LENGTH) for path in videos), timeout=20000)
+    window.parallel_box.setValue(1)
+    window.start_button.click()
+    assert press_stop(window, abort=True) == "Are you sure you want to abort the running process?"
+    qtbot.waitUntil(lambda: not window.running(), timeout=30000)
+    assert window._run is None  # the window keeps no run after an abort
+    assert not all((tmp_path / f"{name.name}.jpg").exists() for name in videos)  # the run did not go through every video
+    marks = [window._items[str(path)].text(mainwindow.MARK) for path in videos]
+    assert any(mark != mainwindow.DONE_MARK for mark in marks)  # the videos that were cut off are not marked done
+    assert window.start_button.isEnabled() and not window.stop_button.isEnabled()
+    assert window.clear_button.isEnabled() and window.import_list_button.isEnabled()  # the list can be worked with again
+    qtbot.waitUntil(lambda: not window._length_runs, timeout=15000)
+
+
+def test_yes_abort_also_ends_a_run_that_took_over_while_the_question_stood(qtbot: QtBot, test_videos: VideoSamples, tmp_path: Path) -> None:
+    # D-018 item 15: the videos may end and Combine may take the run over while the question stands; Yes, abort ends that one too
+    video = tmp_path / "a.mp4"
+    video.write_bytes(test_videos.plain.read_bytes())
+    window = window_with_videos(qtbot, [video])
+    qtbot.waitUntil(lambda: window._items[str(video)].text(mainwindow.LENGTH) != "", timeout=20000)
+    window.start_button.click()
+    first = window._run
+    assert first is not None
+    later = BackgroundRun([video], lambda path, cancelled, run: None, 1)  # stands in for the Combine run that takes over
+
+    def answer(box: QMessageBox) -> None:
+        window._run = later  # the run was taken over while the question stood
+        answer_the_question(box, "Yes, abort")
+
+    when_the_question_stands(answer)
+    window.stop_button.click()
+    assert first.cancelled.is_set() and later.cancelled.is_set()  # both the held run and the one that took over are ended
+    window._run = first
+    assert first.wait(30)  # the run's own thread is over before the test lets go of it, so it leaves nothing behind
+    qtbot.waitUntil(lambda: not window.running(), timeout=30000)
+    qtbot.waitUntil(lambda: not window._length_runs, timeout=15000)
+
+
+def test_esc_and_the_cross_on_the_stop_question_never_throw_the_run_away(qtbot: QtBot, test_videos: VideoSamples, tmp_path: Path) -> None:
+    # D-018 item 15: Continue processing is the pre-chosen answer, and the answer Esc and the window's cross give
+    videos = []
+    for name in ("a.mp4", "b.mp4", "c.mp4", "d.mp4"):  # work enough to be left after the first question is answered
+        (tmp_path / name).write_bytes(test_videos.plain.read_bytes())
+        videos.append(tmp_path / name)
+    video = videos[0]
+    window = window_with_videos(qtbot, videos)
+    qtbot.waitUntil(lambda: all(window._items[str(path)].text(mainwindow.LENGTH) for path in videos), timeout=20000)
+    window.parallel_box.setValue(1)
+    window.start_button.click()
+    run = window._run
+    assert run is not None
+    seen: list[tuple[str, str]] = []
+
+    def press_escape(box: QMessageBox) -> None:
+        default, escape = box.defaultButton(), box.escapeButton()
+        assert default is not None and escape is not None
+        seen.append((default.text().replace("&", ""), escape.text().replace("&", "")))
+        QTest.keyClick(box, Qt.Key.Key_Escape)
+
+    when_the_question_stands(press_escape)
+    window.stop_button.click()
+    assert seen == [("Continue processing", "Continue processing")]  # both the pre-chosen and the Esc answer
+    assert not run.cancelled.is_set() and not run.held  # Esc let the run go on
+
+    def close_the_question(box: QMessageBox) -> None:
+        box.close()  # the question's own cross
+
+    assert window.stop_button.isEnabled() and window.running()  # there is still work: the question can be asked again
+    when_the_question_stands(close_the_question)
+    window.stop_button.click()
+    assert not run.cancelled.is_set() and not run.held  # the cross let the run go on too
+    qtbot.waitUntil(lambda: not window.running(), timeout=40000)
+    assert all((tmp_path / f"{path.name}.jpg").exists() for path in videos)  # the run really went through every video
+    qtbot.waitUntil(lambda: not window._length_runs, timeout=15000)
+
+
+def test_the_four_signs_differ_and_follow_the_window_colours(qtbot: QtBot) -> None:
+    # D-018 item 15: each button has its own sign, drawn in the window's own text colour
+    window = MainWindow()
+    qtbot.addWidget(window)
+    movers = (window.top_button, window.up_button, window.down_button, window.bottom_button)
+
+    def drawn(button: QPushButton) -> QImage:
+        return button.icon().pixmap(QSize(14, 14)).toImage().convertToFormat(QImage.Format.Format_ARGB32)
+
+    def ink(image: QImage) -> QColor:
+        return next(image.pixelColor(x, y) for y in range(image.height()) for x in range(image.width())
+                    if image.pixelColor(x, y).alpha() > 200)
+
+    pictures = [drawn(button) for button in movers]
+    for one in range(len(pictures)):  # the four signs are four different signs: Top is not Bottom, Up is not Down
+        for other in range(one + 1, len(pictures)):
+            assert pictures[one] != pictures[other]
+    def widest_row(image: QImage) -> int:
+        return max(range(14), key=lambda y: sum(1 for x in range(14) if image.pixelColor(x, y).alpha() > 200))
+
+    assert widest_row(pictures[1]) > widest_row(pictures[2])  # Up is wide at its foot, Down at its head: the signs point apart
+    top_rows = [y for y in range(14) if any(pictures[0].pixelColor(x, y).alpha() > 200 for x in range(14))]
+    bottom_rows = [y for y in range(14) if any(pictures[3].pixelColor(x, y).alpha() > 200 for x in range(14))]
+    assert min(top_rows) == 0 and max(bottom_rows) == 13  # Top is drawn against the top edge, Bottom against the bottom
+    assert ink(pictures[0]).rgb() == window.palette().color(QPalette.ColorRole.ButtonText).rgb()
+    other = QPalette(window.palette())  # the windows go from light to dark: the signs take the new text colour
+    other.setColor(QPalette.ColorRole.ButtonText, QColor("#ff0000"))
+    window.setPalette(other)
+    assert ink(drawn(window.top_button)).rgb() == QColor("#ff0000").rgb()
+
+
+def test_a_move_in_a_long_list_keeps_the_moved_rows_in_view(qtbot: QtBot, tmp_path: Path) -> None:
+    # D-018 item 15: a move never throws the person back to the top of the list
+    window = MainWindow()
+    qtbot.addWidget(window)
+    window.show()
+    qtbot.waitExposed(window)
+    names = [f"video_{number:03}.mp4" for number in range(60)]
+    for name in names:
+        (tmp_path / name).write_bytes(b"v")
+    window.add_videos([tmp_path / name for name in names], [])
+    last = window.queue_items()[-1]
+    last.setSelected(True)
+    window.queue.scrollToItem(last)
+    window.up_button.click()
+    assert window.queue.visualItemRect(last).intersects(window.queue.viewport().rect())  # the moved row is still in view
+    assert window.queue.currentItem() is last
+    window.bottom_button.click()
+    at_the_bottom = window.queued_paths()
+    window.down_button.click()  # a row at the bottom cannot move: the list stays exactly as it is
+    assert window.queued_paths() == at_the_bottom
+    window.top_button.click()
+    assert window.queue.visualItemRect(last).intersects(window.queue.viewport().rect())
+    qtbot.waitUntil(lambda: not window._length_runs, timeout=15000)
+
+
+def test_a_run_that_takes_over_while_the_question_stands_starts_held(qtbot: QtBot, test_videos: VideoSamples, tmp_path: Path) -> None:
+    # D-018 item 15: the orphan scan hands over to the videos and the videos to Combine; while the question stands those start held
+    video = tmp_path / "a.mp4"
+    video.write_bytes(test_videos.plain.read_bytes())
+    window = window_with_videos(qtbot, [video])
+    qtbot.waitUntil(lambda: window._items[str(video)].text(mainwindow.LENGTH) != "", timeout=20000)
+    window.start_button.click()
+    run = window._run
+    assert run is not None
+    taken: list[BackgroundRun] = []
+
+    def answer(box: QMessageBox) -> None:
+        assert window._asking  # the window knows a question stands
+        later = window.taken_over(BackgroundRun([video], lambda path, cancelled, one: None, 1))
+        taken.append(later)
+        assert later.held  # the run that takes over waits for the answer too
+        window._run = later
+        answer_the_question(box, "Continue processing")
+
+    when_the_question_stands(answer)
+    window.stop_button.click()
+    assert not window._asking  # the question is over
+    assert taken and not taken[0].held  # Continue processing lets the run that took over go as well
+    assert not run.held and not run.cancelled.is_set()
+    window._run = run
+    qtbot.waitUntil(lambda: not window.running(), timeout=30000)
+    assert window.taken_over(BackgroundRun([video], lambda path, cancelled, one: None, 1)).held is False  # no question: it goes
+    qtbot.waitUntil(lambda: not window._length_runs, timeout=15000)
+
+
+def test_the_escape_key_presses_stop(qtbot: QtBot, test_videos: VideoSamples, tmp_path: Path) -> None:
+    # D-018 item 14 and 15: Esc is the key of Stop, so it asks the question and never throws a run away by itself
+    video = tmp_path / "a.mp4"
+    video.write_bytes(test_videos.plain.read_bytes())
+    window = window_with_videos(qtbot, [video])
+    qtbot.waitUntil(lambda: window._items[str(video)].text(mainwindow.LENGTH) != "", timeout=20000)
+    window.show()
+    qtbot.waitExposed(window)
+    window.start_button.click()
+    run = window._run
+    assert run is not None
+    asked: list[str] = []
+
+    def answer(box: QMessageBox) -> None:
+        asked.append(box.text())
+        QTest.keyClick(box, Qt.Key.Key_Escape)
+
+    escape = [short for short in window.findChildren(QShortcut) if short.key().toString() == "Esc"]
+    assert len(escape) == 1  # Esc is a key of the window
+    try:
+        when_the_question_stands(answer)
+        escape[0].activated.emit()  # the key is pressed: it must reach Stop, which asks before it throws anything away
+    finally:
+        if asked == []:  # the question never came: the run is ended by hand, so no run is left going
+            run.cancel()
+    assert asked == ["Are you sure you want to abort the running process?"]
+    assert not run.cancelled.is_set()
+    qtbot.waitUntil(lambda: not window.running(), timeout=30000)
+    qtbot.waitUntil(lambda: not window._length_runs, timeout=15000)
+
+
 def test_the_sort_buttons_walk_through_up_down_and_off(qtbot: QtBot, test_videos: VideoSamples, tmp_path: Path) -> None:
     # D-018 item 12 (0.0.70): each button goes up, down, off; off gives the order the files were added in
     window = MainWindow()
@@ -1033,7 +1443,8 @@ def test_the_sort_buttons_walk_through_up_down_and_off(qtbot: QtBot, test_videos
     assert window.sort_name_button.text().endswith("↑") and window.sort_date_button.text().endswith("↕")
     # D-018 item 12 (0.0.72): a sort in use shows as a button that is on, in the window's own selection colour
     assert window.sort_name_button.isChecked() and not window.sort_date_button.isChecked()
-    assert not window.up_button.isEnabled() and not window.down_button.isEnabled()  # the arrows are off while a sort is on
+    # the four move buttons are off while a sort is on (D-018 item 15)
+    assert not any(button.isEnabled() for button in (window.top_button, window.up_button, window.down_button, window.bottom_button))
     window.sort_name_button.click()
     assert [Path(str(path)).name for path in window.queued_paths()] == ["c.mp4", "b.mp4", "a.mp4"]
     assert window.sort_name_button.text().endswith("↓")

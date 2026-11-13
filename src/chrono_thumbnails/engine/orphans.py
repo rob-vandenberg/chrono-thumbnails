@@ -7,6 +7,7 @@ from collections.abc import Callable
 from pathlib import Path
 
 from chrono_thumbnails.core.webaddress import web_address
+from chrono_thumbnails.engine.jobs import wait_while_held
 
 # --- Version ------------------------------------------------------------
 __version__ = "orphans.py 0.0.70"
@@ -43,9 +44,11 @@ def orphan_pictures(folder: Path, read_source: SourceReader, cancelled: threadin
     a cancel stops the walk at once (OR-4)."""
     found: list[Path] = []
     for current, _, names in os.walk(folder, onerror=lambda error: None):
+        wait_while_held(cancelled)  # Stop holds the scan between folders (D-018 item 15)
         if cancelled is not None and cancelled.is_set():
             return found
         for name in sorted(names):
+            wait_while_held(cancelled)  # and between pictures, so the hold bites at once
             if cancelled is not None and cancelled.is_set():
                 return found
             path = Path(current, name)
@@ -65,6 +68,7 @@ def delete_orphans(folder: Path, read_source: SourceReader, cancelled: threading
     deleted: list[Path] = []
     problems: list[str] = []
     for path in orphan_pictures(folder, read_source, cancelled):
+        wait_while_held(cancelled)
         if cancelled is not None and cancelled.is_set():
             break
         try:

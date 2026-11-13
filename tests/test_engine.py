@@ -15,14 +15,14 @@ from chrono_thumbnails.engine import tools
 from chrono_thumbnails.engine.filelist import collect_videos
 from chrono_thumbnails.engine import grab
 from chrono_thumbnails.engine.grab import Frame, grab_frame
-from chrono_thumbnails.engine.jobs import Cancelled, run_jobs
+from chrono_thumbnails.engine.jobs import Cancelled, RunSignal, run_jobs, wait_while_held
 from chrono_thumbnails.engine.probe import probe_video
 from chrono_thumbnails.engine.tools import ToolError
 from chrono_thumbnails.engine.videoframes import grab_video_frames
 from tests.conftest import VideoSamples
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_engine.py 0.0.64"
+__version__ = "test_engine.py 1.0.73"
 
 # --- Version history ----------------------------------------------------
 # v0.0.64: A stuck program is given up on after being stopped
@@ -298,6 +298,102 @@ def test_a_cancel_starts_no_new_video_and_stops_running_ones(tmp_path: Path) -> 
     results = list(run_jobs([tmp_path / f"{number}.mp4" for number in range(5)], work, 1, cancelled))
     assert started == ["0.mp4"]
     assert [(result.path.name, result.error) for result in results] == [("0.mp4", "cancelled")]
+
+
+def test_a_held_run_starts_no_new_video_and_goes_on_after_the_hold(tmp_path: Path) -> None:
+    # D-018 item 15: Stop holds the run; the video that was busy finishes, and no new one starts until the run goes on
+    signal = RunSignal()
+    started: list[str] = []
+    first_began = threading.Event()
+    let_the_first_finish = threading.Event()
+
+    def work(path: Path, event: threading.Event) -> str:
+        started.append(path.name)
+        if path.name == "0.mp4":
+            first_began.set()
+            let_the_first_finish.wait(20)
+            return "sheet"  # no step point: this video is done, so only the run itself can keep the next one from starting
+        wait_while_held(event)
+        if event.is_set():
+            raise Cancelled
+        return "sheet"
+
+    results: list[str] = []
+    runner = threading.Thread(target=lambda: results.extend(
+        f"{result.path.name}:{result.value}" for result in run_jobs([tmp_path / f"{number}.mp4" for number in range(3)], work, 1, signal)))
+    runner.start()
+    try:
+        assert first_began.wait(20)  # the first video is busy
+        signal.hold()  # the person pressed Stop
+        assert signal.held
+        let_the_first_finish.set()  # it finishes, so the place in the pool is free again
+        threading.Event().wait(0.5)  # time enough for the next video to start, if the hold did not work
+        assert started == ["0.mp4"]  # the run starts no new video while it is held
+    finally:
+        signal.go()  # "Continue processing"
+        runner.join(20)
+    assert not signal.held and not runner.is_alive()
+    assert started == ["0.mp4", "1.mp4", "2.mp4"]
+    assert results == ["0.mp4:sheet", "1.mp4:sheet", "2.mp4:sheet"]
+
+
+def test_a_cancel_while_the_run_waits_to_start_a_video_starts_none(tmp_path: Path) -> None:
+    # D-018 item 15: Yes, abort while the run stands held starts no video at all
+    signal = RunSignal()
+    started: list[str] = []
+    signal.hold()
+    runner = threading.Thread(target=lambda: list(run_jobs([tmp_path / f"{number}.mp4" for number in range(3)],
+                                                           lambda path, event: started.append(path.name), 2, signal)))
+    runner.start()
+    try:
+        threading.Event().wait(0.5)
+        assert not started  # held before the first video: nothing starts
+        signal.set()  # the person answered "Yes, abort"
+    finally:
+        runner.join(20)
+    assert not runner.is_alive() and not started
+
+
+def test_a_cancelled_run_is_never_left_held(tmp_path: Path) -> None:
+    # D-018 item 15: a hold that lands just after a cancel never leaves a worker waiting for ever
+    signal = RunSignal()
+    signal.set()
+    signal.hold()
+    assert not signal.held
+    waiting = threading.Thread(target=lambda: wait_while_held(signal))
+    waiting.start()
+    waiting.join(5)
+    assert not waiting.is_alive()  # a worker that reaches its step point after the cancel walks straight through it
+
+
+def test_a_cancel_ends_a_held_run_and_never_leaves_a_worker_waiting(tmp_path: Path) -> None:
+    # D-018 item 15: Yes, abort ends a held run, so a worker never stays waiting on a hold that is never let go
+    signal = RunSignal()
+    at_the_step = threading.Event()
+    go_to_the_step = threading.Event()
+
+    def work(path: Path, event: threading.Event) -> str:
+        at_the_step.set()
+        go_to_the_step.wait(20)
+        wait_while_held(event)
+        if event.is_set():
+            raise Cancelled
+        return "sheet"
+
+    results: list[tuple[str, str | None]] = []
+    runner = threading.Thread(target=lambda: results.extend(
+        (result.path.name, result.error) for result in run_jobs([tmp_path / "0.mp4"], work, 1, signal)))
+    runner.start()
+    try:
+        assert at_the_step.wait(20)
+        signal.hold()
+        go_to_the_step.set()  # the worker now waits on the hold
+        threading.Event().wait(0.5)
+        assert not results and runner.is_alive()
+        signal.set()  # the person answered "Yes, abort"
+    finally:
+        runner.join(20)
+    assert not runner.is_alive() and results == [("0.mp4", "cancelled")] and not signal.held
 
 
 def test_the_file_list_finds_videos_with_and_without_subfolders(tmp_path: Path) -> None:

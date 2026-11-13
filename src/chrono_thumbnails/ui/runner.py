@@ -6,12 +6,13 @@ from collections.abc import Callable, Sequence
 from PySide6.QtCore import QObject, Signal
 
 from chrono_thumbnails.core.webaddress import Video
-from chrono_thumbnails.engine.jobs import run_jobs
+from chrono_thumbnails.engine.jobs import RunSignal, run_jobs
 
 # --- Version ------------------------------------------------------------
-__version__ = "runner.py 0.0.61"
+__version__ = "runner.py 1.0.73"
 
 # --- Version history ----------------------------------------------------
+# v1.0.73: A run can be held and let go again, for Stop (D-018 item 15)
 # v0.0.61: A video by web address too (D-027)
 # v0.0.2: The project is called Chrono Thumbnails
 # v0.0.1: Initial
@@ -31,7 +32,7 @@ class BackgroundRun(QObject):
         self._paths = paths
         self._work = work
         self._parallel = parallel
-        self.cancelled = threading.Event()
+        self.cancelled = RunSignal()  # cancelled, and able to hold the workers while Stop asks (D-018 item 15)
         self._thread: threading.Thread | None = None
 
     def start(self) -> None:
@@ -40,6 +41,18 @@ class BackgroundRun(QObject):
 
     def cancel(self) -> None:
         self.cancelled.set()
+
+    def hold(self) -> None:
+        """Holds the run: no new video starts and every worker waits at its next step."""
+        self.cancelled.hold()
+
+    def go(self) -> None:
+        """Lets a held run go on where it stands."""
+        self.cancelled.go()
+
+    @property
+    def held(self) -> bool:
+        return self.cancelled.held
 
     def wait(self, seconds: float) -> bool:
         """True when the run ended within the time."""
