@@ -83,6 +83,9 @@ def take_name(folder: Path, base: str, rules: NamingRules) -> tuple[Path, bool]:
             number = next_number(number)
             continue
         except OSError as error:
+            if path.exists():  # Windows says "permission denied", not "exists", for a folder of that name: taken too
+                number = next_number(number)
+                continue
             raise OSError(f"the sheet could not be saved in {folder} ({error.strerror or error})") from error
         return path, True
 
