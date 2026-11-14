@@ -451,3 +451,24 @@ Found by the reviewers and fixed: the test of the greyed sign looked at one of t
 colour it expected with the same call as the program, so reading the greyed colour of the wrong part of the window would have
 gone unnoticed; the test now sets a colour of its own and checks all four buttons.
 Open: the owner tests 0.0.65 to 1.0.77.
+
+## 2026-11-14: The sheet carries its video and its moments behind the picture, version 1.1.78
+Landed: the owner saw that the reference program's viewer starts a video at the moment of the thumbnail you double-click, and
+that a plain .jpg is enough for it. Taking its own sheets apart showed why: behind the finished picture stands a packed block
+with the video's path and every thumbnail's rectangle and moment, and the picture ends where it always ended, so every picture
+viewer shows it and stops there. Chrono Thumbnails now writes that same block, in the same shape, with our own name in it: a
+.NET BinaryFormatter stream, gzip-packed, between the markers (D-028). Our own reader reads it back and reads the reference
+program's sheets as well.
+Found by the reviewers and fixed, in seven rounds: the block overwrote the end of a TIFF sheet, so no TIFF opened any more; the
+stream wrote every object inside the member that points at it, which a real .NET reader cannot follow, so it lost the video and
+the thumbnails (Mono's own reader proves it now reads them); lines of text were written again and again instead of once; the
+room of a list did not double; one field was written in the wrong size and one in the wrong bean, where it fell away silently;
+the list of chosen times and the grid of cells had the wrong shape; the corners of the time stamp, the three answers of the
+density and the longest time for one sheet were written with the wrong numbers; the timeline direction was the wrong way round
+(the reference program's own sheets settled it: 1 is row by row); four fields in percent were written as whole numbers and lost
+their value; a damaged or hostile block could make the reader take gigabytes of room, hang on a length that never ends, or fail
+with an error instead of simply giving nothing; and a value too large for its place could stop a sheet. The tests grew with
+every round: the block of a real sheet is now read back and checked against the sheet's own grid, its settings, its planned
+moments and the pixels of the drawn picture.
+Open: whether their viewer accepts a block that carries our name instead of theirs; that is for the owner to try on Windows.
+Open: the owner tests 0.0.65 to 1.1.78.

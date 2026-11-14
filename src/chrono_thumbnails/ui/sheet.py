@@ -10,6 +10,7 @@ from PySide6.QtGui import QBrush, QColor, QFont, QFontMetrics, QImage, QPainter,
 from chrono_thumbnails.config.profile import Profile
 from chrono_thumbnails.core.autogrid import AutoGridRules, Grid, GridError, sheet_size
 from chrono_thumbnails.core.headertext import clock, filled_lines, variable_values
+from chrono_thumbnails.core.sheetblock import FrameMark
 from chrono_thumbnails.core.specialgrid import Place, SpecialLayout, tile_places
 from chrono_thumbnails.core.videoinfo import VideoInfo
 from chrono_thumbnails.core.webaddress import Video
@@ -18,9 +19,10 @@ from chrono_thumbnails.ui.sheeteffects import (Effects, draw_background, draw_ou
                                                 draw_watermark, effects_of, tile_path)
 
 # --- Version ------------------------------------------------------------
-__version__ = "sheet.py 0.0.70"
+__version__ = "sheet.py 1.1.78"
 
 # --- Version history ----------------------------------------------------
+# v1.1.78: The sheet carries the video, the moments and the places of its frames behind its picture (D-028)
 # v0.0.70: The tile's shape follows the Cut Corners template (D-025)
 # v0.0.67: Force 16:9 draws bars around the frame instead of stretching it (D-022, D-025)
 # v0.0.65: A part of Multi-Files carries its stamp "[001 / 003]" in the top corner away from the header (D-026 item 6)
@@ -134,6 +136,21 @@ def _draw_frame(painter: QPainter, effects: Effects, frame: Frame, place_left: i
     painter.fillPath(shape, brush)
 
 
+def grid_top_of(layout: SheetLayout, profile: Profile, stamp: str = "") -> int:
+    """The first line of the thumbnails, under the margin, the stamp's line and the header when the header stands on top."""
+    band = stamp_band(profile) if stamp else 0
+    at_top = profile.text("header_position").startswith("top")
+    return layout.rules.margin + band + (layout.rules.header_height - band if at_top else 0)
+
+
+def frame_marks(layout: SheetLayout, frames: Sequence[Frame | None], profile: Profile, stamp: str = "") -> list[FrameMark]:
+    """Where every frame stands in the finished sheet and what moment of the video it shows, for the block the sheet carries
+    behind its picture (D-028). A place without a frame has nothing to say and is left out."""
+    margin, grid_top = layout.rules.margin, grid_top_of(layout, profile, stamp)
+    return [FrameMark(margin + place.left, grid_top + place.top, place.width, place.height, frame.position_seconds)
+            for place, frame in zip(layout.places(), frames, strict=False) if frame is not None]
+
+
 def draw_sheet(layout: SheetLayout, frames: Sequence[Frame | None], profile: Profile, effects: Effects | None = None,
                stamp: str = "", bars: QColor | None = None) -> QImage:
     """The sheet as large as its content. The frames go to the places in the places' order; a place without a frame (None, or past
@@ -157,7 +174,7 @@ def draw_sheet(layout: SheetLayout, frames: Sequence[Frame | None], profile: Pro
         position = profile.text("header_position")
         header_at_top = position.startswith("top")
         band = stamp_band(profile) if stamp else 0  # the stamp has a line of its own at the top, so it covers nothing (D-026 item 6)
-        grid_top = margin + band + (layout.rules.header_height - band if header_at_top else 0)
+        grid_top = grid_top_of(layout, profile, stamp)
         if layout.lines:
             font = header_font(profile)
             painter.setFont(font)

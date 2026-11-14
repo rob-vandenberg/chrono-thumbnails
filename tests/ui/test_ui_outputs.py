@@ -3,6 +3,7 @@ import socket
 import subprocess
 import threading
 import time
+import zlib
 from datetime import datetime
 from pathlib import Path
 
@@ -15,6 +16,8 @@ from pytestqt.qtbot import QtBot
 from chrono_thumbnails.config.fields import BY_KEY
 from chrono_thumbnails.config.profile import Profile, list_profiles, load_profile, save_profile
 from chrono_thumbnails.config.settings import ProgramSettings, Settings
+from chrono_thumbnails.core.dotnetformat import read_stream
+from chrono_thumbnails.core.sheetblock import read_block
 from chrono_thumbnails.core.webaddress import WebAddress
 from chrono_thumbnails.engine.jobs import Cancelled, RunSignal
 from chrono_thumbnails.ui import mainwindow, profileeditor, sheetjob
@@ -27,9 +30,10 @@ from tests.ui.test_ui_sheetfiles import fast_profile, program, stepped_profile, 
 from tests.ui.test_ui_windows import Answers, press_stop
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_outputs.py 1.0.73"
+__version__ = "test_ui_outputs.py 1.1.78"
 
 # --- Version history ----------------------------------------------------
+# v1.1.78: The sheet carries the video, the moments and the places of its frames behind its picture (D-028)
 # v0.0.69: The orphan clean-up runs in the background (D-026 item 10)
 # v0.0.67: A frame file with effects is the whole tile (D-027)
 # v0.0.65: The names of the frame files and of the combined picture, the "Internet" folder (D-026, D-027)
@@ -469,3 +473,124 @@ def test_export_asks_before_it_replaces_the_file_really_written(qtbot: QtBot, tm
     assert backup.read_text(encoding="utf-8") == "kept\n" and not (tmp_path / "backup").exists()
     assert export_as(editor, str(tmp_path / "backup"), replace=True) == ["backup.json already exists.\nDo you want to replace it?"]
     assert json.loads(backup.read_text(encoding="utf-8"))["name"] == "A"
+
+
+# --- The block behind the picture (D-028) ---------------------------------------------------------------------------------------
+
+
+def test_a_saved_sheet_carries_the_video_and_its_frames_behind_the_picture(qtbot: QtBot, test_videos: VideoSamples,
+                                                                           tmp_path: Path) -> None:
+    # D-028: the sheet keeps the video and the moment and place of every thumbnail, so a viewer can start the video there
+    video = video_in(tmp_path, test_videos)
+    profile = fast_profile(grid_mode="simple", simple_columns=3, simple_rows=2, simple_tile_width=16)
+    result = make_sheet(video, profile, program(), threading.Event())
+    sheet = result.output
+    picture = QImage(str(sheet))
+    assert not picture.isNull()  # the picture still opens as a picture
+    block = read_block(sheet.read_bytes())
+    assert block is not None
+    assert block.video == str(video)
+    assert len(block.frames) == 6
+    assert all(0 <= mark.left < picture.width() and 0 <= mark.top < picture.height() for mark in block.frames)
+    assert all(mark.left + mark.width <= picture.width() and mark.top + mark.height <= picture.height() for mark in block.frames)
+    assert [mark.seconds for mark in block.frames] == sorted(mark.seconds for mark in block.frames)  # in time order
+    grid = make_sheet_image(video, profile, threading.Event()).layout.grid
+    read = read_block(sheet.read_bytes())
+    assert read is not None and len(read.frames) == grid.columns * grid.rows
+    # every field the reference program's sheets carry stands in ours too, filled or at the value it always has (D-028)
+    whole = sheet.read_bytes()
+    stream = zlib.decompressobj(16 + 15).decompress(whole[whole.index(b"-VTXBGN-") + 12:])
+    assert b"presenceArray" in stream and b"Int32[][]" in stream and b"EnvironmentBean" in stream
+
+
+@pytest.mark.parametrize("picture_format", ["jpg", "png", "bmp", "tiff"])
+def test_a_sheet_of_every_picture_format_still_opens_and_carries_the_block(qtbot: QtBot, test_videos: VideoSamples,
+                                                                          tmp_path: Path, picture_format: str) -> None:
+    # D-028: the block stands behind the whole picture, whatever picture format the Environment asks for; a TIFF leaves the
+    # place for the next write in the middle of the file, so the block must be put at the end of the file itself
+    video = video_in(tmp_path, test_videos)
+    profile = fast_profile(grid_mode="simple", simple_columns=2, simple_rows=1, simple_tile_width=16)
+    result = make_sheet(video, profile, program(output_format=picture_format), threading.Event())
+    sheet = result.output
+    assert sheet.suffix == f".{picture_format}"
+    assert not QImage(str(sheet)).isNull()  # it is still a picture every viewer opens
+    block = read_block(sheet.read_bytes())
+    assert block is not None and len(block.frames) == 2
+
+
+def test_the_combined_picture_of_several_videos_carries_no_block(qtbot: QtBot, test_videos: VideoSamples, tmp_path: Path) -> None:
+    # D-028: a picture that belongs to no single video says nothing about a video
+    video = video_in(tmp_path, test_videos)
+    profile = fast_profile(grid_mode="simple", simple_columns=2, simple_rows=1, simple_tile_width=16)
+    first = make_sheet(video, profile, program(), threading.Event()).output
+    assert read_block(first.read_bytes()) is not None  # the sheet itself does carry one
+    [combined] = combine_sheets([first, first], program(), "#000000", "Holiday", threading.Event())
+    assert combined.exists() and read_block(combined.read_bytes()) is None
+
+
+def test_the_block_holds_the_real_grid_the_real_settings_and_the_planned_moments(qtbot: QtBot, test_videos: VideoSamples,
+                                                                                 tmp_path: Path) -> None:
+    # D-028: what the block says must be what this sheet and this run really are, not what a default profile holds
+    video = video_in(tmp_path, test_videos)
+    # the Automatic matrix: the profile holds no grid of its own, so the block can only be right from the sheet's own grid
+    profile = fast_profile(timeline_flow="row_by_row", time_corner="top_left")
+    settings = program(output_format="png")
+    settings.values["jpeg_quality"] = 61  # a quality no default holds, so the block can only be right from this run
+    plan = sheetjob.plan_sheets(video, profile)
+    result = make_sheet(video, profile, settings, threading.Event())
+    whole = result.output.read_bytes()
+    root = read_stream(zlib.decompressobj(16 + 15).decompress(whole[whole.index(b"-VTXBGN-") + 12:]))
+    assert root is not None
+    options, environment = root.thing("options"), root.thing("settings")
+    assert options is not None and environment is not None
+    grid = plan.sheets[0].layout.grid
+    assert grid.columns > 0 and grid.rows > 0
+    assert options.whole("xTiles") == grid.columns and options.whole("yTiles") == grid.rows
+    assert options.whole("tileWidth") == grid.thumbnail_width and options.whole("tileHeight") == grid.thumbnail_height
+    assert options.whole("timePosition") == 0  # top left, the corner this profile asks for
+    assert options.whole("timelineDirection") == 1  # row by row
+    assert environment.whole("jpegQuality") == 61  # the Environment of this run, not the usual value
+    block = read_block(whole)
+    assert block is not None
+    # the moments are the moments this run planned, in the order the places are filled
+    assert [round(mark.seconds, 3) for mark in block.frames] == [round(second, 3) for second in plan.sheets[0].positions]
+
+
+@pytest.mark.parametrize("header_position", ["top_left", "bottom_right"])
+def test_every_rectangle_in_the_block_is_where_the_thumbnail_really_is(qtbot: QtBot, test_videos: VideoSamples,
+                                                                      tmp_path: Path, header_position: str) -> None:
+    # D-028: a viewer starts the video of the thumbnail that was clicked, so the rectangles must be the real ones, whether the
+    # header stands above the thumbnails or below them
+    video = video_in(tmp_path, test_videos)
+    profile = fast_profile(grid_mode="simple", simple_columns=3, simple_rows=2, simple_tile_width=24,
+                           background_colour="#ff00ff", header_position=header_position, time_on=False, shadow_on=False)
+    result = make_sheet(video, profile, program(output_format="png"), threading.Event())
+    picture = QImage(str(result.output))
+    block = read_block(result.output.read_bytes())
+    assert block is not None and len(block.frames) == 6
+    background = QColor("#ff00ff").rgb()
+    for mark in block.frames:
+        middles = [(mark.left + 1, mark.top + 1), (mark.left + mark.width // 2, mark.top + mark.height // 2),
+                   (mark.left + mark.width - 2, mark.top + mark.height - 2)]
+        assert all(picture.pixel(x, y) != background for x, y in middles)  # the thumbnail really stands there
+        assert mark.left > 0 and mark.top > 0
+        assert picture.pixel(mark.left - 1, mark.top - 1) == background  # and it starts exactly there
+
+
+def test_a_sheet_without_a_single_frame_carries_no_block(qtbot: QtBot, test_videos: VideoSamples, tmp_path: Path) -> None:
+    # D-028: a picture that shows no frame has nothing to say about a video
+    video = video_in(tmp_path, test_videos)
+    profile = fast_profile(grid_mode="simple", simple_columns=2, simple_rows=1, simple_tile_width=16)
+    sheet = make_sheet_image(video, profile, threading.Event())
+    empty = sheetjob.Sheet(sheet.image, sheet.layout, sheet.part, sheet.shots, ())
+    assert sheetjob.sheet_block(video, profile, program(), empty) == b""
+    assert sheetjob.sheet_block(video, profile, program(), sheet) != b""
+
+
+def test_the_block_of_a_web_address_holds_that_address(qtbot: QtBot, tmp_path: Path, web_videos: str) -> None:
+    # D-028: a video given by a web address has no path; the block holds the address itself (D-027)
+    address = WebAddress(web_videos + "plain.mp4")
+    profile = fast_profile(grid_mode="simple", simple_columns=2, simple_rows=1, simple_tile_width=16)
+    sheet = make_sheet_image(address, profile, threading.Event())
+    block = read_block(b"\xff\xd8" + sheetjob.sheet_block(address, profile, program(), sheet))
+    assert block is not None and block.video == str(address)

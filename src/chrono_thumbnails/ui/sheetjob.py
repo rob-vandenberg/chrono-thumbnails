@@ -31,13 +31,17 @@ from chrono_thumbnails.engine.jobs import Cancelled, is_held, unwatch_hold, wait
 from chrono_thumbnails.engine.probe import probe_video
 from chrono_thumbnails.engine.sheetfiles import (SheetPlace, check_writable, copy_date, existing_sheets, make_folder, naming_rules,
                                                   release_name, sheet_place, take_name, video_source)
-from chrono_thumbnails.ui.sheet import SheetLayout, draw_sheet, draw_shot, header_height, header_lines, stamp_band
+from chrono_thumbnails.core.sheetblock import FrameMark, make_block
+from chrono_thumbnails.engine.blockvalues import program_values, sheet_values
+from chrono_thumbnails.ui.sheet import (SheetLayout, draw_sheet, draw_shot, frame_marks, header_height, header_lines,
+                                        stamp_band)
 from chrono_thumbnails.ui.sheeteffects import effects_of
 
 # --- Version ------------------------------------------------------------
-__version__ = "sheetjob.py 1.0.73"
+__version__ = "sheetjob.py 1.1.78"
 
 # --- Version history ----------------------------------------------------
+# v1.1.78: The sheet carries the video, the moments and the places of its frames behind its picture (D-028)
 # v1.0.73: A video waits at its next step while the run is held, and the clock of one sheet stands still with it (D-018 item 15)
 # v0.0.68: A video whose sheet takes longer than the Longest time for one sheet is stopped with a message (D-017)
 # v0.0.67: Force 16:9 keeps the frame's shape with bars around it, the white border lies around the frame, and a frame file
@@ -213,6 +217,7 @@ class Sheet:
     layout: SheetLayout
     part: int = 0  # 0 the main sheet; 1 and up a part of Multi-Files (D-026)
     shots: tuple[Frame, ...] = ()  # the sheet's frames in time order, for the frame files (D-027)
+    marks: tuple[FrameMark, ...] = ()  # where every frame stands and what moment it is, for the block behind the picture (D-028)
 
 
 @dataclass(frozen=True)
@@ -365,9 +370,11 @@ def each_sheet(plan: SheetPlan, cancelled: threading.Event, progress: Progress |
         taken = {key: frame for key, frame in taken.items() if key in later}
         # Force 16:9 without Use it for 16:9: black bars fill the room the frame leaves in its tile (D-022)
         bars = QColor("#000000") if plan.keep_shape and not profile.flag("background_for_16_9") else None
-        image = draw_sheet(sheet.layout, frames, profile, effects, part_stamp(sheet.part, max(plan.parts)), bars)
+        stamp = part_stamp(sheet.part, max(plan.parts))
+        image = draw_sheet(sheet.layout, frames, profile, effects, stamp, bars)
+        marks = frame_marks(sheet.layout, frames, profile, stamp)
         del frames
-        yield Sheet(image, sheet.layout, sheet.part, tuple(shots))
+        yield Sheet(image, sheet.layout, sheet.part, tuple(shots), tuple(marks))
         del image  # the caller has saved it: it is not kept while the next sheet is drawn
 
 
@@ -408,9 +415,10 @@ def read_source(path: Path) -> str:
     return QImageReader(str(path)).text(SOURCE_KEY)
 
 
-def save_image(image: QImage, path: Path, program: ProgramSettings, source: str = "") -> None:
+def save_image(image: QImage, path: Path, program: ProgramSettings, source: str = "", block: bytes = b"") -> None:
     """Writes the picture in the Picture format of the Environment window to a hidden temporary file first and then puts it in
-    place; `source`, when given, is kept in the picture's text as the video it was made from. Raises OSError."""
+    place; `source`, when given, is kept in the picture's text as the video it was made from, and `block`, when given, is put
+    behind the finished picture, where no picture viewer reads (D-028). Raises OSError."""
     file_format = program.text("output_format")
     temporary = path.with_name(f".chrono-thumbnails-{os.getpid()}-{threading.get_ident()}.saving")  # short, whatever the video's name; normal permissions
     file = QFile(str(temporary))
@@ -423,6 +431,9 @@ def save_image(image: QImage, path: Path, program: ProgramSettings, source: str 
         if source:
             writer.setText(SOURCE_KEY, source)
         written = writer.write(image)
+        if written and block:
+            file.seek(file.size())  # really behind the whole picture: TIFF leaves the place elsewhere (D-028)
+            file.write(block)
         file.close()  # closed before it is renamed: Windows cannot rename a file that is still open
         if not written:
             raise OSError(f"the sheet could not be saved in {path.parent} ({writer.errorString()})")
@@ -434,6 +445,18 @@ def save_image(image: QImage, path: Path, program: ProgramSettings, source: str 
         Path(temporary).unlink(missing_ok=True)
 
 
+def sheet_block(video: Video, profile: Profile, program: ProgramSettings, sheet: Sheet) -> bytes:
+    """The block a sheet carries behind its picture: the video, every thumbnail's moment and place, the profile and the
+    settings (D-028). The grid is the one this sheet really has, whatever the Matrix Type worked it out from. A sheet with no
+    frame at all carries none."""
+    if not sheet.marks:
+        return b""
+    grid = sheet.layout.grid
+    values = sheet_values(profile, program) | {"xTiles": grid.columns, "yTiles": grid.rows,
+                                        "tileWidth": grid.thumbnail_width, "tileHeight": grid.thumbnail_height}
+    return make_block(video_source(video), list(sheet.marks), values, program_values(program))
+
+
 def might_be_several(profile: Profile, program: ProgramSettings) -> bool:
     """Whether Multi-Files can give this video more than one sheet; only the video's length tells for sure. It asks for Use
     Specific timestep and Extend Matrix, as in the reference program (D-026 item 6)."""
@@ -441,7 +464,7 @@ def might_be_several(profile: Profile, program: ProgramSettings) -> bool:
 
 
 def _save_output(image: QImage, folder: Path, base: str, rules: NamingRules, program: ProgramSettings, video: Video,
-                 notes: list[str], scheme: bool = False) -> Path:
+                 notes: list[str], scheme: bool = False, block: bytes = b"") -> Path:
     """One output file under a free name of the naming rules, with the video's date and time when that is on and the video is a
     file; a web address has none (D-027). The picture holds the video as its source (D-026 item 8). Raises OSError; a file whose
     date and time cannot be set is kept, and the problem is added to `notes` (D-026 item 9: a share that refuses dates still gets
@@ -450,7 +473,7 @@ def _save_output(image: QImage, folder: Path, base: str, rules: NamingRules, pro
     path, reserved = take_name(folder, base, rules, source, read_source, scheme)
     saved = False
     try:
-        save_image(image, path, program, source)
+        save_image(image, path, program, source, block)
         saved = True
     finally:
         # whatever happened, the name is free again; a save that failed leaves no empty file behind (D-026 item 5)
@@ -633,7 +656,9 @@ def _make_sheet(video: Video, profile: Profile, program: ProgramSettings, cancel
             if cancelled.is_set():  # a cancel or the longest time for one sheet: nothing of this video is kept (D-017)
                 raise Cancelled
             # a sheet gets the number of the naming scheme Based on the Folder name; its frame files are named after it (D-026 item 4)
-            saved.append(_save_output(sheet.image, place.folder, place.bases[len(saved)], rules, program, video, notes, scheme=True))
+            block = sheet_block(video, plan.profile, program, sheet)
+            saved.append(_save_output(sheet.image, place.folder, place.bases[len(saved)], rules, program, video, notes,
+                                      scheme=True, block=block))
             if frame_files:
                 shots_of_sheets.append(sheet.shots)
             del sheet  # not kept while the next sheet is drawn

@@ -21,6 +21,8 @@ A module imports only from its own layer or a lower one; only `ui` imports PySid
 | Module | Responsibility |
 |---|---|
 | `core/videoinfo.py` | The properties of one video from ffprobe's JSON: length, size, pixel shape, rotation, codecs, bitrate, frame rate |
+| `core/dotnetformat.py` | Writes and reads the kind of stream the block behind a sheet holds (D-028) |
+| `core/sheetblock.py` | Makes and reads that block: the video, the moments and places of the thumbnails, the profile and the settings (D-028) |
 | `core/headertext.py` | The header text: its variables and the details of a video that fill them (D-020) |
 | `core/positions.py` | Where the frames are taken (D-003, step 6) |
 | `core/timeline.py` | The Advanced Timeline Control and the Timeline Flow: the positions with the very start and end, the specific timestep, Randomize, the intro and outro, the order of the places, the tries for a frame of one colour (D-024) |
@@ -34,6 +36,7 @@ A module imports only from its own layer or a lower one; only `ui` imports PySid
 | `engine/grab.py` | Takes one frame, upright, at the asked size, as raw RGB; tells a frame of one colour (D-024) |
 | `engine/videoframes.py` | All frames of one video: probe, positions, frames |
 | `engine/filelist.py` | The video files of chosen files and folders, by the extensions of the Video Extensions window |
+| `engine/blockvalues.py` | Our profile and settings said in the names the block uses (D-028) |
 | `engine/orphans.py` | Delete orphan Screenlists: the pictures in Your folder whose video is gone (D-026 item 10) |
 | `engine/sheetfiles.py` | The naming rules from the settings, the folders made, a free name taken, Skip, the video's date and time on the sheet (D-026) |
 | `engine/jobs.py` | Several videos at the same time, each failure alone, cancel |
@@ -43,7 +46,7 @@ A module imports only from its own layer or a lower one; only `ui` imports PySid
 | `config/fields.py` | Every field of a profile: key, tab, kind, default, the step it takes effect in; the editor is built from it |
 | `config/profile.py` | Profile files: read, write, list, rename, delete, import and export; old, new and damaged files (D-007, D-012, D-027) |
 | `config/settings.py` | The program's own settings, the fields of the Environment and Settings windows among them (D-017) |
-| `ui/sheet.py` | Draws the sheet: header (D-020), thumbnails, time text (D-004), with the effects of `ui/sheeteffects.py`; one frame as a frame file (D-027) |
+| `ui/sheet.py` | Draws the sheet: header (D-020), thumbnails, time text (D-004), with the effects of `ui/sheeteffects.py`; one frame as a frame file (D-027); says where every thumbnail landed, for the block the sheet carries (D-028) |
 | `ui/sheeteffects.py` | The tile effects, the outside border, the own background and the watermark: read and checked per video, and drawn (D-025) |
 | `ui/colours.py` | Light or dark windows from the Colours setting (D-017) |
 | `ui/sheetjob.py` | The work for one video: grid, frames, drawing, saving; the sheets of Multi-Files (D-013, D-026); the frame files (D-027) |
