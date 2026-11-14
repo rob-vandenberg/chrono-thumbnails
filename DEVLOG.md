@@ -386,3 +386,16 @@ shown larger; a move keeps the moved rows in view with the first of them as the 
 back to its top; and a move that changes nothing leaves the list alone.
 Note: the reference program's Pause is not taken over; the run is held only while the question stands.
 Open: the owner tests 0.0.65 to 1.0.73.
+
+## 2026-11-14: "Sort:" before the sort buttons and one question for Stop and the cross, version 1.0.74
+Landed: the word "Sort:" on the "Items" line, directly left of the Name button, which goes grey with the two sort buttons while a
+run is going. And the window's own cross, which is now the only way out of the program, asks exactly what Stop asks instead of
+its old "Stop making sheets and close?" with Yes pre-chosen: the run is held while the question stands, Continue processing
+keeps the window open and the run going where it stood, and Yes, abort ends the run and closes. One method builds and asks that
+question for both, so they can never drift apart (D-018 item 15).
+Also: Continue processing no longer keeps the window open when the run ended by itself while the question stood, and a run that
+was already thrown away is not asked about a second time.
+Note: a test helper now answers the question from inside its own window whatever the check finds, so a fault in the closing makes
+a test fail instead of leaving it waiting, and a watch for the question belongs to the test that started it, so it can never
+answer the question of a later test.
+Open: the owner tests 0.0.65 to 1.0.74; the README with pictures and the first GitHub repository come next.

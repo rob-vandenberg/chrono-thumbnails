@@ -17,7 +17,7 @@ from chrono_thumbnails.config.profile import Profile, list_profiles, load_profil
 from chrono_thumbnails.config.settings import ProgramSettings, Settings
 from chrono_thumbnails.core.webaddress import WebAddress
 from chrono_thumbnails.engine.jobs import Cancelled, RunSignal
-from chrono_thumbnails.ui import profileeditor, sheetjob
+from chrono_thumbnails.ui import mainwindow, profileeditor, sheetjob
 from chrono_thumbnails.ui.combine import combine_sheets
 from chrono_thumbnails.ui.mainwindow import MainWindow
 from chrono_thumbnails.ui.profileeditor import ProfileEditor
@@ -245,8 +245,8 @@ def test_a_run_deletes_the_orphan_sheets_first_without_freezing(qtbot: QtBot, te
     qtbot.waitUntil(lambda: not window._length_runs, timeout=15000)
 
 
-def test_a_cancel_while_the_output_folder_is_gone_through_keeps_the_marks(qtbot: QtBot, test_videos: VideoSamples,
-                                                                          tmp_path: Path) -> None:
+def test_a_cancel_while_the_output_folder_is_gone_through_keeps_the_marks(qtbot: QtBot, test_videos: VideoSamples, tmp_path: Path,
+                                                                          monkeypatch: pytest.MonkeyPatch) -> None:
     # D-018 with D-026 item 10 (0.0.69): the rows are made ready only when the videos start, so a cancel during the clean-up
     # leaves the ticks of an earlier run where they were
     video = video_in(tmp_path, test_videos)
@@ -264,8 +264,19 @@ def test_a_cancel_while_the_output_folder_is_gone_through_keeps_the_marks(qtbot:
     [row] = window.queue_items()
     assert row.text(0) == "✔"
     size = row.text(2)
+    reached = threading.Event()
+    release = threading.Event()
+
+    def slow_clean(folder: Path, read_source: object, cancelled: threading.Event | None = None) -> tuple[list[Path], list[str]]:
+        reached.set()  # the clean-up is going: the videos have not started, whatever the machine's speed
+        release.wait(10)
+        return [], []
+
+    monkeypatch.setattr(mainwindow, "delete_orphans", slow_clean)
     window.start_button.click()
+    assert reached.wait(15)
     press_stop(window, abort=True)  # Stop while the output folder is being gone through, answered with Yes, abort
+    release.set()
     qtbot.waitUntil(lambda: not window.running(), timeout=15000)
     assert (row.text(0), row.text(2)) == ("✔", size)  # the tick and the size are still there
     assert window.done_label.text() == "Progress"

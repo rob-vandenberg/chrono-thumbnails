@@ -104,21 +104,40 @@ class Answers:
         monkeypatch.setattr(QMessageBox, "question", question)
 
 
-def when_the_question_stands(what: Callable[[QMessageBox], None], tries: int = 300) -> None:
+_question_watch = [0]  # which test is watching for a question; a watch of a test that is over never answers anything again
+
+
+def stop_watching_questions() -> None:
+    """The test is over: a watch it left behind stops, so it can never answer the question of a later test."""
+    _question_watch[0] += 1
+
+
+def when_the_question_stands(what: Callable[[QMessageBox], None], tries: int = 300, watch: int | None = None) -> None:
     """Does `what` with the Stop question as soon as it stands on screen: the question has its own event loop, so it may take a
-    turn of the loop before it is there."""
+    turn of the loop before it is there. The watch belongs to the test that started it and dies with it."""
+    mine = _question_watch[0] if watch is None else watch
 
     def look() -> None:
+        if _question_watch[0] != mine:
+            return  # the test that asked to watch is over
         box = QApplication.activeModalWidget()
         if isinstance(box, QMessageBox):
-            what(box)
+            try:
+                what(box)
+            finally:  # whatever goes wrong in the check, the question is answered: a test must fail, never stand waiting
+                if box.isVisible():  # a close() is ignored by a question without an escape button, a button press never is
+                    for button in box.buttons():
+                        if button.text().replace("&", "") == "Yes, abort":
+                            button.click()
+                            break
+                    else:
+                        box.close()
         elif tries > 1:
-            when_the_question_stands(what, tries - 1)
-        else:  # no question came: anything that is standing is closed, so the test fails instead of waiting for ever
-            standing = QApplication.activeModalWidget()
-            if standing is not None:
+            when_the_question_stands(what, tries - 1, mine)
+        else:  # no question came: anything that is standing is closed, so the test fails instead of waiting for ever. Nothing is
+            standing = QApplication.activeModalWidget()  # raised here: a word raised in a timer lands on whatever test is running
+            if standing is not None:  # then, and every test that uses this helper says itself what it expected to be asked
                 standing.close()
-            raise AssertionError("no question was asked")
 
     QTimer.singleShot(10, look)
 
@@ -146,10 +165,22 @@ def press_stop(window: MainWindow, abort: bool) -> str:
     return asked[0]
 
 
+def end_the_run(window: QWidget) -> None:
+    """Ends a run before the test's window is closed. Closing asks a question while a run is going (D-018 item 15), and nobody
+    answers that question at the end of a test, so a test that stops halfway must never leave a run going."""
+    stop_watching_questions()  # and a watch this test left behind stops here, before the next test begins
+    if isinstance(window, MainWindow):
+        for run in window._length_runs:  # the reading of the lengths is stopped, never waited for: it would hold up every test
+            run.cancel()
+        if window._run is not None:
+            window._run.cancel()
+            window._run.wait(20)
+
+
 def window_with_videos(qtbot: QtBot, videos: list[Path]) -> MainWindow:
     save_profile(fast_profile())
     window = MainWindow()
-    qtbot.addWidget(window)
+    qtbot.addWidget(window, before_close_func=end_the_run)
     window.profile_box.setCurrentText("fast")
     window.add_videos(videos, [])
     return window
@@ -363,8 +394,8 @@ def test_the_queue_takes_each_video_once_and_moves_removes_and_clears(qtbot: QtB
     assert window.queued_paths() == [] and not window.start_button.isEnabled()
 
 
-def test_closing_during_a_run_asks_first(qtbot: QtBot, test_videos: VideoSamples, monkeypatch: pytest.MonkeyPatch) -> None:
-    answers = Answers(monkeypatch, QMessageBox.StandardButton.No)
+def test_closing_during_a_run_asks_the_same_question_as_stop(qtbot: QtBot, test_videos: VideoSamples, monkeypatch: pytest.MonkeyPatch) -> None:
+    # D-018 item 15: the window's cross is the only way out, so it asks what Stop asks and holds the run while it asks
     release = threading.Event()
 
     def held_sheet(video: Path, profile: Profile, program: ProgramSettings, cancelled: threading.Event, progress: object = None,
@@ -376,13 +407,97 @@ def test_closing_during_a_run_asks_first(qtbot: QtBot, test_videos: VideoSamples
     window = window_with_videos(qtbot, [test_videos.plain])
     window.show()
     window.start_button.click()
+    run = window._run
+    assert run is not None
+    asked: list[tuple[str, str, str]] = []
+
+    def look(box: QMessageBox) -> None:
+        default, escape = box.defaultButton(), box.escapeButton()
+        assert default is not None and escape is not None
+        asked.append((box.text(), default.text().replace("&", ""), escape.text().replace("&", "")))
+        assert run.held  # the run stands still while the question stands
+        answer_the_question(box, "Continue processing")
+
+    when_the_question_stands(look)
     window.close()
-    assert window.isVisible() and window.running() and len(answers.shown) == 1
-    answers.answer = QMessageBox.StandardButton.Yes
+    assert asked == [("Are you sure you want to abort the running process?", "Continue processing", "Continue processing")]
+    assert window.isVisible() and window.running() and not run.held  # the window stays and the run goes on
+    assert not run.cancelled.is_set()
+
+    when_the_question_stands(lambda box: answer_the_question(box, "Yes, abort"))
     release.set()
     window.close()
-    assert not window.isVisible() and len(answers.shown) == 2
+    assert not window.isVisible() and run.cancelled.is_set()  # Yes, abort ends the run and lets the window close
+    assert run.wait(20)  # the run's own thread is over before the test goes on
     qtbot.waitUntil(lambda: not window.running(), timeout=5000)
+    qtbot.waitUntil(lambda: not window._length_runs, timeout=10000)  # and so is the reading of the lengths
+
+
+def test_closing_after_yes_abort_is_not_asked_about_again(qtbot: QtBot, test_videos: VideoSamples, monkeypatch: pytest.MonkeyPatch) -> None:
+    # D-018 item 15: a run that was already thrown away is on its way out, so the cross never asks about it a second time
+    release = threading.Event()
+
+    def held_sheet(video: Path, profile: Profile, program: ProgramSettings, cancelled: threading.Event, progress: object = None,
+                   run_started: object = None, web_folder: str = "") -> SheetResult:
+        release.wait(5)
+        raise Cancelled
+
+    monkeypatch.setattr(mainwindow, "make_sheet", held_sheet)
+    window = window_with_videos(qtbot, [test_videos.plain])
+    window.show()
+    window.start_button.click()
+    run = window._run
+    assert run is not None
+    press_stop(window, abort=True)  # Stop, and the person throws the run away
+    assert run.cancelled.is_set() and window._run is run  # the run is ending but the window still holds it
+    asked: list[BackgroundRun] = []
+
+    def never(one: BackgroundRun) -> bool:  # stands in for the question, so nothing can stand waiting in this test
+        asked.append(one)
+        return True
+
+    monkeypatch.setattr(window, "ask_to_abort", never)
+    release.set()
+    window.close()
+    assert asked == [] and not window.isVisible()  # nothing is asked, and the window simply closes
+    assert run.wait(20)
+    qtbot.waitUntil(lambda: not window.running(), timeout=5000)
+    qtbot.waitUntil(lambda: not window._length_runs, timeout=10000)
+
+
+def test_escape_on_the_closing_question_keeps_the_window_and_the_run(qtbot: QtBot, test_videos: VideoSamples,
+                                                                    monkeypatch: pytest.MonkeyPatch) -> None:
+    # D-018 item 15: a stray Esc while the cross asks never throws a run away and never closes the program
+    release = threading.Event()
+
+    def held_sheet(video: Path, profile: Profile, program: ProgramSettings, cancelled: threading.Event, progress: object = None,
+                   run_started: object = None, web_folder: str = "") -> SheetResult:
+        release.wait(5)
+        raise Cancelled
+
+    monkeypatch.setattr(mainwindow, "make_sheet", held_sheet)
+    window = window_with_videos(qtbot, [test_videos.plain])
+    window.show()
+    window.start_button.click()
+    run = window._run
+    assert run is not None
+    buttons: list[list[str]] = []
+
+    def press_escape(box: QMessageBox) -> None:
+        buttons.append(sorted(button.text().replace("&", "") for button in box.buttons()))
+        escape = box.escapeButton()
+        assert escape is not None and escape.text().replace("&", "") == "Continue processing"  # what Esc answers with
+        QTest.keyClick(box, Qt.Key.Key_Escape)
+
+    when_the_question_stands(press_escape)
+    window.close()
+    assert buttons == [["Continue processing", "Yes, abort"]]  # the cross asks what Stop asks, not a Yes and No question
+    assert window.isVisible() and not run.cancelled.is_set() and not run.held
+    release.set()
+    run.cancel()
+    assert run.wait(20)  # the run's own thread is over before the test lets go of it, so it leaves nothing behind
+    qtbot.waitUntil(lambda: not window.running(), timeout=5000)
+    qtbot.waitUntil(lambda: not window._length_runs, timeout=10000)
 
 
 def test_the_editor_has_every_field_and_marks_the_later_ones(qtbot: QtBot) -> None:
@@ -1147,11 +1262,20 @@ def test_the_buttons_beside_the_list_stand_in_their_groups(qtbot: QtBot, tmp_pat
     assert all(place(button).bottom() <= place(window.queue).top() for button in movers)  # the four stand above the list
     lefts = [place(button).left() for button in movers]
     assert lefts == sorted(lefts) and len(set(lefts)) == len(lefts)  # Top, Up, Down, Bottom from left to right
+    # "Sort:" says what the two buttons beside it are for, directly left of Name (D-018 item 15)
+    assert window.sort_label.text() == "Sort:"
+    on_the_line = [place(window.bottom_button), place(window.sort_label), place(window.sort_name_button), place(window.sort_date_button)]
+    assert [one.left() for one in on_the_line] == sorted(one.left() for one in on_the_line)
+    assert on_the_line[1].right() < on_the_line[2].left()  # the label stands before the Name button
+    assert place(window.sort_label).top() < place(window.queue).top()  # on the Items line, above the list
+    middle, beside = place(window.sort_label).center().y(), place(window.sort_name_button).center().y()
+    assert abs(middle - beside) <= 2  # on the same row as the button it belongs to, not above or below it
+    assert window.sort_label.isVisible()  # the window is shown in this test, so the label must be on screen
     # the air between the groups of the column: Start and Stop, then the three, then the two list files (D-018 item 15)
     gaps = [place(other).top() - place(one).bottom() for one, other in zip(wanted, wanted[1:], strict=False)]
     assert gaps[1] > gaps[0] and gaps[4] > gaps[3]  # after Stop and after Clear All there is more room than inside a group
     # left of the two sorts, with air between the two sets (D-018 item 15)
-    assert place(window.bottom_button).right() + 8 < place(window.sort_name_button).left()
+    assert place(window.bottom_button).right() + 8 < place(window.sort_label).left()  # air between the two sets
     assert place(window.sort_name_button).right() < place(window.sort_date_button).left()
     assert window.start_button.text() == "Start" and window.stop_button.text() == "Stop"
     assert not any(button.text() in ("Cancel", "Exit") for button in window.findChildren(QPushButton))  # no Cancel, no Exit
@@ -1195,8 +1319,10 @@ def test_a_run_leaves_only_stop_and_export_list_usable(qtbot: QtBot, test_videos
                    window.import_list_button, window.top_button, window.up_button, window.down_button, window.bottom_button,
                    window.sort_name_button, window.sort_date_button):
         assert not button.isEnabled(), button.text() or button.toolTip()
+    assert not window.sort_label.isEnabled()  # the word "Sort:" goes grey with its buttons (D-018 item 15)
     qtbot.waitUntil(lambda: not window.running(), timeout=20000)
     assert window.start_button.isEnabled() and not window.stop_button.isEnabled()
+    assert window.sort_label.isEnabled() and window.sort_name_button.isEnabled()  # the sorts come back when the run is over
     qtbot.waitUntil(lambda: not window._length_runs, timeout=15000)
 
 
@@ -1392,9 +1518,9 @@ def test_a_run_that_takes_over_while_the_question_stands_starts_held(qtbot: QtBo
     assert taken and not taken[0].held  # Continue processing lets the run that took over go as well
     assert not run.held and not run.cancelled.is_set()
     window._run = run
-    qtbot.waitUntil(lambda: not window.running(), timeout=30000)
+    qtbot.waitUntil(lambda: not window.running(), timeout=12000)
     assert window.taken_over(BackgroundRun([video], lambda path, cancelled, one: None, 1)).held is False  # no question: it goes
-    qtbot.waitUntil(lambda: not window._length_runs, timeout=15000)
+    qtbot.waitUntil(lambda: not window._length_runs, timeout=10000)
 
 
 def test_the_escape_key_presses_stop(qtbot: QtBot, test_videos: VideoSamples, tmp_path: Path) -> None:
@@ -1424,8 +1550,8 @@ def test_the_escape_key_presses_stop(qtbot: QtBot, test_videos: VideoSamples, tm
             run.cancel()
     assert asked == ["Are you sure you want to abort the running process?"]
     assert not run.cancelled.is_set()
-    qtbot.waitUntil(lambda: not window.running(), timeout=30000)
-    qtbot.waitUntil(lambda: not window._length_runs, timeout=15000)
+    qtbot.waitUntil(lambda: not window.running(), timeout=12000)
+    qtbot.waitUntil(lambda: not window._length_runs, timeout=10000)
 
 
 def test_the_sort_buttons_walk_through_up_down_and_off(qtbot: QtBot, test_videos: VideoSamples, tmp_path: Path) -> None:

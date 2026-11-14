@@ -36,9 +36,10 @@ from chrono_thumbnails.ui.sheet import clock
 from chrono_thumbnails.ui.sheetjob import SheetResult, make_sheet, not_yet_working, read_source
 
 # --- Version ------------------------------------------------------------
-__version__ = "mainwindow.py 1.0.73"
+__version__ = "mainwindow.py 1.0.74"
 
 # --- Version history ----------------------------------------------------
+# v1.0.74: "Sort:" before the two sort buttons; the window's cross asks the same question as Stop (D-018 item 15)
 # v1.0.73: Top, Up, Down and Bottom above the list; Start and Stop at the top of the column beside it; Stop asks first and
 #          holds the run while it asks (D-018 item 15)
 # v0.0.72: The sort in use is drawn in the window\'s selection colour: the button is on (checkable), not held down (D-018 item 12)
@@ -311,6 +312,8 @@ class MainWindow(QMainWindow):
         for button in (self.top_button, self.up_button, self.down_button, self.bottom_button):
             items_line.addWidget(button)
         items_line.addSpacing(16)  # the move buttons and the sorts are two sets: a gap tells them apart
+        self.sort_label = QLabel("Sort:")  # what the two buttons beside it are for (D-018 item 15)
+        items_line.addWidget(self.sort_label)
         items_line.addWidget(self.sort_name_button)
         items_line.addWidget(self.sort_date_button)
         items_layout.addLayout(items_line, 0, 0)
@@ -838,6 +841,7 @@ class MainWindow(QMainWindow):
                                (self.down_button, selected and not running and self._sort is None),
                                (self.bottom_button, selected and not running and self._sort is None),
                                (self.sort_name_button, not running), (self.sort_date_button, not running),
+                               (self.sort_label, not running),  # the word goes grey with the two buttons it belongs to
                                # the list can be written out while a run is going: it only reads the rows (D-018 item 15)
                                (self.import_list_button, not running), (self.export_list_button, has_rows),
                                (self.profile_box, not running), (self.profiles_button, not running), (self.environment_button, not running),
@@ -1047,17 +1051,14 @@ class MainWindow(QMainWindow):
             run.hold()
         return run
 
-    def stop(self) -> None:
-        """Stop: the run is held at once, so no new frame and no new video starts, and the person is asked whether to throw it
-        away. Continue processing lets it go on where it stands; Yes, abort ends it as Cancel did (D-018 item 15)."""
-        run = self._run
-        if run is None:
-            return
-        run.hold()
+    def ask_to_abort(self, run: BackgroundRun) -> bool:
+        """Holds the run and asks whether to throw it away; True when the person answered Yes, abort. Stop asks this, and so
+        does the window's own cross while a run is going, so the two can never drift apart (D-018 item 15)."""
+        run.hold()  # no new frame and no new video starts while the question stands
         question = QMessageBox(QMessageBox.Icon.Question, "Stop", "Are you sure you want to abort the running process?", parent=self)
         abort = question.addButton("Yes, abort", QMessageBox.ButtonRole.DestructiveRole)
         go_on = question.addButton("Continue processing", QMessageBox.ButtonRole.RejectRole)
-        question.setDefaultButton(go_on)  # Esc and the window's cross answer with this one, so a stray key never throws a run away
+        question.setDefaultButton(go_on)  # Esc and the question's own cross answer with this one, so a stray key throws nothing away
         question.setEscapeButton(go_on)
         self._asking = True  # a run that takes over while the question stands starts held as well
         try:
@@ -1067,13 +1068,22 @@ class MainWindow(QMainWindow):
         # the question has its own event loop, so the run may have ended and been taken over meanwhile: the orphan scan by the
         # videos, the videos by Combine. The answer is about the work as a whole, so it holds for the run that is going now too
         running_now = [one for one in (run, self._run) if one is not None]
-        if question.clickedButton() is abort:
-            for one in running_now:
-                one.cancel()
-            self.stop_button.setEnabled(False)
-        else:
+        if question.clickedButton() is not abort:
             for one in running_now:
                 one.go()
+            return False
+        for one in running_now:
+            one.cancel()
+        return True
+
+    def stop(self) -> None:
+        """Stop: the run is held at once and the person is asked whether to throw it away. Continue processing lets it go on
+        where it stands; Yes, abort ends it as Cancel did (D-018 item 15)."""
+        run = self._run
+        if run is None:
+            return
+        if self.ask_to_abort(run):
+            self.stop_button.setEnabled(False)
 
     def come_forward(self) -> None:
         """Another start of Chrono Thumbnails: this window comes to the front instead (D-019)."""
@@ -1086,12 +1096,15 @@ class MainWindow(QMainWindow):
 
     @override
     def closeEvent(self, event: QCloseEvent) -> None:
-        if self._run is not None:
-            answer = QMessageBox.question(self, "Sheets are being made", "Stop making sheets and close?")
-            if answer != QMessageBox.StandardButton.Yes:
+        # the same question as Stop, and the run is held while it stands: closing is the only way out, so a stray key must never
+        # throw a run away. A run that was already thrown away is not asked about again: it is on its way out (D-018 item 15)
+        if self._run is not None and not self._run.cancelled.is_set():
+            # Continue processing keeps the program open, unless the run ended by itself while the question stood: then there is
+            # nothing left to go on with and the window simply closes (D-018 item 15)
+            if not self.ask_to_abort(self._run) and self._run is not None:
                 event.ignore()
                 return
-            self._run.cancel()
+        if self._run is not None:
             self._run.wait(30)
         for run in self._length_runs:
             run.cancel()
