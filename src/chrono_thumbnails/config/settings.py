@@ -94,7 +94,7 @@ def load_settings() -> Settings:
                 continue
             good = checked(spec, value)
             if good is None:
-                settings.problems.append(f"{spec.tab}: {spec.label} had an unusable value; it is back at its default")
+                settings.problems.append(f"{spec.tab}: {spec.name} had an unusable value; it is back at its default")
             else:
                 settings.program.values[spec.key] = good
     return settings

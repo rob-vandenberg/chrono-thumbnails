@@ -19,14 +19,15 @@ from chrono_thumbnails.config.settings import Settings
 from chrono_thumbnails.core.webaddress import Video
 from chrono_thumbnails.core.videonames import KNOWN_EXTENSIONS
 from chrono_thumbnails.ui.ownwindows import ask_open_file, ask_save_file, ask_text
-from chrono_thumbnails.ui.optionwindows import LATER_HOVER, FieldEditor, OptionWindow, group_box, groups_of
+from chrono_thumbnails.ui.optionwindows import show_what_applies, LATER_HOVER, FieldEditor, OptionWindow, group_box, groups_of
 from chrono_thumbnails.ui.runner import BackgroundRun
 from chrono_thumbnails.ui.sheetjob import Sheet, make_sheet_image, not_yet_working
 
 # --- Version ------------------------------------------------------------
-__version__ = "profileeditor.py 1.0.75"
+__version__ = "profileeditor.py 1.0.76"
 
 # --- Version history ----------------------------------------------------
+# v1.0.76: The Advanced Timeline Control in two columns, with one sentence per line (D-018 item 16)
 # v1.0.75: OK and Cancel in the place of Save and Close, Background in a window of its own, and Cancel writes nothing (D-015)
 # v0.0.68: The Matrix Type is a dropdown with the chosen type\'s section under it; the gaps, the margin and the largest sheet
 #          size are in a group of their own; the Layout, Special Matrix and Aspect Ratio windows are gone (D-015)
@@ -266,6 +267,7 @@ class ProfileEditor(QDialog):
             if editor is not None:
                 editor.show(value)
         if self._kept.get(window):
+            show_what_applies(self.editors, self.current)  # the box that applies again is the one on screen (D-018 item 16)
             self.dirty = self._was_dirty.get(window, self.dirty)  # nothing of that window is changed any more
             self.show_matrix_section()
             self.update_buttons()
@@ -299,6 +301,7 @@ class ProfileEditor(QDialog):
         for key, editor in self.editors.items():
             editor.show(self.profile.values[key])
         self.problems.setText("\n".join(loaded.problems))
+        show_what_applies(self.editors, self.current)
         self.show_matrix_section()
         self.dirty = False
         self.update_buttons()
@@ -448,6 +451,7 @@ class ProfileEditor(QDialog):
             if window in self._was_dirty and key not in keys:
                 self._was_dirty[window] = True
         self.profile.set(key, value)
+        show_what_applies(self.editors, self.current)  # only the box of the chosen answer stands on the line (D-018 item 16)
         if key == "grid_mode":
             self.show_matrix_section()
         self.dirty = True

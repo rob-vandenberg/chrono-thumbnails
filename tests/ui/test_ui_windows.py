@@ -755,7 +755,7 @@ def drop_folder(tmp_path: Path, test_videos: VideoSamples) -> Path:
 def test_a_dropped_folder_follows_include_subfolders(qtbot: QtBot, test_videos: VideoSamples, tmp_path: Path, subfolders: bool, expected: list[str]) -> None:
     folder = drop_folder(tmp_path, test_videos)
     window = window_with_videos(qtbot, [])
-    window.subfolders_box.setChecked(subfolders)
+    window.settings.include_subfolders = subfolders  # said in the Add Folders window, kept there (D-018 item 16)
     mime = dragged([folder])
     assert drag_enter(window, mime).isAccepted()
     assert drop(window, mime).isAccepted()
@@ -870,7 +870,7 @@ def test_add_url_adds_every_web_address_and_names_the_other_lines(qtbot: QtBot, 
 def test_a_dropped_video_already_in_the_queue_is_not_added_again(qtbot: QtBot, test_videos: VideoSamples, tmp_path: Path) -> None:
     folder = drop_folder(tmp_path, test_videos)
     window = window_with_videos(qtbot, [folder / "a.mp4"])
-    window.subfolders_box.setChecked(True)
+    window.settings.include_subfolders = True
     drop(window, dragged([folder / "a.mp4", folder]))
     assert [path.name for path in window.queued_paths()] == ["a.mp4", "b.mp4"]
     lengths_read(qtbot, window)
@@ -1247,13 +1247,13 @@ def test_the_move_buttons_are_off_without_a_chosen_row_and_show_a_sign(qtbot: Qt
 
 
 def test_the_buttons_beside_the_list_stand_in_their_groups(qtbot: QtBot, tmp_path: Path) -> None:
-    # D-018 item 15: Start and Stop first, then Remove, Clear Completed and Clear All, then Import List and Export List
+    # D-018 item 15: Start and Stop first, then Remove, Clear Completed and Clear All; the two list files moved to the bottom
+    # row in 1.0.76 (D-018 item 16)
     window = MainWindow()
     qtbot.addWidget(window)
     window.show()
     qtbot.waitExposed(window)
-    wanted = [window.start_button, window.stop_button, window.remove_button, window.clear_completed_button, window.clear_button,
-              window.import_list_button, window.export_list_button]
+    wanted = [window.start_button, window.stop_button, window.remove_button, window.clear_completed_button, window.clear_button]
     def place(widget: QWidget) -> QRect:
         return QRect(widget.mapTo(window, QPoint(0, 0)), widget.size())
 
@@ -1274,9 +1274,32 @@ def test_the_buttons_beside_the_list_stand_in_their_groups(qtbot: QtBot, tmp_pat
     middle, beside = place(window.sort_label).center().y(), place(window.sort_name_button).center().y()
     assert abs(middle - beside) <= 2  # on the same row as the button it belongs to, not above or below it
     assert window.sort_label.isVisible()  # the window is shown in this test, so the label must be on screen
-    # the air between the groups of the column: Start and Stop, then the three, then the two list files (D-018 item 15)
+    # the air between the two groups of the column: Start and Stop, then the three that change the list (D-018 item 15)
     gaps = [place(other).top() - place(one).bottom() for one, other in zip(wanted, wanted[1:], strict=False)]
-    assert gaps[1] > gaps[0] and gaps[4] > gaps[3]  # after Stop and after Clear All there is more room than inside a group
+    assert gaps[1] > gaps[0]  # after Stop there is more room than inside a group
+    # the home screen of 1.0.76: the profile above the list, Items at the right of the Progress line, the list files below
+    assert place(window.profile_box).bottom() <= place(window.queue).top()
+    assert place(window.profile_box).right() < place(window.top_button).left()
+    assert window.profile_box.width() >= 2 * window.profile_box.sizeHint().width()  # twice as wide as it needs
+    assert place(window.items_label).top() >= place(window.queue).bottom()
+    assert place(window.items_label).right() >= place(window.queue).right() - 4  # at the right end of that line
+    assert place(window.items_label).left() > place(window.done_label).right() + 200  # far from Progress, not beside it
+    for button in (window.import_list_button, window.export_list_button):
+        assert place(button).left() < place(window.queue).right()  # not in the column beside the list any more
+    for button in (window.add_folders_button, window.add_files_button, window.add_url_button, window.import_list_button,
+                   window.export_list_button):
+        assert place(button).top() > place(window.progress).bottom()  # the bottom row, under the bar
+    lefts = [place(button).left() for button in (window.add_folders_button, window.add_files_button, window.add_url_button,
+                                                 window.import_list_button, window.export_list_button)]
+    assert lefts == sorted(lefts) and len(set(lefts)) == len(lefts)  # in that order from left to right
+    assert abs(place(window.parallel_box).right() - place(window.queue).right()) <= 4  # it ends at the list's right edge
+    assert abs(place(window.add_folders_button).left() - place(window.queue).left()) <= 4  # the row is as wide as the list
+    air = place(window.parallel_label).left() - place(window.export_list_button).right()
+    assert air > 200  # and stands apart from the list files, at the other end of the row
+    inside = place(window.add_files_button).left() - place(window.add_folders_button).right()
+    between = place(window.import_list_button).left() - place(window.add_url_button).right()
+    assert between > inside + 8  # air between the videos and the list files (D-018 item 16)
+    assert window.progress.isTextVisible() and "%p" in window.progress.format()  # the percentage stands in the bar
     # left of the two sorts, with air between the two sets (D-018 item 15)
     assert place(window.bottom_button).right() + 8 < place(window.sort_label).left()  # air between the two sets
     assert place(window.sort_name_button).right() < place(window.sort_date_button).left()
@@ -1816,12 +1839,13 @@ def test_the_settings_window_holds_every_program_setting_and_saves_it_for_every_
     assert window.items_label.text() == "Items: 2" and window.items_box.title() == ""
     window.show()
     qtbot.waitExposed(window)
+    # since 1.0.76 Items stands on the Progress line, under the list and at its right edge (D-018 item 16)
     label = window.items_label.mapTo(window.items_box, window.items_label.rect().topLeft())
-    list_top_left = window.queue.mapTo(window.items_box, window.queue.rect().topLeft())
-    assert window.items_label.parentWidget() is window.items_box and label.x() == list_top_left.x()
-    assert label.y() + window.items_label.height() <= list_top_left.y()  # inside the border, above the list
-    assert label.y() == list_top_left.y() - (label.y() + window.items_label.height())  # no empty strip above it: as much space above as below
-    assert list_top_left.x() == window.items_box.contentsRect().left() + window.items_box.style().pixelMetric(QStyle.PixelMetric.PM_LayoutLeftMargin)
+    list_box = window.queue.mapTo(window.items_box, window.queue.rect().bottomRight())
+    assert window.items_label.parentWidget() is window.items_box
+    assert label.y() >= list_box.y()  # under the list
+    assert abs(label.x() + window.items_label.width() - list_box.x()) <= 4  # at the list's right edge
+    assert window.done_label.mapTo(window.items_box, window.done_label.rect().topLeft()).x() < label.x()
     settings = SettingsWindow(window.settings, window)
     assert set(settings.editors) == {spec.key for spec in PROGRAM_FIELDS if spec.shown and spec.tab == "Settings"}  # only its own ten
     skip = settings.editors["skip_existing"].widget

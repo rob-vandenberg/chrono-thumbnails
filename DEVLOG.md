@@ -425,3 +425,18 @@ settings file being written over for a window's place alone, and a profile that 
 by an OK that changed nothing.
 Open: the Advanced Timeline Control window is laid out again only after the owner has seen the mockup; its 1400 pixels and its
 value boxes that show whether they apply or not are still there.
+
+## 2026-11-14: The home screen and the Advanced Timeline Control as the owner drew them, version 1.0.76
+Landed: the owner drew both windows himself and measured them; the program now follows those drawings. On the home screen the
+profile stands above the file list and is twice as wide as it needs, "Items: N" moved to the Progress line at the right edge of
+the list, Import List and Export List left the column beside the list for the bottom row with air after Add URL, that column
+holds five buttons, "Videos at the same time" ends at the list's right edge, and the bar is as wide as the list with the
+percentage in it. "Include subfolders" left the main window and is now a tick box inside the Add Folders window, kept when a
+folder is really picked.
+The Advanced Timeline Control stands in two columns, one sentence per line, with only the box of the chosen answer on the line
+and shortened wording; its buttons stand in the free space under the right column, and it is 846 pixels wide where it was 1400.
+Every value kept in a profile file stayed exactly as it was: only the words on screen changed.
+Found by the reviewers and fixed: a Cancel there left the wrong box on screen, a field without words had no name in the message
+that says a value could not be used, the Add Folders window changed the Include subfolders setting even when it was left without
+a folder, the hover texts still named the old labels, and the message line of the Settings windows moved when the buttons did.
+Open: the owner tests 0.0.65 to 1.0.76.

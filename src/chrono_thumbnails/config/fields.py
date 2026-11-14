@@ -9,9 +9,10 @@ from chrono_thumbnails.core.videonames import DEFAULT_EXTENSIONS
 from chrono_thumbnails.core.specialgrid import LAYOUT_HELP, PRESETS
 
 # --- Version ------------------------------------------------------------
-__version__ = "fields.py 1.0.75"
+__version__ = "fields.py 1.0.76"
 
 # --- Version history ----------------------------------------------------
+# v1.0.76: The wording of the Advanced Timeline Control, and a name of its own for a field that carries no words (D-018 item 16)
 # v1.0.75: Timeline Flow starts at Row by Row, as its label says (D-024)
 # v0.0.70: Cut Corners has the six templates of the reference program instead of a radius; BMP and TIFF; four header
 #          variables more (D-025, D-017, D-020)
@@ -24,7 +25,7 @@ __version__ = "fields.py 1.0.75"
 # v0.0.61: Save each frame capture as a separate output file with its four options, and Combine all files into one picture with
 #          Horizontally and in pack, take effect, with hover texts (D-027)
 # v0.0.60: The place and name of the sheet, the folders per job and per run, the original date and time (on by default, the
-#          owner's choice) and Multi-Files with Create the Main Screenlist take effect, with hover texts (D-026)
+#          owner's choice) and Multi-Files with Make the main screenlist take effect, with hover texts (D-026)
 # v0.0.59: The tile effects, the other effects, the background, the watermark and the two Miscellaneous options take effect,
 #          with hover texts; Outline width and Corner radius are new fields (D-025)
 # v0.0.58: The Advanced Timeline Control and the Timeline Flow take effect, with hover texts that say what they do (D-024)
@@ -74,6 +75,13 @@ class Field:
     shown: bool = True  # False for the size and bold of a font: the font's "Choose font" sets them
     parts: tuple[str, ...] = ()  # for a font: the keys of its size and its bold
     program: bool = False  # True for a setting of the program, kept in settings.json and the same for every profile (D-017)
+    label_after: bool = False  # the words stand after the box instead of before it, so the line reads as a sentence (D-018 item 16)
+    called: str = ""  # the name a message uses for this field; its words on screen when it has none (D-018 item 16)
+
+    @property
+    def name(self) -> str:
+        """The name a message uses for this field: its own, or the words it carries on screen."""
+        return self.called or self.label
 
     @property
     def takes_effect(self) -> bool:
@@ -82,13 +90,14 @@ class Field:
 
 CORNERS = (("top_left", "Top Left"), ("top_right", "Top Right"), ("bottom_right", "Bottom Right"), ("bottom_left", "Bottom Left"))
 CUT_UNITS = (("percent", "%"), ("seconds", "sec"))
+CUT_LONG = (("seconds", "seconds"), ("percent", "%"))  # the words of a sentence: "… [1,00] (•) seconds ( ) % of the video out"
 CORNER_TEMPLATES = (("top_left", "Top Left"), ("top_right", "Top Right"), ("bottom_right", "Bottom Right"),
                     ("bottom_left", "Bottom Left"), ("tl_br", "TL + BR"), ("tr_bl", "TR + BL"))  # Cut Corners (D-025)
 # the longest time one sheet may take, as the reference program offers it (D-017)
 TIMEOUTS = (("15", "15 sec"), ("30", "30 sec"), ("45", "45 sec"), ("60", "1 min"), ("90", "1.5 min"), ("120", "2 min"),
             ("180", "3 min"), ("240", "4 min"), ("300", "5 min"), ("420", "7 min"), ("540", "9 min"), ("600", "10 min"),
             ("720", "12 min"), ("900", "15 min"), ("1200", "20 min"))
-DENSITY = (("oftener", "times oftener"), ("rarely", "times rarely"), ("each", "each"))
+DENSITY = (("rarely", "rarer"), ("oftener", "denser"), ("each", "every"))  # the value in the file never changes with a word  # "and take shots (•) rarer ( ) denser ( ) every [5]"
 B, I, F, T, C, COL, FONT, P = Kind.BOOL, Kind.INT, Kind.FLOAT, Kind.TEXT, Kind.CHOICE, Kind.COLOUR, Kind.FONT, Kind.PATH
 RADIO, MENU = "radio", "menu"  # a choice shown as radio buttons, or as a "Change" button with a menu
 EXTENSIONS = "extensions"  # a text of the video extensions, edited in a window of tick boxes (D-017)
@@ -150,7 +159,7 @@ def _fields() -> list[Field]:
         Field("simple_auto_height", o, SIMPLE, "Auto Height", B, True,
               hover="The tile height from the video's own shape. " + SIMPLE_HEIGHT_ORDER),
         Field("simple_fit_screen", o, SIMPLE, "Fit Screen", B, False,
-              hover="The tiles as large as fits the Largest sheet width and height, at the video's shape; with Use Specific timestep "
+              hover="The tiles as large as fits the Largest sheet width and height, at the video's shape; with Use one step of "
                     "only the width is filled and the height of the sheet is free. " + SIMPLE_HEIGHT_ORDER),
         Field("simple_as_original", o, SIMPLE, "As Original", B, False,
               hover="The tiles at the video's own size; Tile Width is not used. " + SIMPLE_HEIGHT_ORDER),
@@ -224,65 +233,71 @@ def _fields() -> list[Field]:
         Field("gap_height", o, SHEET, "Gap Height", I, 5),
         Field("margin", o, SHEET, "Margin", I, 5, hover="Around the whole sheet"),
 
-        Field("specific_step_on", tl, "Specific timestep", "Use \"Specific timestep\" instead of dividing timeline evenly", B, False,
+        Field("specific_step_on", tl, "Specific timestep", "Use one step of", B, False,
               hover="A frame every so many seconds instead of the step the places give; the first frame at the end of Cut first with "
-                    "Capture the first frame, else one step in. Steps past the end of the video are not taken, so places may stay "
+                    "Take the very first frame as well, else one step in. Steps past the end of the video are not taken, so places may stay "
                     "empty"),
-        Field("specific_step_seconds", tl, "Specific timestep", "sec", F, 150.0),
-        Field("specific_step_extend", tl, "Specific timestep", "Extend Matrix", B, False,
+        Field("specific_step_seconds", tl, "Specific timestep", "seconds, not an even timeline", F, 150.0, label_after=True),
+        Field("specific_step_extend", tl, "Specific timestep", "Extend the matrix", B, False,
               hover="The matrix grows until every step has a place: the Automatic Matrix picks a larger grid, the Simple Matrix adds "
                     "rows; a Special Matrix cannot grow, its tiles take the first steps. Off, the Simple Matrix loses rows instead "
                     "when the steps do not fill them, never more than the Y Tiles"),
-        Field("main_screenlist", tl, "Specific timestep", "Create the Main Screenlist", B, False,
+        Field("main_screenlist", tl, "Specific timestep", "Make the main screenlist", B, False,
               hover="With Multi-Files for the \"Specific timestep\" (Settings): also the one sheet that holds every frame, saved "
                     "under the plain name before the parts; off gives the parts only"),
-        Field("randomize_on", tl, "Randomize", "Randomize actual positions at the rate of", B, False,
+        Field("randomize_on", tl, "Randomize", "Move each frame by at most", B, False,
               hover="Each step between two frames is stretched or shortened by chance, by up to half this share of the step, so the "
                     "frames shift along the video; every run draws again, as in the reference program"),
-        Field("randomize_percent", tl, "Randomize", "% of the current time step", I, 10),
-        Field("cut_start_on", tl, "Cut first", "Cut first", B, True),
-        Field("cut_start_unit", tl, "Cut first", "of the video in", C, "seconds", CUT_UNITS, style=RADIO),
-        Field("cut_start_percent", tl, "Cut first", "%", F, 10.0),
-        Field("cut_start_seconds", tl, "Cut first", "sec", F, 1.0),
-        Field("cut_end_on", tl, "Cut last", "Cut last", B, True),
-        Field("cut_end_unit", tl, "Cut last", "of the video in", C, "seconds", CUT_UNITS, style=RADIO),
-        Field("cut_end_percent", tl, "Cut last", "%", F, 10.0),
-        Field("cut_end_seconds", tl, "Cut last", "sec", F, 5.0),
-        Field("first_frame_at_start", tl, "Cut first", "Capture the first frame at the very start", B, True,
+        Field("randomize_percent", tl, "Randomize", "% of the step", I, 10, label_after=True),
+        Field("cut_start_on", tl, "Cut first", "Leave the first", B, True, called="Cut first"),
+        Field("cut_start_percent", tl, "Cut first", "", F, 10.0, called="Cut first, %"),
+        Field("cut_start_seconds", tl, "Cut first", "", F, 1.0, called="Cut first, seconds"),
+        Field("cut_start_unit", tl, "Cut first", "of the video out", C, "seconds", CUT_LONG, style=RADIO, label_after=True,
+              called="Cut first, the unit"),
+        Field("cut_end_on", tl, "Cut last", "Leave the last", B, True, called="Cut last"),
+        Field("cut_end_percent", tl, "Cut last", "", F, 10.0, called="Cut last, %"),
+        Field("cut_end_seconds", tl, "Cut last", "", F, 5.0, called="Cut last, seconds"),
+        Field("cut_end_unit", tl, "Cut last", "of the video out", C, "seconds", CUT_LONG, style=RADIO, label_after=True,
+              called="Cut last, the unit"),
+        Field("first_frame_at_start", tl, "Cut first", "Take the very first frame as well", B, True,
               hover="The first frame sits at the start of the video, or at the end of Cut first when that is on; off, the first frame "
-                    "sits one step in. The step itself follows from this box and Capture the last frame: with both on the part "
+                    "sits one step in. The step itself follows from this box and Take the very last frame as well: with both on the part "
                     "between the cuts is divided by the frames less one, with one of them by the frames, with neither by one more"),
-        Field("last_frame_at_end", tl, "Cut last", "Capture the last frame at the very end", B, True,
+        Field("last_frame_at_end", tl, "Cut last", "Take the very last frame as well", B, True,
               hover="The last frame sits at the end of the video, or at the start of Cut last when that is on; it does nothing while "
-                    "Use Specific timestep is on, as in the reference program"),
-        Field("intro_on", tl, "Density: Intro", "Consider first", B, False,
-              hover="The first part of the video gets its own step between the frames. \"times rarely\" always counts, and the middle "
-                    "then takes the frames the intro no longer uses; \"times oftener\" and \"each\" count only with Use Specific "
-                    "timestep on, and for the Special Matrix only with Extend Matrix on"),
-        Field("intro_unit", tl, "Density: Intro", "of the video as Intro, in", C, "seconds", CUT_UNITS, style=RADIO),
-        Field("intro_percent", tl, "Density: Intro", "%", F, 10.0),
-        Field("intro_seconds", tl, "Density: Intro", "sec", F, 30.0),
-        Field("intro_density", tl, "Density: Intro", "and take shots", C, "rarely", DENSITY, style=RADIO),
-        Field("intro_oftener", tl, "Density: Intro", "times oftener", I, 5),
-        Field("intro_rarely", tl, "Density: Intro", "times rarely", I, 5),
-        Field("intro_every_seconds", tl, "Density: Intro", "each (sec)", F, 10.0),
-        Field("outro_on", tl, "Density: Outro", "Consider last", B, False,
+                    "Use one step of is on, as in the reference program"),
+        Field("intro_on", tl, "Density: Intro", "Count the first", B, False,
+              hover="The first part of the video gets its own step between the frames. \"rarer\" always counts, and the middle "
+                    "then takes the frames the intro no longer uses; \"denser\" and \"every\" count only with Use one step of "
+                    "on, and for the Special Matrix only with Extend the matrix on"),
+        Field("intro_percent", tl, "Density: Intro", "", F, 10.0, called="Density Intro, %"),
+        Field("intro_seconds", tl, "Density: Intro", "", F, 30.0, called="Density Intro, seconds"),
+        Field("intro_unit", tl, "Density: Intro", "as intro", C, "seconds", CUT_LONG, style=RADIO, label_after=True,
+              called="Density Intro, the unit"),
+        Field("intro_density", tl, "Density: Intro", "and take shots", C, "rarely", DENSITY, style=RADIO,
+              called="Density Intro, the answer"),
+        Field("intro_oftener", tl, "Density: Intro", "", I, 5, called="Density Intro, denser"),
+        Field("intro_rarely", tl, "Density: Intro", "", I, 5, called="Density Intro, rarer"),
+        Field("intro_every_seconds", tl, "Density: Intro", "", F, 10.0, called="Density Intro, every"),
+        Field("outro_on", tl, "Density: Outro", "Count the last", B, False,
               hover="The last part of the video gets its own step between the frames, from the frame whose next one would fall in it. "
-                    "\"times rarely\" always counts, and the middle then takes the frames the outro no longer uses; \"times oftener\" "
-                    "and \"each\" count only with Use Specific timestep on, and for the Special Matrix only with Extend Matrix on"),
-        Field("outro_unit", tl, "Density: Outro", "of the video as Outro, in", C, "seconds", CUT_UNITS, style=RADIO),
-        Field("outro_percent", tl, "Density: Outro", "%", F, 10.0),
-        Field("outro_seconds", tl, "Density: Outro", "sec", F, 30.0),
-        Field("outro_density", tl, "Density: Outro", "and take shots", C, "rarely", DENSITY, style=RADIO),
-        Field("outro_oftener", tl, "Density: Outro", "times oftener", I, 5),
-        Field("outro_rarely", tl, "Density: Outro", "times rarely", I, 5),
-        Field("outro_every_seconds", tl, "Density: Outro", "each (sec)", F, 10.0),
-        Field("replace_single_colour_frames", tl, "Frames", "Try substituting for any color frames", B, False,
+                    "\"rarer\" always counts, and the middle then takes the frames the outro no longer uses; \"denser\" "
+                    "and \"every\" count only with Use one step of on, and for the Special Matrix only with Extend the matrix on"),
+        Field("outro_percent", tl, "Density: Outro", "", F, 10.0, called="Density Outro, %"),
+        Field("outro_seconds", tl, "Density: Outro", "", F, 30.0, called="Density Outro, seconds"),
+        Field("outro_unit", tl, "Density: Outro", "as outro", C, "seconds", CUT_LONG, style=RADIO, label_after=True,
+              called="Density Outro, the unit"),
+        Field("outro_density", tl, "Density: Outro", "and take shots", C, "rarely", DENSITY, style=RADIO,
+              called="Density Outro, the answer"),
+        Field("outro_oftener", tl, "Density: Outro", "", I, 5, called="Density Outro, denser"),
+        Field("outro_rarely", tl, "Density: Outro", "", I, 5, called="Density Outro, rarer"),
+        Field("outro_every_seconds", tl, "Density: Outro", "", F, 10.0, called="Density Outro, every"),
+        Field("replace_single_colour_frames", tl, "Frames", "Try another frame for a frame of one colour", B, False,
               hover="A frame of one colour (black, white or any other) is replaced by the frame from the middle of the step to the next "
                     "frame, as in the reference program; when that one is of one colour too, the frame stays"),
 
-        Field("timeline_flow", tl, "Timeline Flow", "Timeline Flow", C, "row_by_row",
-              (("row_by_row", "Row by Row (default)"), ("column_by_column", "Column by Column"), ("shuffle", "Shuffle times")), style=RADIO,
+        Field("timeline_flow", tl, "Timeline Flow", "", C, "row_by_row",
+              (("row_by_row", "Row by Row"), ("column_by_column", "Column by Column"), ("shuffle", "Shuffle times")), style=RADIO, called="Timeline Flow",
               hover="The order in which the frames fill the places, for every Matrix Type: Column by Column goes by the left edges of the "
                     "tiles, then their tops; Shuffle times gives the same video the same order every time"),
         Field("special_use", o, SPECIAL, "Use", C, "preset",
@@ -360,7 +375,7 @@ def _fields() -> list[Field]:
               hover="With Output folder on: at Start every picture in Your folder whose video has gone is deleted; a picture is kept "
                     "while its video's folder cannot be reached, and one that holds no video is never touched"),
         Field("multi_files_on", st, "Settings", "Multi-Files for the \"Specific timestep\"", B, False,
-              hover="With Use Specific timestep and Extend Matrix (Advanced Timeline Control) both on: when the steps give more frames "
+              hover="With Use one step of and Extend the matrix (Advanced Timeline Control) both on: when the steps give more frames "
                     "than one sheet holds, several sheets of the profile's grid (clip.mp4_multi.0001.jpg), each with its stamp "
                     "[001 / 003] in a corner, beside the one sheet that holds every frame"),
         Field("frame_files_on", st, "Settings", "Save each frame capture as a separate output file", B, False,

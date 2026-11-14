@@ -6,12 +6,14 @@ from typing import override
 
 from PySide6.QtCore import QPoint
 from PySide6.QtGui import QColor, QFont
-from PySide6.QtWidgets import QComboBox, QColorDialog, QDialog, QFileDialog, QFontDialog, QInputDialog, QListView, QWidget
+from PySide6.QtWidgets import (QCheckBox, QComboBox, QColorDialog, QDialog, QFileDialog, QFontDialog, QGridLayout, QInputDialog,
+                               QListView, QWidget)
 
 # --- Version ------------------------------------------------------------
-__version__ = "ownwindows.py 1.0.75"
+__version__ = "ownwindows.py 1.0.76"
 
 # --- Version history ----------------------------------------------------
+# v1.0.76: The Add Folders window asks about the subfolders itself (D-018 item 16)
 # v1.0.75: Initial: the colour, font, file and folder windows of the program itself (D-017)
 
 PICTURES = "Pictures (*.png *.jpg *.jpeg *.bmp *.webp);;All files (*)"
@@ -87,6 +89,25 @@ def ask_folder(parent: QWidget | None, title: str, start: str) -> str:
     dialog.setFileMode(QFileDialog.FileMode.Directory)
     dialog.setOption(QFileDialog.Option.ShowDirsOnly)
     return _one_chosen(dialog)
+
+
+def ask_folder_and_subfolders(parent: QWidget | None, title: str, start: str, subfolders: bool) -> tuple[str, bool]:
+    """One folder and whether its subfolders count, asked in the same window: the tick box stands in the folder window itself,
+    so the person says it where they pick the folder (D-018 item 16). "" when the window is left without a folder."""
+    dialog = _file_window(parent, title, start, "")
+    dialog.setFileMode(QFileDialog.FileMode.Directory)
+    dialog.setOption(QFileDialog.Option.ShowDirsOnly)
+    box = QCheckBox("Include subfolders")
+    box.setChecked(subfolders)
+    box.setToolTip("Also the videos in the folders inside the folder you pick")
+    layout = dialog.layout()
+    if isinstance(layout, QGridLayout):  # the window Qt draws is a grid: the tick box gets a row of its own under it
+        layout.addWidget(box, layout.rowCount(), 0, 1, layout.columnCount())
+    try:
+        chosen = dialog.selectedFiles() if dialog.exec() == QDialog.DialogCode.Accepted.value else []
+        return (chosen[0] if chosen else ""), box.isChecked()
+    finally:
+        dialog.deleteLater()
 
 
 def ask_save_file(parent: QWidget | None, title: str, start: str, filters: str, suffix: str = "") -> str:

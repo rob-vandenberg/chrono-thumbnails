@@ -31,16 +31,17 @@ from chrono_thumbnails.engine.probe import probe_video
 from chrono_thumbnails.ui.colours import apply_colours, faded, readable_on
 from chrono_thumbnails.ui.combine import combine_sheets
 from chrono_thumbnails.ui.optionwindows import SettingsWindow
-from chrono_thumbnails.ui.ownwindows import DropsDown, ask_folder, ask_lines, ask_open_file, ask_open_files, ask_save_file
+from chrono_thumbnails.ui.ownwindows import DropsDown, ask_folder_and_subfolders, ask_lines, ask_open_file, ask_open_files, ask_save_file
 from chrono_thumbnails.ui.profileeditor import ProfileEditor
 from chrono_thumbnails.ui.runner import BackgroundRun
 from chrono_thumbnails.ui.sheet import clock
 from chrono_thumbnails.ui.sheetjob import SheetResult, make_sheet, not_yet_working, read_source
 
 # --- Version ------------------------------------------------------------
-__version__ = "mainwindow.py 1.0.75"
+__version__ = "mainwindow.py 1.0.76"
 
 # --- Version history ----------------------------------------------------
+# v1.0.76: The home screen as the owner drew it: the profile above the list, Items on the Progress line, the list files in the bottom row, Include subfolders in the Add Folders window (D-018 item 16)
 # v1.0.75: Every window the program opens is its own, the drop-down opens downwards, and closing waits for the readers of the lengths (D-017)
 # v1.0.74: "Sort:" before the two sort buttons; the window's cross asks the same question as Stop (D-018 item 15)
 # v1.0.73: Top, Up, Down and Bottom above the list; Start and Stop at the top of the column beside it; Stop asks first and
@@ -217,22 +218,21 @@ class MainWindow(QMainWindow):
         self.add_files_button = QPushButton("Add Files")
         self.add_url_button = QPushButton("Add URL")
         self.add_url_button.setToolTip("Add videos by web address (http, https, ftp, …), one per line")
-        self.subfolders_box = QCheckBox("Include subfolders")
-        self.subfolders_box.setChecked(self.settings.include_subfolders)
-        self.subfolders_box.setToolTip("Add Folders and dropped folders: also the videos in their subfolders")
-        add_row = QHBoxLayout()
-        for widget in (self.add_folders_button, self.add_files_button, self.add_url_button, self.subfolders_box):
-            add_row.addWidget(widget)
-        add_row.addStretch()
 
         self.progress = QProgressBar()
         centred_bar(self.progress)
         self.message = QLabel()
         self.message.setWordWrap(True)
         self.done_label = QLabel("Progress")
+        self.items_label = QLabel("Items: 0")  # at the right edge of the list, on the Progress line (D-018 item 16)
+        done_line = QHBoxLayout()
+        done_line.setContentsMargins(0, 0, 0, 0)
+        done_line.addWidget(self.done_label)
+        done_line.addStretch()
+        done_line.addWidget(self.items_label)
         done_column = QVBoxLayout()  # no margins of its own, so the bar fills the list's column edge to edge
         done_column.setContentsMargins(0, 0, 0, 0)
-        done_column.addWidget(self.done_label)
+        done_column.addLayout(done_line)
         done_column.addWidget(self.progress)
         done_column.addWidget(self.message)
 
@@ -285,8 +285,7 @@ class MainWindow(QMainWindow):
         self.export_list_button.clicked.connect(self.export_list)
         self.start_button = QPushButton("Start")
         list_buttons = QVBoxLayout()  # Start and Stop first, then the three that change the list, then the two list files (D-018 item 15)
-        groups = ((self.start_button, self.stop_button), (self.remove_button, self.clear_completed_button, self.clear_button),
-                  (self.import_list_button, self.export_list_button))
+        groups = ((self.start_button, self.stop_button), (self.remove_button, self.clear_completed_button, self.clear_button))
         for number, group in enumerate(groups, 1):
             # Tab follows the order in which the buttons join the window, so it goes down the column too
             for button in group:
@@ -294,7 +293,6 @@ class MainWindow(QMainWindow):
             if number < len(groups):
                 list_buttons.addSpacing(QPushButton().sizeHint().height() // 2)  # a little air between the groups
         list_buttons.addStretch()
-        self.items_label = QLabel("Items: 0")  # inside the border, as Progress is; a box title would sit on top of the border
         self.items_box = QGroupBox()
         items_layout = QGridLayout(self.items_box)  # the progress bar shares the list's column, so both have the same width
         style = self.items_box.style()  # the margins of a layout inside a window; only the top one changes
@@ -308,9 +306,13 @@ class MainWindow(QMainWindow):
         self.sort_name_button.clicked.connect(lambda: self.sort_pressed(SortBy.NAME))
         self.sort_date_button.clicked.connect(lambda: self.sort_pressed(SortBy.DATE))
         self._sort: tuple[SortBy, bool] | None = None  # the sort in use and whether it goes up; None: the order they were added in
+        self.profile_box = DropsDown()  # the profile of the run stands above the list, at the left (D-018 item 16)
+        self.profile_box.setToolTip("The profile used for every video in the run")
+        self.profile_box.setMinimumWidth(2 * self.profile_box.sizeHint().width())  # twice as wide as it needs (D-018 item 16)
         items_line = QHBoxLayout()
         items_line.setContentsMargins(0, 0, 0, 0)
-        items_line.addWidget(self.items_label)
+        items_line.addWidget(QLabel("Profile:"))
+        items_line.addWidget(self.profile_box)
         items_line.addStretch()
         for button in (self.top_button, self.up_button, self.down_button, self.bottom_button):
             items_line.addWidget(button)
@@ -336,21 +338,24 @@ class MainWindow(QMainWindow):
         side.addWidget(self.settings_button)
         side.addStretch()
 
-        self.profile_box = DropsDown()
-        self.profile_box.setToolTip("The profile used for every video in the run")
         bottom = QHBoxLayout()
         self.parallel_box = QSpinBox()
         self.parallel_box.setRange(1, 1024)
         self.parallel_box.setValue(self.settings.parallel_videos)
         self.parallel_box.setToolTip("How many videos are worked on at the same time")
-        for widget in (QLabel("Profile:"), self.profile_box, QLabel("Videos at the same time:"), self.parallel_box):
+        for widget in (self.add_folders_button, self.add_files_button, self.add_url_button):
+            bottom.addWidget(widget)
+        bottom.addSpacing(QPushButton().sizeHint().height())  # the videos and the list files are two sets, with air between them
+        for widget in (self.import_list_button, self.export_list_button):
             bottom.addWidget(widget)
         bottom.addStretch()
+        self.parallel_label = QLabel("Videos at the same time:")
+        for widget in (self.parallel_label, self.parallel_box):
+            bottom.addWidget(widget)
 
+        items_layout.addLayout(bottom, 3, 0)  # the row under the bar is as wide as the list, as the owner drew it
         main = QVBoxLayout()
         main.addWidget(self.items_box, 1)
-        main.addLayout(add_row)
-        main.addLayout(bottom)
         layout = QHBoxLayout()
         layout.addLayout(side)
         layout.addLayout(main, 1)
@@ -417,7 +422,13 @@ class MainWindow(QMainWindow):
     # --- the queue ----------------------------------------------------------------------------------------------------------------
 
     def ask_folders(self) -> None:
-        folder = ask_folder(self, "Add a folder", self.settings.last_folder)
+        folder, subfolders = ask_folder_and_subfolders(self, "Add a folder", self.settings.last_folder, self.settings.include_subfolders)
+        if folder:  # a window left without a folder changes nothing, the tick box included (D-018 item 16)
+            self.settings.include_subfolders = subfolders  # said in that window, kept for the next time
+            try:
+                save_settings(self.settings)  # written at once, so a program that is killed later still knows the answer
+            except OSError:
+                pass  # it holds for this run whatever happens; a tick box is never worth a message
         if folder:
             self.settings.last_folder = folder
             self.add_videos([], [Path(folder)])
@@ -454,7 +465,7 @@ class MainWindow(QMainWindow):
 
     def add_videos(self, files: list[Path], folders: list[Path], other_problems: list[str] | None = None,
                    addresses: list[WebAddress] | None = None) -> None:
-        found = collect_videos(files, folders, self.subfolders_box.isChecked(), self.video_extensions())
+        found = collect_videos(files, folders, self.settings.include_subfolders, self.video_extensions())
         added: list[Video] = []
         for video in [*found.videos, *(addresses or [])]:
             if str(video) in self._items:
@@ -837,7 +848,6 @@ class MainWindow(QMainWindow):
         selected = bool(self.queue.selectedItems())
         completed = [is_completed(item) for item in self.queue_items()]
         for button, usable in ((self.add_folders_button, not running), (self.add_files_button, not running), (self.add_url_button, not running),
-                               (self.subfolders_box, not running),
                                (self.remove_button, selected and not running), (self.clear_button, has_rows and not running),
                                (self.top_button, selected and not running and self._sort is None),
                                (self.up_button, selected and not running and self._sort is None),
@@ -1115,7 +1125,6 @@ class MainWindow(QMainWindow):
         deadline = time.monotonic() + 5  # running when the program goes away and its windows are gone (P13)
         for run in readers:
             run.wait(max(0.0, deadline - time.monotonic()))
-        self.settings.include_subfolders = self.subfolders_box.isChecked()
         self.settings.last_profile = self.profile_box.currentText()
         self.settings.parallel_videos = self.parallel_box.value()
         self.settings.main_window_geometry = bytes(self.saveGeometry().toBase64().data()).decode()

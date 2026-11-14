@@ -10,10 +10,13 @@ from PySide6.QtCore import QPoint, QRect, QSize, QTimer
 from PySide6.QtGui import QColor, QPalette
 from PySide6.QtWidgets import (QApplication, QColorDialog, QComboBox, QDialog, QDialogButtonBox, QFileDialog, QFontDialog, QGroupBox, QInputDialog,
                                QMessageBox, QPushButton, QSpinBox, QWidget)
+from PySide6.QtWidgets import QCheckBox, QRadioButton
 from pytestqt.qtbot import QtBot
 
 from chrono_thumbnails.config.fields import BY_KEY, ENVIRONMENT, SETTINGS
-from chrono_thumbnails.config.profile import Profile, load_profile, save_profile
+import json
+
+from chrono_thumbnails.config.profile import Profile, file_of, load_profile, save_profile
 from chrono_thumbnails.config.settings import Settings, load_settings
 from chrono_thumbnails.ui import mainwindow, optionwindows, ownwindows, profileeditor
 from chrono_thumbnails.ui.mainwindow import MainWindow
@@ -808,3 +811,194 @@ def test_a_change_in_the_profiles_window_survives_a_cancel_in_a_smaller_one(qtbo
     assert editor.current("white_border_px") == border  # that window's own change is back
     assert editor.current("margin") == margin + 7  # the other change stands
     assert editor.dirty  # and the profile still counts as changed, so nothing is lost later
+
+
+def test_the_add_folders_window_asks_about_the_subfolders(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    # D-018 item 16: the tick box left the main window and stands in the window where the folder is picked
+    window = MainWindow()
+    qtbot.addWidget(window)
+    assert not any(isinstance(box, QCheckBox) and "subfolder" in box.text().lower()
+                   for box in window.findChildren(QCheckBox))  # not on the home screen any more
+    seen: list[QFileDialog] = []
+
+    def instead(dialog: QFileDialog) -> int:
+        seen.append(dialog)
+        return int(QDialog.DialogCode.Rejected.value)
+
+    monkeypatch.setattr(QFileDialog, "exec", instead)
+    window.settings.include_subfolders = True
+    window.add_folders_button.click()
+    assert len(seen) == 1
+    ticks = [box for box in seen[0].findChildren(QCheckBox) if "subfolder" in box.text().lower()]
+    assert len(ticks) == 1 and ticks[0].isChecked()  # it stands in that window, with the answer of the last time
+    assert seen[0].fileMode() == QFileDialog.FileMode.Directory
+    window.settings.include_subfolders = False  # and the other way round: the box starts off when the answer was off
+    window.add_folders_button.click()
+    ticks = [box for box in seen[1].findChildren(QCheckBox) if "subfolder" in box.text().lower()]
+    assert len(ticks) == 1 and not ticks[0].isChecked()
+
+
+def test_the_answer_about_subfolders_is_kept_with_the_folder(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    # D-018 item 16: what the person ticks there is remembered with the folder they pick; a window they leave changes nothing
+    window = MainWindow()
+    qtbot.addWidget(window)
+    window.settings.include_subfolders = True
+    folder = tmp_path / "videos"
+    folder.mkdir()
+
+    def untick_and_leave(dialog: QFileDialog) -> int:
+        for box in dialog.findChildren(QCheckBox):
+            if "subfolder" in box.text().lower():
+                box.setChecked(False)
+        return int(QDialog.DialogCode.Rejected.value)
+
+    monkeypatch.setattr(QFileDialog, "exec", untick_and_leave)
+    window.add_folders_button.click()
+    assert window.settings.include_subfolders  # the window was left without a folder: nothing changed
+
+    def untick_and_pick(dialog: QFileDialog) -> int:
+        for box in dialog.findChildren(QCheckBox):
+            if "subfolder" in box.text().lower():
+                box.setChecked(False)
+        dialog.selectFile(str(folder))
+        return int(QDialog.DialogCode.Accepted.value)
+
+    monkeypatch.setattr(QFileDialog, "exec", untick_and_pick)
+    window.add_folders_button.click()
+    assert not window.settings.include_subfolders  # picked with the box unticked: kept for the next time
+    qtbot.waitUntil(lambda: not window._length_runs, timeout=10000)
+
+
+def test_the_timeline_window_stands_in_two_columns_with_one_box_per_choice(qtbot: QtBot) -> None:
+    # D-018 item 16: the window the owner drew — two columns, one sentence per line, only the box that applies
+    save_profile(Profile("A"))
+    editor = profileeditor.ProfileEditor("A", Settings())
+    qtbot.addWidget(editor)
+    window = editor.windows["Advanced Timeline Control"]
+    editor.open_window("Advanced Timeline Control")
+    qtbot.waitExposed(window)
+    boxes = {box.title(): box for box in window.findChildren(QGroupBox)}
+    assert set(boxes) == {"Timeline Flow", "Specific timestep", "Randomize", "Cut first", "Cut last", "Density: Intro",
+                          "Density: Outro", "Frames"}
+
+    def place(widget: QWidget) -> QRect:
+        return QRect(widget.mapTo(window, QPoint(0, 0)), widget.size())
+
+    left = [boxes[title] for title in ("Timeline Flow", "Specific timestep", "Randomize", "Cut first", "Cut last")]
+    right = [boxes[title] for title in ("Density: Intro", "Density: Outro", "Frames")]
+    assert all(place(one).left() < place(other).left() for one in left for other in right)  # two columns, in that order
+    assert place(window.buttons).top() > place(right[-1]).bottom()  # the buttons stand under the shorter column
+    assert abs(place(window.buttons).bottom() - place(left[-1]).bottom()) <= 12  # level with the bottom of Cut last
+    # only the box of the chosen unit is there, with the words of its own sentence (D-018 item 16)
+    for unit, in_seconds, in_percent in (("cut_start_unit", "cut_start_seconds", "cut_start_percent"),
+                                          ("cut_end_unit", "cut_end_seconds", "cut_end_percent"),
+                                          ("intro_unit", "intro_seconds", "intro_percent"),
+                                          ("outro_unit", "outro_seconds", "outro_percent")):
+        assert editor.current(unit) == "seconds"
+        assert editor.editors[in_seconds].widget.isVisibleTo(window)
+        assert not editor.editors[in_percent].widget.isVisibleTo(window)
+        editor.field_changed(unit, "percent")
+        assert editor.editors[in_percent].widget.isVisibleTo(window)
+        assert not editor.editors[in_seconds].widget.isVisibleTo(window)
+        editor.field_changed(unit, "seconds")
+    # and one box for the density, not three
+    shown = [key for key in ("intro_oftener", "intro_rarely", "intro_every_seconds") if editor.editors[key].widget.isVisibleTo(window)]
+    assert shown == ["intro_rarely"]
+    editor.field_changed("intro_density", "each")
+    shown = [key for key in ("intro_oftener", "intro_rarely", "intro_every_seconds") if editor.editors[key].widget.isVisibleTo(window)]
+    assert shown == ["intro_every_seconds"]
+    # the words that close a sentence stand after the box they belong to, not before it (D-018 item 16)
+    for key in ("cut_start_unit", "cut_end_unit", "intro_unit", "outro_unit", "specific_step_seconds", "randomize_percent"):
+        words = editor.editors[key].label
+        assert words is not None and words.text()
+        assert words.mapTo(window, QPoint(0, 0)).x() > editor.editors[key].widget.mapTo(window, QPoint(0, 0)).x()
+    # and the density of the outro is gated by its own answer, for each of the three
+    for answer, shown_key in (("rarely", "outro_rarely"), ("oftener", "outro_oftener"), ("each", "outro_every_seconds")):
+        editor.field_changed("outro_density", answer)
+        shown = [key for key in ("outro_oftener", "outro_rarely", "outro_every_seconds")
+                 if editor.editors[key].widget.isVisibleTo(window)]
+        assert shown == [shown_key]
+    # the wording the owner approved (D-018 item 16)
+    assert [BY_KEY[key].label for key in ("cut_start_on", "intro_on", "replace_single_colour_frames")] == [
+        "Leave the first", "Count the first", "Try another frame for a frame of one colour"]
+    assert dict(BY_KEY["intro_density"].choices) == {"rarely": "rarer", "oftener": "denser", "each": "every"}
+    assert BY_KEY["timeline_flow"].default == "row_by_row"
+    qtbot.waitUntil(lambda: window.width() < 1000, timeout=5000)  # it takes its own width one turn after it opens
+
+
+def test_cancel_in_the_timeline_window_shows_the_box_that_applies_again(qtbot: QtBot) -> None:
+    # D-018 item 16: a Cancel that puts seconds back must put the seconds box back on the line as well
+    save_profile(Profile("A"))
+    editor = profileeditor.ProfileEditor("A", Settings())
+    qtbot.addWidget(editor)
+    window = editor.windows["Advanced Timeline Control"]
+    editor.open_window("Advanced Timeline Control")
+    assert editor.current("cut_start_unit") == "seconds"
+    editor.field_changed("cut_start_unit", "percent")
+    assert editor.editors["cut_start_percent"].widget.isVisibleTo(window)
+    window.reject()  # Cancel
+    assert editor.current("cut_start_unit") == "seconds"
+    assert editor.editors["cut_start_seconds"].widget.isVisibleTo(window)  # the box that counts is the one on the line
+    assert not editor.editors["cut_start_percent"].widget.isVisibleTo(window)
+    chosen = [button.text() for button in editor.editors["cut_start_unit"].widget.findChildren(QRadioButton) if button.isChecked()]
+    assert chosen == ["seconds"]  # and the choice itself shows what the profile holds
+
+
+def test_a_field_without_words_still_has_a_name_in_a_message(qtbot: QtBot) -> None:
+    # OR-4 with D-018 item 16: a value that could not be used says which field it was, also for a field that carries no words
+    for key in ("cut_start_percent", "intro_rarely", "timeline_flow", "outro_every_seconds"):
+        assert BY_KEY[key].name  # it is named in "… had an unusable value; it is back at its default"
+    assert BY_KEY["cut_start_percent"].name == "Cut first, %"
+    window = [spec for spec in BY_KEY.values() if spec.tab == "Advanced Timeline Control"]
+    assert all(spec.name for spec in window)  # every field of that window is named in such a message
+    names = [spec.name for spec in window]
+    assert len(names) == len(set(names))  # and no two of them answer to the same name
+    save_profile(Profile("A"))  # the folder exists once a profile was written there
+    kept = {key: value for key, value in Profile("A").values.items()}
+    kept["cut_start_percent"] = "not a number"
+    file_of("A").write_text(json.dumps({"name": "A", "values": kept}), encoding="utf-8")
+    loaded = load_profile("A")
+    assert any("Cut first, %" in line for line in loaded.problems)  # the message says which field it was
+
+
+def test_the_answer_about_subfolders_is_written_at_once(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    # D-018 item 16: a program that is killed later still knows what the person ticked there
+    window = MainWindow()
+    qtbot.addWidget(window)
+    window.settings.include_subfolders = True
+    folder = tmp_path / "videos"
+    folder.mkdir()
+    written: list[bool] = []
+
+    def instead(settings: Settings) -> None:
+        written.append(settings.include_subfolders)
+
+    monkeypatch.setattr(mainwindow, "save_settings", instead)
+
+    def untick_and_pick(dialog: QFileDialog) -> int:
+        for box in dialog.findChildren(QCheckBox):
+            if "subfolder" in box.text().lower():
+                box.setChecked(False)
+        dialog.selectFile(str(folder))
+        return int(QDialog.DialogCode.Accepted.value)
+
+    monkeypatch.setattr(QFileDialog, "exec", untick_and_pick)
+    window.add_folders_button.click()
+    assert written == [False]  # written as soon as the folder was picked
+    qtbot.waitUntil(lambda: not window._length_runs, timeout=10000)
+
+
+def test_the_message_line_of_a_window_stands_with_its_buttons(qtbot: QtBot) -> None:
+    # D-018 item 16: in a window of two columns the buttons moved, and the line that says something must go with them
+    settings = Settings()
+    settings.problems.append("Environment: something had an unusable value; it is back at its default")
+    parent = QWidget()
+    qtbot.addWidget(parent)
+    window = SettingsWindow(settings, parent, ENVIRONMENT)
+    window.show()
+    qtbot.waitExposed(window)
+    said = window.problem.mapTo(window, QPoint(0, 0))
+    buttons = window.buttons.mapTo(window, QPoint(0, 0))
+    assert window.problem.text()
+    assert said.y() < buttons.y()  # just above them, wherever they stand
+    assert buttons.x() + window.buttons.width() >= window.width() - 40  # and they stand at the bottom right

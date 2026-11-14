@@ -144,7 +144,7 @@ def profile_from_json(name: str, text: str) -> LoadedProfile:
             continue
         good = checked(spec, value)
         if good is None:
-            problems.append(f"{name}: {spec.label} had an unusable value; it is back at its default")
+            problems.append(f"{name}: {spec.name} had an unusable value; it is back at its default")
         else:
             profile.values[key] = good
     return LoadedProfile(profile, problems)

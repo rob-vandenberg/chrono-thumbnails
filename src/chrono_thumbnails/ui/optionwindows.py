@@ -4,9 +4,9 @@ also sets the size and bold, a colour is a "Color" button. A field that takes ef
 from collections.abc import Callable
 from typing import override
 
-from PySide6.QtCore import QByteArray, Qt
+from PySide6.QtCore import QByteArray, Qt, QTimer
 from PySide6.QtGui import QAction, QCloseEvent, QColor, QFont, QFontMetrics, QShowEvent
-from PySide6.QtWidgets import (QButtonGroup, QCheckBox, QComboBox, QDialog, QDialogButtonBox, QDoubleSpinBox, QGridLayout, QMessageBox,
+from PySide6.QtWidgets import (QButtonGroup, QCheckBox, QLayout, QComboBox, QDialog, QDialogButtonBox, QDoubleSpinBox, QGridLayout, QMessageBox,
                                QGroupBox, QHBoxLayout, QLabel, QLineEdit, QMenu, QPlainTextEdit, QPushButton,
                                QRadioButton, QSpinBox, QVBoxLayout, QWidget)
 
@@ -20,9 +20,10 @@ from chrono_thumbnails.ui.colours import apply_colours
 from chrono_thumbnails.ui.ownwindows import PICTURES, DropsDown, ask_colour, ask_open_file, own_font_window
 
 # --- Version ------------------------------------------------------------
-__version__ = "optionwindows.py 1.0.75"
+__version__ = "optionwindows.py 1.0.76"
 
 # --- Version history ----------------------------------------------------
+# v1.0.76: Only the box of the chosen answer stands on a line, words can follow their box, and a window of two columns puts its buttons in the free space (D-018 item 16)
 # v1.0.75: Every option window has OK and Cancel and no note, opens where it was left, and every window the program
 #          opens is its own, so it follows light or dark (D-015, D-017)
 # v0.0.70: The header variables stand in lines of six, so the window does not grow with their number (D-020)
@@ -77,6 +78,7 @@ class FieldEditor:
 
     def __init__(self, spec: Field, on_change: Changed, current: Current) -> None:
         self.spec = spec
+        self.label: QLabel | None = None  # the words before the field, when it has any
         self.widget: QWidget
         self._show: Callable[[FieldValue], None]
 
@@ -394,9 +396,35 @@ BESIDE: frozenset[str] = frozenset({  # fields shown on the same line as the fie
     "specific_step_seconds", "main_screenlist", "randomize_percent", "cut_start_unit", "cut_start_percent", "cut_start_seconds",
     "cut_end_unit", "cut_end_percent", "cut_end_seconds", "intro_unit", "intro_percent", "intro_seconds", "intro_oftener", "intro_rarely",
     "intro_every_seconds", "outro_unit", "outro_percent", "outro_seconds", "outro_oftener", "outro_rarely", "outro_every_seconds",
+    "timeline_flow",
     "special_slot_2", "special_slot_3", "frame_files_watermark", "frame_files_time_in_name", "combine_horizontally", "combine_pack",
     "own_folder", "named_folder", "custom_suffix", "jpeg_quality", "one_level_up", "multi_files_on", "folder_per_job", "folder_per_run",
 })
+ONLY_WHEN: dict[str, dict[str, str]] = {  # a choice, and the field that belongs to each of its answers (D-018 item 16)
+    "cut_start_unit": {"percent": "cut_start_percent", "seconds": "cut_start_seconds"},
+    "cut_end_unit": {"percent": "cut_end_percent", "seconds": "cut_end_seconds"},
+    "intro_unit": {"percent": "intro_percent", "seconds": "intro_seconds"},
+    "outro_unit": {"percent": "outro_percent", "seconds": "outro_seconds"},
+    "intro_density": {"oftener": "intro_oftener", "rarely": "intro_rarely", "each": "intro_every_seconds"},
+    "outro_density": {"oftener": "outro_oftener", "rarely": "outro_rarely", "each": "outro_every_seconds"},
+}
+
+
+def show_what_applies(editors: dict[str, "FieldEditor"], current: Current) -> None:
+    """Only the box of the chosen answer stands on the line; the others are not there at all, with their words (D-018 item 16)."""
+    for choice_key, answers in ONLY_WHEN.items():
+        if choice_key not in editors:
+            continue
+        chosen = str(current(choice_key))
+        for answer, key in answers.items():
+            editor = editors.get(key)
+            if editor is None:
+                continue
+            editor.widget.setVisible(answer == chosen)
+            if editor.label is not None:
+                editor.label.setVisible(answer == chosen)
+
+
 NUMBER_WIDTH = 80  # pixels: a number box is as wide as its number, not as its column
 TEXT_WIDTH = 170
 TEMPLATE_WIDTH = 260  # pixels: the narrowest the header text box gets
@@ -454,12 +482,17 @@ def group_box(title: str, specs: list[Field], editors: dict[str, FieldEditor], o
             lines.setStretchFactor(line, 1)
             line = None
             continue
-        if spec.kind is not Kind.BOOL and spec.kind is not Kind.FONT:
+        label = None
+        if spec.label and spec.kind is not Kind.BOOL and spec.kind is not Kind.FONT:
             label = QLabel(spec.label)
             label.setToolTip(editor.widget.toolTip())
             label.setEnabled(spec.takes_effect)
-            line.addWidget(label)
+            editor.label = label  # kept, so a field that does not apply can take its own words off the line with it
+            if not spec.label_after:
+                line.addWidget(label)
         line.addWidget(editor.widget)
+        if label is not None and spec.label_after:  # "… [1,00] seconds of the video out": the words follow the box (D-018 item 16)
+            line.addWidget(label)
     if line is not None:
         line.addStretch()
     lines.addStretch()  # the lines stay together at the top when a neighbouring group is taller
@@ -527,12 +560,44 @@ class OptionWindow(QDialog):
                 stack.addWidget(box)
             stack.addStretch()
             row.addLayout(stack)
+        row.setStretch(0, 0)
         self.buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
         self.buttons.accepted.connect(self.accept)
         self.buttons.rejected.connect(self.reject)
         layout = QVBoxLayout(self)
-        layout.addWidget(self.content)
-        layout.addWidget(self.buttons)
+        # the buttons stand at the bottom right. When the last column is the shorter one, they stand in its free space, so the
+        # window ends with the groups; otherwise they stand under everything, as in a window of one column (D-018 item 17)
+        heights = [sum(box.sizeHint().height() for box in column) for column in columns]
+        last = row.itemAt(len(columns) - 1)
+        if len(columns) > 1 and heights[-1] < max(heights) and isinstance(last, QVBoxLayout):
+            room = QVBoxLayout()
+            room.addStretch()
+            room.addWidget(self.buttons)
+            last.addLayout(room)
+            layout.addWidget(self.content)
+        else:
+            layout.addWidget(self.content)
+            layout.addWidget(self.buttons)
+
+    def say_below(self, widget: QWidget) -> None:
+        """A line of its own just above the buttons, wherever those stand: under the content in a window of one column, in the
+        free space beside the groups in a window of two (D-018 item 16)."""
+        holding = self.layout()
+        inner = self.content.layout()  # the columns live in the content's own layout, which the window's layout does not hold
+        stack: list[QLayout] = [one for one in (holding, inner) if one is not None]
+        while stack:  # the buttons may sit in a layout inside a layout: the one that holds them takes the line too
+            lines = stack.pop()
+            place = lines.indexOf(self.buttons)
+            if place >= 0 and isinstance(lines, QVBoxLayout):
+                lines.insertWidget(place, widget)
+                return
+            for number in range(lines.count()):
+                item = lines.itemAt(number)
+                inside = item.layout() if item is not None else None
+                if inside is not None:
+                    stack.append(inside)
+        if isinstance(holding, QVBoxLayout):
+            holding.addWidget(widget)
 
     def take_place(self) -> None:
         """The place and size this window was left at (D-017). Qt pulls a place that fits no screen any more back onto one by
@@ -540,15 +605,22 @@ class OptionWindow(QDialog):
         kept = self._settings.window_places.get(self._place_key, "") if self._settings is not None else ""
         if kept:
             self.restoreGeometry(QByteArray.fromBase64(kept.encode()))
+        else:  # the first time: as wide as its longest line and as high as its groups. One turn later, because the lines take
+            QTimer.singleShot(0, self, self.adjustSize)  # their own widths only after it has been shown once (D-018 item 16);
+            # with the window itself as the one who waits, a window that is gone by then is simply not resized
 
     @override
     def showEvent(self, event: QShowEvent) -> None:
-        """The place is taken when the window opens: a window of the program's settings grows after it is built, and a place
-        taken before that would be overruled by that growth (D-017)."""
-        if not self._was_shown:
-            self.take_place()
-        self._was_shown = True
+        """The place is taken when the window opens, after its lines have their sizes: a window measured before that gets a size
+        of Qt's own, two thirds of the screen (D-017)."""
         super().showEvent(event)
+        if self._was_shown:
+            return
+        self._was_shown = True
+        lines = self.layout()
+        if lines is not None:
+            lines.activate()
+        self.take_place()
 
     def keep_place(self) -> None:
         """Kept at once, so a program that is killed later still opens its windows where they were left (D-017). A window that
@@ -612,9 +684,7 @@ class SettingsWindow(OptionWindow):
         self.problem = QLabel()
         self.problem.setWordWrap(True)
         self.problem.setText("\n".join(line for line in settings.problems if line.startswith(f"{window}: ")))
-        layout = self.layout()
-        if isinstance(layout, QVBoxLayout):
-            layout.insertWidget(layout.count() - 1, self.problem)
+        self.say_below(self.problem)  # with the buttons, wherever those stand (D-018 item 16)
         for key, editor in self.editors.items():
             editor.show(settings.program.values[key])
         if window == ENVIRONMENT:  # Load Defaults: the whole window back to its defaults, after a question (D-017)

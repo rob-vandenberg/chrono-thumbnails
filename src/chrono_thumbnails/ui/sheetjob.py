@@ -267,7 +267,7 @@ def plan_sheets(video: Video, profile: Profile, multi_files: bool = False, cance
     stepped_positions = timeline_positions(info.duration_seconds, info.frame_seconds, None, timeline) if timeline.step_seconds is not None else None
     needed = len(stepped_positions) if stepped_positions is not None else None
     if extend and needed is not None and needed >= MOST_STEPS:
-        raise ValueError(f"a specific timestep of {timeline.step_seconds} seconds gives too many frames for Extend Matrix")
+        raise ValueError(f"a specific timestep of {timeline.step_seconds} seconds gives too many frames for Extend the matrix")
     effects = effects_of(profile)  # a bad value or picture fails the video before any frame is taken (D-025)
     border = effects.white_border_px  # the white border lies around the frame, so the frame is smaller than its tile (D-025)
     keep_shape = False
