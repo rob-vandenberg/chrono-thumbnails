@@ -32,9 +32,10 @@ from tests.conftest import VideoSamples
 from tests.ui.test_ui_sheet import fast_profile
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_windows.py 1.0.73"
+__version__ = "test_ui_windows.py 1.1.80"
 
 # --- Version history ----------------------------------------------------
+# v1.1.80: The header text box is three lines high, which makes the profile window shorter (D-020)
 # v0.0.72: A sort in use shows as a button that is on, in the selection colour (D-018 item 12)
 # v0.0.70: The sort buttons, Import and Export of the list, and the keys of the reference program (D-018)
 # v0.0.68: The Matrix Type is a dropdown with one section per type; the Sheet group; no Layout window (D-015)
@@ -2225,3 +2226,87 @@ def test_the_column_widths_are_saved_and_come_back(qtbot: QtBot, tmp_path: Path)
     qtbot.addWidget(again)
     assert (again.queue.columnWidth(mainwindow.LENGTH), again.queue.columnWidth(mainwindow.SIZE)) == (140, 230)
 
+
+def test_the_header_text_box_is_three_lines_high_and_the_window_is_shorter_for_it(qtbot: QtBot,
+                                                                                 monkeypatch: pytest.MonkeyPatch) -> None:
+    # D-020 (1.1.80): the owner's design; the box holds three lines, so everything under it and the window itself move up
+    screen_of(monkeypatch, 1920, 1040)
+    save_profile(Profile("A"))
+    editor = ProfileEditor("A", Settings())
+    qtbot.addWidget(editor)
+    editor.resize(editor.natural_size())
+    editor.show()
+    QApplication.processEvents()
+    box = editor.editors["header_template"].widget.findChildren(QPlainTextEdit)[0]
+    assert optionwindows.TEMPLATE_LINES == 3
+    assert box.height() == box.minimumHeight()  # it takes the room it asks for, not the room a text box asks for by itself
+    bar = box.verticalScrollBar()
+    box.setPlainText("one\ntwo\nthree")
+    QApplication.processEvents()
+    assert not bar.isVisible() and bar.maximum() == 0  # three lines stand in it without a bar
+    box.setPlainText("one\ntwo\nthree\nfour")
+    QApplication.processEvents()
+    assert bar.maximum() > 0  # a fourth line scrolls, as any longer header does
+    # the same window with six lines has a taller box, and is taller for it
+    monkeypatch.setattr(optionwindows, "TEMPLATE_LINES", 6)
+    taller = ProfileEditor("A", Settings())
+    qtbot.addWidget(taller)
+    taller.show()
+    QApplication.processEvents()
+    tall_box = taller.editors["header_template"].widget.findChildren(QPlainTextEdit)[0]
+    paper = box.document()
+    line = paper.documentLayout().blockBoundingRect(paper.firstBlock()).height()  # as the box lays a line out, not the font
+    assert tall_box.minimumHeight() - box.minimumHeight() == 3 * line  # exactly three lines more
+    assert taller.natural_size().height() > editor.natural_size().height()
+
+
+@pytest.mark.parametrize("points", [8, 10, 12, 14, 16])
+def test_the_header_text_box_holds_its_lines_at_every_font_size(qtbot: QtBot, points: int) -> None:
+    # D-020 (1.1.80): a box measured from the font scrolls at some sizes; this one holds its lines at all of them
+    font = QFont(optionwindows.EDITING_FONT)
+    font.setPointSize(points)
+    box = QPlainTextEdit()
+    qtbot.addWidget(box)
+    box.setFont(font)
+    box.setMinimumHeight(optionwindows.room_for_lines(box, optionwindows.TEMPLATE_LINES))
+    box.resize(400, box.minimumHeight())
+    box.show()
+    QApplication.processEvents()
+    bar = box.verticalScrollBar()
+    box.setPlainText("\n".join(f"line {number}" for number in range(optionwindows.TEMPLATE_LINES)))
+    QApplication.processEvents()
+    assert bar.maximum() == 0  # the lines it promises stand in it without a bar
+    box.setPlainText("\n".join(f"line {number}" for number in range(optionwindows.TEMPLATE_LINES + 1)))
+    QApplication.processEvents()
+    assert bar.maximum() > 0  # and one line more scrolls, so the box is no taller than it must be
+
+
+def test_a_profile_window_kept_by_an_older_version_opens_at_its_own_size(qtbot: QtBot,
+                                                                        monkeypatch: pytest.MonkeyPatch) -> None:
+    # D-015 (1.1.80): the arrangement changed, so a size kept for the older one is not used; it is kept again from now on
+    assert profileeditor.WINDOW_LAYOUT == 4  # raised for the header text box of three lines
+    screen_of(monkeypatch, 1920, 1040)
+    save_profile(Profile("A"))
+    settings = Settings()
+    first = ProfileEditor("A", settings)
+    qtbot.addWidget(first)
+    first.show()
+    QApplication.processEvents()
+    first.resize(first.width() + 200, first.height() + 150)  # a size of the person's own
+    QApplication.processEvents()
+    kept = first.height()  # the height is what this arrangement changed; the offscreen screen does not keep a width
+    first.close()  # closing keeps that size, under this arrangement's number
+    assert settings.profile_window_layout == profileeditor.WINDOW_LAYOUT and settings.profile_window_geometry
+    again = ProfileEditor("A", settings)
+    qtbot.addWidget(again)
+    again.show()
+    QApplication.processEvents()
+    assert again.height() == kept  # the same arrangement: the size comes back
+    again.close()
+    settings.profile_window_layout = profileeditor.WINDOW_LAYOUT - 1  # as a size kept by 1.1.79 stands in the settings
+    older = ProfileEditor("A", settings)
+    qtbot.addWidget(older)
+    older.show()
+    QApplication.processEvents()
+    assert older.height() != kept  # a size of another arrangement is left alone
+    assert older.height() <= older.natural_size().height()  # it opens at its own size instead

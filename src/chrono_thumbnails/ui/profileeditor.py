@@ -24,9 +24,10 @@ from chrono_thumbnails.ui.runner import BackgroundRun
 from chrono_thumbnails.ui.sheetjob import Sheet, make_sheet_image, not_yet_working
 
 # --- Version ------------------------------------------------------------
-__version__ = "profileeditor.py 1.0.76"
+__version__ = "profileeditor.py 1.1.80"
 
 # --- Version history ----------------------------------------------------
+# v1.1.80: The window's layout number is 4, because the header text box is now three lines high and the window shorter (D-020)
 # v1.0.76: The Advanced Timeline Control in two columns, with one sentence per line (D-018 item 16)
 # v1.0.75: OK and Cancel in the place of Save and Close, Background in a window of its own, and Cancel writes nothing (D-015)
 # v0.0.68: The Matrix Type is a dropdown with the chosen type\'s section under it; the gaps, the margin and the largest sheet
@@ -48,7 +49,7 @@ __version__ = "profileeditor.py 1.0.76"
 __all__ = ["LATER_HOVER", "ProfileEditor"]
 
 OPTIONS = "Options"
-WINDOW_LAYOUT = 3  # raised whenever the arrangement of the profile window changes: 3 is the matrix sections of 0.0.68 (D-015)
+WINDOW_LAYOUT = 4  # raised whenever the arrangement changes: 4 is the header text box of three lines (1.1.80), which makes the window shorter
 LAYOUT_ROUNDS = 10  # more than the depth of nested layouts in the Options window
 BACKGROUND = "Background"
 OPTIONS_CELLS: list[list[list[str]]] = [  # the Options window: one column of groups from top to bottom; the rest open by buttons (D-015)

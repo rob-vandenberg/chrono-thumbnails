@@ -1,14 +1,15 @@
 """The widgets of the profile fields and the smaller option windows (decisions D-008, D-015). Every widget is built from fields.py: a
 checkbox carries its label, a choice is a list, radio buttons or a "Change" button with a menu, a font is a "Choose font" button that
 also sets the size and bold, a colour is a "Color" button. A field that takes effect in a later version says so."""
+import math
 from collections.abc import Callable
 from typing import override
 
-from PySide6.QtCore import QByteArray, Qt, QTimer
-from PySide6.QtGui import QAction, QCloseEvent, QColor, QFont, QFontMetrics, QShowEvent
+from PySide6.QtCore import QByteArray, QSize, Qt, QTimer
+from PySide6.QtGui import QAction, QCloseEvent, QColor, QFont, QFontMetrics, QShowEvent, QTextDocument
 from PySide6.QtWidgets import (QButtonGroup, QCheckBox, QLayout, QComboBox, QDialog, QDialogButtonBox, QDoubleSpinBox, QGridLayout, QMessageBox,
                                QGroupBox, QHBoxLayout, QLabel, QLineEdit, QMenu, QPlainTextEdit, QPushButton,
-                               QRadioButton, QSpinBox, QVBoxLayout, QWidget)
+                               QPlainTextDocumentLayout, QRadioButton, QSpinBox, QVBoxLayout, QWidget)
 
 from chrono_thumbnails.config.fields import (BY_KEY, ENVIRONMENT, EXTENSIONS, FIELDS, HEADER_FONT, MENU, PICTURE, PRESET, RADIO, SETTINGS, TEMPLATE, Field,
                                              FieldValue, Kind)
@@ -20,9 +21,10 @@ from chrono_thumbnails.ui.colours import apply_colours
 from chrono_thumbnails.ui.ownwindows import PICTURES, DropsDown, ask_colour, ask_open_file, own_font_window
 
 # --- Version ------------------------------------------------------------
-__version__ = "optionwindows.py 1.0.76"
+__version__ = "optionwindows.py 1.1.80"
 
 # --- Version history ----------------------------------------------------
+# v1.1.80: The header text box is three lines high, which makes the profile window shorter (D-020)
 # v1.0.76: Only the box of the chosen answer stands on a line, words can follow their box, and a window of two columns puts its buttons in the free space (D-018 item 16)
 # v1.0.75: Every option window has OK and Cancel and no note, opens where it was left, and every window the program
 #          opens is its own, so it follows light or dark (D-015, D-017)
@@ -328,14 +330,14 @@ class FieldEditor:
         field = QWidget()
         layout = QVBoxLayout(field)
         layout.setContentsMargins(0, 0, 0, 0)
-        text = QPlainTextEdit()
+        text = LinesBox()
         text.setTabChangesFocus(True)
         text.setLineWrapMode(QPlainTextEdit.LineWrapMode.NoWrap)  # a line of the box is a line of the header
         text.setMinimumWidth(TEMPLATE_WIDTH)
         typing_font = QFont(EDITING_FONT)
         typing_font.setStyleHint(QFont.StyleHint.Monospace)  # a stand-in is fixed-width too
         text.setFont(typing_font)  # fixed-width as the default header font, so what lines up here lines up on the sheet
-        text.setMinimumHeight(QFontMetrics(typing_font).lineSpacing() * TEMPLATE_LINES + 2 * (text.frameWidth() + int(text.document().documentMargin())))
+        text.setMinimumHeight(room_for_lines(text, TEMPLATE_LINES))
         links = [f'<a href="{number}" style="text-decoration:none">{variable}</a>' for number, (variable, _) in enumerate(VARIABLES)]
         # two fixed lines as on the owner's design; no word wrap, which would let the scroll area squeeze every group below its size
         lines = [" ".join(links[start:start + VARIABLES_PER_LINE]) for start in range(0, len(links), VARIABLES_PER_LINE)]
@@ -429,7 +431,7 @@ NUMBER_WIDTH = 80  # pixels: a number box is as wide as its number, not as its c
 TEXT_WIDTH = 170
 TEMPLATE_WIDTH = 260  # pixels: the narrowest the header text box gets
 VARIABLES_PER_LINE = 6  # the variables stand in lines of six, so the window does not grow wide with their number (D-020)
-TEMPLATE_LINES = 6  # the header text box shows at least this many lines; room left over in its section goes to it too
+TEMPLATE_LINES = 3  # the header text box is this many lines high; a longer text scrolls in it (D-020)
 UNTITLED: frozenset[str] = frozenset({HEADER_FONT})  # groups shown as a box without a title, as on the owner's design (D-020)
 EDITING_FONT = "Roboto Mono"  # the header text is typed in the default header font, which comes with the program (D-020)
 
@@ -664,6 +666,36 @@ PROGRAM_COLUMNS: dict[str, list[list[str]]] = {  # the groups of the program's o
     ENVIRONMENT: [["Frame captures", "Combine", "File naming scheme"], ["Output folder", "Date and time", "Picture", "Videos",
                    "Timeouts"]],
 }
+
+
+def room_for_lines(box: QPlainTextEdit, lines: int) -> int:
+    """The height at which this box holds that many lines of its own text with no scroll bar, for two lines or more.
+
+    The line height is not taken from the font but laid out the way the box lays its text out, because the two differ and
+    not by the same amount at every size: a box measured from the font scrolls at one size and stands half empty at another.
+    The last pixel is the box's own: measured over font sizes, text margins and borders, it keeps a scroll bar until it is
+    one pixel taller than the text it holds."""
+    paper = QTextDocument()
+    paper.setDocumentLayout(QPlainTextDocumentLayout(paper))  # the box's own way of laying lines out
+    paper.setDefaultFont(box.font())
+    paper.setDocumentMargin(box.document().documentMargin())
+    paper.setPlainText("\n" * lines)  # more than one line, or the margins are folded into the single line's height
+    line = paper.documentLayout().blockBoundingRect(paper.firstBlock()).height()
+    return math.ceil(lines * line + 2 * paper.documentMargin()) + 2 * box.frameWidth() + 1
+
+
+class LinesBox(QPlainTextEdit):
+    """A text box that asks for exactly the room its own smallest size needs, and no more. A plain text box asks for a fixed
+    192 pixels whatever it is to hold, and says it can never be smaller than about 70, so every window holding one is taller
+    than it has to be. Both answers are given here, or the layout takes the larger of the two and the box grows again."""
+
+    @override
+    def sizeHint(self) -> QSize:
+        return QSize(super().sizeHint().width(), self.minimumHeight())
+
+    @override
+    def minimumSizeHint(self) -> QSize:
+        return QSize(super().minimumSizeHint().width(), self.minimumHeight())
 
 
 class SettingsWindow(OptionWindow):

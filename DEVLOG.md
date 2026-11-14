@@ -480,3 +480,32 @@ classes from our block without an error — and the one thing it cannot do is fi
 1.1.79 the block carries the names such a viewer looks its classes up by. The owner changed OR-7 for it: those names stand as
 values in the block's own module and in its tests, and nowhere else at all.
 Open: the owner tests 0.0.65 to 1.1.79.
+
+## 2026-11-14: The README, with a light and a dark picture of every window
+Landed: `README.md` for the first GitHub page: what the program is, what it does, how a sheet is made, how it is installed on
+Linux and on Windows, how it is run from the source, and the licence with its credits. Every picture was made by the program
+itself from Blender's open movies, in a light and a dark version, and GitHub shows the one that fits the reader's theme. The
+pictures live in `art/readme/`, which is pushed; the owner's own artwork in `art/` stays private (OR-16, new).
+Found by the reviewers and fixed: the text promised things the program does not do (a shuffle that gives another sheet every
+run, rounded corners, reading other programs' sheets, a sheet in parts for any long film, films from video sites), it was
+vague about where the sheets go and what is needed to run it, it called the licence AGPL-3.0 instead of AGPL-3.0-only, it
+credited one film and not the other, and the first picture of the example sheet was a black frame. The push would also have
+taken the owner's private artwork with it.
+Open: the owner tests 0.0.65 to 1.1.79 and reads the README.
+
+## 2026-11-15: The header text box is three lines high, version 1.1.80
+Landed: in the profile window the "Header text" box asks for three lines instead of six, as the owner drew it, so everything
+under it and the window itself move up: 736 pixels high at its natural size before, 597 now (D-020). The window's layout
+number went from 3 to 4, so a size kept by an older version is left alone and the window opens at its own size once.
+Found by the reviewers and fixed, in four rounds: the first attempt changed nothing a person would see, because a plain text
+box asks for a fixed 192 pixels whatever it must hold, so lowering its smallest size saved not one pixel; then the box still
+came out half again as high as it promised, because the height was measured in a font with no size of its own while the box
+draws at nine points; then it was still four lines, because a text box also says it can never be smaller than about seventy
+pixels, which the layout took instead; and then the three lines still scrolled at some font sizes, because a font's line
+height is not the height the box lays a line out at. The height is now laid out the box's own way, and the last pixel is
+measured, not guessed: over two fonts, nine sizes, four text margins, three borders and five line counts the box keeps a
+scroll bar until it is one pixel taller than its text, and the new test holds the box to both ends of that.
+The tests were weak in the same way, three times over: they repeated the numbers in the code instead of looking at the box.
+They now put three lines in it and then four at five font sizes, and watch when the scroll bar appears.
+Open: the README's two pictures of the profile window were made before this change and show the old, taller window.
+Open: the owner tests 0.0.65 to 1.1.80.
