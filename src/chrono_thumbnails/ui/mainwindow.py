@@ -3,6 +3,7 @@ the progress bar below the queue of videos, the four move buttons above it, Add 
 the same time. Start, Stop and the list buttons stand in the column right of the list (D-018 item 15). Videos are files, or web addresses added
 with Add URL or dropped (D-027)."""
 import threading
+import time
 from collections.abc import Callable
 from enum import Enum
 from datetime import datetime
@@ -12,7 +13,7 @@ from typing import override
 from PySide6.QtCore import QByteArray, QEvent, QItemSelectionModel, QObject, QPointF, QRect, QSize, Qt, QUrl
 from PySide6.QtGui import (QColor, QIcon, QKeySequence, QShortcut, QCloseEvent, QDragEnterEvent, QDragLeaveEvent, QDropEvent, QPainter,
                            QPalette, QPixmap, QPolygonF)
-from PySide6.QtWidgets import (QAbstractItemView, QApplication, QCheckBox, QComboBox, QFileDialog, QGridLayout, QGroupBox, QHBoxLayout, QHeaderView, QInputDialog, QLabel,
+from PySide6.QtWidgets import (QAbstractItemView, QApplication, QCheckBox, QComboBox, QGridLayout, QGroupBox, QHBoxLayout, QHeaderView, QInputDialog, QLabel,
                                QMainWindow, QMessageBox, QProgressBar, QProxyStyle, QPushButton, QSpinBox, QStyle, QStyleFactory, QStyleOption,
                                QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget)
 
@@ -30,15 +31,17 @@ from chrono_thumbnails.engine.probe import probe_video
 from chrono_thumbnails.ui.colours import apply_colours, faded, readable_on
 from chrono_thumbnails.ui.combine import combine_sheets
 from chrono_thumbnails.ui.optionwindows import SettingsWindow
+from chrono_thumbnails.ui.ownwindows import DropsDown, ask_folder, ask_lines, ask_open_file, ask_open_files, ask_save_file
 from chrono_thumbnails.ui.profileeditor import ProfileEditor
 from chrono_thumbnails.ui.runner import BackgroundRun
 from chrono_thumbnails.ui.sheet import clock
 from chrono_thumbnails.ui.sheetjob import SheetResult, make_sheet, not_yet_working, read_source
 
 # --- Version ------------------------------------------------------------
-__version__ = "mainwindow.py 1.0.74"
+__version__ = "mainwindow.py 1.0.75"
 
 # --- Version history ----------------------------------------------------
+# v1.0.75: Every window the program opens is its own, the drop-down opens downwards, and closing waits for the readers of the lengths (D-017)
 # v1.0.74: "Sort:" before the two sort buttons; the window's cross asks the same question as Stop (D-018 item 15)
 # v1.0.73: Top, Up, Down and Bottom above the list; Start and Stop at the top of the column beside it; Stop asks first and
 #          holds the run while it asks (D-018 item 15)
@@ -333,7 +336,7 @@ class MainWindow(QMainWindow):
         side.addWidget(self.settings_button)
         side.addStretch()
 
-        self.profile_box = QComboBox()
+        self.profile_box = DropsDown()
         self.profile_box.setToolTip("The profile used for every video in the run")
         bottom = QHBoxLayout()
         self.parallel_box = QSpinBox()
@@ -414,21 +417,21 @@ class MainWindow(QMainWindow):
     # --- the queue ----------------------------------------------------------------------------------------------------------------
 
     def ask_folders(self) -> None:
-        folder = QFileDialog.getExistingDirectory(self, "Add a folder", self.settings.last_folder)
+        folder = ask_folder(self, "Add a folder", self.settings.last_folder)
         if folder:
             self.settings.last_folder = folder
             self.add_videos([], [Path(folder)])
 
     def ask_files(self) -> None:
         patterns = " ".join(f"*{suffix}" for suffix in sorted(self.video_extensions()))
-        files, _ = QFileDialog.getOpenFileNames(self, "Add videos", self.settings.last_folder, f"Videos ({patterns});;All files (*)")
+        files = ask_open_files(self, "Add videos", self.settings.last_folder, f"Videos ({patterns});;All files (*)")
         if files:
             self.settings.last_folder = str(Path(files[0]).parent)
             self.add_videos([Path(name) for name in files if is_video_name(Path(name), self.video_extensions())], [])  # a file that is no video is left out silently (D-014)
 
     def ask_urls(self) -> None:
         """Add URL: one or more web addresses, one per line (D-027); a line that is no web address is named under the list."""
-        text, accepted = QInputDialog.getMultiLineText(self, "Add URL", "Web addresses of videos, one per line (http, https, ftp, …):")
+        text, accepted = ask_lines(self, "Add URL", "Web addresses of videos, one per line (http, https, ftp, …):")
         if not accepted:
             return
         lines = [line.strip() for line in text.splitlines() if line.strip()]
@@ -552,7 +555,7 @@ class MainWindow(QMainWindow):
         """Export List: every video of the list, one full path or web address per line, in a text file the person chooses, as the
         reference program writes it (D-018 item 13)."""
         start = str(Path(self.settings.last_folder) / "videos.txt") if self.settings.last_folder else "videos.txt"
-        name, _ = QFileDialog.getSaveFileName(self, "Export the list of videos", start, LIST_FILES)
+        name = ask_save_file(self, "Export the list of videos", start, LIST_FILES)
         if not name:
             return
         try:  # surrogateescape: a file name that is no proper text on this system is written as it stands
@@ -566,7 +569,7 @@ class MainWindow(QMainWindow):
     def import_list(self) -> None:
         """Import List: the videos of a list file are added to the list, as the reference program does; ones that are already in
         it are left out (D-018 item 13)."""
-        name, _ = QFileDialog.getOpenFileName(self, "Import a list of videos", self.settings.last_folder, LIST_FILES)
+        name = ask_open_file(self, "Import a list of videos", self.settings.last_folder, LIST_FILES)
         if not name:
             return
         try:  # utf-8-sig: a list written on Windows often starts with a byte order mark
@@ -1106,8 +1109,12 @@ class MainWindow(QMainWindow):
                 return
         if self._run is not None:
             self._run.wait(30)
-        for run in self._length_runs:
-            run.cancel()
+        readers = list(self._length_runs)  # a copy: a reader that ends takes itself out of the list while this runs
+        for run in readers:
+            run.cancel()  # the readers of the lengths are stopped and given a moment together, so none of them is still
+        deadline = time.monotonic() + 5  # running when the program goes away and its windows are gone (P13)
+        for run in readers:
+            run.wait(max(0.0, deadline - time.monotonic()))
         self.settings.include_subfolders = self.subfolders_box.isChecked()
         self.settings.last_profile = self.profile_box.currentText()
         self.settings.parallel_videos = self.parallel_box.value()

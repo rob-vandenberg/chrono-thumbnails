@@ -9,9 +9,10 @@ from chrono_thumbnails.core.videonames import DEFAULT_EXTENSIONS
 from chrono_thumbnails.core.specialgrid import LAYOUT_HELP, PRESETS
 
 # --- Version ------------------------------------------------------------
-__version__ = "fields.py 0.0.70"
+__version__ = "fields.py 1.0.75"
 
 # --- Version history ----------------------------------------------------
+# v1.0.75: Timeline Flow starts at Row by Row, as its label says (D-024)
 # v0.0.70: Cut Corners has the six templates of the reference program instead of a radius; BMP and TIFF; four header
 #          variables more (D-025, D-017, D-020)
 # v0.0.68: One Level Up (Folder) and Folder name are gone; Preserve folders structure, Delete orphan Screenlists, Video
@@ -280,7 +281,7 @@ def _fields() -> list[Field]:
               hover="A frame of one colour (black, white or any other) is replaced by the frame from the middle of the step to the next "
                     "frame, as in the reference program; when that one is of one colour too, the frame stays"),
 
-        Field("timeline_flow", tl, "Timeline Flow", "Timeline Flow", C, "column_by_column",
+        Field("timeline_flow", tl, "Timeline Flow", "Timeline Flow", C, "row_by_row",
               (("row_by_row", "Row by Row (default)"), ("column_by_column", "Column by Column"), ("shuffle", "Shuffle times")), style=RADIO,
               hover="The order in which the frames fill the places, for every Matrix Type: Column by Column goes by the left edges of the "
                     "tiles, then their tops; Shuffle times gives the same video the same order every time"),

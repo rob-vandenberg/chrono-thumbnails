@@ -221,8 +221,10 @@ def test_the_title_bar_shows_the_name_and_the_version(qtbot: QtBot) -> None:
     earlier = (application.applicationName(), application.applicationDisplayName(), application.desktopFileName())
     try:
         name_the_application(application)
-        # the system adds the display name to a title that does not end with it: the main window's title must be the display name
-        assert application.applicationDisplayName() == window.windowTitle()
+        # the program gives no display name: Qt adds one to the title of every window, and the name and version belong to the
+        # main window alone (D-017, 1.0.75)
+        assert "Chrono Thumbnails" not in application.applicationDisplayName()  # nothing is added to a window title
+        assert application.applicationName() == "chrono-thumbnails"
     finally:
         application.setApplicationName(earlier[0])
         application.setApplicationDisplayName(earlier[1])
@@ -537,7 +539,7 @@ def test_new_copy_rename_and_delete(qtbot: QtBot, monkeypatch: pytest.MonkeyPatc
     def typed_name(parent: QWidget, title: str, label: str, text: str = "") -> tuple[str, bool]:
         return next(names), True
 
-    monkeypatch.setattr(profileeditor.QInputDialog, "getText", typed_name)
+    monkeypatch.setattr(profileeditor, "ask_text", typed_name)
     save_profile(Profile("A"))
     editor = ProfileEditor("A", Settings())
     qtbot.addWidget(editor)
@@ -597,7 +599,7 @@ def test_a_copy_after_discard_holds_the_saved_values(qtbot: QtBot, monkeypatch: 
     Answers(monkeypatch, QMessageBox.StandardButton.Discard)
     def typed_name(parent: QWidget, title: str, label: str, text: str = "") -> tuple[str, bool]:
         return "Copied", True
-    monkeypatch.setattr(profileeditor.QInputDialog, "getText", typed_name)
+    monkeypatch.setattr(profileeditor, "ask_text", typed_name)
     save_profile(Profile("A"))
     editor = ProfileEditor("A", Settings())
     qtbot.addWidget(editor)
@@ -632,7 +634,7 @@ def test_the_chosen_profile_stays_after_editing_and_follows_a_rename(qtbot: QtBo
         editor.names.setCurrentRow(0)
         return 0
 
-    monkeypatch.setattr(profileeditor.QInputDialog, "getText", rename)
+    monkeypatch.setattr(profileeditor, "ask_text", rename)
     monkeypatch.setattr(ProfileEditor, "exec", rename_a)
     window.edit_profiles()
     assert window.profile_box.currentText() == "A2"
@@ -670,7 +672,7 @@ def test_the_chosen_profile_is_not_confused_with_a_later_one_of_the_same_name(qt
         editor.rename_button.click()  # the new A becomes C
         return 0
 
-    monkeypatch.setattr(profileeditor.QInputDialog, "getText", typed_name)
+    monkeypatch.setattr(profileeditor, "ask_text", typed_name)
     monkeypatch.setattr(ProfileEditor, "exec", rename_recreate_rename)
     window.edit_profiles()
     assert window.profile_box.currentText() == "B"
@@ -791,10 +793,10 @@ def test_add_files_leaves_files_that_are_no_video_out_silently(qtbot: QtBot, tes
     folder = drop_folder(tmp_path, test_videos)
     window = window_with_videos(qtbot, [])
 
-    def chosen(*arguments: object) -> tuple[list[str], str]:
-        return [str(folder / "notes.txt"), str(folder / "a.mp4")], ""
+    def chosen(*arguments: object) -> list[str]:
+        return [str(folder / "notes.txt"), str(folder / "a.mp4")]
 
-    monkeypatch.setattr(QFileDialog, "getOpenFileNames", chosen)
+    monkeypatch.setattr(mainwindow, "ask_open_files", chosen)
     window.add_files_button.click()
     assert [path.name for path in window.queued_paths()] == ["a.mp4"]
     assert window.message.text() == "" and window.message.isHidden()
@@ -856,7 +858,7 @@ def test_add_url_adds_every_web_address_and_names_the_other_lines(qtbot: QtBot, 
     def dialog(*arguments: object) -> tuple[str, bool]:
         return typed, True
 
-    monkeypatch.setattr(mainwindow.QInputDialog, "getMultiLineText", dialog)
+    monkeypatch.setattr(mainwindow, "ask_lines", dialog)
     window.add_url_button.click()
     assert [str(path) for path in window.queued_paths()] == [f"{web_videos}plain.mp4", f"{web_videos}missing.mp4", "ftp://127.0.0.1:1/a.mp4"]
     assert window.message.text() == "clip.mp4: not a web address of a video"
@@ -1087,7 +1089,8 @@ def test_the_options_are_one_column_at_their_own_size_and_the_other_groups_open_
     editor.show()
     qtbot.waitExposed(editor)
     boxes = {box.title(): box for box in editor.options.findChildren(QGroupBox)}
-    order = ["Matrix Type", "Automatic Matrix", "Simple Matrix", "Special Matrix", "Sheet", "Header text", "", "Background"]
+    # Background has a window of its own since 1.0.75 (D-015), so it is no longer a group of this column
+    order = ["Matrix Type", "Automatic Matrix", "Simple Matrix", "Special Matrix", "Sheet", "Header text", ""]
     assert sorted(boxes) == sorted(order)
     assert boxes["Automatic Matrix"].isVisibleTo(editor.options)  # the chosen type
     assert not boxes["Simple Matrix"].isVisibleTo(editor.options) and not boxes["Special Matrix"].isVisibleTo(editor.options)
@@ -1107,7 +1110,7 @@ def test_the_options_are_one_column_at_their_own_size_and_the_other_groups_open_
     scroll = editor.options_scroll
     assert not scroll.horizontalScrollBar().isVisible() and not scroll.verticalScrollBar().isVisible()
     assert editor.size() == editor.natural_size() and editor.width() <= 1000 and editor.height() <= 1000
-    assert [button.text() for button in editor.window_buttons.values()] == ["Effects", "Timeline Control", "Miscellaneous"]
+    assert [button.text() for button in editor.window_buttons.values()] == ["Effects", "Timeline Control", "Miscellaneous", "Background"]
     widths = {button.width() for button in editor.window_buttons.values()}
     assert widths == {max(button.sizeHint().width() for button in editor.window_buttons.values())}
     for window, groups in (("Effects", ["Tile Effects", "Other Effects"]),):
@@ -1646,14 +1649,12 @@ def test_the_list_is_written_and_read_back(qtbot: QtBot, test_videos: VideoSampl
         (tmp_path / name).write_bytes(b"v")
     window.add_videos([tmp_path / "one.mp4", tmp_path / "two.mp4"], [])
     listing = tmp_path / "videos.txt"
-    monkeypatch.setattr(QFileDialog, "getSaveFileName",
-                        staticmethod(lambda *args: (str(listing), "")))  # pyrefly: ignore[implicit-any-lambda]
+    monkeypatch.setattr(mainwindow, "ask_save_file", lambda *args: str(listing))  # pyrefly: ignore[implicit-any-lambda]
     window.export_list()
     assert listing.read_text(encoding="utf-8").splitlines() == [str(tmp_path / "one.mp4"), str(tmp_path / "two.mp4")]
     window.clear_queue()
     assert window.queued_paths() == []
-    monkeypatch.setattr(QFileDialog, "getOpenFileName",
-                        staticmethod(lambda *args: (str(listing), "")))  # pyrefly: ignore[implicit-any-lambda]
+    monkeypatch.setattr(mainwindow, "ask_open_file", lambda *args: str(listing))  # pyrefly: ignore[implicit-any-lambda]
     window.import_list()
     assert [Path(str(path)).name for path in window.queued_paths()] == ["one.mp4", "two.mp4"]
     window.import_list()  # again: the videos are already there, so nothing is added twice
@@ -1804,7 +1805,7 @@ def test_a_new_profile_has_the_owners_values_of_the_reference_program() -> None:
     program = Settings().program.values  # D-017: the Environment and Settings values belong to the program
     assert (program["remove_video_extension"], program["skip_existing"], values["outline_on"]) == (False, False, True)
     assert (values["first_frame_at_start"], values["last_frame_at_end"]) == (True, True)
-    assert (values["simple_columns"], values["simple_rows"], values["simple_tile_width"], values["timeline_flow"]) == (8, 7, 278, "column_by_column")
+    assert (values["simple_columns"], values["simple_rows"], values["simple_tile_width"], values["timeline_flow"]) == (8, 7, 278, "row_by_row")
     assert (values["header_font"], values["header_font_size"], values["header_bold"]) == ("Roboto Mono", 20, True)  # D-020
     assert values["header_template"] == "File Name  : %filename%\nResolution : %resolution%\nDuration   : %duration%"
 

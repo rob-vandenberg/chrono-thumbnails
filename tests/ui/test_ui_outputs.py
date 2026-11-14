@@ -384,8 +384,8 @@ def test_export_writes_the_profile_as_shown_and_import_adds_it(qtbot: QtBot, tmp
     written = json.loads((tmp_path / "exported.json").read_text(encoding="utf-8"))
     assert written["name"] == "A" and written["values"]["margin"] == 17
 
-    def open_file(*arguments: object) -> tuple[str, str]:
-        return str(tmp_path / "exported.json"), ""
+    def open_file(*arguments: object) -> str:
+        return str(tmp_path / "exported.json")
 
     asked: list[str] = []
 
@@ -393,8 +393,8 @@ def test_export_writes_the_profile_as_shown_and_import_adds_it(qtbot: QtBot, tmp
         asked.append(label)
         return "B", True
 
-    monkeypatch.setattr(QFileDialog, "getOpenFileName", open_file)
-    monkeypatch.setattr(profileeditor.QInputDialog, "getText", typed_name)
+    monkeypatch.setattr(profileeditor, "ask_open_file", open_file)
+    monkeypatch.setattr(profileeditor, "ask_text", typed_name)
     editor.import_button.click()
     assert answers.shown == ["Save the changes to the profile A?"]  # the edits of A are settled first; discarded here
     assert asked == ["A profile named A already exists. Name of the imported profile:"]
@@ -411,10 +411,10 @@ def test_a_file_that_is_no_profile_is_not_imported(qtbot: QtBot, tmp_path: Path,
     bad = tmp_path / "notes.json"
     bad.write_text("[1, 2, 3]", encoding="utf-8")
 
-    def open_file(*arguments: object) -> tuple[str, str]:
-        return str(bad), ""
+    def open_file(*arguments: object) -> str:
+        return str(bad)
 
-    monkeypatch.setattr(QFileDialog, "getOpenFileName", open_file)
+    monkeypatch.setattr(profileeditor, "ask_open_file", open_file)
     editor.import_button.click()
     assert answers.shown == [f"{bad} could not be imported: the file is no profile: it holds no profile values."]
     assert list_profiles() == ["A"]

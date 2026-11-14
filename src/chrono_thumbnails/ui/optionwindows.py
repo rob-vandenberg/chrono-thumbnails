@@ -2,10 +2,11 @@
 checkbox carries its label, a choice is a list, radio buttons or a "Change" button with a menu, a font is a "Choose font" button that
 also sets the size and bold, a colour is a "Color" button. A field that takes effect in a later version says so."""
 from collections.abc import Callable
+from typing import override
 
-from PySide6.QtCore import Qt
-from PySide6.QtGui import QAction, QColor, QFont, QFontMetrics
-from PySide6.QtWidgets import (QButtonGroup, QCheckBox, QColorDialog, QComboBox, QDialog, QDialogButtonBox, QDoubleSpinBox, QFileDialog, QFontDialog, QGridLayout, QMessageBox,
+from PySide6.QtCore import QByteArray, Qt
+from PySide6.QtGui import QAction, QCloseEvent, QColor, QFont, QFontMetrics, QShowEvent
+from PySide6.QtWidgets import (QButtonGroup, QCheckBox, QComboBox, QDialog, QDialogButtonBox, QDoubleSpinBox, QGridLayout, QMessageBox,
                                QGroupBox, QHBoxLayout, QLabel, QLineEdit, QMenu, QPlainTextEdit, QPushButton,
                                QRadioButton, QSpinBox, QVBoxLayout, QWidget)
 
@@ -16,11 +17,14 @@ from chrono_thumbnails.core.specialgrid import PRESETS, layout_picture
 from chrono_thumbnails.core.videonames import DEFAULT_EXTENSIONS, KNOWN_EXTENSIONS, chosen_extensions, extensions_text
 from chrono_thumbnails.config.settings import Settings, save_settings
 from chrono_thumbnails.ui.colours import apply_colours
+from chrono_thumbnails.ui.ownwindows import PICTURES, DropsDown, ask_colour, ask_open_file, own_font_window
 
 # --- Version ------------------------------------------------------------
-__version__ = "optionwindows.py 0.0.70"
+__version__ = "optionwindows.py 1.0.75"
 
 # --- Version history ----------------------------------------------------
+# v1.0.75: Every option window has OK and Cancel and no note, opens where it was left, and every window the program
+#          opens is its own, so it follows light or dark (D-015, D-017)
 # v0.0.70: The header variables stand in lines of six, so the window does not grow with their number (D-020)
 # v0.0.68: The Video Extensions window and the Load Defaults button of the Environment window (D-017)
 # v0.0.59: Outline width sits beside Outline color, Corner radius beside Cut Corners (D-025)
@@ -53,13 +57,16 @@ class ColourButton(QPushButton):
 
     def set_colour(self, colour: str) -> None:
         self._colour = colour
-        self.setStyleSheet(f"background-color: {colour}; color: {'#000000' if QColor(colour).lightness() > 127 else '#ffffff'};")
+        # only this button is painted: a style sheet without a name reaches everything below the widget too, and a window opened
+        # from here would then be drawn in this colour (D-017)
+        self.setStyleSheet(f"QPushButton {{ background-color: {colour}; "
+                           f"color: {'#000000' if QColor(colour).lightness() > 127 else '#ffffff'}; }}")
 
     def colour(self) -> str:
         return self._colour
 
     def choose(self) -> None:
-        chosen = QColorDialog.getColor(QColor(self._colour), self, "Color")
+        chosen = ask_colour(self, QColor(self._colour), "Colour")
         if chosen.isValid():
             self.set_colour(chosen.name())
             self._on_change(self._colour)
@@ -111,7 +118,7 @@ class FieldEditor:
             case Kind.CHOICE if spec.style == MENU:
                 self.widget, self._show = self._menu(spec, changed)
             case Kind.CHOICE:
-                combo = QComboBox()
+                combo = DropsDown()  # it opens under its box unless the screen has no room (D-017)
                 for value, text in spec.choices:
                     combo.addItem(text, value)
 
@@ -225,8 +232,7 @@ class FieldEditor:
             initial = QFont(str(current(spec.key)))
             initial.setPointSize(max(1, int(current(size_key))))
             initial.setBold(bool(current(bold_key)))
-            dialog = QFontDialog(initial, row)
-            dialog.setWindowTitle("Choose font")
+            dialog = own_font_window(initial, row)
             touched: list[bool] = []  # a font that is not installed shows as a stand-in: only a change made in the dialog is saved
 
             def font_changed(font: QFont) -> None:
@@ -304,7 +310,7 @@ class FieldEditor:
             button.setText(f"Video Extensions… ({len(picked)} of {len(KNOWN_EXTENSIONS)})")
 
         def open_window() -> None:
-            window = ExtensionsWindow(held["text"], button)
+            window = ExtensionsWindow(held["text"], button.window())  # from the window, never from the button (D-017)
             if window.exec() == QDialog.DialogCode.Accepted:
                 held["text"] = window.text()
                 show_extensions(held["text"])
@@ -364,7 +370,7 @@ class FieldEditor:
         return field, show_template
 
     def _browse(self, line: QLineEdit) -> None:
-        name, _ = QFileDialog.getOpenFileName(self.widget, "Choose image", line.text(), "Pictures (*.png *.jpg *.jpeg *.bmp *.webp);;All files (*)")
+        name = ask_open_file(self.widget, "Choose image", line.text(), PICTURES)
         if name:
             line.setText(name)
 
@@ -501,11 +507,18 @@ class ExtensionsWindow(QDialog):
 
 
 class OptionWindow(QDialog):
-    """A smaller window of the profile editor; it edits the same profile, so closing it keeps the changes."""
+    """A smaller window of the profile editor or of the program's own settings (D-015, D-017). It keeps the changes with OK and
+    puts every value back as it stood when it opened with Cancel; the window's own cross does what Cancel does. It remembers
+    where it stood and how large it was, and opens there again."""
 
-    def __init__(self, title: str, columns: list[list[QGroupBox]], parent: QWidget, note: str = "Close the form to keep changes") -> None:
+    def __init__(self, title: str, columns: list[list[QGroupBox]], parent: QWidget, settings: Settings | None = None,
+                 undo: Callable[[], None] | None = None) -> None:
         super().__init__(parent)
-        self.setWindowTitle(title)
+        self.setWindowTitle(title)  # the program's name stands in the main window's title alone (D-017)
+        self._settings = settings
+        self._undo = undo
+        self._place_key = title
+        self._was_shown = False  # a window that was never opened has no place worth keeping
         self.content = QWidget()
         row = QHBoxLayout(self.content)
         for column in columns:
@@ -514,15 +527,64 @@ class OptionWindow(QDialog):
                 stack.addWidget(box)
             stack.addStretch()
             row.addLayout(stack)
-        note_label = QLabel(note)
-        note_label.setAlignment(Qt.AlignmentFlag.AlignRight)
-        note_label.setVisible(bool(note))
-        ok = QPushButton("OK")
-        ok.clicked.connect(self.accept)
+        self.buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
+        self.buttons.accepted.connect(self.accept)
+        self.buttons.rejected.connect(self.reject)
         layout = QVBoxLayout(self)
-        layout.addWidget(note_label)
         layout.addWidget(self.content)
-        layout.addWidget(ok, alignment=Qt.AlignmentFlag.AlignRight)
+        layout.addWidget(self.buttons)
+
+    def take_place(self) -> None:
+        """The place and size this window was left at (D-017). Qt pulls a place that fits no screen any more back onto one by
+        itself, so a window whose screen is gone is never out of reach."""
+        kept = self._settings.window_places.get(self._place_key, "") if self._settings is not None else ""
+        if kept:
+            self.restoreGeometry(QByteArray.fromBase64(kept.encode()))
+
+    @override
+    def showEvent(self, event: QShowEvent) -> None:
+        """The place is taken when the window opens: a window of the program's settings grows after it is built, and a place
+        taken before that would be overruled by that growth (D-017)."""
+        if not self._was_shown:
+            self.take_place()
+        self._was_shown = True
+        super().showEvent(event)
+
+    def keep_place(self) -> None:
+        """Kept at once, so a program that is killed later still opens its windows where they were left (D-017). A window that
+        was never opened keeps nothing: its size is not the size the person would see."""
+        if self._settings is None or not self._was_shown:
+            return
+        place = bytes(self.saveGeometry().toBase64().data()).decode()
+        if self._settings.window_places.get(self._place_key) == place:
+            return  # it stands where it stood: the settings file is not touched for nothing
+        self._settings.window_places[self._place_key] = place
+        if self._settings.problems:
+            return  # the file held values this program could not use: it is never written over for a window's place alone
+        try:
+            save_settings(self._settings)
+        except OSError:
+            pass  # where a window stood is a convenience: it is never worth a message
+
+    @override
+    def accept(self) -> None:
+        """OK: the changes stay as they are."""
+        self.keep_place()
+        super().accept()
+
+    @override
+    def closeEvent(self, event: QCloseEvent) -> None:
+        """The window's own cross does what Cancel does, also for a window that was never shown (D-015)."""
+        self.reject()
+        event.accept()
+
+    @override
+    def reject(self) -> None:
+        """Cancel, and the window's own cross: every value back as it stood when the window opened."""
+        self.keep_place()
+        if self._undo is not None:
+            self._undo()
+        super().reject()
 
 
 PROGRAM_COLUMNS: dict[str, list[list[str]]] = {  # the groups of the program's own windows, column by column
@@ -545,7 +607,8 @@ class SettingsWindow(OptionWindow):
         columns = [[title for title in column if title in groups] for column in layout_columns]
         columns.append([title for title in groups if title not in placed])  # a group without a place still shows
         boxes = [[group_box(title, groups[title], self.editors, self.changed, self.current) for title in column] for column in columns if column]
-        super().__init__(window, boxes, parent, note="")  # every change is saved at once: there is nothing to keep on closing
+        self._kept = {key: settings.program.values[key] for key in self.editors}  # as the window opened, for Cancel (D-017)
+        super().__init__(window, boxes, parent, settings, self.put_back)
         self.problem = QLabel()
         self.problem.setWordWrap(True)
         self.problem.setText("\n".join(line for line in settings.problems if line.startswith(f"{window}: ")))
@@ -555,10 +618,28 @@ class SettingsWindow(OptionWindow):
         for key, editor in self.editors.items():
             editor.show(settings.program.values[key])
         if window == ENVIRONMENT:  # Load Defaults: the whole window back to its defaults, after a question (D-017)
-            self.defaults_button = QPushButton("Load Defaults")
+            self.defaults_button = QPushButton("Load Defaults")  # a button of its own size, beside OK and Cancel (D-017)
             self.defaults_button.clicked.connect(self.load_defaults)
-            if isinstance(layout, QVBoxLayout):
-                layout.insertWidget(layout.count() - 1, self.defaults_button)
+            self.buttons.addButton(self.defaults_button, QDialogButtonBox.ButtonRole.ResetRole)
+
+    def put_back(self) -> None:
+        """Cancel: every setting of this window back to the value it had when the window opened, and written as such. A window
+        where nothing was changed writes nothing, so a settings file that fell back to defaults is not written over (D-017)."""
+        if all(self.settings.program.values.get(key) == value for key, value in self._kept.items()):
+            return
+        for key, value in self._kept.items():
+            if key == "colour_scheme":
+                apply_colours(str(value))
+            try:
+                self.settings.program.set(key, value)
+            except ValueError:  # a value that was good when the window opened cannot become bad, but never fail on it (OR-4)
+                self.settings.program.set(key, BY_KEY[key].default)
+                self.editors[key].show(BY_KEY[key].default)
+                continue
+            self.editors[key].show(value)
+        self.save_now()
+        if self.problem.text():  # the old values are back in the window but could not be written: the person must know
+            QMessageBox.information(self, self.windowTitle(), self.problem.text())
 
     def load_defaults(self) -> None:
         """Every field of this window back to its default, when the person says so (D-017)."""

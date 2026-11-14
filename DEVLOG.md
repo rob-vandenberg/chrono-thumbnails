@@ -399,3 +399,29 @@ Note: a test helper now answers the question from inside its own window whatever
 a test fail instead of leaving it waiting, and a watch for the question belongs to the test that started it, so it can never
 answer the question of a later test.
 Open: the owner tests 0.0.65 to 1.0.74; the README with pictures and the first GitHub repository come next.
+
+## 2026-11-14: Every window the program's own, OK and Cancel everywhere, version 1.0.75
+Landed, all from the owner's walk through the windows. The Timeline Flow starts at Row by Row, as its label always promised: its
+stored default said Column by Column, which is why a sheet read downwards instead of from left to right (D-024). Every window
+the program opens — the colour window, the font window and every window that asks for a file or a folder — is now drawn by the
+program itself, so it follows Light or Dark with everything else; one module holds that (`ui/ownwindows.py`), so a window added
+later cannot slip back to the desktop's own. A colour window no longer hangs from the colour button that opened it, and a colour
+button names itself in its style sheet: a style sheet reaches everything below a widget, which is why the whole colour window
+used to be painted in the colour that button showed.
+Every option window — Effects, Advanced Timeline Control, Miscellaneous, Background, Environment, Settings — has OK and Cancel
+now: OK keeps the changes, Cancel puts every value back as it stood when that window opened, and the window's cross does what
+Cancel does. The line "Close the form to keep changes" is gone and the groups start at the top. Load Defaults stands beside OK
+and Cancel at its own size instead of stretching across the window. The Profiles window's Save and Close became OK and Cancel:
+Cancel writes nothing of the visit, the changes made in the smaller windows included, because those only change the profile in
+hand and never the file. Background left the middle column of that window and became a window of its own with its own button.
+Only the main window carries the program's name and version in its title, every window remembers where it stood and how large it
+was, drop-downs open under their box unless the screen's own edge forbids it, and the windows that ask for a name or a web
+address open half again as wide. Closing the program now waits for the readers of the video lengths, which could print a
+RuntimeError in a terminal when the window went away first (P13).
+Nine rounds of reviewers found, and this version fixes: the typed name of a new profile being thrown away (the window was asked
+what it held before it had run), a smaller window's Cancel reaching into another profile after the person switched, OK in the
+Profiles window saving a smaller window's unanswered changes, a window that was never opened keeping a place of its own, the
+settings file being written over for a window's place alone, and a profile that loaded with fallback values being written over
+by an OK that changed nothing.
+Open: the Advanced Timeline Control window is laid out again only after the owner has seen the mockup; its 1400 pixels and its
+value boxes that show whether they apply or not are still there.

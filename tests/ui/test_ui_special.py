@@ -58,7 +58,8 @@ def test_a_preset_makes_its_sheet_with_each_frame_at_its_tile_size(qtbot: QtBot,
     assert sheet.image.width() <= 400 and sheet.image.height() <= 300  # within the largest sheet of fast_profile
     large = (2 * grid.thumbnail_width + 5, 2 * grid.thumbnail_height + 5)
     small = (grid.thumbnail_width, grid.thumbnail_height)
-    assert sizes == [large] + [small] * 4 + [large] + [small] * 4  # D-024: the default Timeline Flow is Column by Column
+    # D-024 (1.0.75): the Timeline Flow starts at Row by Row, so the frames fill the places from left to right, then down
+    assert sizes == [large] * 2 + [small] * 8  # the two large tiles of this preset stand in the first row
 
 
 def test_the_construction_set_and_a_slot_are_used_instead_of_a_preset(qtbot: QtBot, test_videos: VideoSamples, tmp_path: Path) -> None:

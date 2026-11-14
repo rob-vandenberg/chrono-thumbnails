@@ -8,7 +8,7 @@ from typing import override
 
 from PySide6.QtCore import QByteArray, QEvent, QMargins, QSize, Qt
 from PySide6.QtGui import QCloseEvent, QPixmap, QShowEvent
-from PySide6.QtWidgets import (QApplication, QDialog, QFileDialog, QGridLayout, QGroupBox, QHBoxLayout, QInputDialog, QLabel, QListWidget, QMessageBox,
+from PySide6.QtWidgets import (QApplication, QDialog, QGridLayout, QGroupBox, QHBoxLayout, QInputDialog, QLabel, QListWidget, QMessageBox,
                                QPushButton, QScrollArea, QSizePolicy, QVBoxLayout, QWidget)
 
 from chrono_thumbnails.config.fields import (AUTOMATIC, BY_KEY, EFFECTS, ENVIRONMENT, FIELDS, HEADER_FONT, HEADER_TEXT, MATRIX_GROUPS,
@@ -18,14 +18,16 @@ from chrono_thumbnails.config.profile import (SUFFIX, Profile, ProfileFileError,
 from chrono_thumbnails.config.settings import Settings
 from chrono_thumbnails.core.webaddress import Video
 from chrono_thumbnails.core.videonames import KNOWN_EXTENSIONS
+from chrono_thumbnails.ui.ownwindows import ask_open_file, ask_save_file, ask_text
 from chrono_thumbnails.ui.optionwindows import LATER_HOVER, FieldEditor, OptionWindow, group_box, groups_of
 from chrono_thumbnails.ui.runner import BackgroundRun
 from chrono_thumbnails.ui.sheetjob import Sheet, make_sheet_image, not_yet_working
 
 # --- Version ------------------------------------------------------------
-__version__ = "profileeditor.py 0.0.68"
+__version__ = "profileeditor.py 1.0.75"
 
 # --- Version history ----------------------------------------------------
+# v1.0.75: OK and Cancel in the place of Save and Close, Background in a window of its own, and Cancel writes nothing (D-015)
 # v0.0.68: The Matrix Type is a dropdown with the chosen type\'s section under it; the gaps, the margin and the largest sheet
 #          size are in a group of their own; the Layout, Special Matrix and Aspect Ratio windows are gone (D-015)
 # v0.0.63: Export's dialog adds .json itself, so it asks before it replaces the file really written (D-027)
@@ -47,8 +49,9 @@ __all__ = ["LATER_HOVER", "ProfileEditor"]
 OPTIONS = "Options"
 WINDOW_LAYOUT = 3  # raised whenever the arrangement of the profile window changes: 3 is the matrix sections of 0.0.68 (D-015)
 LAYOUT_ROUNDS = 10  # more than the depth of nested layouts in the Options window
+BACKGROUND = "Background"
 OPTIONS_CELLS: list[list[list[str]]] = [  # the Options window: one column of groups from top to bottom; the rest open by buttons (D-015)
-    [["Matrix Type", AUTOMATIC, SIMPLE, SPECIAL, SHEET, HEADER_TEXT, HEADER_FONT, "Background"]],
+    [["Matrix Type", AUTOMATIC, SIMPLE, SPECIAL, SHEET, HEADER_TEXT, HEADER_FONT]],
 ]
 WINDOW_COLUMNS: dict[str, list[list[str]]] = {  # the groups of each smaller window, column by column
     EFFECTS: [["Tile Effects", "Other Effects"]],
@@ -57,7 +60,7 @@ WINDOW_COLUMNS: dict[str, list[list[str]]] = {  # the groups of each smaller win
     "Miscellaneous": [["Miscellaneous"]],
 }
 WINDOW_BUTTONS: dict[str, str] = {EFFECTS: "Effects", "Advanced Timeline Control": "Timeline Control",  # the owner's short names
-                                  "Miscellaneous": "Miscellaneous"}
+                                  "Miscellaneous": "Miscellaneous", BACKGROUND: "Background"}
 
 
 class PreviewDialog(QDialog):
@@ -111,7 +114,9 @@ class ProfileEditor(QDialog):
         self.editors: dict[str, FieldEditor] = {}
         self.options = QWidget()
         grid = QGridLayout(self.options)
-        boxes = {title: group_box(title, specs, self.editors, self.field_changed, self.current) for title, specs in groups_of(FIELDS, OPTIONS).items()}
+        # Background has a window of its own, so its group is not built here (D-015)
+        boxes = {title: group_box(title, specs, self.editors, self.field_changed, self.current)
+                 for title, specs in groups_of(FIELDS, OPTIONS).items() if title != BACKGROUND}
         # the Matrix Type's own section is the only matrix group in sight; the others keep their values but are not shown (D-015)
         self.matrix_boxes: dict[str, QGroupBox] = {mode: boxes[group] for mode, group in MATRIX_GROUPS.items() if group in boxes}
         for row, cells in enumerate(OPTIONS_CELLS):
@@ -126,13 +131,23 @@ class ProfileEditor(QDialog):
         side = QVBoxLayout()
         self.windows: dict[str, OptionWindow] = {}
         self.window_buttons: dict[str, QPushButton] = {}
-        for window in (tab for tab in TABS[1:] if tab not in (SETTINGS, ENVIRONMENT)):  # those windows belong to the program (D-017)
-            groups = groups_of(FIELDS, window)
-            placed = [title for column in WINDOW_COLUMNS.get(window, []) for title in column]
-            columns = [[name for name in column if name in groups] for column in WINDOW_COLUMNS.get(window, [])]
-            columns = [*columns, [title for title in groups if title not in placed]]  # a group without a place still shows
+        self.window_keys: dict[str, list[str]] = {}  # the fields each window holds, for putting them back on Cancel
+        self._kept: dict[str, dict[str, FieldValue]] = {}  # their values as a window opened
+        self._was_dirty: dict[str, bool] = {}  # and whether the profile had unsaved changes then
+        own_windows = [tab for tab in TABS[1:] if tab not in (SETTINGS, ENVIRONMENT)]  # those windows belong to the program (D-017)
+        for window in [*own_windows, BACKGROUND]:  # Background has a window and a button of its own (D-015)
+            if window == BACKGROUND:
+                groups = {BACKGROUND: [spec for spec in FIELDS if spec.tab == OPTIONS and spec.group == BACKGROUND]}
+                columns = [[BACKGROUND]]
+            else:
+                groups = groups_of(FIELDS, window)
+                placed = [title for column in WINDOW_COLUMNS.get(window, []) for title in column]
+                columns = [[name for name in column if name in groups] for column in WINDOW_COLUMNS.get(window, [])]
+                columns = [*columns, [title for title in groups if title not in placed]]  # a group without a place still shows
+            self.window_keys[window] = [spec.key for column in columns for title in column for spec in groups.get(title, [])]
             boxes = [[group_box(title, groups[title], self.editors, self.field_changed, self.current) for title in column] for column in columns if column]
-            self.windows[window] = OptionWindow(window, boxes, self)
+            self.windows[window] = OptionWindow(window, boxes, self, settings, lambda window=window: self.put_back(window))
+            self.windows[window].accepted.connect(lambda window=window: self.forget_kept(window))  # its OK: nothing to put back
             button = QPushButton(WINDOW_BUTTONS.get(window, window))
             button.clicked.connect(lambda checked=False, window=window: self.open_window(window))
             self.window_buttons[window] = button
@@ -150,8 +165,8 @@ class ProfileEditor(QDialog):
         self.problems.setWordWrap(True)
         self.preview_button = QPushButton("Preview…")
         self.preview_button.setToolTip("Make the sheet of one video with these settings, without saving it")
-        self.save_button = QPushButton("Save")
-        self.close_button = QPushButton("Close")
+        self.save_button = QPushButton("OK")  # keeps the profile and closes (D-015)
+        self.close_button = QPushButton("Cancel")  # closes and writes nothing of what was edited here
         bottom = QHBoxLayout()
         bottom.addWidget(self.preview_button)
         bottom.addStretch()
@@ -176,8 +191,8 @@ class ProfileEditor(QDialog):
         self.import_button.clicked.connect(self.import_file)
         self.export_button.clicked.connect(self.export_file)
         self.preview_button.clicked.connect(self.ask_preview)
-        self.save_button.clicked.connect(self.save)
-        self.close_button.clicked.connect(self.close)
+        self.save_button.clicked.connect(self.keep_and_close)
+        self.close_button.clicked.connect(self.leave_without_saving)
         self.names.currentTextChanged.connect(self.switch_to)
 
         self.fill_names(chosen)  # first: the profile's values, such as a font's name, set the width of their lines
@@ -219,9 +234,42 @@ class ProfileEditor(QDialog):
 
     def open_window(self, window: str) -> None:
         shown = self.windows[window]
+        if not shown.isVisible():  # pressing the button again never throws away what the window opened with (D-015)
+            self._kept[window] = {key: self.current(key) for key in self.window_keys.get(window, [])}
+            self._was_dirty[window] = self.dirty  # Cancel there leaves the profile as unchanged as it was before
         shown.show()
         shown.raise_()
         shown.activateWindow()
+
+    def close_smaller_windows(self) -> None:
+        """The smaller windows close and forget what they opened with: their values belong to the profile that was being edited
+        then, and that profile is no longer the one in hand (D-015)."""
+        self._kept.clear()
+        self._was_dirty.clear()
+        for shown in self.windows.values():
+            if shown.isVisible():
+                shown.keep_place()  # where it stood is kept, as a Cancel of its own would keep it
+                shown.hide()
+
+    def forget_kept(self, window: str) -> None:
+        """That window was answered, so what it opened with is no longer the answer to a later Cancel (D-015)."""
+        self._kept.pop(window, None)
+        self._was_dirty.pop(window, None)
+
+    def put_back(self, window: str) -> None:
+        """Cancel in one of the smaller windows: its fields back to the values they had when that window opened. Nothing was
+        written to disk in the meantime, so the profile itself is only written when the editor's own OK is pressed (D-015)."""
+        for key, value in self._kept.get(window, {}).items():
+            if self.profile is not None:
+                self.profile.set(key, value)
+            editor = self.editors.get(key)
+            if editor is not None:
+                editor.show(value)
+        if self._kept.get(window):
+            self.dirty = self._was_dirty.get(window, self.dirty)  # nothing of that window is changed any more
+            self.show_matrix_section()
+            self.update_buttons()
+        self.forget_kept(window)  # it was answered: a later close may not put these values back a second time
 
     # --- the list -----------------------------------------------------------------------------------------------------------------
 
@@ -245,6 +293,7 @@ class ProfileEditor(QDialog):
         self.update_buttons()
 
     def show_profile(self, name: str) -> None:
+        self.close_smaller_windows()  # another profile: a smaller window's Cancel must never put this profile's values in it
         loaded = load_profile(name)
         self.profile = loaded.profile
         for key, editor in self.editors.items():
@@ -281,7 +330,7 @@ class ProfileEditor(QDialog):
 
     def ask_name(self, title: str, start: str, label: str = "Profile name:") -> str | None:
         while True:
-            name, accepted = QInputDialog.getText(self, title, label, text=start)
+            name, accepted = ask_text(self, title, label, start)
             if not accepted:
                 return None
             if not valid_name(name):
@@ -307,7 +356,7 @@ class ProfileEditor(QDialog):
         """Import: a profile file the person chooses, checked as a loaded profile (D-012); a name that exists is asked again (D-027)."""
         if not self.settle_changes():
             return
-        chosen, _ = QFileDialog.getOpenFileName(self, "Import a profile", self.settings.last_folder, f"Profiles (*{SUFFIX});;All files (*)")
+        chosen = ask_open_file(self, "Import a profile", self.settings.last_folder, f"Profiles (*{SUFFIX});;All files (*)")
         if not chosen:
             return
         try:
@@ -333,13 +382,8 @@ class ProfileEditor(QDialog):
         if self.profile is None:
             return
         start = str(Path(self.settings.last_folder) / (self.profile.name + SUFFIX)) if self.settings.last_folder else self.profile.name + SUFFIX
-        dialog = QFileDialog(self, "Export the profile", start, f"Profiles (*{SUFFIX})")
-        dialog.setAcceptMode(QFileDialog.AcceptMode.AcceptSave)
-        dialog.setDefaultSuffix(SUFFIX.removeprefix("."))  # "backup" is backup.json before the dialog asks about replacing it
-        dialog.setOption(QFileDialog.Option.DontConfirmOverwrite, False)
-        accepted = dialog.exec() == QDialog.DialogCode.Accepted
-        chosen = dialog.selectedFiles()[0] if accepted and dialog.selectedFiles() else ""
-        dialog.deleteLater()
+        # "backup" is backup.json before the window asks about writing over it
+        chosen = ask_save_file(self, "Export the profile", start, f"Profiles (*{SUFFIX})", SUFFIX.removeprefix("."))
         if not chosen:
             return
         path = Path(chosen) if Path(chosen).suffix else Path(chosen + SUFFIX)
@@ -400,6 +444,9 @@ class ProfileEditor(QDialog):
     def field_changed(self, key: str, value: FieldValue) -> None:
         if self.profile is None:
             return
+        for window, keys in self.window_keys.items():  # a change outside an open window survives that window's Cancel (D-015)
+            if window in self._was_dirty and key not in keys:
+                self._was_dirty[window] = True
         self.profile.set(key, value)
         if key == "grid_mode":
             self.show_matrix_section()
@@ -417,8 +464,28 @@ class ProfileEditor(QDialog):
         for widget in (self.copy_button, self.rename_button, self.delete_button, self.export_button, self.preview_button, self.options,
                        *(window.content for window in self.windows.values()), *self.window_buttons.values()):
             widget.setEnabled(has)
-        self.save_button.setEnabled(has and self.dirty)
+        self.save_button.setEnabled(has)  # OK keeps the profile and closes, also when nothing was changed
         self.preview_button.setEnabled(has and self._preview is None)
+
+    def keep_and_close(self) -> None:
+        """OK: the profile being edited is written and the window closes. A smaller window that still stands open was never
+        answered, so what was changed in it goes back first: a change there counts when its own OK is pressed (D-015)."""
+        for window, shown in self.windows.items():
+            if shown.isVisible():
+                shown.reject()  # puts its own fields back and closes it
+                self._kept.pop(window, None)
+                self._was_dirty.pop(window, None)
+        if not self.dirty:  # nothing was changed: a profile that loaded with fallback values is not written over by an OK
+            self.close()
+            return
+        if self.save():
+            self.close()
+
+    def leave_without_saving(self) -> None:
+        """Cancel, and the window's own cross: the window closes and nothing of what was edited here is written — also not the
+        changes made in the smaller windows, for those only changed the profile in hand, never the file (D-015)."""
+        self.dirty = False  # nothing is asked and nothing is written: the person said to throw the changes away
+        self.close()
 
     def save(self) -> bool:
         if self.profile is None:
@@ -436,7 +503,7 @@ class ProfileEditor(QDialog):
 
     def ask_preview(self) -> None:
         patterns = " ".join(f"*{suffix}" for suffix in sorted(KNOWN_EXTENSIONS))
-        name, _ = QFileDialog.getOpenFileName(self, "Preview a video", self.settings.last_folder, f"Videos ({patterns});;All files (*)")
+        name = ask_open_file(self, "Preview a video", self.settings.last_folder, f"Videos ({patterns});;All files (*)")
         if name:
             self.preview(Path(name))
 
@@ -499,9 +566,7 @@ class ProfileEditor(QDialog):
 
     @override
     def closeEvent(self, event: QCloseEvent) -> None:
-        if not self.settle_changes():
-            event.ignore()
-            return
+        self.dirty = False  # the cross does what Cancel does: nothing of this visit is written (D-015)
         for window in self.windows.values():
             window.close()  # a smaller window is a window of its own: it would stay open, editing a profile nobody saves
         if self.last_preview is not None:

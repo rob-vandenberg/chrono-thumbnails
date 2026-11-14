@@ -10,9 +10,10 @@ from chrono_thumbnails.config.fields import BY_KEY, ENVIRONMENT, PROGRAM_FIELDS,
 from chrono_thumbnails.config.profile import FieldValues, checked, config_folder
 
 # --- Version ------------------------------------------------------------
-__version__ = "settings.py 0.0.30"
+__version__ = "settings.py 1.0.75"
 
 # --- Version history ----------------------------------------------------
+# v1.0.75: Every window's place and size are kept, so each one opens again where it was left (D-017)
 # v0.0.30: The profile window's size is kept with the layout it belongs to, so a new layout opens at its own natural size (D-015)
 # v0.0.29: The profile window's size is kept as profile_window_geometry; the old editor_window_geometry is kept unread (D-015)
 # v0.0.13: The widths of the item list's columns (D-018)
@@ -43,6 +44,7 @@ class Settings:
     profile_window_geometry: str = ""  # editor_window_geometry before 0.0.29, kept unread: the window opens once at its natural size
     profile_window_layout: int = 0  # the layout of the profile window that size belongs to; a size of another layout is not used
     item_columns: list[int] = field(default_factory=list)  # the widths of the item list's columns; empty gives the program's own
+    window_places: dict[str, str] = field(default_factory=dict)  # where each window stood and how large it was, by its title (D-017)
     program: ProgramSettings = field(default_factory=ProgramSettings)
     problems: list[str] = field(default_factory=list)  # one line per program setting that fell back to its default; never saved
     unknown: dict[str, object] = field(default_factory=dict)  # entries of a newer version, kept unchanged
@@ -51,7 +53,7 @@ class Settings:
 
 
 KNOWN: tuple[str, ...] = ("last_folder", "include_subfolders", "last_profile", "parallel_videos", "main_window_geometry", "profile_window_geometry", "profile_window_layout",
-                         "item_columns")
+                         "item_columns", "window_places")
 ITEM_COLUMNS = 5
 
 
@@ -74,6 +76,8 @@ def load_settings() -> Settings:
     settings.unknown = {str(name): value for name, value in data.items() if name not in (*KNOWN, "program", "environment")}
     if settings.parallel_videos < 1:
         settings.parallel_videos = default_parallel()
+    places = settings.window_places  # a damaged place is simply dropped: a window then opens at its own size (OR-4)
+    settings.window_places = {str(name): value for name, value in places.items() if isinstance(value, str)} if isinstance(places, dict) else {}
     widths = settings.item_columns
     if len(widths) != ITEM_COLUMNS or not all(type(width) is int and 0 < width < 100_000 for width in widths):
         settings.item_columns = []  # damaged widths give the program's own; they are a convenience, not worth a problem line

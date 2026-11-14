@@ -168,6 +168,22 @@ def test_damaged_column_widths_give_the_programs_own(stored: object) -> None:
 
 
 
+@pytest.mark.parametrize("stored", ["places", [1, 2], {"Effects": 5}, {"Effects": None}])
+def test_a_damaged_window_place_is_simply_dropped(stored: object) -> None:
+    # D-017 with OR-4: where a window stood is a convenience; a damaged entry never stops the program
+    settings_file().parent.mkdir(parents=True, exist_ok=True)
+    settings_file().write_text(json.dumps({"window_places": stored}))
+    assert load_settings().window_places == {}
+
+
+def test_the_places_of_the_windows_are_saved_and_come_back() -> None:
+    # D-017: every window opens where it was left, also after the program was closed
+    settings = Settings()
+    settings.window_places["Effects"] = "AdnQywADAAAAAAEs"
+    save_settings(settings)
+    assert load_settings().window_places == {"Effects": "AdnQywADAAAAAAEs"}
+
+
 def test_the_settings_folder_is_in_appdata_on_windows_and_the_old_one_moves_there_once(tmp_path: Path,
                                                                                        monkeypatch: pytest.MonkeyPatch) -> None:
     # D-012 (0.0.49): the usual place on Windows; the profiles made before stay, nothing is lost

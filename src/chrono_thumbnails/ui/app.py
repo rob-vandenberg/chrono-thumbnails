@@ -5,13 +5,14 @@ from PySide6.QtWidgets import QApplication
 
 from chrono_thumbnails.ui.bundledfonts import register_bundled_fonts
 from chrono_thumbnails.ui.colours import use_fusion_on_windows
-from chrono_thumbnails.ui.mainwindow import MainWindow, program_title
+from chrono_thumbnails.ui.mainwindow import MainWindow
 from chrono_thumbnails.ui.singlecopy import SingleCopy, socket_name, tell_running_copy
 
 # --- Version ------------------------------------------------------------
-__version__ = "app.py 0.0.54"
+__version__ = "app.py 1.0.75"
 
 # --- Version history ----------------------------------------------------
+# v1.0.75: No display name: only the main window's title carries the program's name and version (D-017)
 # v0.0.54: On Windows the Fusion style, which can draw dark windows (D-017)
 # v0.0.40: The display name holds the version, so the title bar shows the name once
 # v0.0.20: The fonts that come with the program are registered first (D-020)
@@ -21,10 +22,10 @@ __version__ = "app.py 0.0.54"
 
 
 def name_the_application(application: QApplication) -> None:
-    """The names the system shows. The display name holds the version: the system adds the display name to every window title
-    that does not end with it, so the main window, whose title is the same, shows "Chrono Thumbnails 0.0.40" only once."""
+    """The names the system shows. No display name is given: Qt adds a display name to the title of every window, and the
+    program's name and version belong in the main window's title alone (D-017). The main window sets that title itself."""
     application.setApplicationName("chrono-thumbnails")
-    application.setApplicationDisplayName(program_title())
+    application.setApplicationDisplayName("")  # empty on purpose: Qt adds a display name to the title of every window
     application.setDesktopFileName("chrono-thumbnails")
 
 
