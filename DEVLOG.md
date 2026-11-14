@@ -456,9 +456,9 @@ Open: the owner tests 0.0.65 to 1.0.77.
 Landed: the owner saw that the reference program's viewer starts a video at the moment of the thumbnail you double-click, and
 that a plain .jpg is enough for it. Taking its own sheets apart showed why: behind the finished picture stands a packed block
 with the video's path and every thumbnail's rectangle and moment, and the picture ends where it always ended, so every picture
-viewer shows it and stops there. Chrono Thumbnails now writes that same block, in the same shape, with our own name in it: a
-.NET BinaryFormatter stream, gzip-packed, between the markers (D-028). Our own reader reads it back and reads the reference
-program's sheets as well.
+viewer shows it and stops there. Chrono Thumbnails now writes that same block, in the same shape: a .NET BinaryFormatter
+stream, gzip-packed, between the markers (D-028). Our own reader reads it back and reads the reference program's sheets as
+well.
 Found by the reviewers and fixed, in seven rounds: the block overwrote the end of a TIFF sheet, so no TIFF opened any more; the
 stream wrote every object inside the member that points at it, which a real .NET reader cannot follow, so it lost the video and
 the thumbnails (Mono's own reader proves it now reads them); lines of text were written again and again instead of once; the
@@ -470,5 +470,13 @@ their value; a damaged or hostile block could make the reader take gigabytes of 
 with an error instead of simply giving nothing; and a value too large for its place could stop a sheet. The tests grew with
 every round: the block of a real sheet is now read back and checked against the sheet's own grid, its settings, its planned
 moments and the pixels of the drawn picture.
-Open: whether their viewer accepts a block that carries our name instead of theirs; that is for the owner to try on Windows.
 Open: the owner tests 0.0.65 to 1.1.78.
+
+## 2026-11-14: A viewer of such sheets opens ours and plays from them, version 1.1.79
+Landed: the owner tried 1.1.78 on Windows and the viewer of the reference program shut down on our sheets. Ten probe files,
+each changing one thing, showed why: that viewer shuts down on any picture it finds no block it can read in (its own sheet
+without its block kills it too), our pictures are fine, our bytes are fine — .NET itself rebuilt the reference program's own
+classes from our block without an error — and the one thing it cannot do is find classes under names it does not know. Since
+1.1.79 the block carries the names such a viewer looks its classes up by. The owner changed OR-7 for it: those names stand as
+values in the block's own module and in its tests, and nowhere else at all.
+Open: the owner tests 0.0.65 to 1.1.79.

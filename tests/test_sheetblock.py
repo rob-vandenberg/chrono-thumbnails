@@ -11,12 +11,14 @@ from chrono_thumbnails.core.sheetblock import (BEGIN, END, ENVIRONMENT_BEAN, LEN
                                                 make_block, read_block)
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_sheetblock.py 1.1.78"
+__version__ = "test_sheetblock.py 1.1.79"
 
 # --- Version history ----------------------------------------------------
+# v1.1.79: A sheet carries the names a viewer looks its classes up by (D-028)
 # v1.1.78: Initial: the block behind the sheet picture (D-028)
 
 PICTURE = b"\xff\xd8\xff\xe0 a picture that ends here \xff\xd9"
+THUMBNAIL_CLASS = b"PictureSizeVTM"  # the class of one thumbnail, as a viewer of such sheets looks it up (OR-7)
 MARKS = [FrameMark(6, 118, 359, 201, 1.0), FrameMark(370, 118, 359, 201, 3.5), FrameMark(734, 118, 359, 201, 61.25)]
 
 
@@ -68,7 +70,7 @@ def test_a_sheet_without_frames_has_nothing_to_say() -> None:
 
 def test_a_block_of_another_program_with_other_names_is_read_too() -> None:
     # D-028: the names in the block belong to the program that wrote it; a reader goes by what the block holds
-    frames = Obj("Other.Beans.PictureSizeCT", "Other, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null", members=[
+    frames = Obj("Other.Beans.Thumbnail", "Other, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null", members=[
         ("<rect>k__BackingField", AnyObject(), Obj("System.Drawing.Rectangle", "Drawing, Version=1.0.0.0", value_type=True,
                                                    members=[("x", Primitive(INT32), 5), ("y", Primitive(INT32), 7),
                                                             ("width", Primitive(INT32), 90), ("height", Primitive(INT32), 50)])),
@@ -112,8 +114,8 @@ def test_the_objects_stand_behind_the_root_as_dotnet_writes_them() -> None:
     # D-028: a member that holds an object says its number and the object follows later; a reader of .NET's own kind needs
     # that order, and loses the lists when they stand inside the object that points at them
     stream = gzip.decompress(a_block()[len(BEGIN) + 4:-len(END) - len(LENGTH) - 4])
-    assert stream.index(b"EnvironmentBean") < stream.index(b"PictureSizeCT")  # first the root's own members, then the rest
-    assert stream.index(b"SettingsBean") < stream.index(b"PictureSizeCT")
+    assert stream.index(b"EnvironmentBean") < stream.index(THUMBNAIL_CLASS)  # first the root's own members, then the rest
+    assert stream.index(b"SettingsBean") < stream.index(THUMBNAIL_CLASS)
 
 
 def test_the_video_is_written_once_however_many_frames_there_are() -> None:
@@ -168,6 +170,15 @@ def test_a_block_with_bytes_changed_in_it_never_raises() -> None:
         broken = bytearray(whole)
         broken[place] = (broken[place] + 73) % 256
         read_block(bytes(broken))  # it may read or not; it may never raise
+
+
+def test_a_sheet_carries_the_names_a_viewer_looks_its_classes_up_by() -> None:
+    # D-028: a viewer finds its own classes by these names; a sheet that carries other names is of no use to it
+    stream = gzip.decompress(a_block()[len(BEGIN) + 4:-len(END) - len(LENGTH) - 4])
+    for name in (b"VideoThumbnailsMaker.Beans.VTXBean", b"VideoThumbnailsMaker.Beans.SettingsBean",
+                 b"VideoThumbnailsMaker.Beans.EnvironmentBean", b"VideoThumbnailsMaker.Beans.PictureSizeVTM",
+                 b"VideoThumbnailsMaker, Version=22.0.0.1, Culture=neutral, PublicKeyToken=null"):
+        assert name in stream, name
 
 
 def test_the_profile_is_said_in_the_blocks_own_names() -> None:

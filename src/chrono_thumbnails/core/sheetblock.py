@@ -1,43 +1,35 @@
-"""The block of data a thumbnail sheet carries behind its picture, the way the reference program's sheets do (D-028): the video,
-the moment of every thumbnail and the rectangle it stands in, with the profile and the program settings beside them. The picture
-itself ends where it always ended, so every picture viewer shows it as before and only a program that looks for the markers finds
-the block."""
+"""The block of data a thumbnail sheet carries behind its picture (D-028): the video, the moment of every thumbnail and the
+rectangle it stands in, with the profile and the program settings beside them. The picture itself ends where it always ended, so
+every picture viewer shows it as before and only a program that looks for the markers finds the block. The names in the block
+are the ones a viewer of such sheets needs to find its own classes; they are values here and stand nowhere else (OR-7)."""
 import gzip
 import struct
 import zlib
 from dataclasses import dataclass
-from functools import cache
 
 from chrono_thumbnails.core.dotnetformat import (BOOLEAN, DOUBLE, INT16, INT32, INT64, SINGLE, STRING, AnyObject, ClassRow,
                                                  Found, Jagged, MemberKind, Obj, ObjectArray, OwnClass, Primitive, Row,
                                                  SystemClass, Text, Writer, read_stream)
-from chrono_thumbnails.core.programversion import program_version
 
 # --- Version ------------------------------------------------------------
-__version__ = "sheetblock.py 1.1.78"
+__version__ = "sheetblock.py 1.1.79"
 
 # --- Version history ----------------------------------------------------
+# v1.1.79: The block carries the names a viewer of such sheets looks its classes up by (D-028)
 # v1.1.78: Initial: the block behind the sheet picture (D-028)
 
 BEGIN, LENGTH, END = b"-VTXBGN-", b"-VTXLEN-", b"-VTXEND-"
 LARGEST = 16 * 1024 * 1024  # a block larger than this is damaged, whatever it says: a real one is a few thousand bytes (OR-4)
 DRAWING = "System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a"
-BEANS = "ChronoThumbnails.Beans."
-# The grid of the field `presenceArray` is the same in every sheet and every profile of the reference program, whatever grid
-# that sheet has, so it does not say which cells hold a thumbnail and we do not give it a meaning of our own. It carries the
-# value it always carries (D-028).
+BEANS = "VideoThumbnailsMaker.Beans."
+LIBRARY = "VideoThumbnailsMaker, Version=22.0.0.1, Culture=neutral, PublicKeyToken=null"  # the collection of code the block
+# says its objects belong to; a viewer of such sheets looks its own classes up by this line together with the names above
+# The field `presenceArray` holds this same grid in every sheet, whatever grid that sheet has, so it says nothing about the
+# cells and we give it no meaning of our own: it carries the value it always carries (D-028).
 USUAL_PRESENCE = Jagged([[1] * 8 + [0] * 4 for _ in range(4)] + [[0] * 12 for _ in range(8)])
 
 
-@cache
-def library() -> str:
-    """The collection of code the block says its objects belong to: this program, with the version that wrote the sheet. It is
-    asked for once per thumbnail, and the version is read from a file, so the answer is kept."""
-    numbers = (program_version() + ".0.0.0").split(".")[:4]
-    return f"ChronoThumbnails, Version={'.'.join(numbers)}, Culture=neutral, PublicKeyToken=null"
-
-
-TIMES_LIST = ("System.Collections.Generic.List`1[[ChronoThumbnails.Beans.ChosenTimes_Shorten, " + library() + "]]")
+TIMES_LIST = "System.Collections.Generic.List`1[[" + BEANS + "ChosenTimes_Shorten, " + LIBRARY + "]]"
 
 SETTINGS_BEAN: list[tuple[str, MemberKind, object]] = [
     ("version", Text(), "6.4.0.0"),
@@ -341,7 +333,7 @@ def _array_list(items: list[object]) -> Obj:
 def _times_list() -> Obj:
     times = BEANS + "ChosenTimes_Shorten"
     return Obj(TIMES_LIST, "", members=[
-        ("_items", OwnClass(times + "[]", library()), ClassRow([], times, library())),
+        ("_items", OwnClass(times + "[]", LIBRARY), ClassRow([], times, LIBRARY)),
         ("_size", Primitive(INT32), 0), ("_version", Primitive(INT32), 1)])
 
 
@@ -354,13 +346,13 @@ def _bean(name: str, layout: list[tuple[str, MemberKind, object]], values: dict[
         if isinstance(kind, Primitive) and kind.kind != STRING and value is None:
             value = usual if usual is not None else 0
         members.append((field_name, kind, value))
-    return Obj(BEANS + name, library(), members=members)
+    return Obj(BEANS + name, LIBRARY, members=members)
 
 
 def make_block(video: str, frames: list[FrameMark], profile_values: dict[str, object],
                program_values: dict[str, object]) -> bytes:
     """The whole block, markers and all, ready to be put behind a picture."""
-    places = [Obj(BEANS + "PictureSizeCT", library(), members=[
+    places = [Obj(BEANS + "PictureSizeVTM", LIBRARY, members=[
         ("<rect>k__BackingField", OwnClass("System.Drawing.Rectangle", DRAWING),
          _rectangle(frame.left, frame.top, frame.width, frame.height)),
         ("<marked>k__BackingField", Primitive(INT32), 0),
@@ -368,17 +360,17 @@ def make_block(video: str, frames: list[FrameMark], profile_values: dict[str, ob
         ("time", Primitive(DOUBLE), float(frame.seconds)),
         ("<reserved>k__BackingField", Primitive(INT64), 0),
         ("<reserved2>k__BackingField", Primitive(INT64), 0),
-        ("cts", OwnClass(BEANS + "ChosenTimes_Shorten", library()), None)]) for frame in frames]
+        ("cts", OwnClass(BEANS + "ChosenTimes_Shorten", LIBRARY), None)]) for frame in frames]
     settings = _bean("SettingsBean", SETTINGS_BEAN, {**profile_values, "hardcoded_times": _times_list()})
     environment = _bean("EnvironmentBean", ENVIRONMENT_BEAN, program_values)
-    root = Obj(BEANS + "VTXBean", library(), members=[
+    root = Obj(BEANS + "VTXBean", LIBRARY, members=[
         ("<collection>k__BackingField", SystemClass("System.Collections.ArrayList"), _array_list([video])),
         ("<reserved>k__BackingField", Primitive(INT64), 0),
         ("picturesSizes", SystemClass("System.Collections.ArrayList"), _array_list(list(places))),
-        ("options", OwnClass(BEANS + "SettingsBean", library()), settings),
-        ("settings", OwnClass(BEANS + "EnvironmentBean", library()), environment),
+        ("options", OwnClass(BEANS + "SettingsBean", LIBRARY), settings),
+        ("settings", OwnClass(BEANS + "EnvironmentBean", LIBRARY), environment),
         ("sideAnimationFile", Primitive(BOOLEAN), False)])
-    stream = Writer(library()).stream(root)
+    stream = Writer(LIBRARY).stream(root)
     packed = gzip.compress(stream)
     body = struct.pack("<i", len(stream)) + packed
     return BEGIN + body + LENGTH + str(len(body)).encode("ascii") + END
