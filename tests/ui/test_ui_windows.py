@@ -1487,11 +1487,60 @@ def test_the_four_signs_differ_and_follow_the_window_colours(qtbot: QtBot) -> No
     top_rows = [y for y in range(14) if any(pictures[0].pixelColor(x, y).alpha() > 200 for x in range(14))]
     bottom_rows = [y for y in range(14) if any(pictures[3].pixelColor(x, y).alpha() > 200 for x in range(14))]
     assert min(top_rows) == 0 and max(bottom_rows) == 13  # Top is drawn against the top edge, Bottom against the bottom
-    assert ink(pictures[0]).rgb() == window.palette().color(QPalette.ColorRole.ButtonText).rgb()
+    for button in movers:  # the signs of the buttons that can be used; with an empty list they are off and drawn greyed (1.0.77)
+        button.setEnabled(True)
+    window.show_move_buttons()
+    assert ink(drawn(window.top_button)).rgb() == window.palette().color(QPalette.ColorRole.ButtonText).rgb()
     other = QPalette(window.palette())  # the windows go from light to dark: the signs take the new text colour
     other.setColor(QPalette.ColorRole.ButtonText, QColor("#ff0000"))
     window.setPalette(other)
     assert ink(drawn(window.top_button)).rgb() == QColor("#ff0000").rgb()
+
+
+def test_the_sort_line_is_off_while_the_file_list_is_empty(qtbot: QtBot, tmp_path: Path) -> None:
+    # D-018 item 15 (1.0.77): with no file in the list there is nothing to sort, so Name, Date and the word before them are off
+    window = MainWindow()
+    qtbot.addWidget(window)
+    line = (window.sort_label, window.sort_name_button, window.sort_date_button)
+    assert not any(widget.isEnabled() for widget in line)  # an empty list
+    (tmp_path / "a.mp4").write_bytes(b"v")
+    window.add_videos([tmp_path / "a.mp4"], [])
+    assert all(widget.isEnabled() for widget in line)  # a file: there is something to sort
+    window.queue_items()[0].setSelected(True)
+    window.remove_button.click()
+    assert not any(widget.isEnabled() for widget in line)  # empty again
+    qtbot.waitUntil(lambda: not window._length_runs, timeout=15000)
+
+
+def test_a_move_button_that_is_off_shows_its_sign_greyed(qtbot: QtBot, tmp_path: Path) -> None:
+    # D-018 item 15 (1.0.77): a button that cannot be used draws its sign in the window's greyed text colour, so it looks off
+    window = MainWindow()
+    qtbot.addWidget(window)
+
+    def ink(button: QPushButton) -> QColor:
+        # a dot right through, never one of the softened edge dots, whose colour the drawing mixed with what lies under it
+        image = button.icon().pixmap(QSize(14, 14)).toImage().convertToFormat(QImage.Format.Format_ARGB32)
+        return next(image.pixelColor(x, y) for y in range(image.height()) for x in range(image.width())
+                    if image.pixelColor(x, y).alpha() == 255)
+
+    movers = (window.top_button, window.up_button, window.down_button, window.bottom_button)
+    greyed = QColor("#00aa33")  # a colour no palette gives by itself: it proves the sign reads the window's own greyed button text
+    changed = QPalette(window.palette())
+    changed.setColor(QPalette.ColorGroup.Disabled, QPalette.ColorRole.ButtonText, greyed)
+    window.setPalette(changed)
+    assert not any(button.isEnabled() for button in movers)  # an empty list: there is nothing to move
+    for button in movers:  # every one of the four, not one of them
+        assert ink(button).rgb() == greyed.rgb()
+    (tmp_path / "a.mp4").write_bytes(b"v")
+    window.add_videos([tmp_path / "a.mp4"], [])
+    window.queue_items()[0].setSelected(True)
+    on_colour = window.palette().color(QPalette.ColorRole.ButtonText)
+    for button in movers:
+        assert button.isEnabled()
+        assert ink(button).rgb() == on_colour.rgb()
+        # the person sees the difference between a button that works and one that does not
+        assert ink(button).rgb() != greyed.rgb()
+    qtbot.waitUntil(lambda: not window._length_runs, timeout=15000)
 
 
 def test_a_move_in_a_long_list_keeps_the_moved_rows_in_view(qtbot: QtBot, tmp_path: Path) -> None:
@@ -1615,12 +1664,14 @@ def test_the_sort_buttons_walk_through_up_down_and_off(qtbot: QtBot, test_videos
     qtbot.waitUntil(lambda: not window._length_runs, timeout=15000)
 
 
-def test_a_switched_off_sort_button_never_keeps_the_lively_colour(qtbot: QtBot) -> None:
+def test_a_switched_off_sort_button_never_keeps_the_lively_colour(qtbot: QtBot, tmp_path: Path) -> None:
     # D-018 item 12 (0.0.72): a sort in use is drawn in the selection colour, and a button switched off during a run is drawn in
     # another colour than the live one, with a text that can be read on it
     window = MainWindow()
     qtbot.addWidget(window)
     window.show()
+    (tmp_path / "a.mp4").write_bytes(b"v")
+    window.add_videos([tmp_path / "a.mp4"], [])  # with an empty list the whole sort line is off (1.0.77)
     button = window.sort_name_button
     button.click()  # the sort is in use: the button is on
 
@@ -1644,6 +1695,7 @@ def test_a_switched_off_sort_button_never_keeps_the_lively_colour(qtbot: QtBot) 
         lively = QColor(colour)
         assert faded(lively).rgb() != lively.rgb()  # whatever colours the window has, something switched off looks different
         assert _contrast(faded(lively), readable_on(faded(lively))) >= 4.5  # and its text can always be read
+    qtbot.waitUntil(lambda: not window._length_runs, timeout=15000)
 
 
 def _contrast(one: QColor, other: QColor) -> float:

@@ -38,9 +38,10 @@ from chrono_thumbnails.ui.sheet import clock
 from chrono_thumbnails.ui.sheetjob import SheetResult, make_sheet, not_yet_working, read_source
 
 # --- Version ------------------------------------------------------------
-__version__ = "mainwindow.py 1.0.76"
+__version__ = "mainwindow.py 1.0.77"
 
 # --- Version history ----------------------------------------------------
+# v1.0.77: The sort line goes off with an empty list, and a move button that is off shows its sign greyed (D-018 item 15)
 # v1.0.76: The home screen as the owner drew it: the profile above the list, Items on the Progress line, the list files in the bottom row, Include subfolders in the Add Folders window (D-018 item 16)
 # v1.0.75: Every window the program opens is its own, the drop-down opens downwards, and closing waits for the readers of the lengths (D-017)
 # v1.0.74: "Sort:" before the two sort buttons; the window's cross asks the same question as Stop (D-018 item 15)
@@ -621,12 +622,15 @@ class MainWindow(QMainWindow):
 
     def show_move_buttons(self) -> None:
         """The four move buttons get their sign in the window's own text colour, so they follow a change of light or dark
-        windows (D-018 item 15)."""
-        colour = self.palette().color(QPalette.ColorRole.ButtonText)
+        windows; a button that cannot be used gets its sign in the window's greyed text colour, so a button that is off also
+        looks off (D-018 item 15)."""
+        palette = self.palette()
+        on_colour = palette.color(QPalette.ColorRole.ButtonText)
+        off_colour = palette.color(QPalette.ColorGroup.Disabled, QPalette.ColorRole.ButtonText)
         sharpness = self.devicePixelRatioF()
         for button, (upwards, to_end) in ((self.top_button, (True, True)), (self.up_button, (True, False)),
                                           (self.down_button, (False, False)), (self.bottom_button, (False, True))):
-            button.setIcon(move_icon(upwards, to_end, colour, sharpness=sharpness))
+            button.setIcon(move_icon(upwards, to_end, on_colour if button.isEnabled() else off_colour, sharpness=sharpness))
 
     def show_sort_buttons(self) -> None:
         """Each button shows its name and an arrow: up, down, or the double arrow when that sort is not in use (D-018 item 12)."""
@@ -853,8 +857,9 @@ class MainWindow(QMainWindow):
                                (self.up_button, selected and not running and self._sort is None),
                                (self.down_button, selected and not running and self._sort is None),
                                (self.bottom_button, selected and not running and self._sort is None),
-                               (self.sort_name_button, not running), (self.sort_date_button, not running),
-                               (self.sort_label, not running),  # the word goes grey with the two buttons it belongs to
+                               # with no file in the list there is nothing to sort, so the whole sort line goes off (D-018 item 15)
+                               (self.sort_name_button, has_rows and not running), (self.sort_date_button, has_rows and not running),
+                               (self.sort_label, has_rows and not running),  # the word goes grey with the two buttons it belongs to
                                # the list can be written out while a run is going: it only reads the rows (D-018 item 15)
                                (self.import_list_button, not running), (self.export_list_button, has_rows),
                                (self.profile_box, not running), (self.profiles_button, not running), (self.environment_button, not running),
@@ -862,6 +867,7 @@ class MainWindow(QMainWindow):
                                (self.clear_completed_button, any(completed) and not running),
                                (self.start_button, has_rows and not running), (self.stop_button, running)):
             button.setEnabled(usable)
+        self.show_move_buttons()  # the signs are drawn again, so a button that just went off or on shows it (D-018 item 15)
         self.items_label.setText(f"Items: {self.queue.topLevelItemCount()}")
 
     def show_message(self, text: str) -> None:

@@ -1,11 +1,12 @@
 # Status
 
 ## Now
-Version 1.0.76 has every planned option (steps 1 to 5); 0.0.55 was tested by the owner on Linux and Windows. Since
+Version 1.0.77 has every planned option (steps 1 to 5); 0.0.55 was tested by the owner on Linux and Windows. Since
 1.0.73 the main window has the buttons the owner wants: Top, Up, Down and Bottom above the list, Start and Stop at the top of the
 column beside it with Remove, Clear Completed, Clear All, Import List and Export List below them, no Cancel and no Exit, and a
 Stop that holds the run while it asks whether to abort, the word "Sort:" before the two sort buttons, and a window cross
-that asks the same question as Stop (D-018 item 15). Since 1.0.75 every window the program opens is its own and follows Light or
+that asks the same question as Stop (D-018 item 15). Since 1.0.77 the whole sort line is off while the file list is empty, and
+a move button that is off draws its sign in the window's greyed text colour, so a button that cannot be used also looks that way. Since 1.0.75 every window the program opens is its own and follows Light or
 Dark, every option window has OK and Cancel, only the main window's title carries the program's name, every window opens where it
 was left, and Background has a window of its own (D-015, D-017). Since 0.0.64 the
 file names and the output follow the reference program exactly (stage A of the list in HANDOVER.md section 8): `_(COPY_0001)` for a
@@ -27,7 +28,7 @@ uses the Fusion style, and ffmpeg opens no console windows. Installers: `.deb` a
 Windows (D-021). The title bar shows the version. Start it with `chrono-thumbnails.sh`, `chrono-thumbnails.bat` or from the menu.
 
 ## Next
-The owner tests 0.0.65 to 1.0.76 on Linux and Windows. Next: the README with light and dark pictures, and then the first
+The owner tests 0.0.65 to 1.0.77 on Linux and Windows. Next: the README with light and dark pictures, and then the first
 GitHub repository (OR-9). Everything of the comparison with the reference program is built, except
 what the owner left out himself: animation, VTX files, Choose shots manually, Hardcode Times, Set1 to Set5, the engines, XML,
 TXT, CSV and WebVTT output, MD5 in the header, and One Level Up and Down. The owner tests steps 4 and 5 (0.0.56 to 0.0.65)

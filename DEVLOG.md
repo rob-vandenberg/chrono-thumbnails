@@ -440,3 +440,14 @@ Found by the reviewers and fixed: a Cancel there left the wrong box on screen, a
 that says a value could not be used, the Add Folders window changed the Include subfolders setting even when it was left without
 a folder, the hover texts still named the old labels, and the message line of the Settings windows moved when the buttons did.
 Open: the owner tests 0.0.65 to 1.0.76.
+
+## 2026-11-14: The sort line off with an empty list, version 1.0.77
+Landed: the owner saw that the four move buttons and the Name and Date buttons still looked usable with an empty file list.
+Now the word "Sort:" and the Name and Date buttons are off whenever the list is empty, as they already were during a run, and
+every move button that is off draws its sign in the window's greyed button text colour instead of the normal one, so a button
+that cannot be used also looks that way. The signs are drawn again whenever the buttons change, so they keep following a change
+between light and dark windows.
+Found by the reviewers and fixed: the test of the greyed sign looked at one of the four buttons only, and it worked out the
+colour it expected with the same call as the program, so reading the greyed colour of the wrong part of the window would have
+gone unnoticed; the test now sets a colour of its own and checks all four buttons.
+Open: the owner tests 0.0.65 to 1.0.77.
