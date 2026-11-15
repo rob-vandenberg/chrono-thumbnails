@@ -24,9 +24,10 @@ from chrono_thumbnails.ui.runner import BackgroundRun
 from chrono_thumbnails.ui.sheetjob import Sheet, make_sheet_image, not_yet_working
 
 # --- Version ------------------------------------------------------------
-__version__ = "profileeditor.py 1.1.81"
+__version__ = "profileeditor.py 1.1.82"
 
 # --- Version history ----------------------------------------------------
+# v1.1.82: A taller window gives its extra height to the header text box, not to empty space (D-020)
 # v1.1.81: Preview stands with the window buttons and the status line beside OK and Cancel, as the owner drew it (D-015)
 # v1.1.80: The window's layout number is 4, because the header text box is now three lines high and the window shorter (D-020)
 # v1.0.76: The Advanced Timeline Control in two columns, with one sentence per line (D-018 item 16)
@@ -129,7 +130,11 @@ class ProfileEditor(QDialog):
                 grid.addLayout(self._cell([boxes.pop(title) for title in titles if title in boxes]), row, column)
         if boxes:  # a group without a place still shows, in a row of its own
             grid.addLayout(self._cell(list(boxes.values())), len(OPTIONS_CELLS), 0, 1, max(len(cells) for cells in OPTIONS_CELLS))
-        grid.setRowStretch(grid.rowCount(), 1)  # spare height stays below the groups: every group keeps its own height
+        header_row = next((row for row, cells in enumerate(OPTIONS_CELLS) for titles in cells if HEADER_TEXT in titles), None)
+        if header_row is None:
+            grid.setRowStretch(grid.rowCount(), 1)  # no header text here: spare height stays below the groups
+        else:
+            grid.setRowStretch(header_row, 1)  # a taller window gives its extra height to the header text box (D-020)
         option_columns = max(len(cells) for cells in OPTIONS_CELLS)
         for column in range(option_columns):
             grid.setColumnStretch(column, 1)  # spare width goes to the groups
@@ -239,11 +244,18 @@ class ProfileEditor(QDialog):
 
     @staticmethod
     def _cell(boxes: list[QGroupBox]) -> QVBoxLayout:
-        """One place of the Options window: its groups from top to bottom, each as high as its own lines."""
+        """One place of the Options window: its groups from top to bottom, each as high as its own lines. The header text group
+        is the one that grows: room left over in a taller window goes to the box the person types the header in (D-020)."""
         cell = QVBoxLayout()
+        growing = False
         for box in boxes:
-            cell.addWidget(box)
-        cell.addStretch()
+            if box.title() == HEADER_TEXT:
+                cell.addWidget(box, 1)
+                growing = True
+            else:
+                cell.addWidget(box)
+        if not growing:
+            cell.addStretch()  # the groups stay together at the top
         return cell
 
     def open_window(self, window: str) -> None:

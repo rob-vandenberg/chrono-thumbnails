@@ -493,6 +493,15 @@ credited one film and not the other, and the first picture of the example sheet 
 taken the owner's private artwork with it.
 Open: the owner tests 0.0.65 to 1.1.79 and reads the README.
 
+## 2026-11-15: A taller window gives its height to the header text box, version 1.1.82
+Landed: the room left over when the profile window is dragged taller goes to the Header text box, which grows with it; until now
+it became empty space under the groups, in every version (D-020). The grid row of the header text group takes the spare height,
+its cell gives that height to the group, and inside the group the box takes it rather than the Variables lines under it. At its
+natural size nothing changed: the window is 904 x 583 and the box three lines.
+Two tests carried numbers from before 1.1.81 and were put right: the window's layout number is 5, and the small-screen test
+uses a 1366 x 500 screen because the window now fits in 600 without scrolling.
+Open: the owner tests it.
+
 ## 2026-11-15: Preview with the window buttons, the status line beside OK, version 1.1.81
 Landed: the owner's design for the bottom of the profile window. Preview… left the bottom row and now stands in the right-hand
 button column under Background, a gap below the buttons that open a window, because it does something itself. The status line

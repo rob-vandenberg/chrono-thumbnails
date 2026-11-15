@@ -1,7 +1,7 @@
 # Status
 
 ## Now
-Version 1.1.81 has every planned option (steps 1 to 5); 0.0.55 was tested by the owner on Linux and Windows. Since 1.0.73 the
+Version 1.1.82 has every planned option (steps 1 to 5); 0.0.55 was tested by the owner on Linux and Windows. Since 1.0.73 the
 main window has the buttons the owner wants: Top, Up, Down and Bottom above the list, Start and Stop at the top of the column
 beside it with Remove, Clear Completed, Clear All, Import List and Export List below them, no Cancel and no Exit, and a Stop
 that holds the run while it asks whether to abort, the word "Sort:" before the two sort buttons, and a window cross that asks
@@ -13,7 +13,8 @@ was clicked (D-028). Since 1.1.79 the block carries the names a viewer of such s
 from them; the owner still has to try that on Windows. The picture itself is unchanged and opens in every viewer as before.
 Since 1.1.80 the header text box of the profile window is three lines high instead of six (D-020), and since 1.1.81 Preview…
 stands in the right-hand button column while the status line sits beside OK and Cancel with room for two lines (D-015), so that
-window is 583 pixels high instead of 736 and nothing moves when a message comes or goes; its layout number is 5, so a size kept
+window is 583 pixels high instead of 736, nothing moves when a message comes or goes, and since 1.1.82 a window
+dragged taller gives its extra height to the header text box (D-020); its layout number is 5, so a size kept
 by an older version is left alone and the window opens at its own size once. Since
 1.0.75 every window the program opens is its own and follows Light or Dark, every option window has OK and Cancel, only the
 main window's title carries the program's name, every window opens where it was left, and Background has a window of its own
@@ -38,7 +39,7 @@ for Windows (D-021). The title bar shows the version. Start it with `chrono-thum
 the menu.
 
 ## Next
-The owner tests 0.0.65 to 1.1.81 on Linux and Windows. `README.md` is written, with a light and a dark picture of the main
+The owner tests 0.0.65 to 1.1.82 on Linux and Windows. `README.md` is written, with a light and a dark picture of the main
 window, the profile, the timeline and the Environment, and an example sheet, all in `art/readme/` (OR-16). Its two pictures of the profile window were made
 before 1.1.80 and still show the taller window, so they must be made again before the README is pushed. Next: the first
 GitHub repository (OR-9). Everything of the comparison with the reference program is built, except

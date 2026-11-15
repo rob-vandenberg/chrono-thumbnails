@@ -21,9 +21,10 @@ from chrono_thumbnails.ui.colours import apply_colours
 from chrono_thumbnails.ui.ownwindows import PICTURES, DropsDown, ask_colour, ask_open_file, own_font_window
 
 # --- Version ------------------------------------------------------------
-__version__ = "optionwindows.py 1.1.80"
+__version__ = "optionwindows.py 1.1.82"
 
 # --- Version history ----------------------------------------------------
+# v1.1.82: The header text box takes the room left over in a taller window (D-020)
 # v1.1.80: The header text box is three lines high, which makes the profile window shorter (D-020)
 # v1.0.76: Only the box of the chosen answer stands on a line, words can follow their box, and a window of two columns puts its buttons in the free space (D-018 item 16)
 # v1.0.75: Every option window has OK and Cancel and no note, opens where it was left, and every window the program
@@ -348,7 +349,7 @@ class FieldEditor:
         legend.setSpacing(6)
         legend.addWidget(QLabel("Variables:"), 0, Qt.AlignmentFlag.AlignTop)
         legend.addWidget(variables, 1)
-        layout.addWidget(text)
+        layout.addWidget(text, 1)  # room left over in a taller window goes to the box, not to the variables under it (D-020)
         layout.addLayout(legend)
         text.textChanged.connect(lambda: changed(text.toPlainText()))
 

@@ -32,9 +32,10 @@ from tests.conftest import VideoSamples
 from tests.ui.test_ui_sheet import fast_profile
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_windows.py 1.1.80"
+__version__ = "test_ui_windows.py 1.1.82"
 
 # --- Version history ----------------------------------------------------
+# v1.1.82: The layout number is 5 and the window fits a 600-pixel screen, so the small-screen test uses 500 (D-015)
 # v1.1.80: The header text box is three lines high, which makes the profile window shorter (D-020)
 # v0.0.72: A sort in use shows as a button that is on, in the selection colour (D-018 item 12)
 # v0.0.70: The sort buttons, Import and Export of the list, and the keys of the reference program (D-018)
@@ -1840,13 +1841,13 @@ def test_an_edit_in_the_sheet_group_and_the_effects_window_is_a_change_of_the_pr
 
 def test_on_a_small_screen_the_profile_window_fits_and_its_groups_scroll(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch) -> None:
     # G-2: a window larger than the screen would hide Save and Close
-    screen_of(monkeypatch, 1366, 600)  # too low for the groups even squeezed to their smallest, with the fonts of Linux and of Windows
+    screen_of(monkeypatch, 1366, 500)  # too low for the groups even squeezed to their smallest, with the fonts of Linux and of Windows
     save_profile(Profile("A"))
     editor = ProfileEditor("A", Settings())
     qtbot.addWidget(editor)
     editor.show()
     qtbot.waitExposed(editor)
-    assert editor.width() <= 1366 and editor.height() <= 600
+    assert editor.width() <= 1366 and editor.height() <= 500
     assert editor.options_scroll.verticalScrollBar().isVisible()
 
 
@@ -2284,7 +2285,7 @@ def test_the_header_text_box_holds_its_lines_at_every_font_size(qtbot: QtBot, po
 def test_a_profile_window_kept_by_an_older_version_opens_at_its_own_size(qtbot: QtBot,
                                                                         monkeypatch: pytest.MonkeyPatch) -> None:
     # D-015 (1.1.80): the arrangement changed, so a size kept for the older one is not used; it is kept again from now on
-    assert profileeditor.WINDOW_LAYOUT == 4  # raised for the header text box of three lines
+    assert profileeditor.WINDOW_LAYOUT == 5  # raised for Preview in the button column and the status line beside OK
     screen_of(monkeypatch, 1920, 1040)
     save_profile(Profile("A"))
     settings = Settings()
