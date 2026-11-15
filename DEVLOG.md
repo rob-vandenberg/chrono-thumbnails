@@ -493,6 +493,13 @@ credited one film and not the other, and the first picture of the example sheet 
 taken the owner's private artwork with it.
 Open: the owner tests 0.0.65 to 1.1.79 and reads the README.
 
+## 2026-11-15: OK and Cancel on the bottom of their row, version 1.1.84
+Landed: in the profile window the bottom row is as high as the two lines the status line keeps, and the buttons were centred in
+it, which left five pixels of nothing under them on top of the window's margin. The message now stands on the top of the row
+and OK and Cancel on the bottom, so below them only the margin is left: 16 pixels became 11 (D-015). The window keeps its
+height and nothing else moved.
+Open: the owner tests it.
+
 ## 2026-11-15: The profile window has a smallest size, version 1.1.83
 Landed: the profile window cannot be made smaller than the size at which every group still fits, so dragging it down no longer
 brings scroll bars (D-015). The floor is its natural size, capped by the free screen area: on a screen with less room than that

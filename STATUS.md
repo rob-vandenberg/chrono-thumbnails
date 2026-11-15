@@ -1,7 +1,7 @@
 # Status
 
 ## Now
-Version 1.1.83 has every planned option (steps 1 to 5); 0.0.55 was tested by the owner on Linux and Windows. Since 1.0.73 the
+Version 1.1.84 has every planned option (steps 1 to 5); 0.0.55 was tested by the owner on Linux and Windows. Since 1.0.73 the
 main window has the buttons the owner wants: Top, Up, Down and Bottom above the list, Start and Stop at the top of the column
 beside it with Remove, Clear Completed, Clear All, Import List and Export List below them, no Cancel and no Exit, and a Stop
 that holds the run while it asks whether to abort, the word "Sort:" before the two sort buttons, and a window cross that asks
@@ -40,7 +40,7 @@ for Windows (D-021). The title bar shows the version. Start it with `chrono-thum
 the menu.
 
 ## Next
-The owner tests 0.0.65 to 1.1.83 on Linux and Windows. `README.md` is written, with a light and a dark picture of the main
+The owner tests 0.0.65 to 1.1.84 on Linux and Windows. `README.md` is written, with a light and a dark picture of the main
 window, the profile, the timeline and the Environment, and an example sheet, all in `art/readme/` (OR-16). Its two pictures of the profile window were made
 before 1.1.80 and still show the taller window, so they must be made again before the README is pushed. Next: the first
 GitHub repository (OR-9). Everything of the comparison with the reference program is built, except

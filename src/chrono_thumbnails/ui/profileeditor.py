@@ -24,9 +24,10 @@ from chrono_thumbnails.ui.runner import BackgroundRun
 from chrono_thumbnails.ui.sheetjob import Sheet, make_sheet_image, not_yet_working
 
 # --- Version ------------------------------------------------------------
-__version__ = "profileeditor.py 1.1.83"
+__version__ = "profileeditor.py 1.1.84"
 
 # --- Version history ----------------------------------------------------
+# v1.1.84: OK and Cancel sit on the bottom of their row, so only the window's margin is below them (D-015)
 # v1.1.83: The window is never smaller than where the groups still fit, unless the screen is smaller (D-015)
 # v1.1.82: A taller window gives its extra height to the header text box, not to empty space (D-020)
 # v1.1.81: Preview stands with the window buttons and the status line beside OK and Cancel, as the owner drew it (D-015)
@@ -184,9 +185,9 @@ class ProfileEditor(QDialog):
         self.save_button = QPushButton("OK")  # keeps the profile and closes (D-015)
         self.close_button = QPushButton("Cancel")  # closes and writes nothing of what was edited here
         bottom = QHBoxLayout()
-        bottom.addWidget(self.problems, 1)  # beside the buttons, where it has two lines of its own (D-015)
-        bottom.addWidget(self.save_button)
-        bottom.addWidget(self.close_button)
+        bottom.addWidget(self.problems, 1, Qt.AlignmentFlag.AlignTop)  # beside the buttons, two lines of its own (D-015)
+        bottom.addWidget(self.save_button, 0, Qt.AlignmentFlag.AlignBottom)  # on the bottom, so only the margin is below them
+        bottom.addWidget(self.close_button, 0, Qt.AlignmentFlag.AlignBottom)
         right = QVBoxLayout()
         middle = QHBoxLayout()
         middle.addWidget(self.options_scroll, 1)  # the groups take the spare width; only they scroll
