@@ -32,9 +32,10 @@ from tests.conftest import VideoSamples
 from tests.ui.test_ui_sheet import fast_profile
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_windows.py 1.1.82"
+__version__ = "test_ui_windows.py 1.1.83"
 
 # --- Version history ----------------------------------------------------
+# v1.1.83: The window has a smallest size, so a narrow window needs a narrow screen and a kept size is lifted (D-015)
 # v1.1.82: The layout number is 5 and the window fits a 600-pixel screen, so the small-screen test uses 500 (D-015)
 # v1.1.80: The header text box is three lines high, which makes the profile window shorter (D-020)
 # v0.0.72: A sort in use shows as a button that is on, in the selection colour (D-018 item 12)
@@ -1143,14 +1144,13 @@ def test_in_a_wider_profile_window_the_groups_widen_and_the_buttons_keep_their_w
 
 def test_in_a_narrow_profile_window_the_groups_scroll_and_the_buttons_stay_in_view(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch) -> None:
     # D-015: the button bar is never scrolled out of view, whatever the window's width
-    screen_of(monkeypatch, 1920, 1040)
+    screen_of(monkeypatch, 700, 1040)  # narrower than the window needs, the only way it is narrow since 1.1.83
     save_profile(Profile("A"))
     editor = ProfileEditor("A", Settings())
     qtbot.addWidget(editor)
     editor.show()
     qtbot.waitExposed(editor)
     width = editor.button_bar.width()
-    editor.resize(editor.width() - 300, editor.height())
     QApplication.processEvents()
     assert editor.options_scroll.horizontalScrollBar().isVisible()
     assert not editor.options_scroll.isAncestorOf(editor.button_bar) and editor.button_bar.width() == width
@@ -1865,7 +1865,7 @@ def test_the_old_near_full_screen_size_of_the_profile_window_is_not_used_again(q
     editor.show()
     qtbot.waitExposed(editor)
     assert editor.size() == editor.natural_size()
-    editor.resize(700, 600)  # Qt keeps a restored window within the real test screen of 800 x 800
+    editor.resize(950, 650)  # above the smallest size of 1.1.83, so it is kept as it is
     editor.close()
     save_settings(settings)
     stored = json.loads((settings_folder_of_the_test / "chrono-thumbnails" / "settings.json").read_text())
@@ -1874,7 +1874,9 @@ def test_the_old_near_full_screen_size_of_the_profile_window_is_not_used_again(q
     qtbot.addWidget(again)
     again.show()
     qtbot.waitExposed(again)
-    assert again.size() == QSize(700, 600)
+    # the height comes back as it was kept; the real test screen is 800 wide, so Qt squeezes the width and the smallest size
+    # of 1.1.83 lifts it back to where the groups fit
+    assert again.height() == 650 and again.width() == again.minimumSize().width()
 
 
 def test_a_new_profile_has_the_owners_values_of_the_reference_program() -> None:

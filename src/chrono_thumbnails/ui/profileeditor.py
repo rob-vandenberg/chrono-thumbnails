@@ -24,9 +24,10 @@ from chrono_thumbnails.ui.runner import BackgroundRun
 from chrono_thumbnails.ui.sheetjob import Sheet, make_sheet_image, not_yet_working
 
 # --- Version ------------------------------------------------------------
-__version__ = "profileeditor.py 1.1.82"
+__version__ = "profileeditor.py 1.1.83"
 
 # --- Version history ----------------------------------------------------
+# v1.1.83: The window is never smaller than where the groups still fit, unless the screen is smaller (D-015)
 # v1.1.82: A taller window gives its extra height to the header text box, not to empty space (D-020)
 # v1.1.81: Preview stands with the window buttons and the status line beside OK and Cancel, as the owner drew it (D-015)
 # v1.1.80: The window's layout number is 4, because the header text box is now three lines high and the window shorter (D-020)
@@ -211,6 +212,7 @@ class ProfileEditor(QDialog):
         self.fill_names(chosen)  # first: the profile's values, such as a font's name, set the width of their lines
         saved = settings.profile_window_geometry if settings.profile_window_layout == WINDOW_LAYOUT else ""  # a size of another layout is not used
         self._natural_on_show = not saved  # sized when first shown: styles widen buttons only then
+        self._settled = False  # the first showing measures the window, whether or not it opens at a size of its own
         if saved:
             self.restoreGeometry(QByteArray.fromBase64(saved.encode()))
 
@@ -578,8 +580,8 @@ class ProfileEditor(QDialog):
     @override
     def showEvent(self, event: QShowEvent) -> None:
         super().showEvent(event)
-        if self._natural_on_show:  # its natural size: the profile list, the groups without scrolling, the buttons below them
-            self._natural_on_show = False
+        if not self._settled:  # its natural size: the profile list, the groups without scrolling, the buttons below them
+            self._settled = True
             measured = QSize()
             for _ in range(LAYOUT_ROUNDS):  # nested groups pass their shown sizes up one level per round, until nothing changes
                 QApplication.sendPostedEvents(None, QEvent.Type.LayoutRequest)
@@ -591,7 +593,10 @@ class ProfileEditor(QDialog):
                 self.options_scroll.setHorizontalScrollBarPolicy(policy)
                 self.options_scroll.setVerticalScrollBarPolicy(policy)
                 if policy is Qt.ScrollBarPolicy.ScrollBarAlwaysOff:
-                    self.resize(self.natural_size().boundedTo(self.room_on_screen()))
+                    floor = self.natural_size().boundedTo(self.room_on_screen())
+                    self.setMinimumSize(floor)  # never dragged down to where the groups would scroll, unless the screen is smaller
+                    if self._natural_on_show:
+                        self.resize(floor)
 
     @override
     def closeEvent(self, event: QCloseEvent) -> None:

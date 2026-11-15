@@ -493,6 +493,15 @@ credited one film and not the other, and the first picture of the example sheet 
 taken the owner's private artwork with it.
 Open: the owner tests 0.0.65 to 1.1.79 and reads the README.
 
+## 2026-11-15: The profile window has a smallest size, version 1.1.83
+Landed: the profile window cannot be made smaller than the size at which every group still fits, so dragging it down no longer
+brings scroll bars (D-015). The floor is its natural size, capped by the free screen area: on a screen with less room than that
+the window is still allowed to be smaller, because OK and Cancel must stay in sight, and there it scrolls as before. The floor
+is worked out when the window is first shown, also when it opens at a size kept from an earlier visit, so a kept size that is
+too small opens at the floor instead. Measured: on a 1920 x 1040 screen the smallest size is 904 x 583 and no bar ever shows;
+on a 1366 x 500 screen it is 904 x 496 and the groups scroll.
+Open: the owner tests it.
+
 ## 2026-11-15: A taller window gives its height to the header text box, version 1.1.82
 Landed: the room left over when the profile window is dragged taller goes to the Header text box, which grows with it; until now
 it became empty space under the groups, in every version (D-020). The grid row of the header text group takes the spare height,
