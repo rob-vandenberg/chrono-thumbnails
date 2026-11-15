@@ -24,9 +24,10 @@ from chrono_thumbnails.ui.runner import BackgroundRun
 from chrono_thumbnails.ui.sheetjob import Sheet, make_sheet_image, not_yet_working
 
 # --- Version ------------------------------------------------------------
-__version__ = "profileeditor.py 1.1.80"
+__version__ = "profileeditor.py 1.1.81"
 
 # --- Version history ----------------------------------------------------
+# v1.1.81: Preview stands with the window buttons and the status line beside OK and Cancel, as the owner drew it (D-015)
 # v1.1.80: The window's layout number is 4, because the header text box is now three lines high and the window shorter (D-020)
 # v1.0.76: The Advanced Timeline Control in two columns, with one sentence per line (D-018 item 16)
 # v1.0.75: OK and Cancel in the place of Save and Close, Background in a window of its own, and Cancel writes nothing (D-015)
@@ -49,7 +50,9 @@ __version__ = "profileeditor.py 1.1.80"
 __all__ = ["LATER_HOVER", "ProfileEditor"]
 
 OPTIONS = "Options"
-WINDOW_LAYOUT = 4  # raised whenever the arrangement changes: 4 is the header text box of three lines (1.1.80), which makes the window shorter
+WINDOW_LAYOUT = 5  # raised whenever the arrangement changes: 5 is Preview in the button column and the status line in the bottom row (1.1.81)
+MESSAGE_LINES = 2  # the status line beside OK and Cancel is always this high, so a message changes nothing on screen (D-015)
+PREVIEW_GAP = 16  # between the buttons that open a window and Preview, which does something itself (D-015)
 LAYOUT_ROUNDS = 10  # more than the depth of nested layouts in the Options window
 BACKGROUND = "Background"
 OPTIONS_CELLS: list[list[list[str]]] = [  # the Options window: one column of groups from top to bottom; the rest open by buttons (D-015)
@@ -154,6 +157,10 @@ class ProfileEditor(QDialog):
             button.clicked.connect(lambda checked=False, window=window: self.open_window(window))
             self.window_buttons[window] = button
             side.addWidget(button)
+        self.preview_button = QPushButton("Preview…")
+        self.preview_button.setToolTip("Make the sheet of one video with these settings, without saving it")
+        side.addSpacing(PREVIEW_GAP)  # it does something instead of opening a window, so it stands apart (D-015)
+        side.addWidget(self.preview_button)
         side.addStretch()
         self.button_bar = QWidget()  # outside the scroll area, so it is never scrolled out of view (D-015)
         self.button_bar.setLayout(side)
@@ -165,13 +172,13 @@ class ProfileEditor(QDialog):
 
         self.problems = QLabel()
         self.problems.setWordWrap(True)
-        self.preview_button = QPushButton("Preview…")
-        self.preview_button.setToolTip("Make the sheet of one video with these settings, without saving it")
+        self.problems.setAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)
+        self.problems.setFixedHeight(MESSAGE_LINES * self.problems.fontMetrics().lineSpacing())  # always its room, so nothing moves
+        self.problems.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Fixed)  # the room left over, however little
         self.save_button = QPushButton("OK")  # keeps the profile and closes (D-015)
         self.close_button = QPushButton("Cancel")  # closes and writes nothing of what was edited here
         bottom = QHBoxLayout()
-        bottom.addWidget(self.preview_button)
-        bottom.addStretch()
+        bottom.addWidget(self.problems, 1)  # beside the buttons, where it has two lines of its own (D-015)
         bottom.addWidget(self.save_button)
         bottom.addWidget(self.close_button)
         right = QVBoxLayout()
@@ -179,7 +186,6 @@ class ProfileEditor(QDialog):
         middle.addWidget(self.options_scroll, 1)  # the groups take the spare width; only they scroll
         middle.addWidget(self.button_bar)
         right.addLayout(middle)
-        right.addWidget(self.problems)
         right.addLayout(bottom)
         layout = QHBoxLayout(self)
         self.names.setMaximumWidth(200)  # profile names are short: the room goes to the options
@@ -203,6 +209,12 @@ class ProfileEditor(QDialog):
         if saved:
             self.restoreGeometry(QByteArray.fromBase64(saved.encode()))
 
+    def say(self, message: str) -> None:
+        """Put a message in the line beside OK and Cancel, with the whole of it on hover: that line holds two lines of text,
+        and a profile that was repaired in several ways has more to say than that (D-015)."""
+        self.problems.setText(message)
+        self.problems.setToolTip(message)
+
     def current(self, key: str) -> FieldValue:
         return self.profile.values[key] if self.profile is not None else BY_KEY[key].default
 
@@ -218,7 +230,7 @@ class ProfileEditor(QDialog):
         spacing = max(0, layout.spacing()) if layout is not None else 0
         frame = 2 * self.options_scroll.frameWidth()
         content = self.options.sizeHint()
-        below = self.problems.sizeHint().height() + self.save_button.sizeHint().height() + 2 * spacing
+        below = max(self.problems.height(), self.save_button.sizeHint().height()) + spacing  # the message beside the buttons
         left_item = layout.itemAt(0) if layout is not None else None  # the profile list with its buttons, as wide as they need
         left = left_item.sizeHint().width() if left_item is not None else self.names.maximumWidth()
         width = margins.left() + left + spacing + content.width() + frame + spacing + self.button_bar.sizeHint().width() + margins.right()
@@ -301,7 +313,7 @@ class ProfileEditor(QDialog):
         self.profile = loaded.profile
         for key, editor in self.editors.items():
             editor.show(self.profile.values[key])
-        self.problems.setText("\n".join(loaded.problems))
+        self.say("\n".join(loaded.problems))
         show_what_applies(self.editors, self.current)
         self.show_matrix_section()
         self.dirty = False
@@ -379,7 +391,7 @@ class ProfileEditor(QDialog):
                 return
             profile = profile.copy(name)
         if self._create(profile):
-            self.problems.setText("\n".join(problem.replace(loaded.profile.name, profile.name, 1) for problem in loaded.problems))
+            self.say("\n".join(problem.replace(loaded.profile.name, profile.name, 1) for problem in loaded.problems))
 
     def export_file(self) -> None:
         """Export: the profile as shown, saved or not, to a profile file the person chooses (D-027)."""
@@ -528,22 +540,22 @@ class ProfileEditor(QDialog):
         self._preview.progress.connect(self.preview_progress)
         self._preview.finished.connect(self.preview_ready)
         self._preview.all_done.connect(self.preview_done)
-        self.problems.setText("Preview: reading the video…")
+        self.say("Preview: reading the video…")
         self.update_buttons()
         self._preview.start()
 
     def preview_progress(self, path: str, done: int, total: int) -> None:
-        self.problems.setText(f"Preview: frame {done} of {total}…")
+        self.say(f"Preview: frame {done} of {total}…")
 
     def preview_ready(self, path: str, value: object, error: str) -> None:
         if not self.isVisible():
             return  # the editor closed while the preview was being made
         if isinstance(value, Sheet):
-            self.problems.setText("")
+            self.say("")
             self.last_preview = PreviewDialog(value, Path(path).name, self)
             self.last_preview.show()
         else:
-            self.problems.setText(f"The preview could not be made: {error}")
+            self.say(f"The preview could not be made: {error}")
 
     def preview_done(self) -> None:
         self._preview = None

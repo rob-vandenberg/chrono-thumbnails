@@ -493,6 +493,18 @@ credited one film and not the other, and the first picture of the example sheet 
 taken the owner's private artwork with it.
 Open: the owner tests 0.0.65 to 1.1.79 and reads the README.
 
+## 2026-11-15: Preview with the window buttons, the status line beside OK, version 1.1.81
+Landed: the owner's design for the bottom of the profile window. Preview… left the bottom row and now stands in the right-hand
+button column under Background, a gap below the buttons that open a window, because it does something itself. The status line
+moved into the bottom row, left of OK and Cancel, where it always keeps room for two lines: a message appearing or going now
+changes nothing on screen, and the empty line that used to stand under the groups is gone. A message that does not fit in two
+lines is on hover in full. The window is 583 pixels high at its natural size, where 1.1.80 was 597 and the version before that
+736 (D-015), and its layout number went from 4 to 5, so a size kept by 1.1.80 is left alone.
+This is the second half of the owner's two screenshots: 1.1.80 made the header text box three lines high, and this version puts
+the bottom of the window as he drew it. He asked for it without tests and without reviewers, as a change of places and heights
+only; the type check ran clean on Linux and on win32, the test suite was not run.
+Open: the owner tests it.
+
 ## 2026-11-15: The header text box is three lines high, version 1.1.80
 Landed: in the profile window the "Header text" box asks for three lines instead of six, as the owner drew it, so everything
 under it and the window itself move up: 736 pixels high at its natural size before, 597 now (D-020). The window's layout
