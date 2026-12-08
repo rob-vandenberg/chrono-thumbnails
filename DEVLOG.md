@@ -626,3 +626,11 @@ to the open pane, or to the page when the pane is closed; a narrower one takes f
 at its least width with the pane open, 580 high (before: 1080 x 580). A reviewer found that on a screen narrower than that,
 such as a small laptop at 125 % scaling, OK and Cancel fell off the screen; the owner decided (Q209) that the window is then
 as wide as the screen and the page place gives up what is missing and scrolls. Each new test failed on 2.0.104.
+
+## 2.0.106 (2026-12-08): Noto Sans Mono as the header's default font
+
+The owner: the default font of the header is Noto Sans Mono, regular and bold, which comes with the program with its licence
+(SIL Open Font License 1.1); the header text box is typed in it. Profiles that hold Roboto Mono keep it, so Roboto Mono stays
+in the program. The tests failed on 2.0.105. No reviewers: only a font changed. The package check of the changelist could
+not be added: `packaging/extend/package-check.sh` does not exist in this project.
+Open: the program appears 1.25 times larger on the owner's Windows machine at 100 %; the sizes wait for the cause (Q215).

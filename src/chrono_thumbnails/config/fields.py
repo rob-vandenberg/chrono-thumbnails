@@ -10,9 +10,10 @@ from chrono_thumbnails.core.videonames import DEFAULT_EXTENSIONS
 from chrono_thumbnails.core.specialgrid import LAYOUT_HELP, PRESETS
 
 # --- Version ------------------------------------------------------------
-__version__ = "fields.py 2.0.100"
+__version__ = "fields.py 2.0.106"
 
 # --- Version history ----------------------------------------------------
+# v2.0.106: The header's default font is Noto Sans Mono (the owner)
 # v2.0.100: The pages, groups and words of the one Settings window; the tile height, the frames that do not fit and the sheets
 #           that exist are one choice each; Multi-Files belongs to the profile (D-029)
 # v1.0.76: The wording of the Advanced Timeline Control, and a name of its own for a field that carries no words (D-018 item 16)
@@ -290,7 +291,7 @@ def _fields() -> list[Field]:
 
         Field("header_template", HEADER, HEADER_TEXT, "Header text", T, DEFAULT_TEMPLATE, style=TEMPLATE,
               hover="Each line is a line of the header; a click on a variable in the list puts it where the cursor is. Empty: no header"),
-        Field("header_font", HEADER, HEADER_FONT, "Choose font", FONT, "Roboto Mono", parts=("header_font_size", "header_bold"),
+        Field("header_font", HEADER, HEADER_FONT, "Choose font", FONT, "Noto Sans Mono", parts=("header_font_size", "header_bold"),
               called="Header font"),
         Field("header_font_size", HEADER, HEADER_FONT, "Font size", I, 20, shown=False, called="Header font size"),
         Field("header_bold", HEADER, HEADER_FONT, "Bold", B, True, shown=False, called="Header bold"),

@@ -20,9 +20,10 @@ from chrono_thumbnails.core.videonames import DEFAULT_EXTENSIONS, KNOWN_EXTENSIO
 from chrono_thumbnails.ui.ownwindows import PICTURES, DropsDown, ask_colour, ask_open_file, own_font_window
 
 # --- Version ------------------------------------------------------------
-__version__ = "optionwindows.py 2.0.102"
+__version__ = "optionwindows.py 2.0.106"
 
 # --- Version history ----------------------------------------------------
+# v2.0.106: The header text is typed in Noto Sans Mono, the default header font (the owner)
 # v2.0.102: The header text box gives way: it grows with its lines while there is room and then scrolls itself, and shrinks
 #           first when the page gets lower; the boxes of the Mosaic are 16:9
 # v2.0.101: The header text box is 120 pixels high and grows with its lines, without a scroll bar
@@ -501,7 +502,7 @@ VARIABLES_PER_LINE = 6  # the variables stand in lines of six, so the window doe
 TEMPLATE_HEIGHT = 120  # pixels: the header text box where there is room; more lines make it taller while there is room (2.0.102)
 TEMPLATE_LEAST_LINES = 2  # the header text box gives way down to this many lines; below that the page scrolls (2.0.102)
 UNTITLED: frozenset[str] = frozenset({HEADER_FONT, TYPE})  # groups shown as a box without a title, as on the owner's design (D-020)
-EDITING_FONT = "Roboto Mono"  # the header text is typed in the default header font, which comes with the program (D-020)
+EDITING_FONT = "Noto Sans Mono"  # the header text is typed in the default header font, which comes with the program (D-020)
 
 
 PICTURE_COLUMNS = 10  # the box of an own set of the Special matrix shows at least this many cells across

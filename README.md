@@ -162,7 +162,8 @@ Chrono Thumbnails is free software under the
 
 1. The films in the pictures above are the Blender open movies [Tears of Steel](https://mango.blender.org/) and
    [Sintel](https://durian.blender.org/) (CC BY 3.0, Blender Foundation).
-2. The program draws with [Roboto Mono](src/chrono_thumbnails/ui/fonts/OFL.txt), under the SIL Open Font License.
+2. The program draws with [Noto Sans Mono](src/chrono_thumbnails/ui/fonts/OFL-NotoSansMono.txt) and
+   [Roboto Mono](src/chrono_thumbnails/ui/fonts/OFL.txt), under the SIL Open Font License.
 3. ffmpeg and ffprobe are not part of this program. The Windows setup carries a build of them, with their own licence
    and the address of their source beside it; see [ffmpeg.org](https://ffmpeg.org/legal.html).
 

@@ -26,9 +26,10 @@ from tests.conftest import VideoSamples
 from tests.ui.test_ui_sheet import fast_profile
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_windows.py 2.0.101"
+__version__ = "test_ui_windows.py 2.0.106"
 
 # --- Version history ----------------------------------------------------
+# v2.0.106: The default header font is Noto Sans Mono (the owner)
 # v2.0.101: The measure of the lines of a text box is tested with three lines of its own
 # v2.0.100: The tests of the Profiles, Environment and Settings windows go with them; those that still hold check the one Settings
 #           window, here or in test_ui_settingswindow.py; F2 and F3 are gone (D-029)
@@ -207,7 +208,7 @@ def keeps_its_text_colour(bar: QProgressBar) -> bool:
 
 def another_installed_font() -> str:
     """A font of this computer other than the default header font: Linux and Windows have different fonts."""
-    return [family for family in QFontDatabase.families() if family != "Roboto Mono" and not family.startswith("@")
+    return [family for family in QFontDatabase.families() if family not in ("Noto Sans Mono", "Roboto Mono") and not family.startswith("@")
             and not QFontDatabase.isPrivateFamily(family)][0]
 
 
@@ -1346,7 +1347,7 @@ def test_a_new_profile_has_the_owners_values_of_the_reference_program() -> None:
     assert (program["remove_video_extension"], program["existing_sheets"], values["outline_on"]) == (False, "make_again", True)
     assert (values["first_frame_at_start"], values["last_frame_at_end"]) == (True, True)
     assert (values["simple_columns"], values["simple_rows"], values["simple_tile_width"], values["timeline_flow"]) == (8, 7, 278, "row_by_row")
-    assert (values["header_font"], values["header_font_size"], values["header_bold"]) == ("Roboto Mono", 20, True)  # D-020
+    assert (values["header_font"], values["header_font_size"], values["header_bold"]) == ("Noto Sans Mono", 20, True)  # D-020, the owner 2.0.106
     assert values["header_template"] == "File Name  : %filename%\nResolution : %resolution%\nDuration   : %duration%"
 
 
