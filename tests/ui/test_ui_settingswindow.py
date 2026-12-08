@@ -24,9 +24,10 @@ from tests.ui.test_ui_sheet import fast_profile
 from tests.ui.test_ui_windows import Answers
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_settingswindow.py 2.0.112"
+__version__ = "test_ui_settingswindow.py 2.0.113"
 
 # --- Version history ----------------------------------------------------
+# v2.0.113: The page place 515
 # v2.0.112: "When they do not fit:"; Moments fits at 500 with the longest choice
 # v2.0.111: A list is as wide as its choice, opened it shows every entry; Moments fits at 500
 # v2.0.110: The header variables at the top and as high as their lines; the Header text block without room to spare
@@ -135,7 +136,7 @@ def test_the_window_opens_at_its_least_width_with_the_pane_open_and_580_high(qtb
     window = settings_window(qtbot, shown=True)
     assert window.frameGeometry().height() == 580 and window.minimumHeight() == 580 - window.frame_size().height()
     assert window.pane.isVisible() and window.width() == window.minimumWidth()
-    assert (window.profile_stack.width(), window.pane.width()) == (500, LEAST_WIDTH)  # the owner, 2.0.109
+    assert (window.profile_stack.width(), window.pane.width()) == (515, LEAST_WIDTH)  # the owner, 2.0.113
     window.resize(window.minimumSize())
     for page in (*PROFILE_PAGES, *SHARED_PAGES):  # every page fits or scrolls in a place of at least PAGE_WIDTH; the buttons stay in view
         window.sidebar.setCurrentItem(window.items[page])
@@ -846,7 +847,7 @@ def test_every_page_fits_in_the_least_page_place_and_the_header_variables_wrap(q
     for page in PROFILE_PAGES:
         window.sidebar.setCurrentItem(window.items[page])
         scroll = window.scrolls[page]
-        qtbot.waitUntil(lambda: window.profile_stack.width() == 500 and window.pages[page].isVisible())
+        qtbot.waitUntil(lambda: window.profile_stack.width() == PAGE_WIDTH and window.pages[page].isVisible())
         assert window.pages[page].minimumSizeHint().width() <= scroll.viewport().width()  # a vertical scroll bar included
         qtbot.waitUntil(lambda: scroll.horizontalScrollBar().maximum() == 0)  # once the scroll area has caught up
     variables = [label for label in window.editors["header_template"].widget.findChildren(QLabel) if label.wordWrap()][0]
@@ -916,7 +917,7 @@ def test_a_list_is_as_wide_as_its_choice_and_opened_shows_every_entry(qtbot: QtB
     combo.hidePopup()
     qtbot.waitUntil(lambda: not combo.view().isVisible())
     scroll = window.scrolls["Moments"]
-    qtbot.waitUntil(lambda: window.profile_stack.width() == 500 and window.pages["Moments"].isVisible())
+    qtbot.waitUntil(lambda: window.profile_stack.width() == PAGE_WIDTH and window.pages["Moments"].isVisible())
     qtbot.waitUntil(lambda: scroll.horizontalScrollBar().maximum() == 0)
 
 
@@ -930,6 +931,6 @@ def test_moments_fits_at_500_with_the_longest_choice(qtbot: QtBot, monkeypatch: 
     assert editor.label is not None and editor.label.text() == "When they do not fit:"
     editor.show("several_and_all")
     scroll = window.scrolls["Moments"]
-    qtbot.waitUntil(lambda: window.profile_stack.width() == 500 and window.pages["Moments"].isVisible())
+    qtbot.waitUntil(lambda: window.profile_stack.width() == PAGE_WIDTH and window.pages["Moments"].isVisible())
     assert window.pages["Moments"].minimumSizeHint().width() <= scroll.viewport().width()
     qtbot.waitUntil(lambda: scroll.horizontalScrollBar().maximum() == 0)

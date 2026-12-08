@@ -680,3 +680,7 @@ The owner (Q218): with "several sheets plus one with all frames" chosen, the lin
 the Frames group 543 pixels wide on his desktop. The words are now "When they do not fit:", on the page, in the messages and
 in README.md, which saves about 60 pixels. The test of the label failed on 2.0.111; its width part passes on the smaller
 test font already.
+
+## 2.0.113 (2026-12-08): the page place at least 515
+
+The owner measured that Mosaic needs 515 pixels on his desktop; the page place is now at least 515, no longer 500.
