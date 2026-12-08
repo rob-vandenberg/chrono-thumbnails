@@ -578,3 +578,14 @@ rename refused the profile's own name or a change of its case alone; both are fi
 Open: the window's least size is about 1120 x 795 pixels, so it fits a 1366 x 768 screen only in width.
 Open: a profile with both Incremental filenames and Prevent collisions on now says 0 for preventCollisions in the block
 behind its sheets; the names of the sheets are the same.
+
+## 2.0.101 (2026-12-08): the size of the Settings window
+
+The owner's mockup: the Settings window opens at 1080 x 580 pixels the first time and goes down to 780 x 580, the title bar
+and the frame included, at 100 % scaling (before: the size of its tallest page, about 1120 x 795 at the least). Every page
+stands in a place that scrolls, sideways too, so the sidebar, the profile row and the buttons stay where they are; the
+drawing pane keeps its least width. The sidebar is 160 pixels wide and ends level with the pages, above the row of buttons,
+which stands under the pages only. The header text box is 120 pixels high instead of growing with the window, and grows with
+its lines without a scroll bar, moving what stands below it down. The README pictures of the Settings window were made again
+at the first size. One round of reviewers found nothing real.
+Open: on Wayland the frame may not be known yet when the window sizes itself (see `STATUS.md`).

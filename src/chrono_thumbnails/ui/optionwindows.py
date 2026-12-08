@@ -20,9 +20,10 @@ from chrono_thumbnails.core.videonames import DEFAULT_EXTENSIONS, KNOWN_EXTENSIO
 from chrono_thumbnails.ui.ownwindows import PICTURES, DropsDown, ask_colour, ask_open_file, own_font_window
 
 # --- Version ------------------------------------------------------------
-__version__ = "optionwindows.py 2.0.100"
+__version__ = "optionwindows.py 2.0.101"
 
 # --- Version history ----------------------------------------------------
+# v2.0.101: The header text box is 120 pixels high and grows with its lines, without a scroll bar
 # v2.0.100: The field widgets of the one Settings window: an on/off field may be two radio buttons, radio buttons may stand one
 #           under the other with a field beside one answer, words may follow a box, and a field that does nothing is greyed
 #           with the reason on hover; the option windows are gone (D-029)
@@ -362,7 +363,14 @@ class FieldEditor:
         typing_font = QFont(EDITING_FONT)
         typing_font.setStyleHint(QFont.StyleHint.Monospace)  # a stand-in is fixed-width too
         text.setFont(typing_font)  # fixed-width as the default header font, so what lines up here lines up on the sheet
-        text.setMinimumHeight(room_for_lines(text, TEMPLATE_LINES))
+        text.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)  # it grows with its text instead (2.0.101)
+        text.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)  # a long line follows the cursor
+
+        def fit_the_text() -> None:
+            """As high as its lines need, never lower than its own height: what stands below it moves down (2.0.101)."""
+            text.setFixedHeight(max(TEMPLATE_HEIGHT, room_for_lines(text, max(2, text.blockCount()))))
+
+        fit_the_text()
         links = [f'<a href="{number}" style="text-decoration:none">{variable}</a>' for number, (variable, _) in enumerate(VARIABLES)]
         # two fixed lines as on the owner's design; no word wrap, which would let the scroll area squeeze every group below its size
         lines = [" ".join(links[start:start + VARIABLES_PER_LINE]) for start in range(0, len(links), VARIABLES_PER_LINE)]
@@ -373,8 +381,9 @@ class FieldEditor:
         legend.setSpacing(6)
         legend.addWidget(QLabel("Variables:"), 0, Qt.AlignmentFlag.AlignTop)
         legend.addWidget(variables, 1)
-        layout.addWidget(text, 1)  # room left over in a taller window goes to the box, not to the variables under it (D-020)
+        layout.addWidget(text)
         layout.addLayout(legend)
+        text.textChanged.connect(fit_the_text)
         text.textChanged.connect(lambda: changed(text.toPlainText()))
 
         def chosen(link: str) -> tuple[str, str] | None:
@@ -486,7 +495,7 @@ NUMBER_WIDTH = 80  # pixels: a number box is as wide as its number, not as its c
 TEXT_WIDTH = 170
 TEMPLATE_WIDTH = 260  # pixels: the narrowest the header text box gets
 VARIABLES_PER_LINE = 6  # the variables stand in lines of six, so the window does not grow wide with their number (D-020)
-TEMPLATE_LINES = 3  # the header text box is this many lines high; a longer text scrolls in it (D-020)
+TEMPLATE_HEIGHT = 120  # pixels: the header text box at its lowest; more lines make it taller, never a scroll bar (2.0.101)
 UNTITLED: frozenset[str] = frozenset({HEADER_FONT, TYPE})  # groups shown as a box without a title, as on the owner's design (D-020)
 EDITING_FONT = "Roboto Mono"  # the header text is typed in the default header font, which comes with the program (D-020)
 

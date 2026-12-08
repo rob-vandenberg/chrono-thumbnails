@@ -6,10 +6,10 @@ import threading
 from pathlib import Path
 from typing import override
 
-from PySide6.QtCore import QByteArray, QPoint, Qt, QTimer
-from PySide6.QtGui import QAction, QPixmap, QShowEvent
-from PySide6.QtWidgets import (QDialog, QHBoxLayout, QLabel, QMenu, QMessageBox, QPushButton, QScrollArea, QSizePolicy, QStackedWidget,
-                               QToolButton, QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget)
+from PySide6.QtCore import QByteArray, QPoint, QSize, Qt, QTimer
+from PySide6.QtGui import QAction, QGuiApplication, QPalette, QPixmap, QShowEvent
+from PySide6.QtWidgets import (QDialog, QFrame, QGridLayout, QHBoxLayout, QLabel, QMenu, QMessageBox, QPushButton, QScrollArea, QSizePolicy, QStackedWidget,
+                               QStyle, QToolButton, QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget)
 
 from chrono_thumbnails.config.fields import (BY_KEY, FIELDS, LOOK, MATRIX_GROUPS, MOMENTS, PROFILE_PAGES, SHARED_PAGES, TILES, TIME,
                                              FieldValue)
@@ -27,9 +27,11 @@ from chrono_thumbnails.ui.sketchpane import (LEAST_WIDTH, OWN_WIDTH, STRIP_WIDTH
                                              draw_dots, draw_info)
 
 # --- Version ------------------------------------------------------------
-__version__ = "settingswindow.py 2.0.100"
+__version__ = "settingswindow.py 2.0.101"
 
 # --- Version history ----------------------------------------------------
+# v2.0.101: At least 780 x 580 and first 1080 x 580, title bar and frame included; a page that does not fit scrolls; the
+#           sidebar is 160 pixels wide and ends level with the pages, above the buttons; the header text box keeps its height
 # v2.0.100: Initial: the one Settings window in the place of the Profiles, Environment and Settings windows (D-029)
 
 TITLE = "Settings"
@@ -40,6 +42,9 @@ ABOVE_BUTTONS = 24  # above the row of buttons at the bottom
 BETWEEN_BUTTONS = 6
 COLUMNS: dict[str, list[list[str]]] = {TILES: [[LOOK], [TIME]]}  # a page with its groups in more than one column (D-029)
 MESSAGE_LINES = 2  # the message beside the buttons always keeps room for this many lines, so nothing moves when one comes
+SIDEBAR_WIDTH = 160  # pixels at 100 % scaling (the owner, 2.0.101)
+LEAST_SIZE = QSize(780, 580)  # the window with its title bar and frame, at 100 % scaling (the owner, 2.0.101)
+FIRST_SIZE = QSize(1080, 580)  # the first time it opens after a new install
 
 
 class PreviewDialog(QDialog):
@@ -107,19 +112,21 @@ class SettingsWindow(QDialog):
 
         # the pages
         self.pages: dict[str, QWidget] = {}
+        self.scrolls: dict[str, QScrollArea] = {}  # the place of each profile page, which scrolls when the page does not fit
         self.matrix_boxes: dict[str, QWidget] = {}
         self.matrix_stack = QStackedWidget()  # the groups of the three layout types in one place, as high as the tallest (D-029)
         self.profile_stack = QStackedWidget()
         for page in PROFILE_PAGES:
             self.pages[page] = self._page(page)
-            self.profile_stack.addWidget(self.pages[page])
+            self.scrolls[page] = _scrolling(self.pages[page])
+            self.profile_stack.addWidget(self.scrolls[page])
         self.shared_stack = QStackedWidget()
         for page in SHARED_PAGES:
             self.pages[page] = self._page(page)
             holder = QWidget()
             holding = QVBoxLayout(holder)
             holding.setContentsMargins(0, 0, EDGE, 0)  # the window's margin on the right, which the profile pages give to the strip
-            holding.addWidget(self.pages[page])
+            holding.addWidget(_scrolling(self.pages[page]))
             self.shared_stack.addWidget(holder)
 
         # the profile row (D-029)
@@ -197,16 +204,15 @@ class SettingsWindow(QDialog):
         for button in (self.ok_button, self.apply_button, self.cancel_button):
             bottom.addWidget(button, 0, Qt.AlignmentFlag.AlignBottom)
 
-        right = QVBoxLayout()
-        right.setContentsMargins(0, 0, 0, 0)
-        right.setSpacing(ABOVE_BUTTONS)
-        right.addWidget(self.area, 1)
-        right.addLayout(bottom)
-        layout = QHBoxLayout(self)
+        layout = QGridLayout(self)  # the sidebar beside the pages only: it ends level with them, above the buttons (2.0.101)
         layout.setContentsMargins(EDGE, EDGE, 0, EDGE)  # the right margin is the pages' own, so the closed pane's strip can lie in it
-        layout.setSpacing(BESIDE_SIDEBAR)
-        layout.addWidget(self.sidebar)
-        layout.addLayout(right, 1)
+        layout.setHorizontalSpacing(BESIDE_SIDEBAR)
+        layout.setVerticalSpacing(ABOVE_BUTTONS)
+        layout.addWidget(self.sidebar, 0, 0)
+        layout.addWidget(self.area, 0, 1)
+        layout.addLayout(bottom, 1, 1)
+        layout.setRowStretch(0, 1)
+        layout.setColumnStretch(1, 1)
 
         self.sidebar.currentItemChanged.connect(self.item_chosen)
         self.names.currentTextChanged.connect(self.switch_to)
@@ -234,7 +240,7 @@ class SettingsWindow(QDialog):
                 editor.show(settings.program.values[key])
         self.fill_names(chosen)
         self.say("\n".join(settings.problems))
-        self.sidebar.setFixedWidth(self.sidebar.sizeHintForColumn(0) + 2 * self.sidebar.frameWidth() + 2 * EDGE)
+        self.sidebar.setFixedWidth(SIDEBAR_WIDTH)
         self.sidebar.setCurrentItem(self.items[PROFILE_PAGES[0]])
         if settings.sketch_open:
             self.open_pane(settings.sketch_width or OWN_WIDTH)
@@ -269,10 +275,8 @@ class SettingsWindow(QDialog):
             column = QVBoxLayout()
             column.setSpacing(EDGE)
             for title in titles:
-                box = boxes[title]
-                column.addWidget(box, 1 if title == "Header text" else 0)
-            if "Header text" not in titles:
-                column.addStretch(1)  # the groups keep their own height; the room left over stays below them
+                column.addWidget(boxes[title])
+            column.addStretch(1)  # the groups keep their own height; the room left over stays below them
             columns_layout.addLayout(column, 1)
         return widget
 
@@ -332,7 +336,7 @@ class SettingsWindow(QDialog):
         page = item.text(0)
         if page in PROFILE_PAGES:
             self.area.setCurrentIndex(0)
-            self.profile_stack.setCurrentWidget(self.pages[page])
+            self.profile_stack.setCurrentWidget(self.scrolls[page])
         else:
             self.area.setCurrentIndex(1)
             self.shared_stack.setCurrentIndex(SHARED_PAGES.index(page))
@@ -690,14 +694,25 @@ class SettingsWindow(QDialog):
         kept = self.settings.window_places.get(TITLE, "")
         if kept:
             self.restoreGeometry(QByteArray.fromBase64(kept.encode()))
-        else:  # the first time: the size of its tallest page, within the screen; one turn later, as Qt sizes a new dialog itself
-            QTimer.singleShot(0, self, self._first_size)  # when it shows, from the height its word-wrapping lines would take
+        QTimer.singleShot(0, self, lambda: self._sizes(not kept))  # one turn later, when the frame around it is known
         if self.settings.sketch_open:
             QTimer.singleShot(0, self, lambda: self.open_pane(self.settings.sketch_width or OWN_WIDTH))
 
-    def _first_size(self) -> None:
+    def frame_size(self) -> QSize:
+        """The title bar and the frame the system puts around the window; when it does not know them yet, the title bar the
+        style would draw."""
         frame = self.frameGeometry().size() - self.geometry().size()
-        self.resize(self.sizeHint().boundedTo(self.screen().availableGeometry().size() - frame))
+        if frame.isEmpty() and QGuiApplication.platformName() != "offscreen":
+            frame = QSize(0, self.style().pixelMetric(QStyle.PixelMetric.PM_TitleBarHeight))
+        return frame.expandedTo(QSize(0, 0))
+
+    def _sizes(self, first: bool) -> None:
+        """The least size and, the first time, the size it opens at: both with the title bar and the frame (2.0.101). A page that
+        does not fit scrolls in its own place."""
+        frame = self.frame_size()
+        self.setMinimumSize(LEAST_SIZE - frame)
+        if first:
+            self.resize((FIRST_SIZE - frame).boundedTo(self.screen().availableGeometry().size() - frame))
 
     def keep_place(self) -> None:
         """Where the window stood and the state of the drawing pane are kept (D-017); a settings file that held values this
@@ -719,6 +734,19 @@ class SettingsWindow(QDialog):
             self._preview.cancel()
             self._preview.wait(10)
         super().done(result)
+
+
+def _scrolling(page: QWidget) -> QScrollArea:
+    """A page in a place of its own that scrolls when the window is smaller than the page, so the sidebar, the profile row and
+    the buttons stay where they are (2.0.101)."""
+    scroll = QScrollArea()
+    scroll.setWidgetResizable(True)
+    scroll.setFrameShape(QFrame.Shape.NoFrame)
+    scroll.setBackgroundRole(QPalette.ColorRole.Window)
+    scroll.viewport().setAutoFillBackground(False)
+    page.setAutoFillBackground(False)
+    scroll.setWidget(page)
+    return scroll
 
 
 def _reason(error: BaseException) -> str:

@@ -24,9 +24,10 @@ from tests.ui.test_ui_sheet import fast_profile
 from tests.ui.test_ui_windows import Answers
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_settingswindow.py 2.0.100"
+__version__ = "test_ui_settingswindow.py 2.0.101"
 
 # --- Version history ----------------------------------------------------
+# v2.0.101: The least and first size, pages that scroll, the sidebar's width and end, the header text box that grows
 # v2.0.100: Initial: the one Settings window, its sidebar, profile row, bottom row and drawing pane (D-029); the tests of the
 #           Profiles, Environment and Settings windows that still hold are carried over to it
 
@@ -108,6 +109,39 @@ def test_the_spacing_follows_the_application_requirements(qtbot: QtBot) -> None:
     assert window.cancel_button.x() - (window.apply_button.x() + window.apply_button.width()) == 6
     assert window.width() - (window.cancel_button.x() + window.cancel_button.width()) == 12
     assert window.ok_button.y() - (window.area.y() + window.area.height()) >= 24
+
+
+def test_the_window_opens_at_1080_by_580_and_goes_down_to_780_by_580_frame_included(qtbot: QtBot) -> None:
+    # 2.0.101, the owner: sizes with the title bar and the frame, at 100 % scaling
+    window = settings_window(qtbot, shown=True)
+    frame = window.frame_size()
+    screen = window.screen().availableGeometry().size()  # the test screen is 800 x 800: the first size stays on the screen
+    assert window.frameGeometry().size() == QSize(1080, 580).boundedTo(screen) and window.minimumSize() == QSize(780, 580) - frame
+    window.resize(window.minimumSize())
+    qtbot.waitUntil(lambda: window.frameGeometry().size() == QSize(780, 580))
+    for page in (*PROFILE_PAGES, *SHARED_PAGES):  # every page fits or scrolls; the buttons stay in view
+        window.sidebar.setCurrentItem(window.items[page])
+        assert window.cancel_button.geometry().bottom() < window.height()
+
+
+def test_a_page_taller_than_the_window_scrolls_and_the_sidebar_and_buttons_stay(qtbot: QtBot) -> None:
+    window = settings_window(qtbot, shown=True)
+    window.resize(window.minimumSize())
+    window.sidebar.setCurrentItem(window.items["Moments"])
+    scroll = window.scrolls["Moments"]
+    qtbot.waitUntil(lambda: scroll.verticalScrollBar().maximum() > 0)
+    places = (window.sidebar.geometry(), window.names.mapTo(window, QPoint(0, 0)), window.ok_button.mapTo(window, QPoint(0, 0)))
+    scroll.verticalScrollBar().setValue(scroll.verticalScrollBar().maximum())
+    assert (window.sidebar.geometry(), window.names.mapTo(window, QPoint(0, 0)), window.ok_button.mapTo(window, QPoint(0, 0))) == places
+
+
+def test_the_sidebar_is_160_wide_and_ends_level_with_the_pages_above_the_buttons(qtbot: QtBot) -> None:
+    # 2.0.101, the owner's mockup: the row of buttons stands under the pages only, Restore Defaults at the page's left edge
+    window = settings_window(qtbot, shown=True)
+    assert window.sidebar.width() == 160
+    assert window.sidebar.geometry().bottom() == window.area.geometry().bottom()
+    assert window.sidebar.geometry().bottom() < window.defaults_button.mapTo(window, QPoint(0, 0)).y()
+    assert window.defaults_button.mapTo(window, QPoint(0, 0)).x() == window.area.geometry().left()
 
 
 def test_switching_the_layout_type_swaps_only_its_group_in_a_place_of_one_size(qtbot: QtBot) -> None:
@@ -498,6 +532,22 @@ def test_a_click_on_a_variable_puts_it_at_the_cursor(qtbot: QtBot) -> None:
     assert window.current("header_template") == DEFAULT_TEMPLATE.replace("File Name  : ", "File Name  : %fps%", 1)
     window.ok_button.click()
     assert load_profile("A").profile.values["header_template"] == window.current("header_template")
+
+
+def test_the_header_text_box_is_120_high_and_grows_with_its_lines_without_a_scroll_bar(qtbot: QtBot) -> None:
+    # 2.0.101, the owner: what stands below the box moves down; the box shrinks back when lines go
+    window = settings_window(qtbot, shown=True)
+    window.sidebar.setCurrentItem(window.items["Header"])
+    text = window.editors["header_template"].widget.findChildren(QPlainTextEdit)[0]
+    below = window.editors["header_font"].widget
+    assert text.height() == 120 and text.verticalScrollBar().maximum() == 0
+    start = below.mapTo(window.pages["Header"], QPoint(0, 0)).y()
+    text.setPlainText("\n".join(f"line {number}" for number in range(12)))
+    qtbot.waitUntil(lambda: text.height() > 120)
+    assert text.verticalScrollBar().maximum() == 0
+    qtbot.waitUntil(lambda: below.mapTo(window.pages["Header"], QPoint(0, 0)).y() > start)
+    text.setPlainText("one line")
+    assert text.height() == 120
 
 
 def test_the_mosaic_shows_the_preset_and_the_own_sets(qtbot: QtBot) -> None:

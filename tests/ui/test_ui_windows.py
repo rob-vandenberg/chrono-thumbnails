@@ -26,9 +26,10 @@ from tests.conftest import VideoSamples
 from tests.ui.test_ui_sheet import fast_profile
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_windows.py 2.0.100"
+__version__ = "test_ui_windows.py 2.0.101"
 
 # --- Version history ----------------------------------------------------
+# v2.0.101: The measure of the lines of a text box is tested with three lines of its own
 # v2.0.100: The tests of the Profiles, Environment and Settings windows go with them; those that still hold check the one Settings
 #           window, here or in test_ui_settingswindow.py; F2 and F3 are gone (D-029)
 # v1.1.83: The window has a smallest size, so a narrow window needs a narrow screen and a kept size is lifted (D-015)
@@ -1613,21 +1614,22 @@ def test_the_column_widths_are_saved_and_come_back(qtbot: QtBot, tmp_path: Path)
 
 @pytest.mark.parametrize("points", [8, 10, 12, 14, 16])
 def test_the_header_text_box_holds_its_lines_at_every_font_size(qtbot: QtBot, points: int) -> None:
-    # D-020 (1.1.80): a box measured from the font scrolls at some sizes; this one holds its lines at all of them
+    # D-020 (1.1.80): a box measured from the font scrolls at some sizes; this one holds its lines at all of them (since 2.0.101
+    # the header text box grows by this measure with every line)
     font = QFont(optionwindows.EDITING_FONT)
     font.setPointSize(points)
     box = QPlainTextEdit()
     qtbot.addWidget(box)
     box.setFont(font)
-    box.setMinimumHeight(optionwindows.room_for_lines(box, optionwindows.TEMPLATE_LINES))
+    box.setMinimumHeight(optionwindows.room_for_lines(box, 3))
     box.resize(400, box.minimumHeight())
     box.show()
     QApplication.processEvents()
     bar = box.verticalScrollBar()
-    box.setPlainText("\n".join(f"line {number}" for number in range(optionwindows.TEMPLATE_LINES)))
+    box.setPlainText("\n".join(f"line {number}" for number in range(3)))
     QApplication.processEvents()
     assert bar.maximum() == 0  # the lines it promises stand in it without a bar
-    box.setPlainText("\n".join(f"line {number}" for number in range(optionwindows.TEMPLATE_LINES + 1)))
+    box.setPlainText("\n".join(f"line {number}" for number in range(4)))
     QApplication.processEvents()
     assert bar.maximum() > 0  # and one line more scrolls, so the box is no taller than it must be
 

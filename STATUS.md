@@ -1,7 +1,9 @@
 # Status
 
 ## Now
-Version 2.0.100 replaces the setup windows with one Settings window (D-029). Its sidebar holds Profiles, with Layout, Moments,
+Version 2.0.101 sizes the Settings window as the owner drew it: it opens at 1080 x 580 and goes down to 780 x 580 pixels,
+frame included, its pages scroll when they do not fit, the sidebar is 160 pixels wide and ends level with the pages above the
+buttons, and the header text box is 120 pixels high and grows with its lines (D-029). Version 2.0.100 replaces the setup windows with one Settings window (D-029). Its sidebar holds Profiles, with Layout, Moments,
 Tiles, Header and Background under it, then Files, Extra files and Program; a click shows the page. The profile pages share a
 profile row with the dropdown, new, rename and delete, an (i) for the drawing pane and a ⋮ with Save as, Import and Export.
 The drawing pane shows the sheet of the profile as numbered rectangles for a sample video, at once with every change, and
@@ -19,14 +21,15 @@ the program uses the Fusion style, and ffmpeg opens no console windows. Installe
 `.exe` for Windows (D-021). The delivery uses the owner's scripts `commit.sh`, `push.sh`, `build.sh` and `release.sh`.
 
 ## Next
-The owner tests the Settings window of 2.0.100 on Linux and Windows. A General page with the language, the theme and the
+The owner tests the Settings window of 2.0.101 on Linux and Windows. A General page with the language, the theme and the
 scaling of the windows is a later task in another session (D-029 item 10). Still to be tested by the owner: 0.0.65 to 1.2.87,
 drag and drop from Explorer and the single-copy check on Windows, and whether a viewer of the reference program plays from our
 sheets (D-028). Left out by the owner himself: animation, separate VTX files, Choose shots manually, Hardcode Times, Set1 to
 Set5, the engines, XML, TXT, CSV and WebVTT output, MD5 in the header, and One Level Up and Down.
 
 ## Open questions
-1. The Settings window's least size is about 1120 x 795 pixels (offscreen fonts): on a 1366 x 768 screen it is too tall.
+1. On Wayland the frame around a window may not be known when the Settings window first sizes itself; it then takes the
+   style's title bar height instead, so the window may come out a few pixels off 1080 x 580 (unchecked).
 2. A profile with both Incremental filenames and Prevent collisions on now says 0 for preventCollisions in the block behind its
    sheets (D-028); the names of the sheets are the same.
 3. P8: the "Choose font" dialog counts sizes in points, the sheet draws the same number in pixels (a quarter smaller).
