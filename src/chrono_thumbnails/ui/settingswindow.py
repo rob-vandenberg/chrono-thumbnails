@@ -26,9 +26,11 @@ from chrono_thumbnails.ui.sketchpane import (LEAST_WIDTH, OWN_WIDTH, STRIP_WIDTH
                                              draw_dots, draw_info)
 
 # --- Version ------------------------------------------------------------
-__version__ = "settingswindow.py 2.0.102"
+__version__ = "settingswindow.py 2.0.103"
 
 # --- Version history ----------------------------------------------------
+# v2.0.103: The preview's progress and failure stand in the drawing pane; OK is the only button that can be the default; the
+#           place of the layout type's group is as wide as the chosen type
 # v2.0.102: The place of the layout type's group is as high as the chosen type's group, so a page scrolls only when it must;
 #           Tiles in one column
 # v2.0.101: At least 780 x 580 and first 1080 x 580, title bar and frame included; a page that does not fit scrolls; the
@@ -211,6 +213,8 @@ class SettingsWindow(QDialog):
         layout.addWidget(self.sidebar, 0, 0)
         layout.addWidget(self.area, 0, 1)
         layout.addLayout(bottom, 1, 1)
+        for button in self.findChildren(QPushButton):  # Enter means OK: no other button takes over as default when it has the focus (2.0.103)
+            button.setAutoDefault(button is self.ok_button)
         layout.setRowStretch(0, 1)
         layout.setColumnStretch(1, 1)
 
@@ -585,22 +589,23 @@ class SettingsWindow(QDialog):
         self._preview.progress.connect(self.preview_progress)
         self._preview.finished.connect(self.preview_ready)
         self._preview.all_done.connect(self.preview_done)
-        self.say("Preview: reading the video…")
+        self.say("")
+        self.pane.progress.setText("Reading the video…")
         self.update_buttons()
         self._preview.start()
 
     def preview_progress(self, path: str, done: int, total: int) -> None:
-        self.say(f"Preview: frame {done} of {total}…")
+        self.pane.progress.setText(f"Frame {done} of {total}…")
 
     def preview_ready(self, path: str, value: object, error: str) -> None:
         if not self.isVisible():
             return
         if isinstance(value, Sheet):
-            self.say("")
+            self.pane.progress.setText("")
             self.last_preview = PreviewDialog(value, Path(path).name, self)
             self.last_preview.show()
         else:
-            self.say(f"The preview could not be made: {error}")
+            self.pane.progress.setText(f"The preview could not be made: {error}")
 
     def preview_done(self) -> None:
         self._preview = None
@@ -731,9 +736,8 @@ class SettingsWindow(QDialog):
 
 
 class ChosenStack(QStackedWidget):
-    """Groups in one place, of which one shows: the place is as high as the one that shows, so a page with a short group does not
-    scroll through the room of a taller one that is hidden (2.0.102). It stays as wide as the widest, so a switch moves nothing
-    sideways."""
+    """Groups in one place, of which one shows: the place is as high and as wide as the one that shows, so a page does not scroll
+    through the room of a larger one that is hidden (2.0.102, 2.0.103)."""
 
     def __init__(self) -> None:
         super().__init__()
@@ -745,12 +749,12 @@ class ChosenStack(QStackedWidget):
     @override
     def sizeHint(self) -> QSize:
         shown = self.currentWidget()
-        return QSize(super().sizeHint().width(), shown.sizeHint().height() if shown is not None else 0)
+        return shown.sizeHint() if shown is not None else QSize(0, 0)
 
     @override
     def minimumSizeHint(self) -> QSize:
         shown = self.currentWidget()
-        return QSize(super().minimumSizeHint().width(), shown.minimumSizeHint().height() if shown is not None else 0)
+        return shown.minimumSizeHint() if shown is not None else QSize(0, 0)
 
 
 def _scrolling(page: QWidget) -> QScrollArea:

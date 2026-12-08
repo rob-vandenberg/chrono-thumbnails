@@ -3,7 +3,7 @@ from collections.abc import Callable
 from pathlib import Path
 
 import pytest
-from PySide6.QtCore import QByteArray, QPoint, QSize
+from PySide6.QtCore import QByteArray, QPoint, QSize, Qt
 from PySide6.QtGui import QFontMetrics, QShortcut
 from PySide6.QtWidgets import QGroupBox, QLabel, QMessageBox, QPlainTextEdit, QPushButton, QSpinBox, QWidget
 from pytestqt.qtbot import QtBot
@@ -24,9 +24,10 @@ from tests.ui.test_ui_sheet import fast_profile
 from tests.ui.test_ui_windows import Answers
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_settingswindow.py 2.0.102"
+__version__ = "test_ui_settingswindow.py 2.0.103"
 
 # --- Version history ----------------------------------------------------
+# v2.0.103: The preview's progress in the pane, Enter means OK, sideways scroll bars only when needed
 # v2.0.102: The type's place as high as the chosen type, Tiles in one column, the header text box that gives way, the Mosaic in 16:9
 # v2.0.101: The least and first size, pages that scroll, the sidebar's width and end, the header text box that grows
 # v2.0.100: Initial: the one Settings window, its sidebar, profile row, bottom row and drawing pane (D-029); the tests of the
@@ -694,3 +695,51 @@ def test_the_main_window_has_one_settings_button_under_clear_all_and_ctrl_s(qtbo
     monkeypatch.setattr(SettingsWindow, "exec", record)
     keys["Ctrl+S"].activated.emit()
     assert opened == ["Settings"]
+
+
+# --- 2.0.103 ----------------------------------------------------------------------------------------------------------------------
+
+
+def test_the_previews_progress_and_failure_stand_in_the_pane_not_beside_the_buttons(qtbot: QtBot) -> None:
+    # 2.0.103, the owner
+    window = settings_window(qtbot, shown=True)
+    window.preview_progress("video.mp4", 6, 20)
+    assert window.pane.progress.text() == "Frame 6 of 20…" and window.message.text() == ""
+    window.preview_ready("video.mp4", None, "the file cannot be read")
+    assert window.pane.progress.text() == "The preview could not be made: the file cannot be read" and window.message.text() == ""
+
+
+def test_enter_means_ok_whichever_button_has_the_focus(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch) -> None:
+    # 2.0.103: OK is the only button that can be the default; Restore Defaults never takes over
+    window = settings_window(qtbot, shown=True)
+    pressed: list[str] = []
+    for button in window.findChildren(QPushButton):
+        button.pressed.connect(lambda button=button: pressed.append(button.text()))
+
+    def say_no(*arguments: object, **keywords: object) -> QMessageBox.StandardButton:
+        return QMessageBox.StandardButton.No
+
+    monkeypatch.setattr(QMessageBox, "question", say_no)
+    window.defaults_button.setFocus()
+    qtbot.keyClick(window.defaults_button, Qt.Key.Key_Return)
+    assert pressed == ["OK"]
+
+
+def test_a_page_scrolls_sideways_only_when_its_widest_visible_line_does_not_fit(qtbot: QtBot) -> None:
+    # 2.0.103, the owner: the same rule as the vertical scroll bar; the hidden types of the Layout page ask for no width
+    window = settings_window(qtbot, shown=True)
+    window.resize(window.minimumSize())
+    for page in PROFILE_PAGES:
+        window.sidebar.setCurrentItem(window.items[page])
+        scroll, shown = window.scrolls[page], window.pages[page]
+        widest = max(group.minimumSizeHint().width() for group in shown.findChildren(QGroupBox) if group.isVisibleTo(shown))
+
+        def follows_the_room() -> bool:
+            return (shown.minimumSizeHint().width() == widest
+                    and scroll.horizontalScrollBar().maximum() == max(0, widest - scroll.viewport().width()))
+
+        qtbot.waitUntil(follows_the_room)
+    automatic = window.matrix_boxes["automatic"]
+    window.field_changed("grid_mode", "automatic")
+    qtbot.waitUntil(lambda: window.matrix_stack.minimumSizeHint().width() == automatic.minimumSizeHint().width())
+

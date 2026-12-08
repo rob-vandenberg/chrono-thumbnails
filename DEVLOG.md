@@ -600,3 +600,12 @@ the groups below it keep their size. The Mosaic's layout boxes are 16:9 of their
 round of two reviewers found nothing real.
 Open: at 780 x 580 the Layout page of Fixed (496 pixels needed, 441 there) and of Mosaic is taller than the room and scrolls;
 Automatic fits.
+
+## 2.0.103 (2026-12-08): the preview's progress in the pane, Enter means OK
+
+The owner: the preview's progress stands in the drawing pane, right of [Preview] ("Frame 6 of 20…"), and so does why a
+preview could not be made; the line beside the buttons no longer carries them. Every button of the Settings window but OK
+lost Qt's auto-default, so Enter means OK whichever button has the focus (Restore Defaults looked like the default once it
+had the focus). A sideways scroll bar only when needed: the place of the layout type's group is as wide as the chosen type,
+not as Mosaic; on the other pages the widest visible line sets the width, so nothing changed there. Each new test failed on
+2.0.102.

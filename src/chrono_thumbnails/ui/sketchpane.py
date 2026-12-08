@@ -19,9 +19,10 @@ from chrono_thumbnails.ui.sheet import grid_top_of, header_font
 from chrono_thumbnails.ui.sheetjob import SheetPlan, plan_for_info
 
 # --- Version ------------------------------------------------------------
-__version__ = "sketchpane.py 2.0.100"
+__version__ = "sketchpane.py 2.0.103"
 
 # --- Version history ----------------------------------------------------
+# v2.0.103: The preview says how far it is, and why it failed, right of its button (the owner)
 # v2.0.100: Initial (D-029)
 
 HANDLE_WIDTH = 8  # pixels the mouse can take the handle by; it is drawn as five dots only
@@ -196,13 +197,19 @@ class SketchPane(QWidget):
         self.summary.setWordWrap(True)
         self.preview_button = QPushButton("Preview")
         self.preview_button.setToolTip("Choose a video and make its real sheet with these settings, saved or not")
+        self.progress = QLabel()  # how far the preview is, or why it could not be made (2.0.103, the owner)
+        self.progress.setWordWrap(True)
+        previewing = QHBoxLayout()
+        previewing.setSpacing(6)
+        previewing.addWidget(self.preview_button, 0, Qt.AlignmentFlag.AlignTop)
+        previewing.addWidget(self.progress, 1)
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(6)
         layout.addLayout(sample)
         layout.addWidget(self.sketch)
         layout.addWidget(self.summary)
-        layout.addWidget(self.preview_button, 0, Qt.AlignmentFlag.AlignLeft)
+        layout.addLayout(previewing)
         layout.addStretch(1)
         self.length.timeChanged.connect(self._sample_changed)
         self.shape.currentTextChanged.connect(self._sample_changed)

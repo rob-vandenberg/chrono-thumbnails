@@ -1,6 +1,8 @@
 # Status
 
 ## Now
+Version 2.0.103 shows the preview's progress, or why it failed, beside [Preview] in the drawing pane, makes OK the only
+default button so Enter always means OK, and lets the Layout page scroll sideways only when the chosen type does not fit.
 Version 2.0.102 shows a scroll bar only where the content does not fit: the place of the layout type's group is as high as
 the chosen type, Tiles stands in one column, and the header text box gives way when the page has too little room, scrolling
 itself while the groups below it keep their size; the Mosaic's layout boxes are 16:9 (D-029). Version 2.0.101 sizes the Settings window as the owner drew it: it opens at 1080 x 580 and goes down to 780 x 580 pixels,
@@ -23,7 +25,7 @@ the program uses the Fusion style, and ffmpeg opens no console windows. Installe
 `.exe` for Windows (D-021). The delivery uses the owner's scripts `commit.sh`, `push.sh`, `build.sh` and `release.sh`.
 
 ## Next
-The owner tests the Settings window of 2.0.102 on Linux and Windows. A General page with the language, the theme and the
+The owner tests the Settings window of 2.0.103 on Linux and Windows. A General page with the language, the theme and the
 scaling of the windows is a later task in another session (D-029 item 10). Still to be tested by the owner: 0.0.65 to 1.2.87,
 drag and drop from Explorer and the single-copy check on Windows, and whether a viewer of the reference program plays from our
 sheets (D-028). Left out by the owner himself: animation, separate VTX files, Choose shots manually, Hardcode Times, Set1 to
