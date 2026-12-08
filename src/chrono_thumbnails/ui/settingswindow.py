@@ -26,9 +26,10 @@ from chrono_thumbnails.ui.sketchpane import (HANDLE_WIDTH, LEAST_WIDTH, OWN_WIDT
                                              draw_dots, draw_info)
 
 # --- Version ------------------------------------------------------------
-__version__ = "settingswindow.py 2.0.107"
+__version__ = "settingswindow.py 2.0.108"
 
 # --- Version history ----------------------------------------------------
+# v2.0.108: The page place is at least 520 pixels wide (the owner)
 # v2.0.107: The page place is at least 560 pixels wide, no longer 700 (the owner)
 # v2.0.105: The page place is at least 700 pixels wide; opening the pane widens the window by what is missing; extra width
 #           goes to the open pane, else to the page; the first size is the least with the pane open
@@ -48,7 +49,7 @@ ABOVE_BUTTONS = 24  # above the row of buttons at the bottom
 BETWEEN_BUTTONS = 6
 MESSAGE_LINES = 2  # the message beside the buttons always keeps room for this many lines, so nothing moves when one comes
 SIDEBAR_WIDTH = 160  # pixels at 100 % scaling (the owner, 2.0.101)
-PAGE_WIDTH = 560  # the place of a page is never narrower, at 100 % scaling; the window's least width follows (the owner, 2.0.107)
+PAGE_WIDTH = 520  # the place of a page is never narrower, at 100 % scaling; the window's least width follows (the owner, 2.0.108)
 LEAST_HEIGHT = 580  # the window with its title bar and frame (the owner, 2.0.101); the first time it opens this high, and
 # as wide as the page place, the sidebar and the open pane need (2.0.105)
 

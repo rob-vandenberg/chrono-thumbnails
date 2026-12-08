@@ -1,7 +1,8 @@
 # Status
 
 ## Now
-Version 2.0.107 lets the page place of the Settings window be dragged down to 560 pixels instead of 700. Version 2.0.106 makes Noto Sans Mono, which comes with the program, the default font of the header. Version 2.0.105 keeps the place of a page at least 700 pixels wide: opening the drawing pane widens the window by what is
+Version 2.0.108 lets the page place of the Settings window be dragged down to 520 pixels, and every page fits in it: the
+header's variables wrap with the width. Version 2.0.107 lets it go down to 560 pixels instead of 700. Version 2.0.106 makes Noto Sans Mono, which comes with the program, the default font of the header. Version 2.0.105 keeps the place of a page at least 700 pixels wide: opening the drawing pane widens the window by what is
 missing, extra width goes to the open pane (else to the page), and the window first opens at that least width, 580 high.
 Version 2.0.104 lets every file window be made narrower than its "Files of type" text, which listed all 32 video
 extensions and made the window as wide as that text. Version 2.0.103 shows the preview's progress, or why it failed, beside [Preview] in the drawing pane, makes OK the only
@@ -28,7 +29,7 @@ the program uses the Fusion style, and ffmpeg opens no console windows. Installe
 `.exe` for Windows (D-021). The delivery uses the owner's scripts `commit.sh`, `push.sh`, `build.sh` and `release.sh`.
 
 ## Next
-The owner tests the Settings window of 2.0.107 on Linux and Windows. A General page with the language, the theme and the
+The owner tests the Settings window of 2.0.108 on Linux and Windows. A General page with the language, the theme and the
 scaling of the windows is a later task in another session (D-029 item 10). Still to be tested by the owner: 0.0.65 to 1.2.87,
 drag and drop from Explorer and the single-copy check on Windows, and whether a viewer of the reference program plays from our
 sheets (D-028). Left out by the owner himself: animation, separate VTX files, Choose shots manually, Hardcode Times, Set1 to

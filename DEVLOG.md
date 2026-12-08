@@ -641,3 +641,12 @@ The owner: the page place can be dragged down to 560 pixels instead of 700 (the 
 it open, plus the frame). The owner had approved 560 before 2.0.106; the builder held it back for a theory that the program
 appeared 1.25 times larger on the Windows machine, which the owner's next screenshot (1 to 1) showed to be wrong; the theory
 is withdrawn. The test failed on 2.0.106. No reviewers: only a size changed.
+
+## 2.0.108 (2026-12-08): the page place at least 520 wide, every page fits
+
+The owner: the page place goes down to 520 pixels, and no page may need more (the owner saw the right edges of the Header
+page cut off at 560). The header's variables, fixed lines of six since 0.0.70, wrap with the width; the label sets its own
+height for its width, because Qt's height-for-width made the page scroll before the header text box gave way (the reason
+for the fixed lines in 0.0.70). The header's Position and the watermark's Corner got a line of their own: the font line with
+the longer name of Noto Sans Mono was 549 pixels. Every page now needs 478 pixels at most (Files). The tests failed on
+2.0.107.

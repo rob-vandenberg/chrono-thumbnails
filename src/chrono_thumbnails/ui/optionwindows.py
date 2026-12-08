@@ -20,9 +20,11 @@ from chrono_thumbnails.core.videonames import DEFAULT_EXTENSIONS, KNOWN_EXTENSIO
 from chrono_thumbnails.ui.ownwindows import PICTURES, DropsDown, ask_colour, ask_open_file, own_font_window
 
 # --- Version ------------------------------------------------------------
-__version__ = "optionwindows.py 2.0.106"
+__version__ = "optionwindows.py 2.0.108"
 
 # --- Version history ----------------------------------------------------
+# v2.0.108: The header variables wrap with the width; the watermark's Corner and the header's
+#           Position have a line of their own, so Header and Background fit in 520 pixels (the owner)
 # v2.0.106: The header text is typed in Noto Sans Mono, the default header font (the owner)
 # v2.0.102: The header text box gives way: it grows with its lines while there is room and then scrolls itself, and shrinks
 #           first when the page gets lower; the boxes of the Mosaic are 16:9
@@ -376,9 +378,9 @@ class FieldEditor:
 
         fit_the_text()
         links = [f'<a href="{number}" style="text-decoration:none">{variable}</a>' for number, (variable, _) in enumerate(VARIABLES)]
-        # two fixed lines as on the owner's design; no word wrap, which would let the scroll area squeeze every group below its size
-        lines = [" ".join(links[start:start + VARIABLES_PER_LINE]) for start in range(0, len(links), VARIABLES_PER_LINE)]
-        variables = QLabel("<br>".join(lines))
+        variables = WrappingLabel(" ".join(links))  # they wrap with the width, so they never set the page's width (the owner, 2.0.108)
+        variables.setMinimumWidth(max(variables.fontMetrics().horizontalAdvance(variable) for variable, _ in VARIABLES))  # Qt's
+        # own guess for a wrapping text is far wider: as narrow as its longest variable, the rest goes onto more lines
         variables.setTextFormat(Qt.TextFormat.RichText)
         variables.setTextInteractionFlags(Qt.TextInteractionFlag.LinksAccessibleByMouse)
         legend = QHBoxLayout()
@@ -429,10 +431,10 @@ class FieldEditor:
 
 
 BESIDE: frozenset[str] = frozenset({  # fields shown on the same line as the field before them (D-029)
-    "sheet_max_height", "gap_height", "most_rows_square", "simple_rows", "header_colour", "header_position",
+    "sheet_max_height", "gap_height", "most_rows_square", "simple_rows", "header_colour",
     "white_border_px", "outline_colour", "outline_px", "shadow_colour", "shadow_contour", "shadow_offset",
     "cut_corners_template", "time_corner", "time_contour_colour", "time_contour", "outside_border_colour",
-    "background_image", "watermark_image", "watermark_opacity", "watermark_position",
+    "background_image", "watermark_image", "watermark_opacity",
     "cut_start_percent", "cut_start_seconds", "cut_start_unit", "cut_end_percent", "cut_end_seconds", "cut_end_unit",
     "randomize_percent", "intro_percent", "intro_seconds", "intro_unit", "intro_oftener", "intro_rarely", "intro_every_seconds",
     "outro_percent", "outro_seconds", "outro_unit", "outro_oftener", "outro_rarely", "outro_every_seconds",
@@ -498,7 +500,6 @@ def show_idle(editors: dict[str, "FieldEditor"], current: Current) -> None:
 NUMBER_WIDTH = 80  # pixels: a number box is as wide as its number, not as its column
 TEXT_WIDTH = 170
 TEMPLATE_WIDTH = 260  # pixels: the narrowest the header text box gets
-VARIABLES_PER_LINE = 6  # the variables stand in lines of six, so the window does not grow wide with their number (D-020)
 TEMPLATE_HEIGHT = 120  # pixels: the header text box where there is room; more lines make it taller while there is room (2.0.102)
 TEMPLATE_LEAST_LINES = 2  # the header text box gives way down to this many lines; below that the page scrolls (2.0.102)
 UNTITLED: frozenset[str] = frozenset({HEADER_FONT, TYPE})  # groups shown as a box without a title, as on the owner's design (D-020)
@@ -663,6 +664,27 @@ class LinesBox(QPlainTextEdit):
     @override
     def minimumSizeHint(self) -> QSize:
         return QSize(super().minimumSizeHint().width(), self.minimumHeight())
+
+
+class WrappingLabel(QLabel):
+    """A text that wraps with its width and is as high as its lines at that width (2.0.108). Qt's own way, a height that
+    depends on the width, makes the page around it as high as everything wants, so it would scroll before the header text box
+    gives way; here the label sets its own least height whenever its width changes, and the page is laid out as before."""
+
+    def __init__(self, text: str) -> None:
+        super().__init__(text)
+        self.setWordWrap(True)
+
+    @override
+    def hasHeightForWidth(self) -> bool:
+        return False
+
+    @override
+    def resizeEvent(self, event: QResizeEvent) -> None:
+        super().resizeEvent(event)
+        high = super().heightForWidth(event.size().width())
+        if high > 0 and high != self.minimumHeight():
+            self.setMinimumHeight(high)  # more or fewer lines: the layout makes room, and it ends here as the width stays
 
 
 class WideBox(QPlainTextEdit):

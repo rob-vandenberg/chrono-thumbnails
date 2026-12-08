@@ -24,9 +24,10 @@ from tests.ui.test_ui_sheet import fast_profile
 from tests.ui.test_ui_windows import Answers
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_settingswindow.py 2.0.107"
+__version__ = "test_ui_settingswindow.py 2.0.108"
 
 # --- Version history ----------------------------------------------------
+# v2.0.108: The page place at least 520 wide; every page fits in it, the header's variables wrap
 # v2.0.107: The page place at least 560 wide (PAGE_WIDTH)
 # v2.0.105: The page place at least 700 wide, the pane that widens the window, extra width to the open pane, the first size
 # v2.0.103: The preview's progress in the pane, Enter means OK, sideways scroll bars only when needed
@@ -130,7 +131,7 @@ def test_the_window_opens_at_its_least_width_with_the_pane_open_and_580_high(qtb
     window = settings_window(qtbot, shown=True)
     assert window.frameGeometry().height() == 580 and window.minimumHeight() == 580 - window.frame_size().height()
     assert window.pane.isVisible() and window.width() == window.minimumWidth()
-    assert (window.profile_stack.width(), window.pane.width()) == (560, LEAST_WIDTH)  # the owner, 2.0.107
+    assert (window.profile_stack.width(), window.pane.width()) == (520, LEAST_WIDTH)  # the owner, 2.0.108
     window.resize(window.minimumSize())
     for page in (*PROFILE_PAGES, *SHARED_PAGES):  # every page fits or scrolls in a place of at least PAGE_WIDTH; the buttons stay in view
         window.sidebar.setCurrentItem(window.items[page])
@@ -824,3 +825,21 @@ def test_back_on_a_profile_page_the_window_stays_on_its_screen(qtbot: QtBot) -> 
     qtbot.waitUntil(lambda: window.frameGeometry().right() > screen.right())
     window.sidebar.setCurrentItem(window.items["Layout"])
     qtbot.waitUntil(lambda: window.frameGeometry().right() <= screen.right())
+
+
+def test_every_page_fits_in_the_least_page_place_and_the_header_variables_wrap(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch) -> None:
+    # 2.0.108, the owner: at a page place of 520 no page scrolls sideways; the variables wrap, and the group below keeps its height
+    wide_screen(monkeypatch)
+    window = settings_window(qtbot, shown=True)
+    window.resize(1, window.height())
+    for page in PROFILE_PAGES:
+        window.sidebar.setCurrentItem(window.items[page])
+        scroll = window.scrolls[page]
+        qtbot.waitUntil(lambda: window.profile_stack.width() == 520 and window.pages[page].isVisible())
+        assert window.pages[page].minimumSizeHint().width() <= scroll.viewport().width()  # a vertical scroll bar included
+        qtbot.waitUntil(lambda: scroll.horizontalScrollBar().maximum() == 0)  # once the scroll area has caught up
+    variables = [label for label in window.editors["header_template"].widget.findChildren(QLabel) if label.wordWrap()][0]
+    assert variables.height() > 2 * variables.fontMetrics().lineSpacing()  # more than one line at this width
+    below = group_of(window.editors["header_font"].widget)
+    assert below.height() == below.sizeHint().height()
+
