@@ -10,6 +10,8 @@ The order of the work (D-009). Nothing is pushed to GitHub before the first work
 | 4 | The Simple and Special matrix (D-002, D-022, D-023) | Done in 0.0.56 and 0.0.57, to be tested by the owner |
 | 5 | The remaining options (D-024 to D-027) | Done in 0.0.58 to 0.0.64, to be tested by the owner |
 | 6 | Every option works exactly like the reference program, from its own help texts and code (HANDOVER.md section 8): stage A names and output, stage B the timeline, stage C the matrix and the effects | Done in 0.0.65 to 0.0.72: stages A, B and C and the three groups of the later list; to be tested by the owner |
+| 31 | A package check for Noto Sans Mono; the README pictures made again (G-18.7, OR-16) | Done in 2.0.114 |
+| 30 | The page place at least 515, so Mosaic fits (D-029 item 1) | Done in 2.0.113, tested by the owner |
 | 29 | "When they do not fit:" on Moments (D-029 item 8.2) | Done in 2.0.112, to be tested by the owner |
 | 28 | Every list as wide as its choice (D-029 item 18) | Done in 2.0.111, to be tested by the owner |
 | 27 | The header variables at the top and as high as their lines (D-020) | Done in 2.0.110, to be tested by the owner |

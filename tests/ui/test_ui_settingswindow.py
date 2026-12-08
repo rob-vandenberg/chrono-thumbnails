@@ -24,9 +24,10 @@ from tests.ui.test_ui_sheet import fast_profile
 from tests.ui.test_ui_windows import Answers
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_settingswindow.py 2.0.113"
+__version__ = "test_ui_settingswindow.py 2.0.114"
 
 # --- Version history ----------------------------------------------------
+# v2.0.114: The Moments test is named after the least page place, not 500
 # v2.0.113: The page place 515
 # v2.0.112: "When they do not fit:"; Moments fits at 500 with the longest choice
 # v2.0.111: A list is as wide as its choice, opened it shows every entry; Moments fits at 500
@@ -921,7 +922,7 @@ def test_a_list_is_as_wide_as_its_choice_and_opened_shows_every_entry(qtbot: QtB
     qtbot.waitUntil(lambda: scroll.horizontalScrollBar().maximum() == 0)
 
 
-def test_moments_fits_at_500_with_the_longest_choice(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_moments_fits_in_the_least_page_place_with_the_longest_choice(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch) -> None:
     # 2.0.112, the owner (Q218): "When they do not fit:", so the line of the longest choice fits in a page place of 500
     wide_screen(monkeypatch)
     window = settings_window(qtbot, shown=True)

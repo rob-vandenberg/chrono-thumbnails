@@ -684,3 +684,11 @@ test font already.
 ## 2.0.113 (2026-12-08): the page place at least 515
 
 The owner measured that Mosaic needs 515 pixels on his desktop; the page place is now at least 515, no longer 500.
+
+## 2.0.114 (2026-12-08): a package check and new README pictures
+
+`packaging/extend/package-check.sh` checks in every test container of `build.sh` that Noto Sans Mono, regular and bold, and
+its licence are in the installed package (the item of 2.0.106 that could not be done). The six pictures in `art/readme/`
+are made again from this version by `scratchpad/readme_pictures.py`, with an empty settings folder. D-029 and ROADMAP say
+515 where they still said 500; a test is named after the least page place instead of 500. The owner closed Q219: a profile
+that had both Incremental filenames and Prevent collisions on keeps 0 for preventCollisions in the block.

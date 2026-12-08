@@ -1,7 +1,8 @@
 # Status
 
 ## Now
-Version 2.0.113 makes the page place at least 515 pixels wide, so Mosaic fits without a scroll bar. Version 2.0.112 shortens "When they do not fit the grid:" on the Moments page to "When they do not fit:", so the page fits
+Version 2.0.114 checks in every test of the packages that Noto Sans Mono and its licence are installed, and shows the
+Settings window as it is now in the pictures of README.md. Version 2.0.113 makes the page place at least 515 pixels wide, so Mosaic fits without a scroll bar. Version 2.0.112 shortens "When they do not fit the grid:" on the Moments page to "When they do not fit:", so the page fits
 in 500 pixels with its longest choice. Version 2.0.111 makes every dropdown list of the Settings window as wide as the choice it shows, not its longest entry;
 opened, it still shows every entry in full, so the Moments page no longer scrolls sideways. Version 2.0.110 puts the header's variables at the top, only as high as their lines, so the Header text block is about
 half as high as in 2.0.108 and 2.0.109. Version 2.0.109 lets a drawing pane dragged shut open again while the mouse is held, puts the Mosaic's names above their
@@ -33,7 +34,7 @@ the program uses the Fusion style, and ffmpeg opens no console windows. Installe
 `.exe` for Windows (D-021). The delivery uses the owner's scripts `commit.sh`, `push.sh`, `build.sh` and `release.sh`.
 
 ## Next
-The owner tests the Settings window of 2.0.113 on Linux and Windows. A General page with the language, the theme and the
+The owner tests the Settings window of 2.0.114 on Linux and Windows. A General page with the language, the theme and the
 scaling of the windows is a later task in another session (D-029 item 10). Still to be tested by the owner: 0.0.65 to 1.2.87,
 drag and drop from Explorer and the single-copy check on Windows, and whether a viewer of the reference program plays from our
 sheets (D-028). Left out by the owner himself: animation, separate VTX files, Choose shots manually, Hardcode Times, Set1 to
