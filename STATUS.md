@@ -1,6 +1,9 @@
 # Status
 
 ## Now
+Version 1.2.87 is delivered with the owner's new workflow (`commit.sh`, `push.sh`, `build.sh`, `release.sh`); the package
+files are named with hyphens and the Windows setup puts `LICENSE` next to the program. The program is the same as 1.2.86.
+
 Version 1.2.86 has every planned option (steps 1 to 5); 0.0.55 was tested by the owner on Linux and Windows. Since 1.0.73 the
 main window has the buttons the owner wants: Top, Up, Down and Bottom above the list, Start and Stop at the top of the column
 beside it with Remove, Clear Completed, Clear All, Import List and Export List below them, no Cancel and no Exit, and a Stop
@@ -42,8 +45,8 @@ the menu.
 ## Next
 1.2.86 is the first version on GitHub (rob-vandenberg/chrono-thumbnails, OR-9, the owner's go-ahead of 2026-12-08), with the
 README in the style of the owner's other programs and its pictures made from 1.2.86 (`art/readme/`, OR-16). The application
-icon is `art/chrono-thumbnails.svg`; the Windows `.ico` is made from it at every build. Next: the packages built and put on the
-releases page. The owner tests 0.0.65 to 1.2.86 on Linux and Windows, and drag and drop from Explorer and the single-copy check
+icon is `art/chrono-thumbnails.svg`; the Windows `.ico` is made from it at every build. 1.2.87 is released on GitHub with the
+`.deb`, the `.rpm` and the Windows setup. The owner tests 0.0.65 to 1.2.86 on Linux and Windows, and drag and drop from Explorer and the single-copy check
 on Windows. Everything of the comparison with the reference program is built, except what the owner left out himself:
 animation, separate VTX files (our sheets do carry the block, D-028), Choose shots manually, Hardcode Times, Set1 to Set5, the
 engines, XML, TXT, CSV and WebVTT output, MD5 in the header, and One Level Up and Down.

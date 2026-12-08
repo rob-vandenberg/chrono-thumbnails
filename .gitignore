@@ -21,6 +21,8 @@ build-release.bat
 
 # the owner's rules, short-term list and feature plan (private)
 OWNER-RULES.md
+PROJECT-RULES.md
+REFERENCE-DIFFERENCES.md
 TODO.md
 FEATURES.md
 
@@ -35,3 +37,11 @@ videos/
 
 # made from art/chrono-thumbnails.svg at every build (G-51); the old stored one stays on disk
 src/chrono_thumbnails/ui/resources/icons/chrono-thumbnails.ico
+
+# the delivery scripts, copies of the masters in the language folder (private)
+commit.sh
+push.sh
+build.sh
+build.bat
+release.bat
+release.sh

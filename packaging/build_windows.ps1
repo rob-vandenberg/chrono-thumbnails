@@ -1,10 +1,11 @@
 # --- Version ------------------------------------------------------------
-# build_windows.ps1 1.2.86
+# build_windows.ps1 1.2.87
 # --- Version history ----------------------------------------------------
+# v1.2.87: The file names use hyphens: chrono-thumbnails-<version>-amd64.deb, -x86_64.rpm and -x64-setup.exe (the master scripts)
 # v1.2.86: The application icon is art/chrono-thumbnails.svg (G-51): the packages install it and the Windows icon is made from it at every build
 # v0.0.51: Initial: the Windows program folder and setup.exe (D-021)
 #
-# Builds dist\chrono-thumbnails_<version>_x64_setup.exe: Nuitka makes the program folder (Python, Qt and the program;
+# Builds dist\chrono-thumbnails-<version>-x64-setup.exe: Nuitka makes the program folder (Python, Qt and the program;
 # nothing needs to be installed by the user), Inno Setup makes the setup with a Start menu entry and an uninstaller. The
 # ffmpeg and ffprobe the setup carries are the ones of this computer (found on its PATH), with their LICENSE and README.
 # Run in PowerShell: powershell -ExecutionPolicy Bypass -File packaging\build_windows.ps1
@@ -72,4 +73,4 @@ $Iscc = @("${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe", "$env:ProgramFiles\I
 if (-not $Iscc) { throw "Inno Setup 6 (ISCC.exe) was not found" }
 & $Iscc "/DVersion=$Version" "/DIconFile=$Icon" "/DSource=$Build\chrono-thumbnails.dist" "/DFfmpeg=$Build\ffmpeg" "/O$Root\dist" "$Root\packaging\chrono-thumbnails.iss"
 if ($LASTEXITCODE -ne 0) { throw "Inno Setup failed" }
-Write-Host "Built: $Root\dist\chrono-thumbnails_${Version}_x64_setup.exe"
+Write-Host "Built: $Root\dist\chrono-thumbnails-${Version}-x64-setup.exe"

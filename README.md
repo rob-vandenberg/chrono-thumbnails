@@ -96,18 +96,18 @@ Download the package for your system from the
 
 | System | Package |
 |---|---|
-| Debian, Ubuntu, Linux Mint and others | `chrono-thumbnails_<version>_amd64.deb` |
-| Fedora and others | `chrono-thumbnails_<version>_x86_64.rpm` |
-| Windows | `chrono-thumbnails_<version>_x64_setup.exe` |
+| Debian, Ubuntu, Linux Mint and others | `chrono-thumbnails-<version>-amd64.deb` |
+| Fedora and others | `chrono-thumbnails-<version>-x86_64.rpm` |
+| Windows | `chrono-thumbnails-<version>-x64-setup.exe` |
 
 On Linux, install the package with your package manager, so ffmpeg comes along when it is missing, for example:
 
 ```bash
-sudo apt install ./chrono-thumbnails_1.2.86_amd64.deb
+sudo apt install ./chrono-thumbnails-1.2.87-amd64.deb
 ```
 
 ```bash
-sudo dnf install ./chrono-thumbnails_1.2.86_x86_64.rpm
+sudo dnf install ./chrono-thumbnails-1.2.87-x86_64.rpm
 ```
 
 Both are built and tested for 64-bit x86, in Ubuntu 22.04 and Fedora 43. On Fedora, `ffmpeg-free` works but reads fewer

@@ -554,3 +554,9 @@ use the SVG from `art/`. The `LICENSE` is the AGPL-3.0 text in a new layout. The
 owner's other programs, with every picture made again from this version in light and dark (`art/readme/`, now in git, OR-16)
 and an example sheet of Tears of Steel. The first push to GitHub (OR-9, the owner's go-ahead of 2026-12-08).
 
+## 1.2.87 (2026-12-08): the new delivery workflow
+
+The delivery scripts of the language folder replace `gitpush.sh`, `build-release.sh` and `git push development main` (the
+owner's conversion of every project). The package files are named with hyphens (`packaging/package_linux.sh`,
+`packaging/chrono-thumbnails.iss`, `packaging/build_windows.ps1`, `packaging/PACKAGING.md`, `README.md`), and the Windows
+setup also installs `LICENSE` next to the program (the owner). The program itself is unchanged.

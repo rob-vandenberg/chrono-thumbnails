@@ -7,9 +7,9 @@ hard way; keep them.
 
 | File | Made on | By |
 |---|---|---|
-| `dist/chrono-thumbnails_<version>_amd64.deb` | the Linux machine | `./build-release.sh` (private), which runs `packaging/package_linux.sh --build` |
-| `dist/chrono-thumbnails_<version>_x86_64.rpm` | the Linux machine | the same |
-| `dist\chrono-thumbnails_<version>_x64_setup.exe` | the Windows machine | `build-release.bat` (private), which runs `packaging\build_windows.ps1` |
+| `dist/chrono-thumbnails-<version>-amd64.deb` | the Linux machine | `./build.sh` (private), which runs `packaging/package_linux.sh --build` |
+| `dist/chrono-thumbnails-<version>-x86_64.rpm` | the Linux machine | the same |
+| `dist\chrono-thumbnails-<version>-x64-setup.exe` | the Windows machine | `build.bat` (private), which runs `packaging\build_windows.ps1` |
 
 `<version>` is the one in `pyproject.toml`; all are built from the same committed version. Each carries its own Python
 3.14, Qt (PySide6 6.12) and the program: **Nuitka** builds the program folder (`--mode=standalone`), **nFPM** packs it into
@@ -33,8 +33,8 @@ the `.deb` and `.rpm`, **Inno Setup 6** makes the setup.
 ## 3. ffmpeg and ffprobe
 
 1. **Linux:** the `.deb` depends on `ffmpeg`, the `.rpm` on the files `/usr/bin/ffmpeg` and `/usr/bin/ffprobe` (Fedora's
-   `ffmpeg-free` or RPM Fusion's `ffmpeg` both give them). Installed with `sudo apt install ./chrono-thumbnails_<version>_amd64.deb`,
-   `sudo dnf install ./chrono-thumbnails_<version>_x86_64.rpm` or Discover, ffmpeg comes along when missing; plain `dpkg -i` does not.
+   `ffmpeg-free` or RPM Fusion's `ffmpeg` both give them). Installed with `sudo apt install ./chrono-thumbnails-<version>-amd64.deb`,
+   `sudo dnf install ./chrono-thumbnails-<version>-x86_64.rpm` or Discover, ffmpeg comes along when missing; plain `dpkg -i` does not.
 2. **Windows:** `build_windows.ps1` takes `ffmpeg.exe` and `ffprobe.exe` of the build machine (found on its PATH, through the
    link winget puts there) with their `LICENSE` and `README.txt`. The setup installs them next to the program only when the
    computer has no ffmpeg and ffprobe on its PATH. The program looks next to its executable first (`engine/tools.py`).
@@ -42,8 +42,8 @@ the `.deb` and `.rpm`, **Inno Setup 6** makes the setup.
 
 ## 4. Building
 
-1. **Linux:** commit, then `./build-release.sh`. It builds both packages and installs and starts each in a bare Ubuntu 22.04
+1. **Linux:** `./build.sh` (it commits and pushes first when that was not done). It builds both packages and installs and starts each in a bare Ubuntu 22.04
    and Fedora 43 container; a start still running after 8 seconds passes. Needs podman and nfpm.
-2. **Windows:** the code reaches the Windows machine with `git push development main`; `build-release.bat` lies in its project
-   folder. Double-click it. Needs Python 3.14 (`py`), Inno Setup 6 and ffmpeg (winget's Gyan.FFmpeg).
+2. **Windows:** `./push.sh` sends the code to the Windows machine and `./build.sh` runs its `build.bat` there; `build.bat` can
+   also be double-clicked in its project folder. Needs Python 3.14 (`py`), Inno Setup 6 and ffmpeg (winget's Gyan.FFmpeg).
 3. **Uploading** to a GitHub release waits for the first working version (OR-9).

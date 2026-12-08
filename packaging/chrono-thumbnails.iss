@@ -1,6 +1,7 @@
 ; --- Version ------------------------------------------------------------
-; chrono-thumbnails.iss 1.2.86
+; chrono-thumbnails.iss 1.2.87
 ; --- Version history ----------------------------------------------------
+; v1.2.87: The file names use hyphens: chrono-thumbnails-<version>-amd64.deb, -x86_64.rpm and -x64-setup.exe (the master scripts); LICENSE also goes next to the program (the owner)
 ; v1.2.86: The application icon is art/chrono-thumbnails.svg (G-51): the packages install it and the Windows icon is made from it at every build
 ; v0.0.51: Initial: the Windows setup (Inno Setup 6), made by packaging\build_windows.ps1; installs ffmpeg and ffprobe
 ;          next to the program only when the computer has none on its PATH (D-021)
@@ -31,7 +32,7 @@ DefaultDirName={autopf}\Chrono Thumbnails
 DefaultGroupName=Chrono Thumbnails
 DisableProgramGroupPage=yes
 LicenseFile=..\LICENSE
-OutputBaseFilename=chrono-thumbnails_{#Version}_x64_setup
+OutputBaseFilename=chrono-thumbnails-{#Version}-x64-setup
 SetupIconFile={#IconFile}
 UninstallDisplayIcon={app}\chrono-thumbnails.exe
 UninstallDisplayName=Chrono Thumbnails
@@ -49,6 +50,8 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{
 
 [Files]
 Source: "{#Source}\*"; DestDir: "{app}"; Flags: recursesubdirs createallsubdirs ignoreversion
+; The licence of Chrono Thumbnails next to the program, as the Linux packages carry it (the owner, 8 December 2026).
+Source: "..\LICENSE"; DestDir: "{app}"; Flags: ignoreversion
 ; ffmpeg and ffprobe only when the computer has none: the program looks next to itself first, then on the PATH.
 Source: "{#Ffmpeg}\ffmpeg.exe"; DestDir: "{app}"; Flags: ignoreversion; Check: NoFfmpegOnPath
 Source: "{#Ffmpeg}\ffprobe.exe"; DestDir: "{app}"; Flags: ignoreversion; Check: NoFfmpegOnPath

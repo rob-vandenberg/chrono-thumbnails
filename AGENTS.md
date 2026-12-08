@@ -16,7 +16,7 @@ Every changelist says how it keeps this rule. What the rule does not settle is a
 | File | Purpose | When to read |
 |---|---|---|
 | `AGENTS.md` | Project-specific technical rules (this file) | Loaded by itself |
-| `OWNER-RULES.md` | Every rule the owner set for this project, numbered (OR-nn); only the owner changes it; private, not in git | Loaded by itself |
+| `PROJECT-RULES.md` | Every rule the owner set for this project, numbered (OR-nn); only the owner changes it; private, not in git | Loaded by itself |
 | `STATUS.md` | Where we are now, the next task, open questions | Every session, first |
 | `TODO.md` | The short-term to-do list; private, not in git | Every session, after `STATUS.md` |
 | `DECISIONS.md` | The entry point to every design decision: `decisions/D-nnn.md` is one short file per decision | Every session, in full |
@@ -32,7 +32,7 @@ Every changelist says how it keeps this rule. What the rule does not settle is a
 | Project name, user-facing text | **Chrono Thumbnails** |
 | Project identifier, repository name, release file names | `chrono-thumbnails` |
 | Python package, module names | `chrono_thumbnails` |
-| Release and delivery file names (PY-1) | `chrono-thumbnails_x.y.z.ext` |
+| Release and delivery file names (PY-1) | `chrono-thumbnails-x.y.z-amd64.deb`, `-x86_64.rpm`, `-x64-setup.exe` (hyphens, the master scripts) |
 
 The program whose options served as the model is called "the reference program" everywhere; its name never appears in the repository.
 
@@ -71,7 +71,7 @@ Video files are hostile input: missing fields, odd values, broken files, odd fil
 
 ## 6. Workflow with AI agents
 
-The owner's rules apply in full: the general rules (G-nn), the Python rules (PY-nn) and `OWNER-RULES.md` (OR-nn).
+The owner's rules apply in full: the general rules (G-nn), the Python rules (PY-nn) and `PROJECT-RULES.md` (OR-nn).
 1. **Checks.** Run Pyrefly also with `--python-platform win32`. Prove that a new test fails on the previous version of the code.
 2. **Scripts meant for later** go in `scratchpad/` (private, never in git).
 3. **Never** use `pkill -f`.
@@ -83,5 +83,5 @@ The owner's rules apply in full: the general rules (G-nn), the Python rules (PY-
 3. `STATUS.md`: rewrite it.
 4. `DEVLOG.md`: append a short entry.
 5. `DECISIONS.md`: a new or changed decision file for every design decision made.
-6. Copy the finished version to the Windows machine with `git push development main`, right after the commit, and say in the
-   report what that push reported (OR-15).
+6. Deliver it with `./commit.sh "message"` and the scripts after it, as far as the delivery level in `HANDOVER.md` goes;
+   `./push.sh` copies it to the Windows machine. Say in the report what the scripts reported (OR-10, OR-15).
