@@ -17,16 +17,17 @@ from chrono_thumbnails.core.specialgrid import PRESETS, layout_picture
 from chrono_thumbnails.ui import mainwindow, settingswindow
 from chrono_thumbnails.ui.bundledfonts import register_bundled_fonts
 from chrono_thumbnails.ui.mainwindow import MainWindow
-from chrono_thumbnails.ui.settingswindow import PROFILES, SettingsWindow
+from chrono_thumbnails.ui.settingswindow import PAGE_WIDTH, PROFILES, SettingsWindow
 from chrono_thumbnails.ui.sketchpane import HANDLE_WIDTH, LEAST_WIDTH, plan_summary, sample_info
 from tests.conftest import VideoSamples
 from tests.ui.test_ui_sheet import fast_profile
 from tests.ui.test_ui_windows import Answers
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_settingswindow.py 2.0.105"
+__version__ = "test_ui_settingswindow.py 2.0.107"
 
 # --- Version history ----------------------------------------------------
+# v2.0.107: The page place at least 560 wide (PAGE_WIDTH)
 # v2.0.105: The page place at least 700 wide, the pane that widens the window, extra width to the open pane, the first size
 # v2.0.103: The preview's progress in the pane, Enter means OK, sideways scroll bars only when needed
 # v2.0.102: The type's place as high as the chosen type, Tiles in one column, the header text box that gives way, the Mosaic in 16:9
@@ -115,7 +116,7 @@ def test_the_spacing_follows_the_application_requirements(qtbot: QtBot) -> None:
 
 
 def wide_screen(monkeypatch: pytest.MonkeyPatch) -> None:
-    """The test screen is 800 pixels wide; these tests are about a screen wide enough for the page place of 700."""
+    """The test screen is 800 pixels wide; these tests are about a screen wide enough for the page place of PAGE_WIDTH."""
 
     def wide(window: QWidget) -> int:
         return 2560
@@ -124,19 +125,19 @@ def wide_screen(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 def test_the_window_opens_at_its_least_width_with_the_pane_open_and_580_high(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch) -> None:
-    # 2.0.101 and 2.0.105, the owner: 580 high with the title bar and the frame; the page place never narrower than 700
+    # 2.0.101 and 2.0.105, the owner: 580 high with the title bar and the frame; the page place never narrower than PAGE_WIDTH (560 since 2.0.107)
     wide_screen(monkeypatch)
     window = settings_window(qtbot, shown=True)
     assert window.frameGeometry().height() == 580 and window.minimumHeight() == 580 - window.frame_size().height()
     assert window.pane.isVisible() and window.width() == window.minimumWidth()
-    assert (window.profile_stack.width(), window.pane.width()) == (700, LEAST_WIDTH)
+    assert (window.profile_stack.width(), window.pane.width()) == (560, LEAST_WIDTH)  # the owner, 2.0.107
     window.resize(window.minimumSize())
-    for page in (*PROFILE_PAGES, *SHARED_PAGES):  # every page fits or scrolls in a place of at least 700; the buttons stay in view
+    for page in (*PROFILE_PAGES, *SHARED_PAGES):  # every page fits or scrolls in a place of at least PAGE_WIDTH; the buttons stay in view
         window.sidebar.setCurrentItem(window.items[page])
         holder = window.shared_stack.currentWidget()
         assert holder is not None
         place = window.profile_stack if page in PROFILE_PAGES else holder.findChildren(QWidget)[0]
-        qtbot.waitUntil(lambda: place.width() >= 700)
+        qtbot.waitUntil(lambda: place.width() >= PAGE_WIDTH)
         assert window.cancel_button.geometry().bottom() < window.height()
 
 
@@ -770,32 +771,32 @@ def test_opening_the_pane_widens_the_window_by_what_is_missing(qtbot: QtBot, mon
     window.info_button.setChecked(False)
     qtbot.waitUntil(lambda: window.minimumWidth() < window.width())  # the least width without the pane, once laid out again
     window.resize(1, window.height())
-    qtbot.waitUntil(lambda: window.profile_stack.width() == 700)
+    qtbot.waitUntil(lambda: window.profile_stack.width() == PAGE_WIDTH)
     narrow = window.width()
     window.info_button.setChecked(True)
     qtbot.waitUntil(lambda: window.width() == narrow + HANDLE_WIDTH + LEAST_WIDTH)
-    assert (window.profile_stack.width(), window.pane.width()) == (700, LEAST_WIDTH)
+    assert (window.profile_stack.width(), window.pane.width()) == (PAGE_WIDTH, LEAST_WIDTH)
     window.info_button.setChecked(False)
     window.resize(narrow + 400, window.height())
-    qtbot.waitUntil(lambda: window.profile_stack.width() == 1100)
+    qtbot.waitUntil(lambda: window.profile_stack.width() == PAGE_WIDTH + 400)
     window.info_button.setChecked(True)
-    qtbot.waitUntil(lambda: window.pane.isVisible() and window.profile_stack.width() + HANDLE_WIDTH + window.pane.width() == 1100)
+    qtbot.waitUntil(lambda: window.pane.isVisible() and window.profile_stack.width() + HANDLE_WIDTH + window.pane.width() == PAGE_WIDTH + 400)
     assert window.width() == narrow + 400
 
 
 def test_extra_width_goes_to_the_open_pane_else_to_the_page(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch) -> None:
     # 2.0.105, the owner: a wider window gives all its extra width to the open pane, or to the page when the pane is closed; a
-    # narrower one takes from the pane first, down to its least width, then from the page, down to 700
+    # narrower one takes from the pane first, down to its least width, then from the page, down to PAGE_WIDTH
     wide_screen(monkeypatch)
     window = settings_window(qtbot, shown=True)
     least = window.width()
     window.resize(least + 200, window.height())
-    qtbot.waitUntil(lambda: (window.profile_stack.width(), window.pane.width()) == (700, LEAST_WIDTH + 200))
-    window.splitter.setSizes([800, LEAST_WIDTH + 100])  # the handle moved by hand: the page 100 wider
+    qtbot.waitUntil(lambda: (window.profile_stack.width(), window.pane.width()) == (PAGE_WIDTH, LEAST_WIDTH + 200))
+    window.splitter.setSizes([PAGE_WIDTH + 100, LEAST_WIDTH + 100])  # the handle moved by hand: the page 100 wider
     window.resize(least + 150, window.height())
-    qtbot.waitUntil(lambda: (window.profile_stack.width(), window.pane.width()) == (800, LEAST_WIDTH + 50))
+    qtbot.waitUntil(lambda: (window.profile_stack.width(), window.pane.width()) == (PAGE_WIDTH + 100, LEAST_WIDTH + 50))
     window.resize(least + 50, window.height())
-    qtbot.waitUntil(lambda: (window.profile_stack.width(), window.pane.width()) == (750, LEAST_WIDTH))
+    qtbot.waitUntil(lambda: (window.profile_stack.width(), window.pane.width()) == (PAGE_WIDTH + 50, LEAST_WIDTH))
     window.info_button.setChecked(False)
     window.resize(window.width() + 150, window.height())
     qtbot.waitUntil(lambda: window.profile_stack.width() == window.splitter.width())
@@ -806,7 +807,7 @@ def test_on_a_screen_too_narrow_the_window_is_as_wide_as_the_screen_and_the_page
     window = settings_window(qtbot, shown=True)
     room = window.screen().availableGeometry().width() - window.frame_size().width()
     qtbot.waitUntil(lambda: window.pane.isVisible() and window.width() == room)
-    assert window.profile_stack.width() < 700 and window.pane.width() == LEAST_WIDTH
+    assert window.profile_stack.width() < PAGE_WIDTH and window.pane.width() == LEAST_WIDTH
     window.sidebar.setCurrentItem(window.items["Moments"])
     scroll = window.scrolls["Moments"]
     qtbot.waitUntil(lambda: scroll.horizontalScrollBar().maximum() > 0)

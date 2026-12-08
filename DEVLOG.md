@@ -634,3 +634,10 @@ The owner: the default font of the header is Noto Sans Mono, regular and bold, w
 in the program. The tests failed on 2.0.105. No reviewers: only a font changed. The package check of the changelist could
 not be added: `packaging/extend/package-check.sh` does not exist in this project.
 Open: the program appears 1.25 times larger on the owner's Windows machine at 100 %; the sizes wait for the cause (Q215).
+
+## 2.0.107 (2026-12-08): the page place at least 560 pixels wide
+
+The owner: the page place can be dragged down to 560 pixels instead of 700 (the window: 762 with the pane closed, 1010 with
+it open, plus the frame). The owner had approved 560 before 2.0.106; the builder held it back for a theory that the program
+appeared 1.25 times larger on the Windows machine, which the owner's next screenshot (1 to 1) showed to be wrong; the theory
+is withdrawn. The test failed on 2.0.106. No reviewers: only a size changed.

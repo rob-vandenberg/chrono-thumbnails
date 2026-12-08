@@ -26,9 +26,10 @@ from chrono_thumbnails.ui.sketchpane import (HANDLE_WIDTH, LEAST_WIDTH, OWN_WIDT
                                              draw_dots, draw_info)
 
 # --- Version ------------------------------------------------------------
-__version__ = "settingswindow.py 2.0.105"
+__version__ = "settingswindow.py 2.0.107"
 
 # --- Version history ----------------------------------------------------
+# v2.0.107: The page place is at least 560 pixels wide, no longer 700 (the owner)
 # v2.0.105: The page place is at least 700 pixels wide; opening the pane widens the window by what is missing; extra width
 #           goes to the open pane, else to the page; the first size is the least with the pane open
 # v2.0.103: The preview's progress and failure stand in the drawing pane; OK is the only button that can be the default; the
@@ -47,7 +48,7 @@ ABOVE_BUTTONS = 24  # above the row of buttons at the bottom
 BETWEEN_BUTTONS = 6
 MESSAGE_LINES = 2  # the message beside the buttons always keeps room for this many lines, so nothing moves when one comes
 SIDEBAR_WIDTH = 160  # pixels at 100 % scaling (the owner, 2.0.101)
-PAGE_WIDTH = 700  # the place of a page is never narrower, at 100 % scaling; the window's least width follows (the owner, 2.0.105)
+PAGE_WIDTH = 560  # the place of a page is never narrower, at 100 % scaling; the window's least width follows (the owner, 2.0.107)
 LEAST_HEIGHT = 580  # the window with its title bar and frame (the owner, 2.0.101); the first time it opens this high, and
 # as wide as the page place, the sidebar and the open pane need (2.0.105)
 
@@ -526,7 +527,7 @@ class SettingsWindow(QDialog):
         self.pane.show()
         self._wide_enough()
         total = max(1, sum(self.splitter.sizes()) or self.splitter.width())
-        width = max(LEAST_WIDTH, min(width, total - self.profile_stack.minimumWidth()))  # the page keeps its 700 pixels
+        width = max(LEAST_WIDTH, min(width, total - self.profile_stack.minimumWidth()))  # the page keeps its least width
         self.splitter.setSizes([max(1, total - width), width])
         self.info_button.blockSignals(True)
         self.info_button.setChecked(True)
@@ -547,7 +548,7 @@ class SettingsWindow(QDialog):
             self.move(max(screen.left(), self.x() - (place.right() - screen.right())), self.y())
 
     def _fit_the_screen(self) -> None:
-        """The page place at least 700 pixels wide; on a screen too narrow for the window that needs, it gives up exactly what is
+        """The page place at least PAGE_WIDTH pixels wide; on a screen too narrow for the window that needs, it gives up exactly what is
         missing and scrolls sideways, so the window is never wider than the screen (the owner, Q209)."""
         rest = EDGE + SIDEBAR_WIDTH + BESIDE_SIDEBAR + STRIP_WIDTH  # margins, sidebar and the strip or the shared pages' margin
         if self.pane.isVisibleTo(self) and self.area.currentIndex() == 0:
@@ -747,7 +748,7 @@ class SettingsWindow(QDialog):
         return frame.expandedTo(QSize(0, 0))
 
     def _sizes(self, first: bool) -> None:
-        """The least height with the title bar and the frame (2.0.101); the least width is what the page place of 700 pixels, the
+        """The least height with the title bar and the frame (2.0.101); the least width is what the page place of PAGE_WIDTH pixels, the
         sidebar and the open pane need (2.0.105). The first time it opens at its least width with the pane open and its least
         height. A page that does not fit scrolls in its own place."""
         frame = self.frame_size()
