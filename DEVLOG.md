@@ -650,3 +650,11 @@ height for its width, because Qt's height-for-width made the page scroll before 
 for the fixed lines in 0.0.70). The header's Position and the watermark's Corner got a line of their own: the font line with
 the longer name of Noto Sans Mono was 549 pixels. Every page now needs 478 pixels at most (Files). The tests failed on
 2.0.107.
+
+## 2.0.109 (2026-12-08): the pane opens again while dragged, page place 500
+
+The owner: a drawing pane dragged past its least width folded and hid at once, which took the handle away from under the
+mouse; now it folds to nothing and stays, opens again when the mouse goes back, and closes only when the handle is let go
+there. The Mosaic's names stand above their boxes, the three slots side by side (the Mosaic needs 454 pixels); every
+[Color] button is 60 pixels wide; the page place goes down to 500 (the widest page, Files, needs 478). The tests failed on
+2.0.108.

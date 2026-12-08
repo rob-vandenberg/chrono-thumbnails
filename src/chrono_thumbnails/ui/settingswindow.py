@@ -26,9 +26,11 @@ from chrono_thumbnails.ui.sketchpane import (HANDLE_WIDTH, LEAST_WIDTH, OWN_WIDT
                                              draw_dots, draw_info)
 
 # --- Version ------------------------------------------------------------
-__version__ = "settingswindow.py 2.0.108"
+__version__ = "settingswindow.py 2.0.109"
 
 # --- Version history ----------------------------------------------------
+# v2.0.109: A pane dragged shut opens again while the mouse is held and closes when it is let go; the page place at least
+#           500 pixels wide (the owner)
 # v2.0.108: The page place is at least 520 pixels wide (the owner)
 # v2.0.107: The page place is at least 560 pixels wide, no longer 700 (the owner)
 # v2.0.105: The page place is at least 700 pixels wide; opening the pane widens the window by what is missing; extra width
@@ -49,7 +51,7 @@ ABOVE_BUTTONS = 24  # above the row of buttons at the bottom
 BETWEEN_BUTTONS = 6
 MESSAGE_LINES = 2  # the message beside the buttons always keeps room for this many lines, so nothing moves when one comes
 SIDEBAR_WIDTH = 160  # pixels at 100 % scaling (the owner, 2.0.101)
-PAGE_WIDTH = 520  # the place of a page is never narrower, at 100 % scaling; the window's least width follows (the owner, 2.0.108)
+PAGE_WIDTH = 500  # the place of a page is never narrower, at 100 % scaling; the window's least width follows (the owner, 2.0.109)
 LEAST_HEIGHT = 580  # the window with its title bar and frame (the owner, 2.0.101); the first time it opens this high, and
 # as wide as the page place, the sidebar and the open pane need (2.0.105)
 
@@ -241,6 +243,7 @@ class SettingsWindow(QDialog):
         self.export_action.triggered.connect(self.export_file)
         self.info_button.toggled.connect(self.info_toggled)
         self.splitter.splitterMoved.connect(self.handle_moved)
+        self.splitter.let_go.connect(self.handle_let_go)
         self.strip.clicked.connect(lambda: self.open_pane(self.settings.sketch_width or OWN_WIDTH))
         self.strip.dragged.connect(self.strip_dragged)
         self.strip.drag_ended.connect(self.strip_let_go)
@@ -581,11 +584,15 @@ class SettingsWindow(QDialog):
             self.close_pane()
 
     def handle_moved(self, position: int, index: int) -> None:
+        """Dragged past its least width, the pane folds to nothing but stays, with the handle under the mouse, so it opens
+        again when the mouse goes back; it closes when the handle is let go there (the owner, 2.0.109)."""
         width = self.splitter.sizes()[1]
-        if width <= 0:
-            self.close_pane()
-        else:
+        if width > 0:
             self.settings.sketch_width = width
+
+    def handle_let_go(self) -> None:
+        if self.pane.isVisible() and self.splitter.sizes()[1] <= 0:
+            self.close_pane()
 
     def strip_dragged(self, global_x: int) -> None:
         right = self.splitter.mapToGlobal(QPoint(self.splitter.width(), 0)).x()

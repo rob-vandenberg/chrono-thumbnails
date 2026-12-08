@@ -19,9 +19,10 @@ from chrono_thumbnails.ui.sheet import grid_top_of, header_font
 from chrono_thumbnails.ui.sheetjob import SheetPlan, plan_for_info
 
 # --- Version ------------------------------------------------------------
-__version__ = "sketchpane.py 2.0.103"
+__version__ = "sketchpane.py 2.0.109"
 
 # --- Version history ----------------------------------------------------
+# v2.0.109: The splitter says when its handle is let go, so a pane dragged shut can be dragged open again before that
 # v2.0.103: The preview says how far it is, and why it failed, right of its button (the owner)
 # v2.0.100: Initial (D-029)
 
@@ -251,9 +252,18 @@ class _Handle(QSplitterHandle):
             painter.drawEllipse(QPointF(self.width() / 2, self.height() / 2 + at * dot * 2.5), dot / 2, dot / 2)
         painter.end()
 
+    @override
+    def mouseReleaseEvent(self, event: QMouseEvent) -> None:
+        super().mouseReleaseEvent(event)
+        splitter = self.splitter()
+        if isinstance(splitter, PaneSplitter):
+            splitter.let_go.emit()
+
 
 class PaneSplitter(QSplitter):
     """The pages and the drawing pane, with the handle between them."""
+
+    let_go = Signal()  # the handle was let go: only then does a pane dragged to nothing close (the owner, 2.0.109)
 
     def __init__(self) -> None:
         super().__init__(Qt.Orientation.Horizontal)

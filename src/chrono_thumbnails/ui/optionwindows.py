@@ -20,9 +20,10 @@ from chrono_thumbnails.core.videonames import DEFAULT_EXTENSIONS, KNOWN_EXTENSIO
 from chrono_thumbnails.ui.ownwindows import PICTURES, DropsDown, ask_colour, ask_open_file, own_font_window
 
 # --- Version ------------------------------------------------------------
-__version__ = "optionwindows.py 2.0.108"
+__version__ = "optionwindows.py 2.0.109"
 
 # --- Version history ----------------------------------------------------
+# v2.0.109: A [Color] button is 60 pixels wide; the Mosaic's boxes have their names above them (the owner)
 # v2.0.108: The header variables wrap with the width; the watermark's Corner and the header's
 #           Position have a line of their own, so Header and Background fit in 520 pixels (the owner)
 # v2.0.106: The header text is typed in Noto Sans Mono, the default header font (the owner)
@@ -60,9 +61,13 @@ def font_text(family: str, size: int, bold: bool) -> str:
     return f"{family}, {'Bold, ' if bold else ''}{size}"
 
 
+COLOUR_WIDTH = 60  # pixels, every [Color] button (the owner, 2.0.109)
+
+
 class ColourButton(QPushButton):
     def __init__(self, on_change: Callable[[str], None]) -> None:
         super().__init__("Color")
+        self.setFixedWidth(COLOUR_WIDTH)
         self._colour = "#000000"
         self._on_change = on_change
         self.clicked.connect(self.choose)
@@ -579,6 +584,13 @@ def group_box(title: str, specs: list[Field], editors: dict[str, FieldEditor], o
         if spec.label_after and editor.label is not None:  # "… [1,00] seconds of the video out": the words follow the box
             words.remove(editor.label)
             words.append(editor.label)
+        if spec.style == PICTURE and line is not None and editor.label is not None:  # its name above the box (the owner, 2.0.109)
+            column = QVBoxLayout()
+            column.setSpacing(6)
+            column.addWidget(editor.label)
+            column.addWidget(editor.widget)
+            line.addLayout(column)
+            continue
         for widget in words:
             if target is not None:  # before the stretch that ends an answer's line, when it has one
                 last = target.itemAt(target.count() - 1)

@@ -24,9 +24,10 @@ from tests.ui.test_ui_sheet import fast_profile
 from tests.ui.test_ui_windows import Answers
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_settingswindow.py 2.0.108"
+__version__ = "test_ui_settingswindow.py 2.0.109"
 
 # --- Version history ----------------------------------------------------
+# v2.0.109: A pane dragged shut opens again while held; the Mosaic's names above their boxes; Color 60; the page place 500
 # v2.0.108: The page place at least 520 wide; every page fits in it, the header's variables wrap
 # v2.0.107: The page place at least 560 wide (PAGE_WIDTH)
 # v2.0.105: The page place at least 700 wide, the pane that widens the window, extra width to the open pane, the first size
@@ -131,7 +132,7 @@ def test_the_window_opens_at_its_least_width_with_the_pane_open_and_580_high(qtb
     window = settings_window(qtbot, shown=True)
     assert window.frameGeometry().height() == 580 and window.minimumHeight() == 580 - window.frame_size().height()
     assert window.pane.isVisible() and window.width() == window.minimumWidth()
-    assert (window.profile_stack.width(), window.pane.width()) == (520, LEAST_WIDTH)  # the owner, 2.0.108
+    assert (window.profile_stack.width(), window.pane.width()) == (500, LEAST_WIDTH)  # the owner, 2.0.109
     window.resize(window.minimumSize())
     for page in (*PROFILE_PAGES, *SHARED_PAGES):  # every page fits or scrolls in a place of at least PAGE_WIDTH; the buttons stay in view
         window.sidebar.setCurrentItem(window.items[page])
@@ -451,6 +452,13 @@ def test_the_pane_dragged_past_its_least_width_closes_and_its_width_is_kept(qtbo
     assert window.settings.sketch_width == window.splitter.sizes()[1] >= LEAST_WIDTH
     window.splitter.setSizes([total, 0])  # what Qt does when the handle is dragged past the least width of a collapsible pane
     window.splitter.splitterMoved.emit(total, 1)
+    assert window.pane.isVisible() and window.splitter.sizes()[1] == 0  # 2.0.109: folded, not closed, while the mouse is held
+    window.splitter.setSizes([total - LEAST_WIDTH - 20, LEAST_WIDTH + 20])  # the mouse goes back to the left, still held
+    window.splitter.splitterMoved.emit(total - LEAST_WIDTH - 20, 1)
+    assert window.pane.isVisible() and window.splitter.sizes()[1] >= LEAST_WIDTH and not window.strip.isVisible()
+    window.splitter.setSizes([total, 0])
+    window.splitter.splitterMoved.emit(total, 1)
+    window.splitter.let_go.emit()  # let go at nothing: closed, with its strip
     assert not window.pane.isVisible() and window.strip.isVisible() and window.settings.sketch_open is False
     window.resize(window.width() + 200, window.height())  # room for a wider pane
     qtbot.waitUntil(lambda: window.splitter.width() > window.profile_stack.minimumSizeHint().width() + LEAST_WIDTH + 100)
@@ -828,18 +836,35 @@ def test_back_on_a_profile_page_the_window_stays_on_its_screen(qtbot: QtBot) -> 
 
 
 def test_every_page_fits_in_the_least_page_place_and_the_header_variables_wrap(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch) -> None:
-    # 2.0.108, the owner: at a page place of 520 no page scrolls sideways; the variables wrap, and the group below keeps its height
+    # 2.0.108 and 2.0.109, the owner: at a page place of 500 no page scrolls sideways; the variables wrap, and the group below keeps its height
     wide_screen(monkeypatch)
     window = settings_window(qtbot, shown=True)
     window.resize(1, window.height())
     for page in PROFILE_PAGES:
         window.sidebar.setCurrentItem(window.items[page])
         scroll = window.scrolls[page]
-        qtbot.waitUntil(lambda: window.profile_stack.width() == 520 and window.pages[page].isVisible())
+        qtbot.waitUntil(lambda: window.profile_stack.width() == 500 and window.pages[page].isVisible())
         assert window.pages[page].minimumSizeHint().width() <= scroll.viewport().width()  # a vertical scroll bar included
         qtbot.waitUntil(lambda: scroll.horizontalScrollBar().maximum() == 0)  # once the scroll area has caught up
     variables = [label for label in window.editors["header_template"].widget.findChildren(QLabel) if label.wordWrap()][0]
     assert variables.height() > 2 * variables.fontMetrics().lineSpacing()  # more than one line at this width
     below = group_of(window.editors["header_font"].widget)
     assert below.height() == below.sizeHint().height()
+
+
+def test_the_mosaic_names_stand_above_their_boxes_and_a_colour_button_is_60_wide(qtbot: QtBot) -> None:
+    # 2.0.109, the owner's picture: Construction Set above its box, Slot 1 to 3 each above their own, side by side
+    window = settings_window(qtbot, shown=True)
+    window.field_changed("grid_mode", "special")
+    page = window.pages["Layout"]
+    for key in ("special_layout", "special_slot_1", "special_slot_2", "special_slot_3"):
+        editor = window.editors[key]
+        assert editor.label is not None
+        label, box = editor.label, editor.widget
+        qtbot.waitUntil(lambda: box.isVisible())
+        assert label.mapTo(page, QPoint(0, 0)).x() == box.mapTo(page, QPoint(0, 0)).x()
+        assert label.mapTo(page, QPoint(0, label.height())).y() <= box.mapTo(page, QPoint(0, 0)).y()
+    slots = [window.editors[f"special_slot_{number}"].widget.mapTo(page, QPoint(0, 0)) for number in (1, 2, 3)]
+    assert slots[0].y() == slots[1].y() == slots[2].y() and slots[0].x() < slots[1].x() < slots[2].x()
+    assert window.editors["header_colour"].widget.width() == 60
 
