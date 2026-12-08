@@ -46,7 +46,7 @@ Blender Foundation).*
 6. **One picture per frame** as well, when you switch that on under **Extra files** in **Settings**.
 7. **One picture per run,** holding every sheet of that run, also a switch under **Extra files**.
 8. **Long films in parts:** with one frame every so many seconds, a film that needs more tiles than fit on one sheet can
-   be given a sheet per part: choose *several sheets* under *When they do not fit the grid* on the **Moments** page.
+   be given a sheet per part: choose *several sheets* under *When they do not fit* on the **Moments** page.
 9. **Films by web address:** an address of the film itself, starting with `http`, `https`, `ftp`, `ftps`, `sftp`,
    `rtmp`, `rtmps`, `rtsp`, `rtsps`, `mms`, `mmsh` or `srt`. A page of a video site is not an address of a film, so
    that does not work.

@@ -10,9 +10,10 @@ from chrono_thumbnails.core.videonames import DEFAULT_EXTENSIONS
 from chrono_thumbnails.core.specialgrid import LAYOUT_HELP, PRESETS
 
 # --- Version ------------------------------------------------------------
-__version__ = "fields.py 2.0.106"
+__version__ = "fields.py 2.0.112"
 
 # --- Version history ----------------------------------------------------
+# v2.0.112: "When they do not fit:" in the place of "When they do not fit the grid:", so Moments fits in 500 pixels (the owner)
 # v2.0.106: The header's default font is Noto Sans Mono (the owner)
 # v2.0.100: The pages, groups and words of the one Settings window; the tile height, the frames that do not fit and the sheets
 #           that exist are one choice each; Multi-Files belongs to the profile (D-029)
@@ -195,14 +196,14 @@ def _fields() -> list[Field]:
                     "at the end of Skip the first with Take the very first frame, else one step in; steps past the end of the video are "
                     "not taken, so places may stay empty"),
         Field("specific_step_seconds", MOMENTS, fr, "", F, 150.0, after="seconds", called="Seconds between frames"),
-        Field("overflow", MOMENTS, fr, "When they do not fit the grid:", C, "leave_out",
+        Field("overflow", MOMENTS, fr, "When they do not fit:", C, "leave_out",
               (("leave_out", "leave out what does not fit"), ("grow", "make the grid larger"), ("several", "several sheets"),
                ("several_and_all", "several sheets plus one with all frames")),
               hover="Leave out: the frames that do not fit are not taken; a Fixed grid loses rows when the frames do not fill them. "
                     "Larger: Automatic picks a larger grid, Fixed adds rows; a Mosaic cannot grow, its tiles take the first frames. "
                     "Several sheets: sheets of the profile's grid (clip.mp4_multi.0001.jpg), each with its stamp [001 / 003] in a "
                     "corner; plus one with all frames: also the one sheet that holds every frame, under the plain name",
-              called="When they do not fit the grid"),
+              called="When they do not fit"),
         Field("cut_start_on", MOMENTS, se, "Skip the first", B, True, called="Skip the first"),
         Field("cut_start_percent", MOMENTS, se, "", F, 10.0, called="Skip the first, %"),
         Field("cut_start_seconds", MOMENTS, se, "", F, 1.0, called="Skip the first, seconds"),

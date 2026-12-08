@@ -673,3 +673,10 @@ width of its longest entry, "several sheets plus one with all frames" (247 pixel
 list of the Settings window is now as wide as the choice it shows and follows a new choice; opened, it is wide enough for
 every entry. Both reviewers of round 1 found that a choice the program shows (another profile, Restore Defaults) did not
 resize the list, as its signal is blocked then; fixed and tested. The test failed on 2.0.110.
+
+## 2.0.112 (2026-12-08): "When they do not fit:"
+
+The owner (Q218): with "several sheets plus one with all frames" chosen, the line of "When they do not fit the grid:" made
+the Frames group 543 pixels wide on his desktop. The words are now "When they do not fit:", on the page, in the messages and
+in README.md, which saves about 60 pixels. The test of the label failed on 2.0.111; its width part passes on the smaller
+test font already.

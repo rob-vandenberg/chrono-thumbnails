@@ -24,9 +24,10 @@ from tests.ui.test_ui_sheet import fast_profile
 from tests.ui.test_ui_windows import Answers
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_settingswindow.py 2.0.111"
+__version__ = "test_ui_settingswindow.py 2.0.112"
 
 # --- Version history ----------------------------------------------------
+# v2.0.112: "When they do not fit:"; Moments fits at 500 with the longest choice
 # v2.0.111: A list is as wide as its choice, opened it shows every entry; Moments fits at 500
 # v2.0.110: The header variables at the top and as high as their lines; the Header text block without room to spare
 # v2.0.109: A pane dragged shut opens again while held; the Mosaic's names above their boxes; Color 60; the page place 500
@@ -916,4 +917,19 @@ def test_a_list_is_as_wide_as_its_choice_and_opened_shows_every_entry(qtbot: QtB
     qtbot.waitUntil(lambda: not combo.view().isVisible())
     scroll = window.scrolls["Moments"]
     qtbot.waitUntil(lambda: window.profile_stack.width() == 500 and window.pages["Moments"].isVisible())
+    qtbot.waitUntil(lambda: scroll.horizontalScrollBar().maximum() == 0)
+
+
+def test_moments_fits_at_500_with_the_longest_choice(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch) -> None:
+    # 2.0.112, the owner (Q218): "When they do not fit:", so the line of the longest choice fits in a page place of 500
+    wide_screen(monkeypatch)
+    window = settings_window(qtbot, shown=True)
+    window.resize(1, window.height())
+    window.sidebar.setCurrentItem(window.items["Moments"])
+    editor = window.editors["overflow"]
+    assert editor.label is not None and editor.label.text() == "When they do not fit:"
+    editor.show("several_and_all")
+    scroll = window.scrolls["Moments"]
+    qtbot.waitUntil(lambda: window.profile_stack.width() == 500 and window.pages["Moments"].isVisible())
+    assert window.pages["Moments"].minimumSizeHint().width() <= scroll.viewport().width()
     qtbot.waitUntil(lambda: scroll.horizontalScrollBar().maximum() == 0)

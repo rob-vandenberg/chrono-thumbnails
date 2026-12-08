@@ -9,9 +9,10 @@ from chrono_thumbnails.config.profile import Profile, config_folder, profile_fro
 from chrono_thumbnails.config.settings import load_settings, save_settings, settings_file
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_choices.py 2.0.100"
+__version__ = "test_choices.py 2.0.112"
 
 # --- Version history ----------------------------------------------------
+# v2.0.112: The comment names the field by its shorter words
 # v2.0.100: Initial: the merged choices of the Settings window and the conversion of older profiles and settings (D-029)
 
 
@@ -46,7 +47,7 @@ def test_an_old_profile_without_the_height_fields_had_auto_height() -> None:
     (True, False, False, "grow"), (True, False, True, "grow"),
     (True, True, False, "several"), (True, True, True, "several_and_all")])
 def test_every_old_overflow_becomes_one_choice_and_reads_as_before(extend: bool, multi: bool, main: bool, expected: str) -> None:
-    # D-029: Extend the matrix, Multi-Files of the program and Make the main screenlist become "When they do not fit the grid"
+    # D-029: Extend the matrix, Multi-Files of the program and Make the main screenlist become "When they do not fit"
     choice = profile_choices({"specific_step_extend": extend, "main_screenlist": main}, multi)["overflow"]
     assert choice == expected
     profile = Profile("x")
