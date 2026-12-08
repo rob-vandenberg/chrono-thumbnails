@@ -616,3 +616,13 @@ The owner: the "Files of type" list of the file windows asked for the width of "
 window could not be made narrower than that text (on Linux it asked for 1479 pixels). The list now asks for room for about
 20 characters and shows all its text when opened; every file window of the program is made in one place, so all of them
 follow. The test failed on 2.0.103. No reviewers: only a size changed (G-9.3).
+
+## 2.0.105 (2026-12-08): the page place at least 700 pixels wide
+
+The owner: the place of a page is never narrower than 700 pixels (it could be squeezed to almost nothing), so the window's
+least width is what that place, the sidebar and the open pane need: 902 pixels with the pane closed, 1150 with it open,
+without the frame (before: 780). Opening the pane widens the window by what is missing; a wider window gives its extra width
+to the open pane, or to the page when the pane is closed; a narrower one takes from the pane first. The window first opens
+at its least width with the pane open, 580 high (before: 1080 x 580). A reviewer found that on a screen narrower than that,
+such as a small laptop at 125 % scaling, OK and Cancel fell off the screen; the owner decided (Q209) that the window is then
+as wide as the screen and the page place gives up what is missing and scrolls. Each new test failed on 2.0.104.

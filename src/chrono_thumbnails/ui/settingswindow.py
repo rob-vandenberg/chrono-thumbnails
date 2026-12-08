@@ -22,13 +22,15 @@ from chrono_thumbnails.ui.optionwindows import FieldEditor, group_box, groups_of
 from chrono_thumbnails.ui.ownwindows import DropsDown, ask_open_file, ask_save_file, ask_text
 from chrono_thumbnails.ui.runner import BackgroundRun
 from chrono_thumbnails.ui.sheetjob import Sheet, make_sheet_image, not_yet_working
-from chrono_thumbnails.ui.sketchpane import (LEAST_WIDTH, OWN_WIDTH, STRIP_WIDTH, ClosedPaneStrip, PaneSplitter, RoundButton, SketchPane,
+from chrono_thumbnails.ui.sketchpane import (HANDLE_WIDTH, LEAST_WIDTH, OWN_WIDTH, STRIP_WIDTH, ClosedPaneStrip, PaneSplitter, RoundButton, SketchPane,
                                              draw_dots, draw_info)
 
 # --- Version ------------------------------------------------------------
-__version__ = "settingswindow.py 2.0.103"
+__version__ = "settingswindow.py 2.0.105"
 
 # --- Version history ----------------------------------------------------
+# v2.0.105: The page place is at least 700 pixels wide; opening the pane widens the window by what is missing; extra width
+#           goes to the open pane, else to the page; the first size is the least with the pane open
 # v2.0.103: The preview's progress and failure stand in the drawing pane; OK is the only button that can be the default; the
 #           place of the layout type's group is as wide as the chosen type
 # v2.0.102: The place of the layout type's group is as high as the chosen type's group, so a page scrolls only when it must;
@@ -45,8 +47,9 @@ ABOVE_BUTTONS = 24  # above the row of buttons at the bottom
 BETWEEN_BUTTONS = 6
 MESSAGE_LINES = 2  # the message beside the buttons always keeps room for this many lines, so nothing moves when one comes
 SIDEBAR_WIDTH = 160  # pixels at 100 % scaling (the owner, 2.0.101)
-LEAST_SIZE = QSize(780, 580)  # the window with its title bar and frame, at 100 % scaling (the owner, 2.0.101)
-FIRST_SIZE = QSize(1080, 580)  # the first time it opens after a new install
+PAGE_WIDTH = 700  # the place of a page is never narrower, at 100 % scaling; the window's least width follows (the owner, 2.0.105)
+LEAST_HEIGHT = 580  # the window with its title bar and frame (the owner, 2.0.101); the first time it opens this high, and
+# as wide as the page place, the sidebar and the open pane need (2.0.105)
 
 
 class PreviewDialog(QDialog):
@@ -122,14 +125,19 @@ class SettingsWindow(QDialog):
             self.pages[page] = self._page(page)
             self.scrolls[page] = _scrolling(self.pages[page])
             self.profile_stack.addWidget(self.scrolls[page])
+        self.page_places: list[QWidget] = [self.profile_stack]  # each at least PAGE_WIDTH wide, unless the screen is narrower
         self.shared_stack = QStackedWidget()
         for page in SHARED_PAGES:
             self.pages[page] = self._page(page)
             holder = QWidget()
             holding = QVBoxLayout(holder)
             holding.setContentsMargins(0, 0, EDGE, 0)  # the window's margin on the right, which the profile pages give to the strip
-            holding.addWidget(_scrolling(self.pages[page]))
+            shared = _scrolling(self.pages[page])
+            self.page_places.append(shared)
+            holding.addWidget(shared)
             self.shared_stack.addWidget(holder)
+        for place in self.page_places:
+            place.setMinimumWidth(PAGE_WIDTH)
 
         # the profile row (D-029)
         self.names = DropsDown()
@@ -167,6 +175,8 @@ class SettingsWindow(QDialog):
         self.splitter.addWidget(self.pane)
         self.splitter.setCollapsible(0, False)
         self.splitter.setCollapsible(1, True)  # dragged past its least width, the pane closes
+        self.splitter.setStretchFactor(0, 0)  # a wider or narrower window changes the open pane, the page only when it is closed
+        self.splitter.setStretchFactor(1, 1)  # or at its least (the owner, 2.0.105)
         self.strip = ClosedPaneStrip()
         self.margin = QWidget()
         self.margin.setFixedWidth(STRIP_WIDTH)
@@ -183,7 +193,7 @@ class SettingsWindow(QDialog):
         area.addLayout(row)
         area.addLayout(work, 1)
 
-        self.area = QStackedWidget()
+        self.area = ChosenStack()  # as wide as the part that shows: the open pane counts on the profile pages only (2.0.105)
         self.area.addWidget(profile_area)
         self.area.addWidget(self.shared_stack)
 
@@ -338,6 +348,7 @@ class SettingsWindow(QDialog):
         else:
             self.area.setCurrentIndex(1)
             self.shared_stack.setCurrentIndex(SHARED_PAGES.index(page))
+        self._wide_enough()  # back on a profile page with the pane open, the window may grow, and stays on its screen
         self.draw()
 
     # --- the profiles -------------------------------------------------------------------------------------------------------------
@@ -513,8 +524,9 @@ class SettingsWindow(QDialog):
             self.strip.hide()
             self.margin.show()
         self.pane.show()
+        self._wide_enough()
         total = max(1, sum(self.splitter.sizes()) or self.splitter.width())
-        width = max(LEAST_WIDTH, width)
+        width = max(LEAST_WIDTH, min(width, total - self.profile_stack.minimumWidth()))  # the page keeps its 700 pixels
         self.splitter.setSizes([max(1, total - width), width])
         self.info_button.blockSignals(True)
         self.info_button.setChecked(True)
@@ -522,8 +534,37 @@ class SettingsWindow(QDialog):
         self.settings.sketch_open = True
         self.draw()
 
+    def _wide_enough(self) -> None:
+        """A window too narrow for the page place and the open pane grows by what is missing, and stays on its screen (the
+        owner, 2.0.105); Qt makes it as wide as its new least width, here at once rather than one turn later."""
+        layout = self.layout()
+        if layout is None or not self.isVisible():
+            return
+        self._fit_the_screen()
+        screen = self.screen().availableGeometry()
+        place = self.frameGeometry()
+        if place.right() > screen.right():
+            self.move(max(screen.left(), self.x() - (place.right() - screen.right())), self.y())
+
+    def _fit_the_screen(self) -> None:
+        """The page place at least 700 pixels wide; on a screen too narrow for the window that needs, it gives up exactly what is
+        missing and scrolls sideways, so the window is never wider than the screen (the owner, Q209)."""
+        rest = EDGE + SIDEBAR_WIDTH + BESIDE_SIDEBAR + STRIP_WIDTH  # margins, sidebar and the strip or the shared pages' margin
+        if self.pane.isVisibleTo(self) and self.area.currentIndex() == 0:
+            rest += HANDLE_WIDTH + LEAST_WIDTH
+        room = available_width(self) - self.frame_size().width()
+        least = max(0, min(PAGE_WIDTH, room - rest))
+        for place in self.page_places:
+            place.setMinimumWidth(least)
+        layout = self.layout()
+        if layout is not None:
+            layout.activate()
+        if self.width() > room:  # grown past the screen before the page place gave way
+            self.resize(room, self.height())
+
     def close_pane(self) -> None:
         self.pane.hide()
+        self._fit_the_screen()
         self.margin.hide()
         self.strip.show()  # in the window's margin, so the pages keep their width (D-029)
         self.info_button.blockSignals(True)
@@ -706,12 +747,14 @@ class SettingsWindow(QDialog):
         return frame.expandedTo(QSize(0, 0))
 
     def _sizes(self, first: bool) -> None:
-        """The least size and, the first time, the size it opens at: both with the title bar and the frame (2.0.101). A page that
-        does not fit scrolls in its own place."""
+        """The least height with the title bar and the frame (2.0.101); the least width is what the page place of 700 pixels, the
+        sidebar and the open pane need (2.0.105). The first time it opens at its least width with the pane open and its least
+        height. A page that does not fit scrolls in its own place."""
         frame = self.frame_size()
-        self.setMinimumSize(LEAST_SIZE - frame)
+        self._fit_the_screen()
+        self.setMinimumHeight(LEAST_HEIGHT - frame.height())
         if first:
-            self.resize((FIRST_SIZE - frame).boundedTo(self.screen().availableGeometry().size() - frame))
+            self.resize(1, LEAST_HEIGHT - frame.height())  # Qt keeps it at its least width
 
     def keep_place(self) -> None:
         """Where the window stood and the state of the drawing pane are kept (D-017); a settings file that held values this
@@ -755,6 +798,11 @@ class ChosenStack(QStackedWidget):
     def minimumSizeHint(self) -> QSize:
         shown = self.currentWidget()
         return shown.minimumSizeHint() if shown is not None else QSize(0, 0)
+
+
+def available_width(window: QWidget) -> int:
+    """The width of the screen the window stands on, without the task bar."""
+    return window.screen().availableGeometry().width()
 
 
 def _scrolling(page: QWidget) -> QScrollArea:
