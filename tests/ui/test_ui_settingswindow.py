@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 from PySide6.QtCore import QByteArray, QPoint, QSize
 from PySide6.QtGui import QFontMetrics, QShortcut
-from PySide6.QtWidgets import QLabel, QMessageBox, QPlainTextEdit, QPushButton, QSpinBox, QWidget
+from PySide6.QtWidgets import QGroupBox, QLabel, QMessageBox, QPlainTextEdit, QPushButton, QSpinBox, QWidget
 from pytestqt.qtbot import QtBot
 
 from chrono_thumbnails.config.applies import STEP
@@ -24,9 +24,10 @@ from tests.ui.test_ui_sheet import fast_profile
 from tests.ui.test_ui_windows import Answers
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_settingswindow.py 2.0.101"
+__version__ = "test_ui_settingswindow.py 2.0.102"
 
 # --- Version history ----------------------------------------------------
+# v2.0.102: The type's place as high as the chosen type, Tiles in one column, the header text box that gives way, the Mosaic in 16:9
 # v2.0.101: The least and first size, pages that scroll, the sidebar's width and end, the header text box that grows
 # v2.0.100: Initial: the one Settings window, its sidebar, profile row, bottom row and drawing pane (D-029); the tests of the
 #           Profiles, Environment and Settings windows that still hold are carried over to it
@@ -144,16 +145,43 @@ def test_the_sidebar_is_160_wide_and_ends_level_with_the_pages_above_the_buttons
     assert window.defaults_button.mapTo(window, QPoint(0, 0)).x() == window.area.geometry().left()
 
 
-def test_switching_the_layout_type_swaps_only_its_group_in_a_place_of_one_size(qtbot: QtBot) -> None:
-    # D-029: the three types are radio buttons; the group of the chosen one stands in a fixed place, so nothing else moves
+def test_switching_the_layout_type_swaps_only_its_group_and_moves_nothing_above_it(qtbot: QtBot) -> None:
+    # D-029: the three types are radio buttons; the group of the chosen one stands at the bottom of the page, so nothing above it
+    # moves; 2.0.102: its place is as high as that group, not as the tallest
     window = settings_window(qtbot, shown=True)
     sheet_size = window.editors["sheet_max_width"].widget
-    place = (window.matrix_stack.geometry(), sheet_size.mapTo(window, QPoint(0, 0)))
+    place = (window.matrix_stack.pos(), sheet_size.mapTo(window, QPoint(0, 0)))
     for mode, holder in window.matrix_boxes.items():
         window.field_changed("grid_mode", mode)
         assert window.matrix_stack.currentWidget() is holder
-        assert (window.matrix_stack.geometry(), sheet_size.mapTo(window, QPoint(0, 0))) == place
+        assert (window.matrix_stack.pos(), sheet_size.mapTo(window, QPoint(0, 0))) == place
+        qtbot.waitUntil(lambda: window.matrix_stack.minimumSizeHint().height() == holder.minimumSizeHint().height())
     assert len(window.editors["grid_mode"].options) == 3
+
+
+def test_the_layout_page_scrolls_only_when_the_chosen_type_does_not_fit(qtbot: QtBot) -> None:
+    # 2.0.102, the owner: a scroll bar only when the content really does not fit; Automatic fits at the least size
+    window = settings_window(qtbot, shown=True)
+    window.resize(window.minimumSize())
+    scroll, page = window.scrolls["Layout"], window.pages["Layout"]
+    for mode in window.matrix_boxes:
+        window.field_changed("grid_mode", mode)
+
+        def follows_the_room() -> bool:
+            return scroll.verticalScrollBar().maximum() == max(0, page.minimumSizeHint().height() - scroll.viewport().height())
+
+        qtbot.waitUntil(follows_the_room)
+        if mode == "automatic":
+            assert scroll.verticalScrollBar().maximum() == 0
+
+
+def test_tiles_shows_time_on_each_tile_below_look(qtbot: QtBot) -> None:
+    # 2.0.102, the owner: one column
+    window = settings_window(qtbot, shown=True)
+    window.sidebar.setCurrentItem(window.items["Tiles"])
+    groups = {box.title(): box for box in window.pages["Tiles"].findChildren(QGroupBox)}
+    look, time = groups["Look"], groups["Time on each tile"]
+    assert time.x() == look.x() and time.y() > look.y() + look.height()
 
 
 def test_what_does_not_apply_is_greyed_and_says_why(qtbot: QtBot) -> None:
@@ -534,20 +562,62 @@ def test_a_click_on_a_variable_puts_it_at_the_cursor(qtbot: QtBot) -> None:
     assert load_profile("A").profile.values["header_template"] == window.current("header_template")
 
 
-def test_the_header_text_box_is_120_high_and_grows_with_its_lines_without_a_scroll_bar(qtbot: QtBot) -> None:
-    # 2.0.101, the owner: what stands below the box moves down; the box shrinks back when lines go
+def group_of(widget: QWidget) -> QGroupBox:
+    parent = widget.parentWidget()
+    while not isinstance(parent, QGroupBox):
+        assert parent is not None
+        parent = parent.parentWidget()
+    return parent
+
+
+def test_the_header_text_box_gives_way_and_never_what_stands_below_it(qtbot: QtBot) -> None:
+    # 2.0.102, the owner: it starts at 120 and grows with its lines, pushing what is below it down, while there is room; then it
+    # scrolls itself; a lower window makes the box lower, never the groups below it; a taller one gives the box its room back
     window = settings_window(qtbot, shown=True)
+    window.resize(window.width(), window.minimumHeight() + 150)  # the test screen is 800 high: room to make it lower later
     window.sidebar.setCurrentItem(window.items["Header"])
+    scroll = window.scrolls["Header"]
     text = window.editors["header_template"].widget.findChildren(QPlainTextEdit)[0]
-    below = window.editors["header_font"].widget
-    assert text.height() == 120 and text.verticalScrollBar().maximum() == 0
-    start = below.mapTo(window.pages["Header"], QPoint(0, 0)).y()
-    text.setPlainText("\n".join(f"line {number}" for number in range(12)))
-    qtbot.waitUntil(lambda: text.height() > 120)
-    assert text.verticalScrollBar().maximum() == 0
-    qtbot.waitUntil(lambda: below.mapTo(window.pages["Header"], QPoint(0, 0)).y() > start)
+    below = group_of(window.editors["header_font"].widget)
+    tall = below.sizeHint().height()
+
+    def below_keeps_its_size() -> bool:
+        return below.height() == tall and scroll.verticalScrollBar().maximum() == 0
+
+    page = window.pages["Header"]
+    last = max(page.findChildren(QGroupBox), key=lambda group: group.geometry().bottom())
+
+    def the_box_fills_the_page() -> bool:  # no room is left below the last group: the box has all the room there is
+        return text.verticalScrollBar().maximum() > 0 and last.geometry().bottom() == page.height() - 1
+
+    qtbot.waitUntil(lambda: text.height() == 120)
+    assert text.verticalScrollBar().maximum() == 0 and below_keeps_its_size()
+    start = below.y()
+    text.setPlainText("\n".join(f"line {number}" for number in range(3)))  # fits in 120
+    qtbot.waitUntil(lambda: text.height() == 120)
+    text.setPlainText("\n".join(f"line {number}" for number in range(9)))  # more than 120 holds
+    qtbot.waitUntil(lambda: text.height() > 120 and below.y() > start)
+    assert text.verticalScrollBar().maximum() == 0 and below_keeps_its_size()
+    text.setPlainText("\n".join(f"line {number}" for number in range(60)))  # more than the page holds: the box scrolls itself
+    qtbot.waitUntil(the_box_fills_the_page)
+    assert below_keeps_its_size()
+    high = text.height()
+    window.resize(window.width(), window.minimumHeight())  # a lower window: the box gives way, by exactly the height taken away
+    qtbot.waitUntil(lambda: text.height() == high - 150 and the_box_fills_the_page())
+    assert below_keeps_its_size()
+    window.resize(window.width(), window.minimumHeight() + 150)  # a taller one: the box takes its room back
+    qtbot.waitUntil(lambda: text.height() == high and the_box_fills_the_page())
+    assert below_keeps_its_size()
     text.setPlainText("one line")
-    assert text.height() == 120
+    qtbot.waitUntil(lambda: text.height() == 120 and text.verticalScrollBar().maximum() == 0)
+
+
+def test_each_mosaic_box_is_16_by_9(qtbot: QtBot) -> None:
+    # 2.0.102, the owner: the Construction Set and the three slots keep their width and are 9/16 of it high
+    window = settings_window(qtbot, shown=True)
+    window.field_changed("grid_mode", "special")
+    boxes = [window.editors[key].widget for key in ("special_layout", "special_slot_1", "special_slot_2", "special_slot_3")]
+    qtbot.waitUntil(lambda: all(box.height() == round(box.width() * 9 / 16) for box in boxes))
 
 
 def test_the_mosaic_shows_the_preset_and_the_own_sets(qtbot: QtBot) -> None:

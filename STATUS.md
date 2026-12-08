@@ -1,7 +1,9 @@
 # Status
 
 ## Now
-Version 2.0.101 sizes the Settings window as the owner drew it: it opens at 1080 x 580 and goes down to 780 x 580 pixels,
+Version 2.0.102 shows a scroll bar only where the content does not fit: the place of the layout type's group is as high as
+the chosen type, Tiles stands in one column, and the header text box gives way when the page has too little room, scrolling
+itself while the groups below it keep their size; the Mosaic's layout boxes are 16:9 (D-029). Version 2.0.101 sizes the Settings window as the owner drew it: it opens at 1080 x 580 and goes down to 780 x 580 pixels,
 frame included, its pages scroll when they do not fit, the sidebar is 160 pixels wide and ends level with the pages above the
 buttons, and the header text box is 120 pixels high and grows with its lines (D-029). Version 2.0.100 replaces the setup windows with one Settings window (D-029). Its sidebar holds Profiles, with Layout, Moments,
 Tiles, Header and Background under it, then Files, Extra files and Program; a click shows the page. The profile pages share a
@@ -21,7 +23,7 @@ the program uses the Fusion style, and ffmpeg opens no console windows. Installe
 `.exe` for Windows (D-021). The delivery uses the owner's scripts `commit.sh`, `push.sh`, `build.sh` and `release.sh`.
 
 ## Next
-The owner tests the Settings window of 2.0.101 on Linux and Windows. A General page with the language, the theme and the
+The owner tests the Settings window of 2.0.102 on Linux and Windows. A General page with the language, the theme and the
 scaling of the windows is a later task in another session (D-029 item 10). Still to be tested by the owner: 0.0.65 to 1.2.87,
 drag and drop from Explorer and the single-copy check on Windows, and whether a viewer of the reference program plays from our
 sheets (D-028). Left out by the owner himself: animation, separate VTX files, Choose shots manually, Hardcode Times, Set1 to
@@ -32,4 +34,5 @@ Set5, the engines, XML, TXT, CSV and WebVTT output, MD5 in the header, and One L
    style's title bar height instead, so the window may come out a few pixels off 1080 x 580 (unchecked).
 2. A profile with both Incremental filenames and Prevent collisions on now says 0 for preventCollisions in the block behind its
    sheets (D-028); the names of the sheets are the same.
-3. P8: the "Choose font" dialog counts sizes in points, the sheet draws the same number in pixels (a quarter smaller).
+3. At the least size, 780 x 580, the Layout page of Fixed and of Mosaic is taller than the room and scrolls; Automatic fits.
+4. P8: the "Choose font" dialog counts sizes in points, the sheet draws the same number in pixels (a quarter smaller).

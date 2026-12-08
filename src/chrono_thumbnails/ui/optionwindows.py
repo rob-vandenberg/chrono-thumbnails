@@ -6,10 +6,10 @@ from collections.abc import Callable
 from typing import override
 
 from PySide6.QtCore import QSize, Qt
-from PySide6.QtGui import QAction, QColor, QFont, QFontMetrics, QTextDocument
+from PySide6.QtGui import QAction, QColor, QFont, QFontMetrics, QResizeEvent, QTextDocument
 from PySide6.QtWidgets import (QButtonGroup, QCheckBox, QComboBox, QDialog, QDialogButtonBox, QDoubleSpinBox, QGridLayout, QGroupBox,
                                QHBoxLayout, QLabel, QLineEdit, QMenu, QPlainTextEdit, QPushButton, QPlainTextDocumentLayout, QRadioButton,
-                               QSpinBox, QVBoxLayout, QWidget)
+                               QSizePolicy, QSpinBox, QVBoxLayout, QWidget)
 
 from chrono_thumbnails.config.applies import idle_fields, idle_options
 from chrono_thumbnails.config.fields import (EXTENSIONS, HEADER_FONT, MENU, PICTURE, PRESET, RADIO, RADIO_DOWN, TEMPLATE, TYPE, Field,
@@ -20,9 +20,11 @@ from chrono_thumbnails.core.videonames import DEFAULT_EXTENSIONS, KNOWN_EXTENSIO
 from chrono_thumbnails.ui.ownwindows import PICTURES, DropsDown, ask_colour, ask_open_file, own_font_window
 
 # --- Version ------------------------------------------------------------
-__version__ = "optionwindows.py 2.0.101"
+__version__ = "optionwindows.py 2.0.102"
 
 # --- Version history ----------------------------------------------------
+# v2.0.102: The header text box gives way: it grows with its lines while there is room and then scrolls itself, and shrinks
+#           first when the page gets lower; the boxes of the Mosaic are 16:9
 # v2.0.101: The header text box is 120 pixels high and grows with its lines, without a scroll bar
 # v2.0.100: The field widgets of the one Settings window: an on/off field may be two radio buttons, radio buttons may stand one
 #           under the other with a field beside one answer, words may follow a box, and a field that does nothing is greyed
@@ -313,14 +315,14 @@ class FieldEditor:
     @staticmethod
     def _picture(changed: Callable[[FieldValue], None]) -> tuple[QWidget, Callable[[FieldValue], None]]:
         """An own set of the Special matrix: a box of several lines in a fixed-width font, so the picture's cells line up (D-023)."""
-        text = QPlainTextEdit()
+        text = WideBox()
         text.setTabChangesFocus(True)
         text.setLineWrapMode(QPlainTextEdit.LineWrapMode.NoWrap)  # a line of the box is a row of cells
         font = _fixed_font()
         text.setFont(font)
         metrics = QFontMetrics(font)
         frame = 2 * (text.frameWidth() + int(text.document().documentMargin()))
-        text.setMinimumSize(metrics.horizontalAdvance("#" * PICTURE_COLUMNS) + frame, metrics.lineSpacing() * PICTURE_LINES + frame)
+        text.setMinimumWidth(metrics.horizontalAdvance("#" * PICTURE_COLUMNS) + frame)
         text.textChanged.connect(lambda: changed(text.toPlainText()))
 
         def show_picture(value: FieldValue) -> None:
@@ -363,12 +365,13 @@ class FieldEditor:
         typing_font = QFont(EDITING_FONT)
         typing_font.setStyleHint(QFont.StyleHint.Monospace)  # a stand-in is fixed-width too
         text.setFont(typing_font)  # fixed-width as the default header font, so what lines up here lines up on the sheet
-        text.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)  # it grows with its text instead (2.0.101)
         text.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)  # a long line follows the cursor
 
         def fit_the_text() -> None:
-            """As high as its lines need, never lower than its own height: what stands below it moves down (2.0.101)."""
-            text.setFixedHeight(max(TEMPLATE_HEIGHT, room_for_lines(text, max(2, text.blockCount()))))
+            """It asks for the room its lines need, never less than its own height, and can give way down to its least (2.0.102)."""
+            text.setMinimumHeight(room_for_lines(text, TEMPLATE_LEAST_LINES))
+            text.wanted = max(TEMPLATE_HEIGHT, room_for_lines(text, max(2, text.blockCount())))
+            text.updateGeometry()
 
         fit_the_text()
         links = [f'<a href="{number}" style="text-decoration:none">{variable}</a>' for number, (variable, _) in enumerate(VARIABLES)]
@@ -495,13 +498,14 @@ NUMBER_WIDTH = 80  # pixels: a number box is as wide as its number, not as its c
 TEXT_WIDTH = 170
 TEMPLATE_WIDTH = 260  # pixels: the narrowest the header text box gets
 VARIABLES_PER_LINE = 6  # the variables stand in lines of six, so the window does not grow wide with their number (D-020)
-TEMPLATE_HEIGHT = 120  # pixels: the header text box at its lowest; more lines make it taller, never a scroll bar (2.0.101)
+TEMPLATE_HEIGHT = 120  # pixels: the header text box where there is room; more lines make it taller while there is room (2.0.102)
+TEMPLATE_LEAST_LINES = 2  # the header text box gives way down to this many lines; below that the page scrolls (2.0.102)
 UNTITLED: frozenset[str] = frozenset({HEADER_FONT, TYPE})  # groups shown as a box without a title, as on the owner's design (D-020)
 EDITING_FONT = "Roboto Mono"  # the header text is typed in the default header font, which comes with the program (D-020)
 
 
 PICTURE_COLUMNS = 10  # the box of an own set of the Special matrix shows at least this many cells across
-PICTURE_LINES = 8  # and this many rows
+PICTURE_SHAPE = (16, 9)  # the box of a Mosaic layout is as wide and high as a video of the most usual shape (2.0.102, the owner)
 
 
 def _fixed_font() -> QFont:
@@ -642,14 +646,47 @@ def room_for_lines(box: QPlainTextEdit, lines: int) -> int:
 
 
 class LinesBox(QPlainTextEdit):
-    """A text box that asks for exactly the room its own smallest size needs, and no more. A plain text box asks for a fixed
-    192 pixels whatever it is to hold, and says it can never be smaller than about 70, so every window holding one is taller
-    than it has to be. Both answers are given here, or the layout takes the larger of the two and the box grows again."""
+    """The header text box, which gives way (2.0.102, the owner): it asks for the height it is given in wanted, and can be made
+    as low as its least height, so when the page has too little room it is the box that gets lower and scrolls, never what
+    stands below it. A plain text box asks for a fixed 192 pixels whatever it holds, and grows with every bit of room."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.wanted = 0
+        self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Preferred)  # no higher than wanted
 
     @override
     def sizeHint(self) -> QSize:
-        return QSize(super().sizeHint().width(), self.minimumHeight())
+        return QSize(super().sizeHint().width(), max(self.wanted, self.minimumHeight()))
 
     @override
     def minimumSizeHint(self) -> QSize:
         return QSize(super().minimumSizeHint().width(), self.minimumHeight())
+
+
+class WideBox(QPlainTextEdit):
+    """A box of a Mosaic layout, as high as a 16:9 picture of its width (2.0.102, the owner); a layout of more lines scrolls in
+    it."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)  # the height follows the width alone
+
+    def high(self) -> int:
+        across, high = PICTURE_SHAPE
+        width = self.width() if self.isVisible() else 0  # a box not yet shown has a width of Qt's own choosing, not its own
+        return round(max(width, self.minimumWidth()) * high / across)
+
+    @override
+    def sizeHint(self) -> QSize:
+        return QSize(super().sizeHint().width(), self.high())
+
+    @override
+    def minimumSizeHint(self) -> QSize:
+        return QSize(self.minimumWidth(), self.high())
+
+    @override
+    def resizeEvent(self, event: QResizeEvent) -> None:
+        super().resizeEvent(event)
+        if event.size().width() != event.oldSize().width():
+            self.updateGeometry()  # a new width asks for its own height; the width does not depend on the height, so it ends here

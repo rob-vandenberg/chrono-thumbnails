@@ -589,3 +589,14 @@ which stands under the pages only. The header text box is 120 pixels high instea
 its lines without a scroll bar, moving what stands below it down. The README pictures of the Settings window were made again
 at the first size. One round of reviewers found nothing real.
 Open: on Wayland the frame may not be known yet when the window sizes itself (see `STATUS.md`).
+
+## 2.0.102 (2026-12-08): scroll bars only where needed
+
+The owner: a page gets a scroll bar only when its content really does not fit. The place of the layout type's group was as
+high as the tallest type, Mosaic, so Automatic and Fixed scrolled through empty room; it is now as high as the chosen type.
+Tiles stands in one column, Time on each tile below Look. The header text box gives way: it starts 120 pixels high, grows with
+its lines while there is room and then scrolls itself, and when the window gets lower it shrinks, down to two lines, while
+the groups below it keep their size. The Mosaic's layout boxes are 16:9 of their width. Each new test failed on 2.0.101. One
+round of two reviewers found nothing real.
+Open: at 780 x 580 the Layout page of Fixed (496 pixels needed, 441 there) and of Mosaic is taller than the room and scrolls;
+Automatic fits.

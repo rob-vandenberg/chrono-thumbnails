@@ -11,8 +11,7 @@ from PySide6.QtGui import QAction, QGuiApplication, QPalette, QPixmap, QShowEven
 from PySide6.QtWidgets import (QDialog, QFrame, QGridLayout, QHBoxLayout, QLabel, QMenu, QMessageBox, QPushButton, QScrollArea, QSizePolicy, QStackedWidget,
                                QStyle, QToolButton, QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget)
 
-from chrono_thumbnails.config.fields import (BY_KEY, FIELDS, LOOK, MATRIX_GROUPS, MOMENTS, PROFILE_PAGES, SHARED_PAGES, TILES, TIME,
-                                             FieldValue)
+from chrono_thumbnails.config.fields import BY_KEY, FIELDS, MATRIX_GROUPS, MOMENTS, PROFILE_PAGES, SHARED_PAGES, FieldValue
 from chrono_thumbnails.config.profile import (SUFFIX, Profile, ProfileFileError, delete_profile, export_profile, file_of, import_profile,
                                                list_profiles, load_profile, rename_profile, save_profile, valid_name)
 from chrono_thumbnails.config.settings import Settings, save_settings
@@ -27,9 +26,11 @@ from chrono_thumbnails.ui.sketchpane import (LEAST_WIDTH, OWN_WIDTH, STRIP_WIDTH
                                              draw_dots, draw_info)
 
 # --- Version ------------------------------------------------------------
-__version__ = "settingswindow.py 2.0.101"
+__version__ = "settingswindow.py 2.0.102"
 
 # --- Version history ----------------------------------------------------
+# v2.0.102: The place of the layout type's group is as high as the chosen type's group, so a page scrolls only when it must;
+#           Tiles in one column
 # v2.0.101: At least 780 x 580 and first 1080 x 580, title bar and frame included; a page that does not fit scrolls; the
 #           sidebar is 160 pixels wide and ends level with the pages, above the buttons; the header text box keeps its height
 # v2.0.100: Initial: the one Settings window in the place of the Profiles, Environment and Settings windows (D-029)
@@ -40,7 +41,6 @@ EDGE = 12  # between the window's edge and what is in it (APPLICATION-REQUIREMEN
 BESIDE_SIDEBAR = 18  # between the sidebar and the page
 ABOVE_BUTTONS = 24  # above the row of buttons at the bottom
 BETWEEN_BUTTONS = 6
-COLUMNS: dict[str, list[list[str]]] = {TILES: [[LOOK], [TIME]]}  # a page with its groups in more than one column (D-029)
 MESSAGE_LINES = 2  # the message beside the buttons always keeps room for this many lines, so nothing moves when one comes
 SIDEBAR_WIDTH = 160  # pixels at 100 % scaling (the owner, 2.0.101)
 LEAST_SIZE = QSize(780, 580)  # the window with its title bar and frame, at 100 % scaling (the owner, 2.0.101)
@@ -114,7 +114,7 @@ class SettingsWindow(QDialog):
         self.pages: dict[str, QWidget] = {}
         self.scrolls: dict[str, QScrollArea] = {}  # the place of each profile page, which scrolls when the page does not fit
         self.matrix_boxes: dict[str, QWidget] = {}
-        self.matrix_stack = QStackedWidget()  # the groups of the three layout types in one place, as high as the tallest (D-029)
+        self.matrix_stack = ChosenStack()  # the groups of the three layout types in one place, as high as the chosen one (2.0.102)
         self.profile_stack = QStackedWidget()
         for page in PROFILE_PAGES:
             self.pages[page] = self._page(page)
@@ -250,13 +250,12 @@ class SettingsWindow(QDialog):
     # --- building -----------------------------------------------------------------------------------------------------------------
 
     def _page(self, page: str) -> QWidget:
-        """A page: its groups from top to bottom, or in columns side by side (D-029); a Layout page shows only the chosen type's
-        group under the sheet size."""
+        """A page: its groups from top to bottom (2.0.102); a Layout page shows only the chosen type's group under the sheet size."""
         groups = groups_of(FIELDS, page)
         boxes: dict[str, QWidget] = {title: group_box(title, specs, self.editors, self.field_changed, self.current)
                                      for title, specs in groups.items()}
         types = [title for title in MATRIX_GROUPS.values() if title in boxes]
-        if types:  # switching the type swaps its group in a place of a fixed size, so nothing else moves (D-029)
+        if types:  # switching the type swaps its group at the bottom of the page, so nothing above it moves (D-029, 2.0.102)
             for mode, title in MATRIX_GROUPS.items():
                 holder = QWidget()  # the group keeps its own height at the top of the place
                 holding = QVBoxLayout(holder)
@@ -267,17 +266,12 @@ class SettingsWindow(QDialog):
                 self.matrix_stack.addWidget(holder)
             boxes[types[0]] = self.matrix_stack
         widget = QWidget()
-        columns_layout = QHBoxLayout(widget)
-        columns_layout.setContentsMargins(0, 0, 0, 0)
-        columns_layout.setSpacing(EDGE)
-        columns = COLUMNS.get(page, [list(boxes)])
-        for titles in columns:
-            column = QVBoxLayout()
-            column.setSpacing(EDGE)
-            for title in titles:
-                column.addWidget(boxes[title])
-            column.addStretch(1)  # the groups keep their own height; the room left over stays below them
-            columns_layout.addLayout(column, 1)
+        column = QVBoxLayout(widget)
+        column.setContentsMargins(0, 0, 0, 0)
+        column.setSpacing(EDGE)
+        for box in boxes.values():
+            column.addWidget(box)
+        column.addStretch(1)  # the groups keep their own height; the room left over stays below them
         return widget
 
     # --- the values ---------------------------------------------------------------------------------------------------------------
@@ -734,6 +728,29 @@ class SettingsWindow(QDialog):
             self._preview.cancel()
             self._preview.wait(10)
         super().done(result)
+
+
+class ChosenStack(QStackedWidget):
+    """Groups in one place, of which one shows: the place is as high as the one that shows, so a page with a short group does not
+    scroll through the room of a taller one that is hidden (2.0.102). It stays as wide as the widest, so a switch moves nothing
+    sideways."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.currentChanged.connect(self.chosen)
+
+    def chosen(self, index: int) -> None:
+        self.updateGeometry()  # the page around it lays itself out again for the height of the group that shows now
+
+    @override
+    def sizeHint(self) -> QSize:
+        shown = self.currentWidget()
+        return QSize(super().sizeHint().width(), shown.sizeHint().height() if shown is not None else 0)
+
+    @override
+    def minimumSizeHint(self) -> QSize:
+        shown = self.currentWidget()
+        return QSize(super().minimumSizeHint().width(), shown.minimumSizeHint().height() if shown is not None else 0)
 
 
 def _scrolling(page: QWidget) -> QScrollArea:
