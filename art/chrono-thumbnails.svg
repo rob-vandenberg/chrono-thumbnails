@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <title>chrono-viewer.svg</title>
+  <g id="Layer_1" data-name="Layer 1">
+    <path d="M26 0 L102 0 C116.359 0 128 11.641 128 26 L128 102 C128 116.359 116.359 128 102 128 L26 128 C11.641 128 0 116.359 0 102 L0 26 C0 11.641 11.641 0 26 0 Z" fill="#2b6cb0"/>
+    <path d="M20 29 L98 29 C101.314 29 104 31.686 104 35 L104 85 C104 88.314 101.314 91 98 91 L20 91 C16.686 91 14 88.314 14 85 L14 35 C14 31.686 16.686 29 20 29 Z" fill="#ffffff"/>
+    <g>
+      <rect x="20.00" y="35.00" width="22.67" height="13.33" rx="2.5" fill="#2b6cb0"/>
+      <rect x="20.00" y="53.33" width="22.67" height="13.33" rx="2.5" fill="#2b6cb0"/>
+      <rect x="20.00" y="71.67" width="22.67" height="13.33" rx="2.5" fill="#2b6cb0"/>
+      <rect x="47.67" y="35.00" width="22.67" height="13.33" rx="2.5" fill="#2b6cb0"/>
+      <rect x="47.67" y="53.33" width="22.67" height="13.33" rx="2.5" fill="#2b6cb0"/>
+      <rect x="47.67" y="71.67" width="22.67" height="13.33" rx="2.5" fill="#2b6cb0"/>
+      <rect x="75.33" y="35.00" width="22.67" height="13.33" rx="2.5" fill="#2b6cb0"/>
+      <rect x="75.33" y="53.33" width="22.67" height="13.33" rx="2.5" fill="#2b6cb0"/>
+      <rect x="75.33" y="71.67" width="22.67" height="13.33" rx="2.5" fill="#2b6cb0"/>
+    </g>
+    <circle cx="97" cy="93" r="23" fill="#ed8936" stroke="#ffffff" stroke-width="6"/>
+    <polyline points="97,79 97,93 106,99" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

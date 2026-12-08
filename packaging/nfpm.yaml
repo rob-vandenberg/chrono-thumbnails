@@ -1,6 +1,7 @@
 # --- Version ------------------------------------------------------------
-# nfpm.yaml 0.0.51
+# nfpm.yaml 1.2.86
 # --- Version history ----------------------------------------------------
+# v1.2.86: The application icon is art/chrono-thumbnails.svg (G-51): the packages install it and the Windows icon is made from it at every build
 # v0.0.51: Initial: the .deb and .rpm of Chrono Thumbnails, made by packaging/package_linux.sh (D-021)
 #
 # The program folder (build/linux/chrono-thumbnails.dist) carries its own Python and Qt; the packages ask for ffmpeg and
@@ -32,7 +33,7 @@ contents:
     dst: /usr/share/applications/chrono-thumbnails.desktop
   - src: packaging/chrono-thumbnails.metainfo.xml
     dst: /usr/share/metainfo/io.github.rob_vandenberg.chrono_thumbnails.metainfo.xml
-  - src: src/chrono_thumbnails/ui/resources/icons/chrono-thumbnails.svg
+  - src: art/chrono-thumbnails.svg
     dst: /usr/share/icons/hicolor/scalable/apps/chrono-thumbnails.svg
   - src: LICENSE
     dst: /usr/share/doc/chrono-thumbnails/LICENSE

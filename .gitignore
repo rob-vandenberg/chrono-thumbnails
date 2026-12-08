@@ -24,5 +24,14 @@ OWNER-RULES.md
 TODO.md
 FEATURES.md
 
-# the owner's artwork, the original of the program icon (private)
-art/
+# the owner's artwork stays private; the application icon and the README's pictures are in git (OR-16)
+art/*
+# the application icon is in git: every build makes its icons from it (G-51)
+!art/chrono-thumbnails.svg
+!art/readme/
+
+# the open-movie clips the README pictures are made from (never in git)
+videos/
+
+# made from art/chrono-thumbnails.svg at every build (G-51); the old stored one stays on disk
+src/chrono_thumbnails/ui/resources/icons/chrono-thumbnails.ico

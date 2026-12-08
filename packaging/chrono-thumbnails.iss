@@ -1,6 +1,7 @@
 ; --- Version ------------------------------------------------------------
-; chrono-thumbnails.iss 0.0.51
+; chrono-thumbnails.iss 1.2.86
 ; --- Version history ----------------------------------------------------
+; v1.2.86: The application icon is art/chrono-thumbnails.svg (G-51): the packages install it and the Windows icon is made from it at every build
 ; v0.0.51: Initial: the Windows setup (Inno Setup 6), made by packaging\build_windows.ps1; installs ffmpeg and ffprobe
 ;          next to the program only when the computer has none on its PATH (D-021)
 ;
@@ -31,7 +32,7 @@ DefaultGroupName=Chrono Thumbnails
 DisableProgramGroupPage=yes
 LicenseFile=..\LICENSE
 OutputBaseFilename=chrono-thumbnails_{#Version}_x64_setup
-SetupIconFile=..\src\chrono_thumbnails\ui\resources\icons\chrono-thumbnails.ico
+SetupIconFile={#IconFile}
 UninstallDisplayIcon={app}\chrono-thumbnails.exe
 UninstallDisplayName=Chrono Thumbnails
 Compression=lzma2/max

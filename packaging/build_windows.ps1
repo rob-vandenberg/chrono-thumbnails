@@ -1,6 +1,7 @@
 # --- Version ------------------------------------------------------------
-# build_windows.ps1 0.0.51
+# build_windows.ps1 1.2.86
 # --- Version history ----------------------------------------------------
+# v1.2.86: The application icon is art/chrono-thumbnails.svg (G-51): the packages install it and the Windows icon is made from it at every build
 # v0.0.51: Initial: the Windows program folder and setup.exe (D-021)
 #
 # Builds dist\chrono-thumbnails_<version>_x64_setup.exe: Nuitka makes the program folder (Python, Qt and the program;
@@ -37,6 +38,12 @@ py -3.14 -m venv $Venv
 # the last good version. Move on to a newer one only after checking that the issue is fixed.
 & "$Venv\Scripts\python.exe" -m pip install --quiet $Root nuitka==4.2.2 ordered-set zstandard
 if ($LASTEXITCODE -ne 0) { throw "pip install failed" }
+# The application icon is art\chrono-thumbnails.svg (G-51): the Windows icon is made from it here, at every build.
+$Icon = "$Build\chrono-thumbnails.ico"
+$env:QT_QPA_PLATFORM = "offscreen"
+& "$Venv\Scripts\python.exe" "$Root\packaging\make_windows_icon.py" "$Root\art\chrono-thumbnails.svg" $Icon
+Remove-Item Env:QT_QPA_PLATFORM
+if ($LASTEXITCODE -ne 0 -or -not (Test-Path $Icon)) { throw "the Windows icon could not be made from art\chrono-thumbnails.svg" }
 
 & "$Venv\Scripts\python.exe" -m nuitka `
     --mode=standalone `
@@ -47,7 +54,7 @@ if ($LASTEXITCODE -ne 0) { throw "pip install failed" }
     --include-package-data=chrono_thumbnails `
     --include-distribution-metadata=chrono-thumbnails `
     --windows-console-mode=disable `
-    --windows-icon-from-ico="$Root\src\chrono_thumbnails\ui\resources\icons\chrono-thumbnails.ico" `
+    --windows-icon-from-ico="$Icon" `
     --product-name="Chrono Thumbnails" `
     --company-name="Chrono Thumbnails" `
     --file-description="Chrono Thumbnails video thumbnail sheets" `
@@ -63,6 +70,6 @@ Rename-Item "$Build\chrono_thumbnails_main.dist" "chrono-thumbnails.dist"
 $Iscc = @("${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe", "$env:ProgramFiles\Inno Setup 6\ISCC.exe", "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe") |
     Where-Object { Test-Path $_ } | Select-Object -First 1
 if (-not $Iscc) { throw "Inno Setup 6 (ISCC.exe) was not found" }
-& $Iscc "/DVersion=$Version" "/DSource=$Build\chrono-thumbnails.dist" "/DFfmpeg=$Build\ffmpeg" "/O$Root\dist" "$Root\packaging\chrono-thumbnails.iss"
+& $Iscc "/DVersion=$Version" "/DIconFile=$Icon" "/DSource=$Build\chrono-thumbnails.dist" "/DFfmpeg=$Build\ffmpeg" "/O$Root\dist" "$Root\packaging\chrono-thumbnails.iss"
 if ($LASTEXITCODE -ne 0) { throw "Inno Setup failed" }
 Write-Host "Built: $Root\dist\chrono-thumbnails_${Version}_x64_setup.exe"

@@ -65,4 +65,4 @@ A module imports only from its own layer or a lower one; only `ui` imports PySid
 packaged program; the Linux program folder is built in an Ubuntu 22.04 container (`build_linux.sh`, `build_in_container.sh`,
 the builder image of `Containerfile.builder` and `builder_setup.sh`) and packed into a `.deb` and an `.rpm` by nFPM
 (`package_linux.sh`, `nfpm.yaml`, the menu entry and the app information); the Windows setup is built by
-`build_windows.ps1` with Inno Setup (`chrono-thumbnails.iss`). The icon is `src/chrono_thumbnails/ui/resources/icons/chrono-thumbnails.svg` and `.ico`.
+`build_windows.ps1` with Inno Setup (`chrono-thumbnails.iss`). The icon is `art/chrono-thumbnails.svg`; the Windows `.ico` is made from it at every build (`make_windows_icon.py`).

@@ -546,3 +546,11 @@ The tests were weak in the same way, three times over: they repeated the numbers
 They now put three lines in it and then four at five font sizes, and watch when the scroll bar appears.
 Open: the README's two pictures of the profile window were made before this change and show the old, taller window.
 Open: the owner tests 0.0.65 to 1.1.80.
+
+## 1.2.86 (2026-12-08): the icon in art/, the LICENSE, the README for GitHub
+The application icon is `art/chrono-thumbnails.svg`, in git; the stored Windows `.ico` is gone from git, and the Windows build
+and `install.ps1` make it from the SVG each time (`packaging/make_windows_icon.py`); `install.sh` and the `.deb` and `.rpm`
+use the SVG from `art/`. The `LICENSE` is the AGPL-3.0 text in a new layout. The README is written again in the style of the
+owner's other programs, with every picture made again from this version in light and dark (`art/readme/`, now in git, OR-16)
+and an example sheet of Tears of Steel. The first push to GitHub (OR-9, the owner's go-ahead of 2026-12-08).
+

@@ -1,7 +1,7 @@
 # Status
 
 ## Now
-Version 1.1.84 has every planned option (steps 1 to 5); 0.0.55 was tested by the owner on Linux and Windows. Since 1.0.73 the
+Version 1.2.86 has every planned option (steps 1 to 5); 0.0.55 was tested by the owner on Linux and Windows. Since 1.0.73 the
 main window has the buttons the owner wants: Top, Up, Down and Bottom above the list, Start and Stop at the top of the column
 beside it with Remove, Clear Completed, Clear All, Import List and Export List below them, no Cancel and no Exit, and a Stop
 that holds the run while it asks whether to abort, the word "Sort:" before the two sort buttons, and a window cross that asks
@@ -40,16 +40,13 @@ for Windows (D-021). The title bar shows the version. Start it with `chrono-thum
 the menu.
 
 ## Next
-The owner tests 0.0.65 to 1.1.84 on Linux and Windows. `README.md` is written, with a light and a dark picture of the main
-window, the profile, the timeline and the Environment, and an example sheet, all in `art/readme/` (OR-16). Its two pictures of the profile window were made
-before 1.1.80 and still show the taller window, so they must be made again before the README is pushed. Next: the first
-GitHub repository (OR-9). Everything of the comparison with the reference program is built, except
-what the owner left out himself: animation, separate VTX files (our sheets do carry the block, D-028), Choose shots manually, Hardcode Times, Set1 to Set5, the engines, XML,
-TXT, CSV and WebVTT output, MD5 in the header, and One Level Up and Down. The owner tests steps 4 and 5 (0.0.56 to 0.0.65)
-on Linux and Windows: the Simple and Special matrix (the 30 presets against
-the reference program), the timeline and time positions, the effects and background, the output folders and names, frame
-files, the combined picture, web addresses and profile import and export. Then drag and drop from Explorer and the single-copy
-check on Windows, and the first push to GitHub once the owner calls this the first working version (OR-9).
+1.2.86 is the first version on GitHub (rob-vandenberg/chrono-thumbnails, OR-9, the owner's go-ahead of 2026-12-08), with the
+README in the style of the owner's other programs and its pictures made from 1.2.86 (`art/readme/`, OR-16). The application
+icon is `art/chrono-thumbnails.svg`; the Windows `.ico` is made from it at every build. Next: the packages built and put on the
+releases page. The owner tests 0.0.65 to 1.2.86 on Linux and Windows, and drag and drop from Explorer and the single-copy check
+on Windows. Everything of the comparison with the reference program is built, except what the owner left out himself:
+animation, separate VTX files (our sheets do carry the block, D-028), Choose shots manually, Hardcode Times, Set1 to Set5, the
+engines, XML, TXT, CSV and WebVTT output, MD5 in the header, and One Level Up and Down.
 
 ## Open questions
 1. P31: on a screen smaller than the profile window under X11 the window may open up to one title bar too tall (unchecked).
