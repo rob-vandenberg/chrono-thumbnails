@@ -10,9 +10,10 @@ from PySide6.QtWidgets import (QCheckBox, QComboBox, QColorDialog, QDialog, QFil
                                QListView, QWidget)
 
 # --- Version ------------------------------------------------------------
-__version__ = "ownwindows.py 1.0.76"
+__version__ = "ownwindows.py 2.0.104"
 
 # --- Version history ----------------------------------------------------
+# v2.0.104: A file window can be made narrower than its list of file types (the owner)
 # v1.0.76: The Add Folders window asks about the subfolders itself (D-018 item 16)
 # v1.0.75: Initial: the colour, font, file and folder windows of the program itself (D-017)
 
@@ -52,9 +53,16 @@ def own_font_window(font: QFont, parent: QWidget | None, title: str = "Choose fo
     return dialog
 
 
+FILE_TYPE_CHARACTERS = 20  # the "Files of type" list asks for room for this many characters; opened, it shows all (2.0.104)
+
+
 def _file_window(parent: QWidget | None, title: str, start: str, filters: str) -> QFileDialog:
     dialog = QFileDialog(own_window(parent), title, start, filters)
     dialog.setOption(QFileDialog.Option.DontUseNativeDialog)
+    types = dialog.findChild(QComboBox, "fileTypeCombo")  # Qt's own name for the "Files of type" list of its file window
+    if types is not None:  # it asks for room for a few words, not for its longest entry, so the window can be made narrow
+        types.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
+        types.setMinimumContentsLength(FILE_TYPE_CHARACTERS)
     return dialog
 
 

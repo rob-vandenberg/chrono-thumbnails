@@ -609,3 +609,10 @@ lost Qt's auto-default, so Enter means OK whichever button has the focus (Restor
 had the focus). A sideways scroll bar only when needed: the place of the layout type's group is as wide as the chosen type,
 not as Mosaic; on the other pages the widest visible line sets the width, so nothing changed there. Each new test failed on
 2.0.102.
+
+## 2.0.104 (2026-12-08): a file window can be made narrower than its list of file types
+
+The owner: the "Files of type" list of the file windows asked for the width of "Videos (" with all 32 extensions, so the
+window could not be made narrower than that text (on Linux it asked for 1479 pixels). The list now asks for room for about
+20 characters and shows all its text when opened; every file window of the program is made in one place, so all of them
+follow. The test failed on 2.0.103. No reviewers: only a size changed (G-9.3).

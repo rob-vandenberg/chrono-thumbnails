@@ -15,6 +15,7 @@ import json
 
 from chrono_thumbnails.config.profile import Profile, file_of, load_profile, save_profile
 from chrono_thumbnails.config.settings import Settings
+from chrono_thumbnails.core.videonames import KNOWN_EXTENSIONS
 from chrono_thumbnails.ui import mainwindow, ownwindows
 from chrono_thumbnails.ui.mainwindow import MainWindow
 from chrono_thumbnails.engine.probe import probe_video
@@ -24,9 +25,10 @@ from chrono_thumbnails.ui.settingswindow import SettingsWindow
 from tests.conftest import VideoSamples
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_ownwindows.py 2.0.100"
+__version__ = "test_ui_ownwindows.py 2.0.104"
 
 # --- Version history ----------------------------------------------------
+# v2.0.104: A file window can be made narrower than its list of file types
 # v2.0.100: The tests of the smaller option windows and the Profiles, Environment and Settings windows go with them; those that
 #           still hold check the one Settings window (D-029)
 # v1.0.75: Initial: the program's own windows, their buttons, their titles and their places (D-015, D-017)
@@ -380,3 +382,16 @@ def test_the_video_extensions_window_hangs_from_its_window(qtbot: QtBot, monkeyp
     assert isinstance(button, QPushButton)
     button.click()
     assert len(opened) == 1 and opened[0].parent() is window  # the window, never the button
+
+
+def test_a_file_window_can_be_made_narrower_than_its_list_of_file_types(qtbot: QtBot) -> None:
+    # 2.0.104, the owner: the "Files of type" text of all video extensions made the window as wide as that text
+    patterns = " ".join(f"*.{extension}" for extension in sorted(KNOWN_EXTENSIONS))
+    short = ownwindows._file_window(None, "Preview a video", "", "Videos (*.mp4);;All files (*)")
+    long = ownwindows._file_window(None, "Preview a video", "", f"Videos ({patterns});;All files (*)")
+    for dialog in (short, long):
+        qtbot.addWidget(dialog)
+    room = long.fontMetrics().horizontalAdvance("x" * ownwindows.FILE_TYPE_CHARACTERS)
+    assert long.sizeHint().width() <= short.sizeHint().width() + room
+    assert long.minimumSizeHint().width() <= short.minimumSizeHint().width() + room
+
