@@ -13,6 +13,7 @@ from typing import override
 from PySide6.QtCore import QByteArray, QEvent, QItemSelectionModel, QObject, QPointF, QRect, QSize, Qt, QUrl
 from PySide6.QtGui import (QColor, QIcon, QKeySequence, QShortcut, QCloseEvent, QDragEnterEvent, QDragLeaveEvent, QDropEvent, QPainter,
                            QPalette, QPixmap, QPolygonF)
+from PySide6.QtSvg import QSvgRenderer
 from PySide6.QtWidgets import (QAbstractItemView, QApplication, QCheckBox, QComboBox, QGridLayout, QGroupBox, QHBoxLayout, QHeaderView, QInputDialog, QLabel,
                                QMainWindow, QMessageBox, QProgressBar, QProxyStyle, QPushButton, QSpinBox, QStyle, QStyleFactory, QStyleOption,
                                QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget)
@@ -36,9 +37,10 @@ from chrono_thumbnails.ui.sheet import clock
 from chrono_thumbnails.ui.sheetjob import SheetResult, make_sheet, not_yet_working, read_source
 
 # --- Version ------------------------------------------------------------
-__version__ = "mainwindow.py 2.0.100"
+__version__ = "mainwindow.py 2.0.115"
 
 # --- Version history ----------------------------------------------------
+# v2.0.115: A cogwheel just right of the profile opens the Settings window, as the Settings button does (D-018 item 18)
 # v2.0.100: The left column is gone: one Settings button under Clear All opens the one Settings window; Ctrl+S opens it (D-029)
 # v1.0.77: The sort line goes off with an empty list, and a move button that is off shows its sign greyed (D-018 item 15)
 # v1.0.76: The home screen as the owner drew it: the profile above the list, Items on the Progress line, the list files in the bottom row, Include subfolders in the Add Folders window (D-018 item 16)
@@ -192,6 +194,29 @@ def move_icon(upwards: bool, to_end: bool, colour: QColor, size: int = 14, sharp
     return QIcon(pixmap)
 
 
+COGWHEEL: Path = Path(__file__).parent / "resources" / "icons" / "cogwheel.svg"
+COGWHEEL_PAINT = "#000000"  # the one colour of the file, which the program replaces by the colour of the theme
+
+
+def cogwheel_icon(colour: QColor, size: int = 16, sharpness: float = 1.0) -> QIcon:
+    """The cogwheel beside the profile, from its own picture in one colour, painted in the given colour, so it follows a change of
+    light or dark windows and looks off when its button is off (D-018 item 18). It is drawn at the screen's own number of dots per
+    point, so it stays sharp on a screen that shows everything larger."""
+    dots = max(1, round(size * max(sharpness, 1.0)))
+    pixmap = QPixmap(dots, dots)
+    pixmap.setDevicePixelRatio(dots / size)
+    pixmap.fill(Qt.GlobalColor.transparent)
+    picture = COGWHEEL.read_text(encoding="utf-8").replace(COGWHEEL_PAINT, colour.name())
+    renderer = QSvgRenderer(QByteArray(picture.encode("utf-8")))
+    painter = QPainter(pixmap)
+    try:
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        renderer.render(painter, QRect(0, 0, size, size))
+    finally:
+        painter.end()
+    return QIcon(pixmap)
+
+
 class SortBy(Enum):
     """The two sorts of the file list (D-018 item 12)."""
 
@@ -286,6 +311,10 @@ class MainWindow(QMainWindow):
         self.start_button = QPushButton("Start")
         self.settings_button = QPushButton("Settings")
         self.settings_button.setToolTip("The profiles, where the sheets go, and the program's own settings")
+        self.cogwheel_button = QPushButton()  # a second way to the Settings window, right beside the profile (D-018 item 18)
+        self.cogwheel_button.setFlat(True)
+        self.cogwheel_button.setToolTip(self.settings_button.toolTip())
+        self.cogwheel_button.setFocusPolicy(Qt.FocusPolicy.NoFocus)  # Tab reaches the Settings button already
         list_buttons = QVBoxLayout()  # Start and Stop first, then the three that change the list, then the two list files (D-018 item 15)
         groups = ((self.start_button, self.stop_button), (self.remove_button, self.clear_completed_button, self.clear_button))
         for number, group in enumerate(groups, 1):
@@ -317,6 +346,10 @@ class MainWindow(QMainWindow):
         items_line.setContentsMargins(0, 0, 0, 0)
         items_line.addWidget(QLabel("Profile:"))
         items_line.addWidget(self.profile_box)
+        height = self.profile_box.sizeHint().height()  # as tall as the profile beside it, and square
+        self.cogwheel_button.setFixedSize(height, height)
+        self.cogwheel_button.setIconSize(QSize(height * 2 // 3, height * 2 // 3))
+        items_line.addWidget(self.cogwheel_button)
         items_line.addStretch()
         for button in (self.top_button, self.up_button, self.down_button, self.bottom_button):
             items_line.addWidget(button)
@@ -366,6 +399,7 @@ class MainWindow(QMainWindow):
         self.down_button.clicked.connect(lambda: self.move_selected(1))
         self.bottom_button.clicked.connect(lambda: self.move_to_end(upwards=False))
         self.settings_button.clicked.connect(lambda: self.edit_settings())
+        self.cogwheel_button.clicked.connect(lambda: self.edit_settings())
         self.start_button.clicked.connect(self.start)
         self.stop_button.clicked.connect(self.stop)
         self.queue.itemSelectionChanged.connect(self.update_buttons)
@@ -614,6 +648,8 @@ class MainWindow(QMainWindow):
         for button, (upwards, to_end) in ((self.top_button, (True, True)), (self.up_button, (True, False)),
                                           (self.down_button, (False, False)), (self.bottom_button, (False, True))):
             button.setIcon(move_icon(upwards, to_end, on_colour if button.isEnabled() else off_colour, sharpness=sharpness))
+        cogwheel = self.cogwheel_button  # the cogwheel too: in the text colour, greyed when it is off (D-018 item 18)
+        cogwheel.setIcon(cogwheel_icon(on_colour if cogwheel.isEnabled() else off_colour, cogwheel.iconSize().width(), sharpness))
 
     def show_sort_buttons(self) -> None:
         """Each button shows its name and an arrow: up, down, or the double arrow when that sort is not in use (D-018 item 12)."""
@@ -845,7 +881,7 @@ class MainWindow(QMainWindow):
                                (self.sort_label, has_rows and not running),  # the word goes grey with the two buttons it belongs to
                                # the list can be written out while a run is going: it only reads the rows (D-018 item 15)
                                (self.import_list_button, not running), (self.export_list_button, has_rows),
-                               (self.profile_box, not running), (self.settings_button, not running), (self.parallel_box, not running),
+                               (self.profile_box, not running), (self.settings_button, not running), (self.cogwheel_button, not running), (self.parallel_box, not running),
                                (self.clear_completed_button, any(completed) and not running),
                                (self.start_button, has_rows and not running), (self.stop_button, running)):
             button.setEnabled(usable)

@@ -692,3 +692,9 @@ its licence are in the installed package (the item of 2.0.106 that could not be 
 are made again from this version by `scratchpad/readme_pictures.py`, with an empty settings folder. D-029 and ROADMAP say
 515 where they still said 500; a test is named after the least page place instead of 500. The owner closed Q219: a profile
 that had both Incremental filenames and Prevent collisions on keeps 0 for preventCollisions in the block.
+
+## 2.0.115 (2026-12-09): a cogwheel beside the profile
+
+The owner asked for a cogwheel just right of the Profile list that opens the Settings window, exactly as the Settings button.
+The cogwheel is a new one-colour picture, `src/chrono_thumbnails/ui/resources/icons/cogwheel.svg`, which the program paints in
+the window's text colour, greyed while a run goes (D-018 item 18). The package check also checks that the picture is installed.

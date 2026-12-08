@@ -1,7 +1,8 @@
 # Status
 
 ## Now
-Version 2.0.114 checks in every test of the packages that Noto Sans Mono and its licence are installed, and shows the
+Version 2.0.115 puts a cogwheel just right of the Profile list of the main window; a click opens the Settings window,
+as the Settings button does. Version 2.0.114 checks in every test of the packages that Noto Sans Mono and its licence are installed, and shows the
 Settings window as it is now in the pictures of README.md. Version 2.0.113 makes the page place at least 515 pixels wide, so Mosaic fits without a scroll bar. Version 2.0.112 shortens "When they do not fit the grid:" on the Moments page to "When they do not fit:", so the page fits
 in 500 pixels with its longest choice. Version 2.0.111 makes every dropdown list of the Settings window as wide as the choice it shows, not its longest entry;
 opened, it still shows every entry in full, so the Moments page no longer scrolls sideways. Version 2.0.110 puts the header's variables at the top, only as high as their lines, so the Header text block is about

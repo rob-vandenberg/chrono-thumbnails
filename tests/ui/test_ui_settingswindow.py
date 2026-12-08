@@ -24,9 +24,10 @@ from tests.ui.test_ui_sheet import fast_profile
 from tests.ui.test_ui_windows import Answers
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_settingswindow.py 2.0.114"
+__version__ = "test_ui_settingswindow.py 2.0.115"
 
 # --- Version history ----------------------------------------------------
+# v2.0.115: The cogwheel beside the profile opens the Settings window and is off during a run
 # v2.0.114: The Moments test is named after the least page place, not 500
 # v2.0.113: The page place 515
 # v2.0.112: "When they do not fit:"; Moments fits at 500 with the longest choice
@@ -725,6 +726,40 @@ def test_the_main_window_has_one_settings_button_under_clear_all_and_ctrl_s(qtbo
     monkeypatch.setattr(SettingsWindow, "exec", record)
     keys["Ctrl+S"].activated.emit()
     assert opened == ["Settings"]
+
+
+def test_the_cogwheel_beside_the_profile_opens_the_settings_window(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch) -> None:
+    # 2.0.115, the owner: a cogwheel just right of the profile does what the Settings button does
+    main = MainWindow()
+    qtbot.addWidget(main)
+    main.show()
+    qtbot.waitExposed(main)
+    cogwheel = main.cogwheel_button
+    profile = main.profile_box
+    assert cogwheel.isVisible() and cogwheel.isFlat() and not cogwheel.icon().isNull()
+    assert 0 <= cogwheel.x() - (profile.x() + profile.width()) <= 12 and cogwheel.height() == profile.sizeHint().height()
+    assert cogwheel.toolTip() == main.settings_button.toolTip()
+    opened: list[str] = []
+
+    def record(window: SettingsWindow) -> int:
+        opened.append(window.windowTitle())
+        return 0
+
+    monkeypatch.setattr(SettingsWindow, "exec", record)
+    qtbot.mouseClick(cogwheel, Qt.MouseButton.LeftButton)
+    assert opened == ["Settings"]
+
+
+def test_the_cogwheel_is_off_and_grey_during_a_run(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch) -> None:
+    # 2.0.115, the owner: off during a run, as the Settings button
+    main = MainWindow()
+    qtbot.addWidget(main)
+    size = main.cogwheel_button.iconSize()
+    on = main.cogwheel_button.icon().pixmap(size).toImage()
+    monkeypatch.setattr(main, "running", lambda: True)
+    main.update_buttons()
+    assert not main.cogwheel_button.isEnabled() and not main.settings_button.isEnabled()
+    assert main.cogwheel_button.icon().pixmap(size).toImage() != on  # drawn again in the greyed text colour
 
 
 # --- 2.0.103 ----------------------------------------------------------------------------------------------------------------------
