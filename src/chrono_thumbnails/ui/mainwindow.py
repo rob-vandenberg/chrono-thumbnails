@@ -17,7 +17,6 @@ from PySide6.QtWidgets import (QAbstractItemView, QApplication, QCheckBox, QComb
                                QMainWindow, QMessageBox, QProgressBar, QProxyStyle, QPushButton, QSpinBox, QStyle, QStyleFactory, QStyleOption,
                                QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget)
 
-from chrono_thumbnails.config.fields import ENVIRONMENT, SETTINGS
 from chrono_thumbnails.config.profile import Profile, list_profiles, load_profile, save_profile
 from chrono_thumbnails.config.settings import ProgramSettings, Settings, load_settings, save_settings
 from chrono_thumbnails.core.programversion import program_version
@@ -30,17 +29,17 @@ from chrono_thumbnails.engine.orphans import delete_orphans
 from chrono_thumbnails.engine.probe import probe_video
 from chrono_thumbnails.ui.colours import apply_colours, faded, readable_on
 from chrono_thumbnails.ui.combine import combine_sheets
-from chrono_thumbnails.ui.optionwindows import SettingsWindow
 from chrono_thumbnails.ui.ownwindows import DropsDown, ask_folder_and_subfolders, ask_lines, ask_open_file, ask_open_files, ask_save_file
-from chrono_thumbnails.ui.profileeditor import ProfileEditor
 from chrono_thumbnails.ui.runner import BackgroundRun
+from chrono_thumbnails.ui.settingswindow import SettingsWindow
 from chrono_thumbnails.ui.sheet import clock
 from chrono_thumbnails.ui.sheetjob import SheetResult, make_sheet, not_yet_working, read_source
 
 # --- Version ------------------------------------------------------------
-__version__ = "mainwindow.py 1.0.77"
+__version__ = "mainwindow.py 2.0.100"
 
 # --- Version history ----------------------------------------------------
+# v2.0.100: The left column is gone: one Settings button under Clear All opens the one Settings window; Ctrl+S opens it (D-029)
 # v1.0.77: The sort line goes off with an empty list, and a move button that is off shows its sign greyed (D-018 item 15)
 # v1.0.76: The home screen as the owner drew it: the profile above the list, Items on the Progress line, the list files in the bottom row, Include subfolders in the Add Folders window (D-018 item 16)
 # v1.0.75: Every window the program opens is its own, the drop-down opens downwards, and closing waits for the readers of the lengths (D-017)
@@ -285,6 +284,8 @@ class MainWindow(QMainWindow):
         self.import_list_button.clicked.connect(self.import_list)
         self.export_list_button.clicked.connect(self.export_list)
         self.start_button = QPushButton("Start")
+        self.settings_button = QPushButton("Settings")
+        self.settings_button.setToolTip("The profiles, where the sheets go, and the program's own settings")
         list_buttons = QVBoxLayout()  # Start and Stop first, then the three that change the list, then the two list files (D-018 item 15)
         groups = ((self.start_button, self.stop_button), (self.remove_button, self.clear_completed_button, self.clear_button))
         for number, group in enumerate(groups, 1):
@@ -293,6 +294,8 @@ class MainWindow(QMainWindow):
                 list_buttons.addWidget(button)
             if number < len(groups):
                 list_buttons.addSpacing(QPushButton().sizeHint().height() // 2)  # a little air between the groups
+        list_buttons.addSpacing(QPushButton().sizeHint().height() * 3 // 2)  # Settings is no list button: more air above it (D-029)
+        list_buttons.addWidget(self.settings_button)
         list_buttons.addStretch()
         self.items_box = QGroupBox()
         items_layout = QGridLayout(self.items_box)  # the progress bar shares the list's column, so both have the same width
@@ -327,18 +330,6 @@ class MainWindow(QMainWindow):
         items_layout.addLayout(list_buttons, 1, 1)
         items_layout.addLayout(done_column, 2, 0)
 
-        self.profiles_button = QPushButton("Profiles")
-        self.profiles_button.setToolTip("The profiles and the look of their sheets")
-        self.environment_button = QPushButton("Environment")
-        self.environment_button.setToolTip("Where and under what name the sheets are saved; the same for every profile")
-        self.settings_button = QPushButton("Settings")
-        self.settings_button.setToolTip("The former Quick Settings; the same for every profile")
-        side = QVBoxLayout()
-        side.addWidget(self.profiles_button)
-        side.addWidget(self.environment_button)
-        side.addWidget(self.settings_button)
-        side.addStretch()
-
         bottom = QHBoxLayout()
         self.parallel_box = QSpinBox()
         self.parallel_box.setRange(1, 1024)
@@ -358,7 +349,6 @@ class MainWindow(QMainWindow):
         main = QVBoxLayout()
         main.addWidget(self.items_box, 1)
         layout = QHBoxLayout()
-        layout.addLayout(side)
         layout.addLayout(main, 1)
         central = QWidget()
         central.setLayout(layout)
@@ -375,9 +365,7 @@ class MainWindow(QMainWindow):
         self.up_button.clicked.connect(lambda: self.move_selected(-1))
         self.down_button.clicked.connect(lambda: self.move_selected(1))
         self.bottom_button.clicked.connect(lambda: self.move_to_end(upwards=False))
-        self.profiles_button.clicked.connect(lambda: self.edit_profiles())
-        self.environment_button.clicked.connect(lambda: self.edit_settings(ENVIRONMENT))
-        self.settings_button.clicked.connect(lambda: self.edit_settings(SETTINGS))
+        self.settings_button.clicked.connect(lambda: self.edit_settings())
         self.start_button.clicked.connect(self.start)
         self.stop_button.clicked.connect(self.stop)
         self.queue.itemSelectionChanged.connect(self.update_buttons)
@@ -408,16 +396,12 @@ class MainWindow(QMainWindow):
         if chosen in names:
             self.profile_box.setCurrentText(chosen)
 
-    def edit_profiles(self) -> None:
-        chosen = self.profile_box.currentText()
-        editor = ProfileEditor(chosen, self.settings, self)
-        editor.exec()
-        self.fill_profiles(editor.followed or "")  # the choice stays and follows a rename; a deleted one gives the first
-
-    def edit_settings(self, which: str) -> None:
-        """Environment or Settings: each window edits only its own settings (D-017)."""
-        window = SettingsWindow(self.settings, self, which)
+    def edit_settings(self) -> None:
+        """The one Settings window (D-029): it opens on the profile chosen here; that choice stays and follows a rename, and a
+        deleted one gives the first."""
+        window = SettingsWindow(self.profile_box.currentText(), self.settings, self)
         window.exec()
+        self.fill_profiles(window.followed or "")
         window.deleteLater()
 
     # --- the queue ----------------------------------------------------------------------------------------------------------------
@@ -551,14 +535,13 @@ class MainWindow(QMainWindow):
 
     def add_shortcuts(self) -> None:
         """The keys of the reference program (D-018 item 14): Ins adds files, Shift+Ins adds folders, Del removes the chosen rows,
-        Ctrl+Del clears the list, Ctrl+Enter starts, Esc stops, F2 opens Profiles, F3 the Environment, Ctrl+S the Settings."""
+        Ctrl+Del clears the list, Ctrl+Enter starts, Esc stops, Ctrl+S opens the Settings (D-029)."""
         # every key presses its own button, so a key can never do what the button cannot do at that moment (a run, for one)
         keys: tuple[tuple[str, Callable[[], None]], ...] = (
             ("Ins", self.add_files_button.click), ("Shift+Ins", self.add_folders_button.click),
             ("Del", self.remove_button.click), ("Ctrl+Del", self.clear_button.click),
             ("Ctrl+Return", self.start_button.click), ("Ctrl+Enter", self.start_button.click),
-            ("Esc", self.stop_button.click), ("F2", self.profiles_button.click), ("F3", self.environment_button.click),
-            ("Ctrl+S", self.settings_button.click))
+            ("Esc", self.stop_button.click), ("Ctrl+S", self.settings_button.click))
         for key, action in keys:
             shortcut = QShortcut(QKeySequence(key), self)
             shortcut.activated.connect(action)
@@ -862,8 +845,7 @@ class MainWindow(QMainWindow):
                                (self.sort_label, has_rows and not running),  # the word goes grey with the two buttons it belongs to
                                # the list can be written out while a run is going: it only reads the rows (D-018 item 15)
                                (self.import_list_button, not running), (self.export_list_button, has_rows),
-                               (self.profile_box, not running), (self.profiles_button, not running), (self.environment_button, not running),
-                               (self.settings_button, not running), (self.parallel_box, not running),
+                               (self.profile_box, not running), (self.settings_button, not running), (self.parallel_box, not running),
                                (self.clear_completed_button, any(completed) and not running),
                                (self.start_button, has_rows and not running), (self.stop_button, running)):
             button.setEnabled(usable)

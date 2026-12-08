@@ -33,3 +33,4 @@ through a Proceed. A changed decision keeps its number; its older wording moves 
 | [D-026](decisions/D-026.md) | Where and under which name a sheet is saved |
 | [D-027](decisions/D-027.md) | Frame files, the combined picture, web addresses and profile files |
 | [D-028](decisions/D-028.md) | The block a sheet carries behind its picture |
+| [D-029](decisions/D-029.md) | One Settings window |

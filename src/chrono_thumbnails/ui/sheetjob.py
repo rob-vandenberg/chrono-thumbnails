@@ -13,6 +13,8 @@ from pathlib import Path
 from PySide6.QtCore import QByteArray, QFile, QFileDevice, QIODevice
 from PySide6.QtGui import QColor, QImage, QImageReader, QImageWriter
 
+from chrono_thumbnails.config.choices import (bars_in_background, extends, main_sheet_too, several_sheets, skip_existing,
+                                              tile_height)
 from chrono_thumbnails.config.fields import BY_KEY
 from chrono_thumbnails.config.profile import Profile, config_folder
 from chrono_thumbnails.config.settings import ProgramSettings
@@ -38,9 +40,11 @@ from chrono_thumbnails.ui.sheet import (SheetLayout, draw_sheet, draw_shot, fram
 from chrono_thumbnails.ui.sheeteffects import effects_of
 
 # --- Version ------------------------------------------------------------
-__version__ = "sheetjob.py 1.1.78"
+__version__ = "sheetjob.py 2.0.100"
 
 # --- Version history ----------------------------------------------------
+# v2.0.100: The tile height, the frames that do not fit and the sheets that exist are read from their one choice; Multi-Files
+#           belongs to the profile; a plan can be made from a video's details alone, for the drawing pane (D-029)
 # v1.1.78: The sheet carries the video, the moments and the places of its frames behind its picture (D-028)
 # v1.0.73: A video waits at its next step while the run is held, and the clock of one sheet stands still with it (D-018 item 15)
 # v0.0.68: A video whose sheet takes longer than the Longest time for one sheet is stopped with a message (D-017)
@@ -95,10 +99,10 @@ def not_yet_working(profile: Profile, program: ProgramSettings) -> list[str]:
             value = values.text(key)
             if value not in working:
                 text = dict(BY_KEY[key].choices).get(value, value)
-                found.append(f"{BY_KEY[key].label}: \"{text}\" takes effect in a later version")
+                found.append(f"{BY_KEY[key].name}: \"{text}\" takes effect in a later version")
     for key in LATER_FLAGS:
         if program.flag(key):
-            found.append(f"{BY_KEY[key].label}: takes effect in a later version")
+            found.append(f"{BY_KEY[key].name}: takes effect in a later version")
     return found
 
 
@@ -131,7 +135,7 @@ def timeline_rules(profile: Profile) -> TimelineRules:
         intro=_part(profile, "intro"),
         outro=_part(profile, "outro"),
         special_matrix=profile.text("grid_mode") == "special",
-        extend=profile.flag("specific_step_extend"),
+        extend=extends(profile),
     )
 
 
@@ -148,10 +152,10 @@ def _simple_rules(profile: Profile) -> SimpleGridRules:
         rows=profile.whole("simple_rows"),
         tile_width=profile.whole("simple_tile_width"),
         tile_height=profile.whole("simple_tile_height"),
-        auto_height=profile.flag("simple_auto_height"),
-        fit_screen=profile.flag("simple_fit_screen"),
-        as_original=profile.flag("simple_as_original"),
-        force_16_9=profile.flag("simple_force_16_9"),
+        auto_height=tile_height(profile) == "video_shape",  # one choice, so exactly one of these is on (D-029)
+        fit_screen=tile_height(profile) == "fit_sheet",
+        as_original=tile_height(profile) == "original",
+        force_16_9=tile_height(profile) == "force_16_9",
         fit_screen_shape=profile.flag("simple_fit_screen_shape"),
         swap_for_vertical=profile.flag("simple_swap_for_vertical"),
         stepped=profile.flag("specific_step_on"),
@@ -175,7 +179,7 @@ def special_layout(profile: Profile) -> SpecialLayout:
     try:
         return parse_layout(profile.text(key))
     except GridError as error:
-        raise GridError(f"{BY_KEY[key].label}: {error}") from error
+        raise GridError(f"{BY_KEY[key].name}: {error}") from error
 
 
 def fitted_size(video_width: int, video_height: int, tile_width: int, tile_height: int) -> tuple[int, int]:
@@ -246,11 +250,16 @@ class SheetPlan:
         return tuple(sheet.part for sheet in self.sheets)
 
 
-def plan_sheets(video: Video, profile: Profile, multi_files: bool = False, cancelled: threading.Event | None = None) -> SheetPlan:
+def plan_sheets(video: Video, profile: Profile, cancelled: threading.Event | None = None) -> SheetPlan:
     """The sheets of one video: one, or with Multi-Files for the "Specific timestep" and steps that do not fit one sheet, a sheet
     per so many steps, and the main sheet first when Create the Main Screenlist is on (D-026 item 6). Raises ToolError,
     VideoInfoError, GridError or ValueError when they cannot be made, Cancelled when `cancelled` is set while the video is read."""
-    info = probe_video(video, cancelled)
+    return plan_for_info(video, probe_video(video, cancelled), profile)
+
+
+def plan_for_info(video: Video, info: VideoInfo, profile: Profile) -> SheetPlan:
+    """The sheets of a video whose details are known already: the plan of plan_sheets, also for the drawing pane of the Settings
+    window, which plans for a video of a length and shape of the person's choosing (D-029). Raises GridError or ValueError."""
     lines = header_lines(video, info, profile)
     rules = AutoGridRules(
         sheet_max_width=profile.whole("sheet_max_width"),
@@ -267,7 +276,7 @@ def plan_sheets(video: Video, profile: Profile, multi_files: bool = False, cance
     timeline = timeline_rules(profile)
     cut_start, cut_end = timeline.cut_start, timeline.cut_end
     span = info.duration_seconds - cut_start.seconds_of(info.duration_seconds) - cut_end.seconds_of(info.duration_seconds)
-    extend = profile.flag("specific_step_extend")
+    extend = extends(profile)
     # a specific timestep gives its positions before the grid is known, once, so the grid, the frames and Randomize agree (D-024)
     stepped_positions = timeline_positions(info.duration_seconds, info.frame_seconds, None, timeline) if timeline.step_seconds is not None else None
     needed = len(stepped_positions) if stepped_positions is not None else None
@@ -307,14 +316,14 @@ def plan_sheets(video: Video, profile: Profile, multi_files: bool = False, cance
         return PlannedSheet(part, layout, positions, place_order(layout.places(), flow, seed))
 
     main = layout_of(needed if extend else None)
-    if multi_files and extend and needed is not None:  # Multi-Files asks for Extend Matrix as well (D-026 item 6)
+    if several_sheets(profile) and needed is not None:  # Multi-Files, the profile's own since 2.0.100 (D-026 item 6, D-029)
         # the parts keep the grid of the profile; the main sheet holds every frame. Each part keeps a line free for its stamp
         part_layout = layout_of(None, replace(rules, header_height=rules.header_height + stamp_band(profile)))
         room = len(part_layout.places())
         if needed > room:  # the steps do not fit one sheet: a sheet per `room` steps instead of a larger one
             every = stepped_positions if stepped_positions is not None else []
             sheets = [planned(index + 1, part_layout, every[start:start + room]) for index, start in enumerate(range(0, len(every), room))]
-            if profile.flag("main_screenlist"):  # the main sheet holds the same frames, so each is taken once (D-026 item 6)
+            if main_sheet_too(profile):  # the main sheet holds the same frames, so each is taken once (D-026 item 6)
                 sheets.insert(0, planned(0, main, every[:len(main.places())]))
             return SheetPlan(video, info, profile, sheets, border, keep_shape)
     if stepped_positions is not None:
@@ -369,7 +378,7 @@ def each_sheet(plan: SheetPlan, cancelled: threading.Event, progress: Progress |
         later = set[tuple[float, int, int]]().union(*keys[index + 1:])
         taken = {key: frame for key, frame in taken.items() if key in later}
         # Force 16:9 without Use it for 16:9: black bars fill the room the frame leaves in its tile (D-022)
-        bars = QColor("#000000") if plan.keep_shape and not profile.flag("background_for_16_9") else None
+        bars = QColor("#000000") if plan.keep_shape and not bars_in_background(profile) else None
         stamp = part_stamp(sheet.part, max(plan.parts))
         image = draw_sheet(sheet.layout, frames, profile, effects, stamp, bars)
         marks = frame_marks(sheet.layout, frames, profile, stamp)
@@ -460,7 +469,7 @@ def sheet_block(video: Video, profile: Profile, program: ProgramSettings, sheet:
 def might_be_several(profile: Profile, program: ProgramSettings) -> bool:
     """Whether Multi-Files can give this video more than one sheet; only the video's length tells for sure. It asks for Use
     Specific timestep and Extend Matrix, as in the reference program (D-026 item 6)."""
-    return program.flag("multi_files_on") and profile.flag("specific_step_on") and profile.flag("specific_step_extend")
+    return several_sheets(profile) and profile.flag("specific_step_on")
 
 
 def _save_output(image: QImage, folder: Path, base: str, rules: NamingRules, program: ProgramSettings, video: Video,
@@ -502,7 +511,7 @@ def _save_frame_files(plan: SheetPlan, shots_of_sheets: list[tuple[Frame, ...]],
     effects = effects_of(plan.profile)
     with_effects, with_watermark = program.flag("frame_files_effects"), program.flag("frame_files_watermark")
     original, with_time = program.flag("frame_files_original_size"), program.flag("frame_files_time_in_name")
-    bars = QColor("#000000") if plan.keep_shape and not plan.profile.flag("background_for_16_9") else None
+    bars = QColor("#000000") if plan.keep_shape and not bars_in_background(plan.profile) else None
     for shots, path, sheet in zip(shots_of_sheets, sheets, plan.sheets, strict=True):
         for index, (shot, planned) in enumerate(zip(shots, sheet.positions, strict=True)):
             wait_while_held(cancelled)  # Stop holds the video between frames (D-018 item 15)
@@ -629,14 +638,14 @@ def _make_sheet(video: Video, profile: Profile, program: ProgramSettings, cancel
     started = run_started if run_started is not None else datetime.now()
     stand_in = stand_in_path(video, rules, internet_folder or str(internet_folder_path()))
     tag = video_tag(video)
-    skip = program.flag("skip_existing")
+    skip = skip_existing(program)
     frame_files = program.flag("frame_files_on")
     if skip and not might_be_several(profile, program) and not frame_files:  # the place is known without reading the video
         place = sheet_place(stand_in, rules, started, tag=tag)
         found = existing_sheets(place, rules)
         if found is not None:
             return SheetResult(found[0], True, tuple(found))
-    plan = plan_sheets(video, profile, program.flag("multi_files_on"), cancelled)
+    plan = plan_sheets(video, profile, cancelled)
     place = sheet_place(stand_in, rules, started, plan.parts, tag)
     if skip:
         frames = frame_bases(plan, place, program.flag("frame_files_time_in_name")) if frame_files else ()

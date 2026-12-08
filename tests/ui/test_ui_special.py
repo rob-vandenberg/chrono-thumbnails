@@ -3,26 +3,25 @@ from pathlib import Path
 
 import pytest
 from PySide6.QtGui import QColor, QImage
-from PySide6.QtWidgets import QLabel, QPlainTextEdit, QSpinBox
 from pytestqt.qtbot import QtBot
 
-from chrono_thumbnails.config.profile import Profile, save_profile
-from chrono_thumbnails.config.settings import ProgramSettings, Settings
+from chrono_thumbnails.config.profile import Profile
+from chrono_thumbnails.config.settings import ProgramSettings
 from chrono_thumbnails.core.autogrid import AutoGridRules, Grid, GridError, sheet_size
-from chrono_thumbnails.core.specialgrid import PRESETS, SpecialLayout, Tile, layout_picture
+from chrono_thumbnails.core.specialgrid import PRESETS, SpecialLayout, Tile
 from chrono_thumbnails.engine import grab
 from chrono_thumbnails.engine.grab import Frame
 from chrono_thumbnails.ui import sheetjob
-from chrono_thumbnails.ui.profileeditor import ProfileEditor
 from chrono_thumbnails.ui.sheet import SheetLayout, draw_sheet
 from chrono_thumbnails.ui.sheetjob import make_sheet, make_sheet_image, not_yet_working
 from tests.conftest import VideoSamples
 from tests.ui.test_ui_sheet import fast_profile
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_special.py 0.0.64"
+__version__ = "test_ui_special.py 2.0.100"
 
 # --- Version history ----------------------------------------------------
+# v2.0.100: The Mosaic's fields moved to the Settings window and are tested there (D-029)
 # v0.0.64: The stand-ins for reading and grabbing take the Cancel argument of 0.0.63
 # v0.0.59: The tiles are checked without the Tile outlines, which now take effect (D-025)
 # v0.0.58: The frames are taken in time order and fill the tiles column by column, the default Timeline Flow (D-024)
@@ -103,25 +102,3 @@ def test_tiles_of_different_sizes_are_drawn_each_in_its_place(qtbot: QtBot) -> N
     assert image.pixelColor(24, 2) == QColor(0, 255, 0) and image.pixelColor(33, 22) == QColor(0, 0, 255)
     assert image.pixelColor(23, 2) == QColor(0, 0, 0)  # the gap stays background
 
-
-def test_the_special_matrix_window_shows_the_preset_and_the_own_sets(qtbot: QtBot) -> None:
-    # D-023: the preset's number with its picture, a box of several lines for the Construction Set and each slot
-    save_profile(Profile("A"))
-    editor = ProfileEditor("A", Settings())
-    qtbot.addWidget(editor)
-    preset = editor.editors["special_preset"].widget
-    spin = preset.findChildren(QSpinBox)[0]
-    picture = preset.findChildren(QLabel)[0]
-    assert picture.text() == layout_picture(PRESETS[0])
-    spin.setValue(29)
-    assert picture.text() == layout_picture(PRESETS[28]) and editor.current("special_preset") == 29
-    spin.setValue(99)
-    assert picture.text() == "No preset 99"
-    for key in ("special_layout", "special_slot_1", "special_slot_2", "special_slot_3"):
-        box = editor.editors[key].widget
-        assert isinstance(box, QPlainTextEdit) and box.isEnabled()
-    box = editor.editors["special_layout"].widget
-    assert isinstance(box, QPlainTextEdit)
-    box.setPlainText("AA#\nAA#")
-    assert editor.current("special_layout") == "AA#\nAA#"
-    assert editor.save()  # saved, so closing the editor asks nothing

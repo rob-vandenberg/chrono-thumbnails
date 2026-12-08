@@ -1,0 +1,725 @@
+"""The one Settings window (decision D-029): a sidebar of nine fixed items on the left, the page on the right. Profiles holds the five
+parts of a profile, in the order a sheet is made; Files, Extra files and Program are the same for every profile. The profile row at the
+top of the profile pages chooses the profile those pages edit and holds its actions; the drawing pane at their right shows the sheet
+of the profile at once, as numbered rectangles. OK and Apply keep every change of every page and every profile; Cancel keeps none."""
+import threading
+from pathlib import Path
+from typing import override
+
+from PySide6.QtCore import QByteArray, QPoint, Qt, QTimer
+from PySide6.QtGui import QAction, QPixmap, QShowEvent
+from PySide6.QtWidgets import (QDialog, QHBoxLayout, QLabel, QMenu, QMessageBox, QPushButton, QScrollArea, QSizePolicy, QStackedWidget,
+                               QToolButton, QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget)
+
+from chrono_thumbnails.config.fields import (BY_KEY, FIELDS, LOOK, MATRIX_GROUPS, MOMENTS, PROFILE_PAGES, SHARED_PAGES, TILES, TIME,
+                                             FieldValue)
+from chrono_thumbnails.config.profile import (SUFFIX, Profile, ProfileFileError, delete_profile, export_profile, file_of, import_profile,
+                                               list_profiles, load_profile, rename_profile, save_profile, valid_name)
+from chrono_thumbnails.config.settings import Settings, save_settings
+from chrono_thumbnails.core.videonames import KNOWN_EXTENSIONS
+from chrono_thumbnails.core.webaddress import Video
+from chrono_thumbnails.ui.colours import apply_colours
+from chrono_thumbnails.ui.optionwindows import FieldEditor, group_box, groups_of, show_idle, show_what_applies
+from chrono_thumbnails.ui.ownwindows import DropsDown, ask_open_file, ask_save_file, ask_text
+from chrono_thumbnails.ui.runner import BackgroundRun
+from chrono_thumbnails.ui.sheetjob import Sheet, make_sheet_image, not_yet_working
+from chrono_thumbnails.ui.sketchpane import (LEAST_WIDTH, OWN_WIDTH, STRIP_WIDTH, ClosedPaneStrip, PaneSplitter, RoundButton, SketchPane,
+                                             draw_dots, draw_info)
+
+# --- Version ------------------------------------------------------------
+__version__ = "settingswindow.py 2.0.100"
+
+# --- Version history ----------------------------------------------------
+# v2.0.100: Initial: the one Settings window in the place of the Profiles, Environment and Settings windows (D-029)
+
+TITLE = "Settings"
+PROFILES = "Profiles"  # the sidebar item above the five parts of a profile; a click on it shows the first part (D-029)
+EDGE = 12  # between the window's edge and what is in it (APPLICATION-REQUIREMENTS 2.5)
+BESIDE_SIDEBAR = 18  # between the sidebar and the page
+ABOVE_BUTTONS = 24  # above the row of buttons at the bottom
+BETWEEN_BUTTONS = 6
+COLUMNS: dict[str, list[list[str]]] = {TILES: [[LOOK], [TIME]]}  # a page with its groups in more than one column (D-029)
+MESSAGE_LINES = 2  # the message beside the buttons always keeps room for this many lines, so nothing moves when one comes
+
+
+class PreviewDialog(QDialog):
+    """The real sheet of one video, made with the settings as they stand."""
+
+    def __init__(self, sheet: Sheet, title: str, parent: QWidget) -> None:
+        super().__init__(parent)
+        self.setWindowTitle(f"Preview: {title}")
+        grid = sheet.layout.grid
+        label = QLabel()
+        label.setPixmap(QPixmap.fromImage(sheet.image))
+        scroll = QScrollArea()
+        scroll.setWidget(label)
+        details = QLabel(f"Grid {grid.columns} x {grid.rows}, thumbnails {grid.thumbnail_width} x {grid.thumbnail_height}, "
+                         f"sheet {sheet.image.width()} x {sheet.image.height()} pixels")
+        close = QPushButton("Close")
+        close.clicked.connect(self.accept)
+        layout = QVBoxLayout(self)
+        layout.addWidget(details)
+        layout.addWidget(scroll)
+        layout.addWidget(close, alignment=Qt.AlignmentFlag.AlignRight)
+        self.resize(min(1600, sheet.image.width() + 40), min(1000, sheet.image.height() + 100))
+
+
+def _tool(text: str, tip: str) -> QToolButton:
+    button = QToolButton()
+    button.setText(text)
+    button.setToolTip(tip)
+    button.setAutoRaise(False)
+    return button
+
+
+class SettingsWindow(QDialog):
+    def __init__(self, chosen: str, settings: Settings, parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self.setWindowTitle(TITLE)
+        self.settings = settings
+        self.followed: str | None = chosen  # the main window's profile under its current name; None once it is deleted
+        self.kept_program: dict[str, FieldValue] = dict(settings.program.values)  # as at the last Apply, for Cancel
+        self.working: dict[str, Profile] = {}  # every profile visited, with its changes not yet kept
+        self.load_problems: dict[str, str] = {}
+        self.changed: set[str] = set()  # the profiles with changes that OK or Apply writes
+        self.profile: Profile | None = None
+        self._preview: BackgroundRun | None = None
+        self.last_preview: PreviewDialog | None = None
+        self._placed = False
+        self.editors: dict[str, FieldEditor] = {}
+
+        # the sidebar: nine fixed items, always open, one click each (D-029)
+        self.sidebar = QTreeWidget()
+        self.sidebar.setHeaderHidden(True)
+        self.sidebar.setRootIsDecorated(False)
+        self.sidebar.setItemsExpandable(False)
+        self.sidebar.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Expanding)
+        self.items: dict[str, QTreeWidgetItem] = {}
+        top = QTreeWidgetItem([PROFILES])
+        self.sidebar.addTopLevelItem(top)
+        self.items[PROFILES] = top
+        for page in PROFILE_PAGES:
+            self.items[page] = QTreeWidgetItem(top, [page])
+        for page in SHARED_PAGES:
+            self.items[page] = QTreeWidgetItem([page])
+            self.sidebar.addTopLevelItem(self.items[page])
+        self.sidebar.expandAll()
+
+        # the pages
+        self.pages: dict[str, QWidget] = {}
+        self.matrix_boxes: dict[str, QWidget] = {}
+        self.matrix_stack = QStackedWidget()  # the groups of the three layout types in one place, as high as the tallest (D-029)
+        self.profile_stack = QStackedWidget()
+        for page in PROFILE_PAGES:
+            self.pages[page] = self._page(page)
+            self.profile_stack.addWidget(self.pages[page])
+        self.shared_stack = QStackedWidget()
+        for page in SHARED_PAGES:
+            self.pages[page] = self._page(page)
+            holder = QWidget()
+            holding = QVBoxLayout(holder)
+            holding.setContentsMargins(0, 0, EDGE, 0)  # the window's margin on the right, which the profile pages give to the strip
+            holding.addWidget(self.pages[page])
+            self.shared_stack.addWidget(holder)
+
+        # the profile row (D-029)
+        self.names = DropsDown()
+        self.names.setMinimumWidth(200)
+        self.names.setToolTip("The profile the pages under Profiles show and change")
+        self.new_button = _tool("+", "New profile, with the defaults")
+        self.rename_button = _tool("✎", "Rename the profile")
+        self.delete_button = _tool("✕", "Delete the profile")
+        self.delete_button.setStyleSheet("QToolButton { color: #d9302c; } QToolButton:disabled { color: palette(placeholder-text); }")
+        self.info_button = RoundButton(draw_info, "Show or hide the drawing of the sheet")
+        self.info_button.setCheckable(True)
+        self.more_button = RoundButton(draw_dots, "More")
+        self.more_menu = QMenu(self)
+        self.save_as_action = QAction("Save as…", self)
+        self.import_action = QAction("Import…", self)
+        self.export_action = QAction("Export…", self)
+        for action in (self.save_as_action, self.import_action, self.export_action):
+            self.more_menu.addAction(action)
+        row = QHBoxLayout()
+        row.setContentsMargins(0, 0, EDGE, 0)
+        row.setSpacing(BETWEEN_BUTTONS)
+        row.addWidget(QLabel("Profile:"))
+        row.addWidget(self.names)
+        for button in (self.new_button, self.rename_button, self.delete_button):
+            row.addWidget(button)
+        row.addStretch()
+        row.addWidget(self.info_button)
+        row.addWidget(self.more_button)
+
+        # the drawing pane and its handle (D-029)
+        self.pane = SketchPane(settings.sketch_seconds, settings.sketch_shape)
+        self.pane.setMinimumWidth(LEAST_WIDTH)
+        self.splitter = PaneSplitter()
+        self.splitter.addWidget(self.profile_stack)
+        self.splitter.addWidget(self.pane)
+        self.splitter.setCollapsible(0, False)
+        self.splitter.setCollapsible(1, True)  # dragged past its least width, the pane closes
+        self.strip = ClosedPaneStrip()
+        self.margin = QWidget()
+        self.margin.setFixedWidth(STRIP_WIDTH)
+        work = QHBoxLayout()
+        work.setContentsMargins(0, 0, 0, 0)
+        work.setSpacing(0)
+        work.addWidget(self.splitter, 1)
+        work.addWidget(self.strip)
+        work.addWidget(self.margin)
+        profile_area = QWidget()
+        area = QVBoxLayout(profile_area)
+        area.setContentsMargins(0, 0, 0, 0)
+        area.setSpacing(EDGE)
+        area.addLayout(row)
+        area.addLayout(work, 1)
+
+        self.area = QStackedWidget()
+        self.area.addWidget(profile_area)
+        self.area.addWidget(self.shared_stack)
+
+        # the bottom row (APPLICATION-REQUIREMENTS 2.5)
+        self.defaults_button = QPushButton("Restore Defaults")
+        self.message = QLabel()
+        self.message.setWordWrap(True)
+        self.message.setFixedHeight(MESSAGE_LINES * self.message.fontMetrics().lineSpacing())
+        self.message.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Fixed)
+        self.ok_button = QPushButton("OK")
+        self.apply_button = QPushButton("Apply")
+        self.cancel_button = QPushButton("Cancel")
+        self.ok_button.setDefault(True)
+        bottom = QHBoxLayout()
+        bottom.setContentsMargins(0, 0, EDGE, 0)
+        bottom.setSpacing(BETWEEN_BUTTONS)
+        bottom.addWidget(self.defaults_button, 0, Qt.AlignmentFlag.AlignBottom)
+        bottom.addSpacing(EDGE)
+        bottom.addWidget(self.message, 1, Qt.AlignmentFlag.AlignVCenter)
+        for button in (self.ok_button, self.apply_button, self.cancel_button):
+            bottom.addWidget(button, 0, Qt.AlignmentFlag.AlignBottom)
+
+        right = QVBoxLayout()
+        right.setContentsMargins(0, 0, 0, 0)
+        right.setSpacing(ABOVE_BUTTONS)
+        right.addWidget(self.area, 1)
+        right.addLayout(bottom)
+        layout = QHBoxLayout(self)
+        layout.setContentsMargins(EDGE, EDGE, 0, EDGE)  # the right margin is the pages' own, so the closed pane's strip can lie in it
+        layout.setSpacing(BESIDE_SIDEBAR)
+        layout.addWidget(self.sidebar)
+        layout.addLayout(right, 1)
+
+        self.sidebar.currentItemChanged.connect(self.item_chosen)
+        self.names.currentTextChanged.connect(self.switch_to)
+        self.new_button.clicked.connect(self.new_profile)
+        self.rename_button.clicked.connect(self.rename_current)
+        self.delete_button.clicked.connect(self.delete_current)
+        self.more_button.clicked.connect(self.show_more)
+        self.save_as_action.triggered.connect(self.save_as)
+        self.import_action.triggered.connect(self.import_file)
+        self.export_action.triggered.connect(self.export_file)
+        self.info_button.toggled.connect(self.info_toggled)
+        self.splitter.splitterMoved.connect(self.handle_moved)
+        self.strip.clicked.connect(lambda: self.open_pane(self.settings.sketch_width or OWN_WIDTH))
+        self.strip.dragged.connect(self.strip_dragged)
+        self.strip.drag_ended.connect(self.strip_let_go)
+        self.pane.sample_changed.connect(self.sample_changed)
+        self.pane.preview_asked.connect(self.ask_preview)
+        self.defaults_button.clicked.connect(self.restore_defaults)
+        self.ok_button.clicked.connect(self.ok)
+        self.apply_button.clicked.connect(self.apply)
+        self.cancel_button.clicked.connect(self.reject)
+
+        for key, editor in self.editors.items():
+            if BY_KEY[key].program:
+                editor.show(settings.program.values[key])
+        self.fill_names(chosen)
+        self.say("\n".join(settings.problems))
+        self.sidebar.setFixedWidth(self.sidebar.sizeHintForColumn(0) + 2 * self.sidebar.frameWidth() + 2 * EDGE)
+        self.sidebar.setCurrentItem(self.items[PROFILE_PAGES[0]])
+        if settings.sketch_open:
+            self.open_pane(settings.sketch_width or OWN_WIDTH)
+        else:
+            self.close_pane()
+
+    # --- building -----------------------------------------------------------------------------------------------------------------
+
+    def _page(self, page: str) -> QWidget:
+        """A page: its groups from top to bottom, or in columns side by side (D-029); a Layout page shows only the chosen type's
+        group under the sheet size."""
+        groups = groups_of(FIELDS, page)
+        boxes: dict[str, QWidget] = {title: group_box(title, specs, self.editors, self.field_changed, self.current)
+                                     for title, specs in groups.items()}
+        types = [title for title in MATRIX_GROUPS.values() if title in boxes]
+        if types:  # switching the type swaps its group in a place of a fixed size, so nothing else moves (D-029)
+            for mode, title in MATRIX_GROUPS.items():
+                holder = QWidget()  # the group keeps its own height at the top of the place
+                holding = QVBoxLayout(holder)
+                holding.setContentsMargins(0, 0, 0, 0)
+                holding.addWidget(boxes.pop(title))
+                holding.addStretch(1)
+                self.matrix_boxes[mode] = holder
+                self.matrix_stack.addWidget(holder)
+            boxes[types[0]] = self.matrix_stack
+        widget = QWidget()
+        columns_layout = QHBoxLayout(widget)
+        columns_layout.setContentsMargins(0, 0, 0, 0)
+        columns_layout.setSpacing(EDGE)
+        columns = COLUMNS.get(page, [list(boxes)])
+        for titles in columns:
+            column = QVBoxLayout()
+            column.setSpacing(EDGE)
+            for title in titles:
+                box = boxes[title]
+                column.addWidget(box, 1 if title == "Header text" else 0)
+            if "Header text" not in titles:
+                column.addStretch(1)  # the groups keep their own height; the room left over stays below them
+            columns_layout.addLayout(column, 1)
+        return widget
+
+    # --- the values ---------------------------------------------------------------------------------------------------------------
+
+    def current(self, key: str) -> FieldValue:
+        if BY_KEY[key].program:
+            return self.settings.program.values[key]
+        return self.profile.values[key] if self.profile is not None else BY_KEY[key].default
+
+    def field_changed(self, key: str, value: FieldValue) -> None:
+        spec = BY_KEY[key]
+        if spec.program:
+            try:
+                self.settings.program.set(key, value)
+            except ValueError:
+                self.say("This value cannot be used; the setting keeps its previous value.")
+                return
+            if key == "colour_scheme":
+                apply_colours(str(value))  # at once; Cancel puts it back
+        elif self.profile is not None:
+            self.profile.set(key, value)
+            self.changed.add(self.profile.name)
+        self.refresh()
+
+    def refresh(self) -> None:
+        """What depends on the values: the box of the chosen answer, the greyed settings, the type's group and the drawing."""
+        show_what_applies(self.editors, self.current)
+        show_idle(self.editors, self.current)
+        box = self.matrix_boxes.get(str(self.current("grid_mode")))
+        if box is not None:
+            self.matrix_stack.setCurrentWidget(box)
+        self.update_buttons()
+        self.draw()
+
+    def draw(self) -> None:
+        if self.pane.isVisible():
+            self.pane.draw(self.profile, self.page() == MOMENTS)
+
+    def say(self, message: str) -> None:
+        """A message beside the buttons; what does not fit its two lines is on hover."""
+        self.message.setText(message)
+        self.message.setToolTip(message)
+
+    # --- the sidebar --------------------------------------------------------------------------------------------------------------
+
+    def page(self) -> str:
+        item = self.sidebar.currentItem()
+        return item.text(0) if item is not None else PROFILE_PAGES[0]
+
+    def item_chosen(self, item: QTreeWidgetItem | None, previous: QTreeWidgetItem | None) -> None:
+        if item is None:
+            return
+        if item is self.items[PROFILES]:  # Profiles shows its first part, which is lit (D-029)
+            QTimer.singleShot(0, self, lambda: self.sidebar.setCurrentItem(self.items[PROFILE_PAGES[0]]))
+            return
+        page = item.text(0)
+        if page in PROFILE_PAGES:
+            self.area.setCurrentIndex(0)
+            self.profile_stack.setCurrentWidget(self.pages[page])
+        else:
+            self.area.setCurrentIndex(1)
+            self.shared_stack.setCurrentIndex(SHARED_PAGES.index(page))
+        self.draw()
+
+    # --- the profiles -------------------------------------------------------------------------------------------------------------
+
+    def fill_names(self, chosen: str) -> None:
+        names = list_profiles()
+        self.names.blockSignals(True)
+        self.names.clear()
+        self.names.addItems(names)
+        self.names.blockSignals(False)
+        target = chosen if chosen in names else (names[0] if names else "")
+        if target:
+            self.names.setCurrentText(target)
+            self.show_profile(target)
+        else:
+            self.profile = None
+            self.refresh()
+
+    def show_profile(self, name: str) -> None:
+        if name not in self.working:
+            loaded = load_profile(name)
+            self.working[name] = loaded.profile
+            self.load_problems[name] = "\n".join(loaded.problems)
+        self.profile = self.working[name]
+        for key, editor in self.editors.items():
+            if not BY_KEY[key].program:
+                editor.show(self.profile.values[key])
+        self.say(self.load_problems.get(name, ""))
+        self.refresh()
+
+    def switch_to(self, name: str) -> None:
+        """Another profile in the row: the changes of the one before stay, kept by OK or Apply (D-029)."""
+        if name and (self.profile is None or name != self.profile.name):
+            self.show_profile(name)
+
+    def ask_name(self, title: str, start: str, label: str = "Profile name:", own: str = "") -> str | None:
+        """A name for a profile, asked until it can be used; `own` is the name of the profile being renamed, which may stay or
+        change only its case."""
+        while True:
+            name, accepted = ask_text(self, title, label, start)
+            if not accepted:
+                return None
+            if own and name.casefold() == own.casefold():
+                return name
+            if not valid_name(name):
+                QMessageBox.information(self, title, "A profile name cannot be empty, start or end with a space, start with a dot, or hold a slash.")
+            elif file_of(name).exists():
+                QMessageBox.information(self, title, f"A profile named {name} already exists.")
+            else:
+                return name
+            start = name
+
+    def _create(self, profile: Profile, title: str) -> bool:
+        try:
+            save_profile(profile)
+        except (OSError, ValueError) as error:
+            QMessageBox.information(self, title, f"The profile could not be saved ({_reason(error)}).")
+            return False
+        self.working[profile.name] = profile
+        self.fill_names(profile.name)
+        return True
+
+    def new_profile(self) -> None:
+        name = self.ask_name("New profile", "")
+        if name is not None:
+            self._create(Profile(name), "New profile")
+
+    def save_as(self) -> None:
+        """A copy of the profile as shown, under a new name, written at once; the profile it came from is as it was saved."""
+        if self.profile is None:
+            return
+        original = self.profile.name
+        name = self.ask_name("Save the profile as", f"{original} copy")
+        if name is not None and self._create(self.profile.copy(name), "Save the profile as"):
+            self.working.pop(original, None)
+            self.changed.discard(original)
+
+    def rename_current(self) -> None:
+        if self.profile is None:
+            return
+        old = self.profile.name
+        name = self.ask_name("Rename profile", old, own=old)
+        if name is None or name == old:
+            return
+        try:
+            rename_profile(old, name)
+        except (OSError, ValueError) as error:
+            QMessageBox.information(self, "Rename profile", f"The profile could not be renamed ({_reason(error)}).")
+            return
+        profile = self.working.pop(old)
+        profile.name = name
+        self.working[name] = profile
+        self.load_problems[name] = self.load_problems.pop(old, "")
+        if old in self.changed:
+            self.changed.discard(old)
+            self.changed.add(name)
+        if self.followed == old:
+            self.followed = name
+        self.fill_names(name)
+
+    def delete_current(self) -> None:
+        if self.profile is None or self.names.count() < 2:
+            return
+        name = self.profile.name
+        answer = QMessageBox.question(self, "Delete profile", f"Delete the profile {name}?")
+        if answer != QMessageBox.StandardButton.Yes:
+            return
+        try:
+            delete_profile(name)
+        except OSError as error:
+            QMessageBox.information(self, "Delete profile", f"The profile could not be deleted ({_reason(error)}).")
+            return
+        self.working.pop(name, None)
+        self.changed.discard(name)
+        if self.followed == name:
+            self.followed = None
+        self.profile = None
+        self.fill_names("")
+
+    def import_file(self) -> None:
+        """A profile file the person chooses, checked as a loaded profile; a name that exists is asked again (D-027)."""
+        chosen = ask_open_file(self, "Import a profile", self.settings.last_folder, f"Profiles (*{SUFFIX});;All files (*)")
+        if not chosen:
+            return
+        try:
+            loaded = import_profile(Path(chosen).read_text(encoding="utf-8"), Path(chosen).name)
+        except ProfileFileError as error:
+            QMessageBox.information(self, "Import profile", f"{chosen} could not be imported: {error}.")
+            return
+        except (OSError, UnicodeDecodeError) as error:
+            QMessageBox.information(self, "Import profile", f"{chosen} could not be read ({_reason(error)}).")
+            return
+        profile = loaded.profile
+        if file_of(profile.name).exists():
+            name = self.ask_name("Import profile", profile.name, f"A profile named {profile.name} already exists. Name of the imported profile:")
+            if name is None:
+                return
+            profile = profile.copy(name)
+        if self._create(profile, "Import profile"):
+            self.say("\n".join(problem.replace(loaded.profile.name, profile.name, 1) for problem in loaded.problems))
+
+    def export_file(self) -> None:
+        """The profile as shown, kept or not, to a profile file the person chooses (D-027)."""
+        if self.profile is None:
+            return
+        start = str(Path(self.settings.last_folder) / (self.profile.name + SUFFIX)) if self.settings.last_folder else self.profile.name + SUFFIX
+        chosen = ask_save_file(self, "Export the profile", start, f"Profiles (*{SUFFIX})", SUFFIX.removeprefix("."))
+        if not chosen:
+            return
+        path = Path(chosen) if Path(chosen).suffix else Path(chosen + SUFFIX)
+        try:
+            export_profile(self.profile, path)
+        except OSError as error:
+            QMessageBox.information(self, "Export profile", f"The profile could not be written to {path} ({_reason(error)}).")
+
+    def show_more(self) -> None:
+        self.more_menu.popup(self.more_button.mapToGlobal(QPoint(0, self.more_button.height())))
+
+    def update_buttons(self) -> None:
+        has = self.profile is not None
+        for widget in (self.rename_button, self.save_as_action, self.export_action, self.pane, *(self.pages[page] for page in PROFILE_PAGES)):
+            widget.setEnabled(has)
+        self.delete_button.setEnabled(has and self.names.count() > 1)
+        self.delete_button.setToolTip("Delete the profile" if self.names.count() > 1 else "The last profile cannot be deleted")
+        self.pane.preview_button.setEnabled(has and self._preview is None)
+
+    # --- the drawing pane ---------------------------------------------------------------------------------------------------------
+
+    def open_pane(self, width: int, dragging: bool = False) -> None:
+        """The pane open at this width, at least its least one; while the strip is dragged the strip stays, as a widget that
+        hides loses the mouse, and the pane follows the drag until it is let go."""
+        if not dragging:
+            self.strip.hide()
+            self.margin.show()
+        self.pane.show()
+        total = max(1, sum(self.splitter.sizes()) or self.splitter.width())
+        width = max(LEAST_WIDTH, width)
+        self.splitter.setSizes([max(1, total - width), width])
+        self.info_button.blockSignals(True)
+        self.info_button.setChecked(True)
+        self.info_button.blockSignals(False)
+        self.settings.sketch_open = True
+        self.draw()
+
+    def close_pane(self) -> None:
+        self.pane.hide()
+        self.margin.hide()
+        self.strip.show()  # in the window's margin, so the pages keep their width (D-029)
+        self.info_button.blockSignals(True)
+        self.info_button.setChecked(False)
+        self.info_button.blockSignals(False)
+        self.settings.sketch_open = False
+
+    def info_toggled(self, checked: bool) -> None:
+        if checked:
+            self.open_pane(self.settings.sketch_width or OWN_WIDTH)
+        else:
+            self.close_pane()
+
+    def handle_moved(self, position: int, index: int) -> None:
+        width = self.splitter.sizes()[1]
+        if width <= 0:
+            self.close_pane()
+        else:
+            self.settings.sketch_width = width
+
+    def strip_dragged(self, global_x: int) -> None:
+        right = self.splitter.mapToGlobal(QPoint(self.splitter.width(), 0)).x()
+        width = right - global_x
+        if width > 0:
+            self.open_pane(width, dragging=True)
+
+    def strip_let_go(self) -> None:
+        if not self.pane.isVisible():
+            return
+        if self.splitter.sizes()[1] < LEAST_WIDTH:
+            self.close_pane()
+        else:
+            self.strip.hide()
+            self.margin.show()
+            self.settings.sketch_width = self.splitter.sizes()[1]
+
+    def sample_changed(self) -> None:
+        self.settings.sketch_seconds = self.pane.seconds()
+        self.settings.sketch_shape = self.pane.shape.currentText()
+        self.draw()
+
+    # --- preview ------------------------------------------------------------------------------------------------------------------
+
+    def ask_preview(self) -> None:
+        patterns = " ".join(f"*{suffix}" for suffix in sorted(KNOWN_EXTENSIONS))
+        name = ask_open_file(self, "Preview a video", self.settings.last_folder, f"Videos ({patterns});;All files (*)")
+        if name:
+            self.preview(Path(name))
+
+    def preview(self, video: Path) -> None:
+        if self.profile is None or self._preview is not None:
+            return
+        later = not_yet_working(self.profile, self.settings.program)
+        if later:
+            QMessageBox.information(self, "Not available yet", "These settings take effect in a later version:\n\n" + "\n".join(later))
+            return
+        profile = self.profile.copy(self.profile.name)
+
+        def sheet(path: Video, cancelled: threading.Event, run: BackgroundRun) -> object:
+            return make_sheet_image(path, profile, cancelled, lambda video, done, total: run.progress.emit(str(video), done, total))
+
+        self._preview = BackgroundRun([video], sheet, 1)
+        self._preview.progress.connect(self.preview_progress)
+        self._preview.finished.connect(self.preview_ready)
+        self._preview.all_done.connect(self.preview_done)
+        self.say("Preview: reading the video…")
+        self.update_buttons()
+        self._preview.start()
+
+    def preview_progress(self, path: str, done: int, total: int) -> None:
+        self.say(f"Preview: frame {done} of {total}…")
+
+    def preview_ready(self, path: str, value: object, error: str) -> None:
+        if not self.isVisible():
+            return
+        if isinstance(value, Sheet):
+            self.say("")
+            self.last_preview = PreviewDialog(value, Path(path).name, self)
+            self.last_preview.show()
+        else:
+            self.say(f"The preview could not be made: {error}")
+
+    def preview_done(self) -> None:
+        self._preview = None
+        self.update_buttons()
+
+    # --- the buttons --------------------------------------------------------------------------------------------------------------
+
+    def restore_defaults(self) -> None:
+        """The page in view back to its defaults, after a question: on a profile page that part of the profile shown (D-029)."""
+        page = self.page()
+        shared = page in SHARED_PAGES
+        if not shared and self.profile is None:
+            return
+        whose = "" if shared else f" of the profile {self.profile.name}" if self.profile is not None else ""
+        answer = QMessageBox.question(self, "Restore Defaults", f"Put every setting of {page}{whose} back to its default?",
+                                      QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No)
+        if answer != QMessageBox.StandardButton.Yes:
+            return
+        for spec in FIELDS:
+            if spec.tab != page:
+                continue
+            if shared:
+                self.settings.program.set(spec.key, spec.default)
+                if spec.key == "colour_scheme":
+                    apply_colours(str(spec.default))
+            elif self.profile is not None:
+                self.profile.set(spec.key, spec.default)
+                self.changed.add(self.profile.name)
+            editor = self.editors.get(spec.key)
+            if editor is not None:
+                editor.show(spec.default)
+        self.refresh()
+
+    def apply(self) -> bool:
+        """Every change of every page and every profile is written; True when all of it was."""
+        failed: list[str] = []
+        for name in sorted(self.changed):
+            profile = self.working.get(name)
+            if profile is None:
+                continue
+            try:
+                save_profile(profile)
+            except (OSError, ValueError) as error:
+                failed.append(f"The profile {name} could not be saved ({_reason(error)}).")
+                continue
+            self.changed.discard(name)
+            self.load_problems[name] = ""
+        try:
+            save_settings(self.settings)
+        except OSError as error:
+            failed.append(f"The settings could not be saved ({_reason(error)}); they apply until the program closes.")
+        else:
+            self.settings.problems.clear()  # the whole file was written with usable values: the load problems are over
+            self.kept_program = dict(self.settings.program.values)
+        self.say("\n".join(failed))
+        if failed:
+            QMessageBox.information(self, TITLE, "\n".join(failed))
+        return not failed
+
+    def ok(self) -> None:
+        if self.apply():
+            self.keep_place()
+            self.accept()
+
+    @override
+    def reject(self) -> None:
+        """Cancel, and the window's cross: nothing changed since the last Apply is kept; the colours go back at once (D-029)."""
+        if self.settings.program.values != self.kept_program:
+            shown = self.settings.program.values.get("colour_scheme")
+            self.settings.program.values = dict(self.kept_program)
+            if shown != self.kept_program.get("colour_scheme"):
+                apply_colours(str(self.kept_program.get("colour_scheme", "system")))
+        self.changed.clear()
+        self.keep_place()
+        super().reject()
+
+    # --- place and closing --------------------------------------------------------------------------------------------------------
+
+    @override
+    def showEvent(self, event: QShowEvent) -> None:
+        super().showEvent(event)
+        if self._placed:
+            return
+        self._placed = True
+        kept = self.settings.window_places.get(TITLE, "")
+        if kept:
+            self.restoreGeometry(QByteArray.fromBase64(kept.encode()))
+        else:  # the first time: the size of its tallest page, within the screen; one turn later, as Qt sizes a new dialog itself
+            QTimer.singleShot(0, self, self._first_size)  # when it shows, from the height its word-wrapping lines would take
+        if self.settings.sketch_open:
+            QTimer.singleShot(0, self, lambda: self.open_pane(self.settings.sketch_width or OWN_WIDTH))
+
+    def _first_size(self) -> None:
+        frame = self.frameGeometry().size() - self.geometry().size()
+        self.resize(self.sizeHint().boundedTo(self.screen().availableGeometry().size() - frame))
+
+    def keep_place(self) -> None:
+        """Where the window stood and the state of the drawing pane are kept (D-017); a settings file that held values this
+        program could not use is never written over for that alone."""
+        self.settings.window_places[TITLE] = bytes(self.saveGeometry().toBase64().data()).decode()
+        if self.settings.problems:
+            return
+        try:
+            save_settings(self.settings)
+        except OSError:
+            pass  # where a window stood is a convenience: it is never worth a message
+
+    @override
+    def done(self, result: int) -> None:
+        """OK, Cancel, Esc and the window's cross all end here: a preview still being made is stopped and its window closed."""
+        if self.last_preview is not None:
+            self.last_preview.close()
+        if self._preview is not None:
+            self._preview.cancel()
+            self._preview.wait(10)
+        super().done(result)
+
+
+def _reason(error: BaseException) -> str:
+    return (error.strerror if isinstance(error, OSError) and error.strerror else None) or str(error) or type(error).__name__

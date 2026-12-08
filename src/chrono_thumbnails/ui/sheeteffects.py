@@ -12,9 +12,10 @@ from chrono_thumbnails.config.profile import Profile
 from chrono_thumbnails.core.sheetshape import Corners, tile_corners
 
 # --- Version ------------------------------------------------------------
-__version__ = "sheeteffects.py 0.0.70"
+__version__ = "sheeteffects.py 2.0.100"
 
 # --- Version history ----------------------------------------------------
+# v2.0.100: A message names the field by its full name, as the labels of the Settings window are shorter (D-029)
 # v0.0.70: Cut Corners cuts a corner off straight, by the template chosen, instead of rounding every corner (D-025)
 # v0.0.67: The Outside border is a line of one pixel at the very edge of the sheet, as in the reference program (D-025)
 # v0.0.60: A background or watermark over 256 MB decoded is read too
@@ -59,7 +60,7 @@ class Effects:
 
 
 def _label(key: str) -> str:
-    return BY_KEY[key].label
+    return BY_KEY[key].name
 
 
 def _not_below_zero(profile: Profile, key: str) -> int:

@@ -17,9 +17,10 @@ from chrono_thumbnails.ui.sheetjob import make_sheet, make_sheet_image, not_yet_
 from tests.conftest import VideoSamples
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_sheet.py 0.0.68"
+__version__ = "test_ui_sheet.py 2.0.100"
 
 # --- Version history ----------------------------------------------------
+# v2.0.100: The tile height is one choice (D-029)
 # v0.0.68: Preserve folders structure and Delete orphan Screenlists instead of One Level Up (D-026)
 # v0.0.60: Every place and name of a sheet takes effect; the name itself is tested in tests/test_sheetname.py (D-026)
 # v0.0.59: The file size in bytes has its thousands separated by spaces by default (D-025)
@@ -108,7 +109,7 @@ def test_a_sheet_of_a_real_video_is_made_and_saved(qtbot: QtBot, test_videos: Vi
     assert sorted(path.name for path in folder.iterdir()) == ["clip.mp4", "clip.mp4.jpg"]  # no temporary file is left behind
     assert not make_sheet(video, fast_profile(), ProgramSettings(), threading.Event()).skipped  # D-015: Skip ... already EXIST is off by default
     skipping = ProgramSettings()
-    skipping.set("skip_existing", True)
+    skipping.set("existing_sheets", "skip")
     assert make_sheet(video, fast_profile(), skipping, threading.Event()).skipped
 
 
@@ -119,8 +120,8 @@ def test_a_rotated_video_gives_an_upright_sheet(qtbot: QtBot, test_videos: Video
 
 
 @pytest.mark.parametrize(("key", "value"), [("own_folder_on", True), ("preserve_folders", True), ("delete_orphans", True),
-                                            ("naming", "folder_name"), ("naming", "folder_and_file"), ("multi_files_on", True),
-                                            ("numbered_names", True), ("folder_per_job", True), ("folder_per_run", True)])
+                                            ("naming", "folder_name"), ("naming", "folder_and_file"), ("name_taken", "number_other"),
+                                            ("name_taken", "number_always"), ("folder_per_job", True), ("folder_per_run", True)])
 def test_every_place_and_name_of_a_sheet_takes_effect_now(key: str, value: str | bool) -> None:
     # D-026: the place and name choices of the Settings and Environment windows start a run
     program = ProgramSettings()

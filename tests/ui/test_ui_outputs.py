@@ -1,38 +1,34 @@
-import json
 import socket
 import subprocess
 import threading
 import time
 import zlib
-from datetime import datetime
 from pathlib import Path
 
 import pytest
-from PySide6.QtCore import QTimer
 from PySide6.QtGui import QColor, QImage
-from PySide6.QtWidgets import QApplication, QFileDialog, QLineEdit, QMessageBox, QWidget
 from pytestqt.qtbot import QtBot
 
 from chrono_thumbnails.config.fields import BY_KEY
-from chrono_thumbnails.config.profile import Profile, list_profiles, load_profile, save_profile
-from chrono_thumbnails.config.settings import ProgramSettings, Settings
+from chrono_thumbnails.config.profile import save_profile
+from chrono_thumbnails.config.settings import ProgramSettings
 from chrono_thumbnails.core.dotnetformat import read_stream
 from chrono_thumbnails.core.sheetblock import read_block
 from chrono_thumbnails.core.webaddress import WebAddress
 from chrono_thumbnails.engine.jobs import Cancelled, RunSignal
-from chrono_thumbnails.ui import mainwindow, profileeditor, sheetjob
+from chrono_thumbnails.ui import mainwindow, sheetjob
 from chrono_thumbnails.ui.combine import combine_sheets
 from chrono_thumbnails.ui.mainwindow import MainWindow
-from chrono_thumbnails.ui.profileeditor import ProfileEditor
 from chrono_thumbnails.ui.sheetjob import internet_folder_path, make_sheet, make_sheet_image
 from tests.conftest import VideoSamples
 from tests.ui.test_ui_sheetfiles import fast_profile, program, stepped_profile, video_in
-from tests.ui.test_ui_windows import Answers, press_stop
+from tests.ui.test_ui_windows import press_stop
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_outputs.py 1.1.78"
+__version__ = "test_ui_outputs.py 2.0.100"
 
 # --- Version history ----------------------------------------------------
+# v2.0.100: Export and Import moved to the Settings window and are tested there (D-029)
 # v1.1.78: The sheet carries the video, the moments and the places of its frames behind its picture (D-028)
 # v0.0.69: The orphan clean-up runs in the background (D-026 item 10)
 # v0.0.67: A frame file with effects is the whole tile (D-027)
@@ -74,7 +70,7 @@ def test_the_frame_files_are_named_after_the_sheet_that_was_saved(qtbot: QtBot, 
     other = tmp_path / "videos" / "Other" / "clip.mp4"
     other.parent.mkdir(parents=True)
     other.write_bytes(video.read_bytes())
-    settings = program(own_folder_on=True, own_folder=str(tmp_path / "out"), prevent_collisions=True, frame_files_on=True)
+    settings = program(own_folder_on=True, own_folder=str(tmp_path / "out"), name_taken="number_other", frame_files_on=True)
     first = make_sheet(video, fast_profile(), settings, threading.Event())
     second = make_sheet(other, fast_profile(), settings, threading.Event())
     assert (first.output.name, second.output.name) == ("clip.mp4.jpg", "clip.mp4_(COPY_0001).jpg")
@@ -128,7 +124,7 @@ def test_a_frame_file_with_effects_is_the_whole_tile(qtbot: QtBot, test_videos: 
 
 def test_the_frame_files_of_multi_files_are_named_after_each_sheet(qtbot: QtBot, test_videos: VideoSamples, tmp_path: Path) -> None:
     video = video_in(tmp_path, test_videos)
-    result = make_sheet(video, stepped_profile(), program(multi_files_on=True, frame_files_on=True), threading.Event())
+    result = make_sheet(video, stepped_profile(overflow="several"), program(frame_files_on=True), threading.Event())
     names = [path.name for path in result.frame_files]
     assert names[:3] == ["clip.mp4_multi.0001.0000.jpg", "clip.mp4_multi.0001.0001.jpg", "clip.mp4_multi.0002.0000.jpg"]
 
@@ -137,7 +133,7 @@ def test_skip_needs_the_frame_files_too(qtbot: QtBot, test_videos: VideoSamples,
     # D-026 item 8 with D-027: the frame files are output files: a missing one makes the video again
     video = video_in(tmp_path, test_videos)
     make_sheet(video, fast_profile(), ProgramSettings(), threading.Event())
-    settings = program(frame_files_on=True, skip_existing=True)
+    settings = program(frame_files_on=True, existing_sheets="skip")
     first = make_sheet(video, fast_profile(), settings, threading.Event())
     assert not first.skipped and first.frame_files
     assert make_sheet(video, fast_profile(), settings, threading.Event()).skipped
@@ -154,7 +150,7 @@ def test_a_replaced_frame_keeps_the_name_of_its_planned_time(qtbot: QtBot, tmp_p
                     "lavfi", "-i", "testsrc=size=64x36:rate=10:duration=2.8", "-filter_complex", "[0][1]concat=n=2:v=1", "-pix_fmt",
                     "yuv420p", str(video)], check=True, capture_output=True)
     profile = fast_profile(grid_mode="simple", simple_columns=2, simple_rows=1, simple_tile_width=32, replace_single_colour_frames=True)
-    settings = program(frame_files_on=True, frame_files_time_in_name=True, skip_existing=True)
+    settings = program(frame_files_on=True, frame_files_time_in_name=True, existing_sheets="skip")
     first = make_sheet(video, profile, settings, threading.Event())
     assert [path.name for path in first.frame_files] == ["dark start.mp4.0000 - 00-00-00.jpg", "dark start.mp4.0001 - 00-00-03.jpg"]
     assert QImage(str(first.frame_files[0])).pixelColor(16, 9).lightness() > 20  # the black frame was replaced by a later one
@@ -309,15 +305,16 @@ def test_a_run_combines_its_sheets_in_the_folder_of_the_first(qtbot: QtBot, test
 def test_combine_takes_every_part_of_a_video_skipped_as_existing(qtbot: QtBot, test_videos: VideoSamples, tmp_path: Path) -> None:
     # D-027 (0.0.63): of a Multi-Files video skipped as existing only the first sheet was combined
     video = video_in(tmp_path, test_videos)
-    made = make_sheet(video, stepped_profile(), program(multi_files_on=True), threading.Event())
+    made = make_sheet(video, stepped_profile(overflow="several"), program(), threading.Event())
     assert len(made.outputs) >= 3
-    skipped = make_sheet(video, stepped_profile(), program(multi_files_on=True, skip_existing=True), threading.Event())
+    skipped = make_sheet(video, stepped_profile(overflow="several"), program(existing_sheets="skip"), threading.Event())
     assert skipped.skipped and skipped.outputs == made.outputs
-    save_profile(stepped_profile())
+    save_profile(stepped_profile(overflow="several"))
     window = MainWindow()
     qtbot.addWidget(window)
     window.profile_box.setCurrentText("fast")
-    for key in ("multi_files_on", "skip_existing", "combine_on", "combine_horizontally"):
+    window.settings.program.set("existing_sheets", "skip")
+    for key in ("combine_on", "combine_horizontally"):
         window.settings.program.set(key, True)
     window.add_videos([video], [])
     window.start_button.click()
@@ -375,104 +372,6 @@ def test_cancel_stops_the_reading_of_a_stalled_web_address(qtbot: QtBot, tmp_pat
 
 
 # --- Import and Export of profiles ---------------------------------------------------------------------------------------------
-
-
-def test_export_writes_the_profile_as_shown_and_import_adds_it(qtbot: QtBot, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    # D-027: Export takes the values on screen; Import of a name that exists asks for another name
-    answers = Answers(monkeypatch, QMessageBox.StandardButton.Discard)
-    save_profile(Profile("A"))
-    editor = ProfileEditor("A", Settings())
-    qtbot.addWidget(editor)
-    editor.field_changed("margin", 17)
-    assert export_as(editor, str(tmp_path / "exported"), replace=False) == []
-    written = json.loads((tmp_path / "exported.json").read_text(encoding="utf-8"))
-    assert written["name"] == "A" and written["values"]["margin"] == 17
-
-    def open_file(*arguments: object) -> str:
-        return str(tmp_path / "exported.json")
-
-    asked: list[str] = []
-
-    def typed_name(parent: QWidget, title: str, label: str, text: str = "") -> tuple[str, bool]:
-        asked.append(label)
-        return "B", True
-
-    monkeypatch.setattr(profileeditor, "ask_open_file", open_file)
-    monkeypatch.setattr(profileeditor, "ask_text", typed_name)
-    editor.import_button.click()
-    assert answers.shown == ["Save the changes to the profile A?"]  # the edits of A are settled first; discarded here
-    assert asked == ["A profile named A already exists. Name of the imported profile:"]
-    assert list_profiles() == ["A", "B"] and editor.current_name() == "B"
-    assert load_profile("B").profile.whole("margin") == 17 and load_profile("A").profile.whole("margin") == Profile("x").whole("margin")
-
-
-def test_a_file_that_is_no_profile_is_not_imported(qtbot: QtBot, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    # OR-4: it fails alone with a clear message
-    answers = Answers(monkeypatch, QMessageBox.StandardButton.Yes)
-    save_profile(Profile("A"))
-    editor = ProfileEditor("A", Settings())
-    qtbot.addWidget(editor)
-    bad = tmp_path / "notes.json"
-    bad.write_text("[1, 2, 3]", encoding="utf-8")
-
-    def open_file(*arguments: object) -> str:
-        return str(bad)
-
-    monkeypatch.setattr(profileeditor, "ask_open_file", open_file)
-    editor.import_button.click()
-    assert answers.shown == [f"{bad} could not be imported: the file is no profile: it holds no profile values."]
-    assert list_profiles() == ["A"]
-
-
-def export_as(editor: ProfileEditor, name: str, replace: bool) -> list[str]:
-    """Clicks Export and answers its dialog: types the name and saves; a question to replace a file is answered with `replace`, and
-    a dialog that stays open after No is closed. The questions asked, in order."""
-    asked: list[str] = []
-    typed: list[bool] = []
-    finished: list[bool] = []
-
-    def answer() -> None:
-        if finished:
-            return  # Export is over: no answer reaches a dialog of a later test
-        shown = [widget for widget in QApplication.topLevelWidgets() if widget.isVisible() and isinstance(widget, (QMessageBox, QFileDialog))]
-        widget = next((box for box in shown if isinstance(box, QMessageBox)), shown[0] if shown else None)
-        if isinstance(widget, QMessageBox):
-            asked.append(widget.text())
-            QTimer.singleShot(50, answer)  # the file dialog stays open after No
-            button = widget.button(QMessageBox.StandardButton.Yes if replace else QMessageBox.StandardButton.No)
-            assert button is not None
-            button.click()
-        elif isinstance(widget, QFileDialog):
-            if typed:
-                widget.reject()
-                return
-            typed.append(True)
-            QTimer.singleShot(50, answer)  # a question to replace a file opens inside accept()
-            widget.setDirectory(str(Path(name).parent))
-            field = widget.findChild(QLineEdit, "fileNameEdit")  # where the person types the name; selectFile skips it while it has focus
-            assert field is not None
-            field.setText(Path(name).name)
-            widget.accept()
-        elif not typed:
-            QTimer.singleShot(50, answer)  # the dialog is not open yet
-
-    QTimer.singleShot(50, answer)
-    editor.export_button.click()
-    finished.append(True)
-    return asked
-
-
-def test_export_asks_before_it_replaces_the_file_really_written(qtbot: QtBot, tmp_path: Path) -> None:
-    # D-027 (0.0.63): "backup" was saved as backup.json without asking when backup.json existed
-    save_profile(Profile("A"))
-    editor = ProfileEditor("A", Settings())
-    qtbot.addWidget(editor)
-    backup = tmp_path / "backup.json"
-    backup.write_text("kept\n", encoding="utf-8")
-    assert export_as(editor, str(tmp_path / "backup"), replace=False) == ["backup.json already exists.\nDo you want to replace it?"]
-    assert backup.read_text(encoding="utf-8") == "kept\n" and not (tmp_path / "backup").exists()
-    assert export_as(editor, str(tmp_path / "backup"), replace=True) == ["backup.json already exists.\nDo you want to replace it?"]
-    assert json.loads(backup.read_text(encoding="utf-8"))["name"] == "A"
 
 
 # --- The block behind the picture (D-028) ---------------------------------------------------------------------------------------

@@ -15,9 +15,10 @@ from tests.conftest import VideoSamples
 from tests.ui.test_ui_sheet import fast_profile
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_timeline.py 0.0.66"
+__version__ = "test_ui_timeline.py 2.0.100"
 
 # --- Version history ----------------------------------------------------
+# v2.0.100: What does not fit the grid is one choice (D-029)
 # v0.0.66: The stepping of the reference program: the first frame one step in, one try for a frame of one colour (D-024)
 # v0.0.64: The stand-ins for reading and grabbing take the Cancel argument of 0.0.63
 # v0.0.58: Initial: the Advanced Timeline Control and the Timeline Flow through the work for one video (D-024)
@@ -86,13 +87,13 @@ def test_a_specific_timestep_with_extend_matrix_adds_rows(qtbot: QtBot, test_vid
     # D-024 item 4: a frame every 0.25 s from 0.25 s on is 11 steps of the 2.9 s: 3 x 2 tiles grow to 3 x 4; without Extend
     # Matrix the rows follow the steps and stay at 2
     grabs = recording_grab(monkeypatch)
-    profile = simple_profile(specific_step_on=True, specific_step_seconds=0.25, specific_step_extend=True, first_frame_at_start=False,
+    profile = simple_profile(specific_step_on=True, specific_step_seconds=0.25, overflow="grow", first_frame_at_start=False,
                              last_frame_at_end=False)
     sheet = make_sheet_image(test_videos.plain, profile, threading.Event())
     assert (sheet.layout.grid.columns, sheet.layout.grid.rows) == (3, 4)
     assert [position for position, _, _ in grabs] == pytest.approx([index * 0.25 for index in range(1, 12)])
     grabs.clear()
-    profile.set("specific_step_extend", False)
+    profile.set("overflow", "leave_out")
     sheet = make_sheet_image(test_videos.plain, profile, threading.Event())
     assert (sheet.layout.grid.columns, sheet.layout.grid.rows) == (3, 2)
     assert [position for position, _, _ in grabs] == pytest.approx([index * 0.25 for index in range(1, 7)])

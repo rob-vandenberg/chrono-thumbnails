@@ -1,5 +1,6 @@
-"""Every field of a profile (decisions D-007, D-008): its key in the profile file, where it sits in the profile editor, its kind, its
-default, and the step from which it takes effect. The profile editor is built from this list, so a field exists in exactly one place.
+"""Every field of a profile and of the program (decisions D-007, D-008, D-029): its key in the file, its page and group in the Settings
+window, its kind, its default, and the step from which it takes effect. The Settings window is built from this list, so a field exists
+in exactly one place.
 No field has a minimum or maximum of the program's own (D-007)."""
 from dataclasses import dataclass, replace
 from enum import Enum
@@ -9,9 +10,11 @@ from chrono_thumbnails.core.videonames import DEFAULT_EXTENSIONS
 from chrono_thumbnails.core.specialgrid import LAYOUT_HELP, PRESETS
 
 # --- Version ------------------------------------------------------------
-__version__ = "fields.py 1.0.76"
+__version__ = "fields.py 2.0.100"
 
 # --- Version history ----------------------------------------------------
+# v2.0.100: The pages, groups and words of the one Settings window; the tile height, the frames that do not fit and the sheets
+#           that exist are one choice each; Multi-Files belongs to the profile (D-029)
 # v1.0.76: The wording of the Advanced Timeline Control, and a name of its own for a field that carries no words (D-018 item 16)
 # v1.0.75: Timeline Flow starts at Row by Row, as its label says (D-024)
 # v0.0.70: Cut Corners has the six templates of the reference program instead of a radius; BMP and TIFF; four header
@@ -62,7 +65,7 @@ class Kind(Enum):
 @dataclass(frozen=True)
 class Field:
     key: str
-    tab: str  # the window the field sits in
+    tab: str  # the page of the Settings window the field sits on (D-029)
     group: str
     label: str
     kind: Kind
@@ -70,13 +73,14 @@ class Field:
     choices: tuple[tuple[str, str], ...] = ()  # (value in the file, text in the editor)
     step: int = WORKING_STEP
     hover: str = ""
-    style: str = ""  # for a choice: "radio" or "menu", otherwise a list; for a text: "template" or "picture", otherwise one line;
+    style: str = ""  # for a choice, or an on/off field with two answers: "radio", "radio_down" or "menu", otherwise a list; for a text: "template" or "picture", otherwise one line;
     # for a whole number: "preset", otherwise a number box
     shown: bool = True  # False for the size and bold of a font: the font's "Choose font" sets them
     parts: tuple[str, ...] = ()  # for a font: the keys of its size and its bold
     program: bool = False  # True for a setting of the program, kept in settings.json and the same for every profile (D-017)
     label_after: bool = False  # the words stand after the box instead of before it, so the line reads as a sentence (D-018 item 16)
     called: str = ""  # the name a message uses for this field; its words on screen when it has none (D-018 item 16)
+    after: str = ""  # words after the box: "Gaps [5] across" (D-029)
 
     @property
     def name(self) -> str:
@@ -99,305 +103,296 @@ TIMEOUTS = (("15", "15 sec"), ("30", "30 sec"), ("45", "45 sec"), ("60", "1 min"
             ("720", "12 min"), ("900", "15 min"), ("1200", "20 min"))
 DENSITY = (("rarely", "rarer"), ("oftener", "denser"), ("each", "every"))  # the value in the file never changes with a word  # "and take shots (•) rarer ( ) denser ( ) every [5]"
 B, I, F, T, C, COL, FONT, P = Kind.BOOL, Kind.INT, Kind.FLOAT, Kind.TEXT, Kind.CHOICE, Kind.COLOUR, Kind.FONT, Kind.PATH
-RADIO, MENU = "radio", "menu"  # a choice shown as radio buttons, or as a "Change" button with a menu
+RADIO, RADIO_DOWN, MENU = "radio", "radio_down", "menu"  # a choice as radio buttons side by side or one under the other, or a "Change" button with a menu
 EXTENSIONS = "extensions"  # a text of the video extensions, edited in a window of tick boxes (D-017)
 TEMPLATE = "template"  # a text of several lines with the clickable variables below it (D-020)
-PICTURE = "picture"  # a layout of the Special matrix: a text of several lines in a fixed-width font (D-023)
-PRESET = "preset"  # the number of a preset of the Special matrix, shown with its picture (D-023)
-SIMPLE_HEIGHT_ORDER = "When several height options are on, the first of As Original, Fit Screen, Force 16:9 and Auto Height counts"  # the Simple matrix's height options (D-022)
-HEADER_TEXT, HEADER_FONT = "Header text", "Header font"  # the two sections of the header; the second shows no title (D-020)
+PICTURE = "picture"  # a layout of the Mosaic: a text of several lines in a fixed-width font (D-023)
+PRESET = "preset"  # the number of a preset of the Mosaic, shown with its picture (D-023)
 
 
-SHEET = "Sheet"  # the group every Matrix Type uses: the largest sheet size, the gaps and the margin (D-015)
-AUTOMATIC, SIMPLE, SPECIAL = "Automatic Matrix", "Simple Matrix", "Special Matrix"  # the section of each Matrix Type (D-015)
+# The pages of the Settings window (D-029): five belong to a profile, in the order a sheet is made; three are the same for every profile
+LAYOUT, MOMENTS, TILES, HEADER, BACKGROUND = "Layout", "Moments", "Tiles", "Header", "Background"
+FILES, EXTRA_FILES, PROGRAM = "Files", "Extra files", "Program"
+PROFILE_PAGES: tuple[str, ...] = (LAYOUT, MOMENTS, TILES, HEADER, BACKGROUND)
+SHARED_PAGES: tuple[str, ...] = (FILES, EXTRA_FILES, PROGRAM)
+TYPE = "Type"  # the group of the layout type; it shows no title (D-029)
+SHEET = "Sheet"  # the group every layout type uses: the sheet size, the gaps and the margin (D-015)
+AUTOMATIC, SIMPLE, SPECIAL = "Automatic", "Fixed", "Mosaic"  # the group of each layout type (D-015, D-029)
 MATRIX_GROUPS: dict[str, str] = {"automatic": AUTOMATIC, "simple": SIMPLE, "special": SPECIAL}  # the group each type shows
-LAYOUT = "Layout"  # no window of its own any more; kept for the profile files of 0.0.67 and before
-EFFECTS = "Effects"  # the window of the tile effects and the other effects (D-015)
-SETTINGS = "Settings"  # the window of the ten former Quick Settings, which belong to the program (D-017)
-ENVIRONMENT = "Environment"  # the window of the Environment settings, which belong to the program too (D-017)
+HEADER_TEXT, HEADER_FONT = "Header text", "Header font"  # the two groups of the header; the second shows no title (D-020)
+LOOK, TIME = "Look", "Time on each tile"  # the two groups of Tiles, side by side (D-029)
 
 
 def _mark_program(fields: list[Field]) -> list[Field]:
-    """Every field of the Settings and the Environment window is a setting of the program, not of a profile (D-017)."""
-    return [replace(spec, program=True) if spec.tab in (SETTINGS, ENVIRONMENT) else spec for spec in fields]
+    """Every field of the shared pages is a setting of the program, the same for every profile (D-017, D-029)."""
+    return [replace(spec, program=True) if spec.tab in SHARED_PAGES else spec for spec in fields]
 
 
 def _fields() -> list[Field]:
-    """The labels, groups and windows are those of the reference program; the defaults are the owner's values in it (D-015)."""
-    o = "Options"
-    tl = "Advanced Timeline Control"
-    sm = "Special Matrix"
-    ns = "Non-16:9 Adjustments"
-    mi = "Miscellaneous"
-    en = ENVIRONMENT
-    st = SETTINGS
+    """Every field in the order of its page and group (D-029); the defaults are the owner's values (D-015)."""
+    fr, se, oc, io = "Frames", "Start and end", "Order and choice", "Intro and outro"
+    bw, sb = "Background and watermark", "Sheet border"
+    wh, nm, ex, fi = "Where", "Name", "Sheets that are already there", "File"
+    ff, op = "Each frame as a picture", "One picture"
     return [
-        Field("grid_mode", o, "Matrix Type", "Matrix Type", C, "automatic",
-              (("automatic", "Automatic Matrix"), ("simple", "Simple Matrix"), ("special", "Special Matrix")),
-              hover="Automatic Matrix works out the grid per video from its length and shape; Simple Matrix uses the X and Y Tiles "
-                    "below; Special Matrix uses a preset or a set of your own. The section under this line holds the fields of the "
-                    "type you choose"),
+        Field("grid_mode", LAYOUT, TYPE, "Type:", C, "automatic",
+              (("automatic", "Automatic"), ("simple", "Fixed"), ("special", "Mosaic")), style=RADIO,
+              hover="Automatic works out the grid per video from its length and shape; Fixed uses the columns and rows below; Mosaic "
+                    "uses a preset or a layout of your own. The group under the sheet size holds the settings of the type you choose",
+              called="Layout type"),
+        Field("sheet_max_width", LAYOUT, SHEET, "Sheet size, at most", I, 1920,
+              hover="The largest width and height of the sheet in pixels; Automatic takes their shape as the shape to aim for",
+              called="Largest sheet width"),
+        Field("sheet_max_height", LAYOUT, SHEET, "x", I, 1080, called="Largest sheet height"),
+        Field("gap_width", LAYOUT, SHEET, "Gaps", I, 5, after="across", called="Gap across"),
+        Field("gap_height", LAYOUT, SHEET, "", I, 5, after="down", called="Gap down"),
+        Field("margin", LAYOUT, SHEET, "Margin", I, 5, hover="Around the whole sheet"),
 
-        Field("sheet_max_width", o, SHEET, "Largest sheet width (px)", I, 1920),
-        Field("sheet_max_height", o, SHEET, "Largest sheet height (px)", I, 1080),
-        Field("max_seconds_between_frames", o, "Automatic Matrix", "Longest time between frames (sec)", F, 60.0),
-        Field("fewest_rows_square", o, "Automatic Matrix", "Fewest rows (square)", I, 3,
+        Field("max_seconds_between_frames", LAYOUT, AUTOMATIC, "Longest time between frames", F, 60.0, after="s"),
+        Field("fewest_rows_square", LAYOUT, AUTOMATIC, "Rows for a square video:", I, 3, called="Fewest rows for a square video",
               hover="The rows of the smallest grid for a square video; other shapes get this times the square root of their shape: "
                     "3 gives 5x4 for 16:9 and 8x2 for 9:16"),
-        Field("most_rows_square", o, "Automatic Matrix", "Most rows (square)", I, 9,
+        Field("most_rows_square", LAYOUT, AUTOMATIC, "to", I, 9, called="Most rows for a square video",
               hover="The rows of the largest grid for a square video, the same way: 9 gives 15x12 for 16:9; a longer video gets its "
                     "frames further apart"),
-        Field("extra_column_percent", o, "Automatic Matrix", "Extra column from (% of a tile left over)", I, 25,
+        Field("extra_column_percent", LAYOUT, AUTOMATIC, "Add a column when a tile would stay at least", I, 25, after="% empty",
               hover="When at least this share of a tile's width would stay empty, a column more is taken and the tiles get a bit smaller"),
 
-        Field("simple_columns", o, SIMPLE, "X Tiles", I, 8),
-        Field("simple_rows", o, SIMPLE, "Y Tiles", I, 7),
-        Field("simple_tile_width", o, SIMPLE, "Tile Width", I, 278),
-        Field("simple_tile_height", o, SIMPLE, "Tile Height", I, 156,
-              hover="The tile height when none of As Original, Fit Screen, Force 16:9 and Auto Height is on; the frame is stretched "
-                    "to it. " + SIMPLE_HEIGHT_ORDER),
-        Field("simple_auto_height", o, SIMPLE, "Auto Height", B, True,
-              hover="The tile height from the video's own shape. " + SIMPLE_HEIGHT_ORDER),
-        Field("simple_fit_screen", o, SIMPLE, "Fit Screen", B, False,
-              hover="The tiles as large as fits the Largest sheet width and height, at the video's shape; with Use one step of "
-                    "only the width is filled and the height of the sheet is free. " + SIMPLE_HEIGHT_ORDER),
-        Field("simple_as_original", o, SIMPLE, "As Original", B, False,
-              hover="The tiles at the video's own size; Tile Width is not used. " + SIMPLE_HEIGHT_ORDER),
-        Field("simple_force_16_9", o, SIMPLE, "Force 16:9", B, False,
-              hover="The tile is the Tile Width by 9 / 16 of it; the frame keeps the video's own shape inside it, with black bars "
-                    "around it, or the background colour with Use it for 16:9. " + SIMPLE_HEIGHT_ORDER),
+        Field("simple_columns", LAYOUT, SIMPLE, "Columns", I, 8),
+        Field("simple_rows", LAYOUT, SIMPLE, "Rows", I, 7),
+        Field("simple_tile_width", LAYOUT, SIMPLE, "Tile width", I, 278),
+        Field("tile_height", LAYOUT, SIMPLE, "Tile height:", C, "video_shape",
+              (("video_shape", "from the video's shape"), ("original", "the video's own size"), ("fit_sheet", "as large as fits the sheet"),
+               ("force_16_9", "16:9 with bars in"), ("fixed", "fixed")), style=RADIO_DOWN,
+              hover="From the video's shape: the height follows the tile width. The video's own size: the tiles at the video's size, the "
+                    "width too. As large as fits the sheet: the tiles as large as fits the sheet size, at the video's shape; with one "
+                    "frame every so many seconds only the width is filled. 16:9: the tile is the width by 9 / 16 of it, the frame keeps "
+                    "its shape inside it with bars around it. Fixed: the frame is stretched to this height", called="Tile height"),
+        Field("bars_in", LAYOUT, SIMPLE, "", C, "black", (("black", "black"), ("background", "the background colour")),
+              called="Bars in", hover="The bars around the frame: black, or the background colour of the Background page"),
+        Field("simple_tile_height", LAYOUT, SIMPLE, "", I, 156, after="px", called="Fixed tile height"),
+        Field("simple_swap_for_vertical", LAYOUT, SIMPLE, "Swap width and height for vertical videos", B, True,
+              hover="Tile width 400 gives 224x400 instead of 400x224 for a vertical video"),
+        Field("simple_fit_screen_shape", LAYOUT, SIMPLE, "Fit the columns and rows to the sheet's shape", B, False,
+              hover="For videos that are not 16:9: the columns x rows tiles are laid out in the columns and rows whose sheet comes "
+                    "closest to the shape of the sheet size"),
 
-        Field("header_template", o, HEADER_TEXT, "Header text", T, DEFAULT_TEMPLATE, style=TEMPLATE,
-              hover="Each line is a line of the header; a click on a variable in the list puts it where the cursor is. Empty: no header"),
-        Field("header_font", o, HEADER_FONT, "Choose font", FONT, "Roboto Mono", parts=("header_font_size", "header_bold")),
-        Field("header_font_size", o, HEADER_FONT, "Font size", I, 20, shown=False),
-        Field("header_bold", o, HEADER_FONT, "Bold", B, True, shown=False),
-        Field("header_colour", o, HEADER_FONT, "Color", COL, "#ffffff"),
-        Field("header_position", o, HEADER_FONT, "Position", C, "top_left", CORNERS, style=MENU),
+        Field("special_use", LAYOUT, SPECIAL, "Use", C, "preset",
+              (("preset", "Preset"), ("construction_set", "Construction Set"), ("slot_1", "Slot 1"), ("slot_2", "Slot 2"),
+               ("slot_3", "Slot 3")), style=RADIO, hover="The layout of the Mosaic: the preset below, or one of your own layouts",
+              called="Mosaic, use"),
+        Field("special_preset", LAYOUT, SPECIAL, "Preset", I, 1, style=PRESET,
+              hover=f"The presets 1 to {len(PRESETS)}; # is a small tile, a letter a larger one"),
+        Field("special_layout", LAYOUT, SPECIAL, "Construction Set", T, "", style=PICTURE, hover=LAYOUT_HELP),
+        Field("special_slot_1", LAYOUT, SPECIAL, "Slot 1", T, "", style=PICTURE, hover=LAYOUT_HELP),
+        Field("special_slot_2", LAYOUT, SPECIAL, "Slot 2", T, "", style=PICTURE, hover=LAYOUT_HELP),
+        Field("special_slot_3", LAYOUT, SPECIAL, "Slot 3", T, "", style=PICTURE, hover=LAYOUT_HELP),
 
-        Field("white_border_on", EFFECTS, "Other Effects", "Draw a White Border around each tile", B, False,
+        Field("specific_step_on", MOMENTS, fr, "Frames:", B, False, (("off", "spread evenly"), ("on", "one every")),
+              style=RADIO, called="One frame every so many seconds",
+              hover="Spread evenly: the grid decides how many frames, spread over the video. One every so many seconds: the first frame "
+                    "at the end of Skip the first with Take the very first frame, else one step in; steps past the end of the video are "
+                    "not taken, so places may stay empty"),
+        Field("specific_step_seconds", MOMENTS, fr, "", F, 150.0, after="seconds", called="Seconds between frames"),
+        Field("overflow", MOMENTS, fr, "When they do not fit the grid:", C, "leave_out",
+              (("leave_out", "leave out what does not fit"), ("grow", "make the grid larger"), ("several", "several sheets"),
+               ("several_and_all", "several sheets plus one with all frames")),
+              hover="Leave out: the frames that do not fit are not taken; a Fixed grid loses rows when the frames do not fill them. "
+                    "Larger: Automatic picks a larger grid, Fixed adds rows; a Mosaic cannot grow, its tiles take the first frames. "
+                    "Several sheets: sheets of the profile's grid (clip.mp4_multi.0001.jpg), each with its stamp [001 / 003] in a "
+                    "corner; plus one with all frames: also the one sheet that holds every frame, under the plain name",
+              called="When they do not fit the grid"),
+        Field("cut_start_on", MOMENTS, se, "Skip the first", B, True, called="Skip the first"),
+        Field("cut_start_percent", MOMENTS, se, "", F, 10.0, called="Skip the first, %"),
+        Field("cut_start_seconds", MOMENTS, se, "", F, 1.0, called="Skip the first, seconds"),
+        Field("cut_start_unit", MOMENTS, se, "", C, "seconds", CUT_LONG, called="Skip the first, the unit"),
+        Field("cut_end_on", MOMENTS, se, "Skip the last", B, True, called="Skip the last"),
+        Field("cut_end_percent", MOMENTS, se, "", F, 10.0, called="Skip the last, %"),
+        Field("cut_end_seconds", MOMENTS, se, "", F, 5.0, called="Skip the last, seconds"),
+        Field("cut_end_unit", MOMENTS, se, "", C, "seconds", CUT_LONG, called="Skip the last, the unit"),
+        Field("first_frame_at_start", MOMENTS, se, "Take the very first frame", B, True,
+              hover="The first frame sits at the start of the video, or at the end of Skip the first when that is on; off, the first "
+                    "frame sits one step in. The step itself follows from this box and Take the very last frame: with both on the part "
+                    "between the skips is divided by the frames less one, with one of them by the frames, with neither by one more"),
+        Field("last_frame_at_end", MOMENTS, se, "Take the very last frame", B, True,
+              hover="The last frame sits at the end of the video, or at the start of Skip the last when that is on"),
+        Field("timeline_flow", MOMENTS, oc, "Order:", C, "row_by_row",
+              (("row_by_row", "row by row"), ("column_by_column", "column by column"), ("shuffle", "shuffled")), style=RADIO,
+              called="Order",
+              hover="The order in which the frames fill the tiles, for every layout type: column by column goes by the left edges of the "
+                    "tiles, then their tops; shuffled gives the same video the same order every time"),
+        Field("randomize_on", MOMENTS, oc, "Move each frame by chance, at most", B, False,
+              hover="Each step between two frames is stretched or shortened by chance, by up to half this share of the step, so the "
+                    "frames shift along the video; every run draws again", called="Move each frame by chance"),
+        Field("randomize_percent", MOMENTS, oc, "", I, 10, after="% of the step", called="Move each frame, %"),
+        Field("replace_single_colour_frames", MOMENTS, oc, "Try another frame when a frame is of one colour", B, False,
+              hover="A frame of one colour (black, white or any other) is replaced by the frame from the middle of the step to the next "
+                    "frame; when that one is of one colour too, the frame stays"),
+        Field("intro_on", MOMENTS, io, "Count the first", B, False,
+              hover="The first part of the video gets its own step between the frames. \"rarer\" always counts, and the middle "
+                    "then takes the frames the intro no longer uses; \"denser\" and \"every\" count only with one frame every so many "
+                    "seconds, and for a Mosaic only when the frames that do not fit make the grid larger or more sheets"),
+        Field("intro_percent", MOMENTS, io, "", F, 10.0, called="Intro, %"),
+        Field("intro_seconds", MOMENTS, io, "", F, 30.0, called="Intro, seconds"),
+        Field("intro_unit", MOMENTS, io, "", C, "seconds", CUT_LONG, after="as intro", called="Intro, the unit"),
+        Field("intro_density", MOMENTS, io, "and take frames", C, "rarely", DENSITY, style=RADIO, called="Intro, the answer"),
+        Field("intro_oftener", MOMENTS, io, "", I, 5, called="Intro, denser"),
+        Field("intro_rarely", MOMENTS, io, "", I, 5, called="Intro, rarer"),
+        Field("intro_every_seconds", MOMENTS, io, "", F, 10.0, called="Intro, every"),
+        Field("outro_on", MOMENTS, io, "Count the last", B, False,
+              hover="The last part of the video gets its own step between the frames, from the frame whose next one would fall in it. "
+                    "\"rarer\" always counts, and the middle then takes the frames the outro no longer uses; \"denser\" and \"every\" "
+                    "count only with one frame every so many seconds, and for a Mosaic only when the frames that do not fit make the "
+                    "grid larger or more sheets"),
+        Field("outro_percent", MOMENTS, io, "", F, 10.0, called="Outro, %"),
+        Field("outro_seconds", MOMENTS, io, "", F, 30.0, called="Outro, seconds"),
+        Field("outro_unit", MOMENTS, io, "", C, "seconds", CUT_LONG, after="as outro", called="Outro, the unit"),
+        Field("outro_density", MOMENTS, io, "and take frames", C, "rarely", DENSITY, style=RADIO, called="Outro, the answer"),
+        Field("outro_oftener", MOMENTS, io, "", I, 5, called="Outro, denser"),
+        Field("outro_rarely", MOMENTS, io, "", I, 5, called="Outro, rarer"),
+        Field("outro_every_seconds", MOMENTS, io, "", F, 10.0, called="Outro, every"),
+
+        Field("white_border_on", TILES, LOOK, "White border", B, False,
               hover="A white band of this many pixels around the frame of each tile: the frame is that much smaller than its tile"),
-        Field("white_border_px", EFFECTS, "Other Effects", "pixels", I, 5),
-        Field("greyscale", EFFECTS, "Other Effects", "Gray Scale Tiles", B, False, hover="The frames in grey; the time text keeps its color"),
-        Field("outside_border_on", EFFECTS, "Other Effects", "Outside border", B, False,
-              hover="A line of one pixel in this color around the whole sheet, at its very edge, as in the reference program"),
-        Field("outside_border_colour", EFFECTS, "Other Effects", "Color", COL, "#ffffff"),
-        Field("cut_corners", EFFECTS, "Other Effects", "Cut Corners", B, False,
+        Field("white_border_px", TILES, LOOK, "", I, 5, after="px", called="White border width"),
+        Field("outline_on", TILES, LOOK, "Outline", B, True,
+              hover="A line of the outline width in pixels at the very edge of each tile, inside the tile"),
+        Field("outline_colour", TILES, LOOK, "Colour", COL, "#000000", called="Outline colour"),
+        Field("outline_px", TILES, LOOK, "Width", I, 1, called="Outline width"),
+        Field("shadow_on", TILES, LOOK, "Drop shadow", B, False,
+              hover="The tile's shape in the shadow colour behind each tile, moved the offset in pixels to the bottom right"),
+        Field("shadow_colour", TILES, LOOK, "Colour", COL, "#000000", called="Shadow colour"),
+        Field("shadow_contour", TILES, LOOK, "All around", B, False,
+              hover="The shadow lies around the whole tile, the offset wide on every side, instead of to the bottom right"),
+        Field("shadow_opacity", TILES, LOOK, "Opacity", I, 100, called="Shadow opacity", hover="0 is invisible, 100 is solid"),
+        Field("shadow_offset", TILES, LOOK, "Offset", I, 3, called="Shadow offset"),
+        Field("cut_corners", TILES, LOOK, "Cut corners", B, False,
               hover="A corner of each tile is cut off straight, like the folded corner of a page, as big as a fifth of the tile's "
                     "height; the background shows in the cut"),
-        Field("cut_corners_template", EFFECTS, "Other Effects", "Corners", C, "top_left", CORNER_TEMPLATES, style=MENU,
+        Field("cut_corners_template", TILES, LOOK, "", C, "top_left", CORNER_TEMPLATES, style=MENU, called="Which corners",
               hover="Which corners are cut: one of the four, or two opposite ones"),
+        Field("greyscale", TILES, LOOK, "Grey scale", B, False, hover="The frames in grey; the time keeps its colour"),
 
-        Field("time_on", EFFECTS, "Tile Effects", "Timestamp (00:00:00)", B, True),
-        Field("time_font", EFFECTS, "Tile Effects", "Choose font", FONT, "Arial", parts=("time_font_size", "time_bold"),
-              hover="The largest font size; a wider time text gets a smaller font"),
-        Field("time_font_size", EFFECTS, "Tile Effects", "Font size", I, 14, shown=False),
-        Field("time_bold", EFFECTS, "Tile Effects", "Bold", B, False, shown=False),
-        Field("time_colour", EFFECTS, "Tile Effects", "Color", COL, "#ffffff"),
-        Field("time_contour_on", EFFECTS, "Tile Effects", "Contour", B, True),
-        Field("time_contour_colour", EFFECTS, "Tile Effects", "Contour color", COL, "#000000"),
-        Field("time_contour", EFFECTS, "Tile Effects", "Contour width", C, "contour_1",
-              (("contour_1", "Contour 1"), ("contour_2", "Contour 2"), ("contour_3", "Contour 3")), style=MENU),
-        Field("time_opacity", EFFECTS, "Tile Effects", "Opacity", I, 100),
-        Field("time_corner", EFFECTS, "Tile Effects", "Position", C, "bottom_right", CORNERS, style=MENU),
-        Field("time_max_width_percent", EFFECTS, "Tile Effects", "Widest share of the tile (%)", I, 50, hover="A wider time text gets a smaller font"),
-        Field("outline_on", EFFECTS, "Tile Effects", "Tile outlines", B, True,
-              hover="A line of the Outline width in pixels at the very edge of each tile, inside the tile"),
-        Field("outline_colour", EFFECTS, "Tile Effects", "Outline color", COL, "#000000"),
-        Field("outline_px", EFFECTS, "Tile Effects", "Outline width", I, 1),
-        Field("shadow_on", EFFECTS, "Tile Effects", "Drop Shadow", B, False,
-              hover="The tile's shape in the shadow color behind each tile, moved the Offset in pixels to the bottom right"),
-        Field("shadow_colour", EFFECTS, "Tile Effects", "Shadow color", COL, "#000000"),
-        Field("shadow_contour", EFFECTS, "Tile Effects", "Shadow contour", B, False,
-              hover="The shadow lies around the whole tile, the Offset wide on every side, instead of to the bottom right"),
-        Field("shadow_opacity", EFFECTS, "Tile Effects", "Shadow opacity", I, 100, hover="0 is invisible, 100 is solid"),
-        Field("shadow_offset", EFFECTS, "Tile Effects", "Offset", I, 3),
+        Field("time_on", TILES, TIME, "Show the time (00:00:00)", B, True),
+        Field("time_font", TILES, TIME, "Choose font", FONT, "Arial", parts=("time_font_size", "time_bold"),
+              hover="The largest font size; a wider time gets a smaller font", called="Time font"),
+        Field("time_font_size", TILES, TIME, "Font size", I, 14, shown=False, called="Time font size"),
+        Field("time_bold", TILES, TIME, "Bold", B, False, shown=False, called="Time bold"),
+        Field("time_colour", TILES, TIME, "Colour", COL, "#ffffff", called="Time colour"),
+        Field("time_corner", TILES, TIME, "Corner", C, "bottom_right", CORNERS, style=MENU, called="Time corner"),
+        Field("time_contour_on", TILES, TIME, "Contour", B, True),
+        Field("time_contour_colour", TILES, TIME, "Colour", COL, "#000000", called="Contour colour"),
+        Field("time_contour", TILES, TIME, "Width", C, "contour_1",
+              (("contour_1", "Contour 1"), ("contour_2", "Contour 2"), ("contour_3", "Contour 3")), style=MENU, called="Contour width"),
+        Field("time_opacity", TILES, TIME, "Opacity", I, 100, called="Time opacity"),
+        Field("time_max_width_percent", TILES, TIME, "Widest share of the tile", I, 50, after="%",
+              hover="A wider time gets a smaller font"),
 
-        Field("background_image_on", o, "Background", "Your background", B, False,
-              hover="The picture behind the tiles and the header, centred: a larger picture is scaled down to cover the sheet, a smaller "
-                    "one keeps its size unless Zoom-in small imported pictures (Miscellaneous window) is on"),
-        Field("background_image", o, "Background", "Choose image", P, ""),
-        Field("watermark_on", o, "Background", "Watermark", B, False,
-              hover="The picture over the whole sheet in the chosen corner, inside the margin: a larger picture is scaled down to fit, a "
-                    "smaller one keeps its size unless Zoom-in small imported pictures (Miscellaneous window) is on"),
-        Field("watermark_image", o, "Background", "Watermark image", P, ""),
-        Field("watermark_transparent_colour", o, "Background", "Transparency Color", COL, "#ffffff",
-              hover="Pixels of exactly this color become transparent; the picture's own transparency is kept too"),
-        Field("watermark_opacity", o, "Background", "Opacity", I, 20, hover="0 is invisible, 100 is solid"),
-        Field("watermark_position", o, "Background", "Position", C, "bottom_right", CORNERS, style=MENU),
-        Field("background_colour", o, "Background", "Background color", COL, "#000000"),
-        Field("background_for_16_9", o, "Background", "Use it for 16:9", B, False,
-              hover="With Force 16:9 (Simple Matrix): the bars around the frame are in the background color instead of black"),
-
-        Field("gap_width", o, SHEET, "Gap Width", I, 5),
-        Field("gap_height", o, SHEET, "Gap Height", I, 5),
-        Field("margin", o, SHEET, "Margin", I, 5, hover="Around the whole sheet"),
-
-        Field("specific_step_on", tl, "Specific timestep", "Use one step of", B, False,
-              hover="A frame every so many seconds instead of the step the places give; the first frame at the end of Cut first with "
-                    "Take the very first frame as well, else one step in. Steps past the end of the video are not taken, so places may stay "
-                    "empty"),
-        Field("specific_step_seconds", tl, "Specific timestep", "seconds, not an even timeline", F, 150.0, label_after=True),
-        Field("specific_step_extend", tl, "Specific timestep", "Extend the matrix", B, False,
-              hover="The matrix grows until every step has a place: the Automatic Matrix picks a larger grid, the Simple Matrix adds "
-                    "rows; a Special Matrix cannot grow, its tiles take the first steps. Off, the Simple Matrix loses rows instead "
-                    "when the steps do not fill them, never more than the Y Tiles"),
-        Field("main_screenlist", tl, "Specific timestep", "Make the main screenlist", B, False,
-              hover="With Multi-Files for the \"Specific timestep\" (Settings): also the one sheet that holds every frame, saved "
-                    "under the plain name before the parts; off gives the parts only"),
-        Field("randomize_on", tl, "Randomize", "Move each frame by at most", B, False,
-              hover="Each step between two frames is stretched or shortened by chance, by up to half this share of the step, so the "
-                    "frames shift along the video; every run draws again, as in the reference program"),
-        Field("randomize_percent", tl, "Randomize", "% of the step", I, 10, label_after=True),
-        Field("cut_start_on", tl, "Cut first", "Leave the first", B, True, called="Cut first"),
-        Field("cut_start_percent", tl, "Cut first", "", F, 10.0, called="Cut first, %"),
-        Field("cut_start_seconds", tl, "Cut first", "", F, 1.0, called="Cut first, seconds"),
-        Field("cut_start_unit", tl, "Cut first", "of the video out", C, "seconds", CUT_LONG, style=RADIO, label_after=True,
-              called="Cut first, the unit"),
-        Field("cut_end_on", tl, "Cut last", "Leave the last", B, True, called="Cut last"),
-        Field("cut_end_percent", tl, "Cut last", "", F, 10.0, called="Cut last, %"),
-        Field("cut_end_seconds", tl, "Cut last", "", F, 5.0, called="Cut last, seconds"),
-        Field("cut_end_unit", tl, "Cut last", "of the video out", C, "seconds", CUT_LONG, style=RADIO, label_after=True,
-              called="Cut last, the unit"),
-        Field("first_frame_at_start", tl, "Cut first", "Take the very first frame as well", B, True,
-              hover="The first frame sits at the start of the video, or at the end of Cut first when that is on; off, the first frame "
-                    "sits one step in. The step itself follows from this box and Take the very last frame as well: with both on the part "
-                    "between the cuts is divided by the frames less one, with one of them by the frames, with neither by one more"),
-        Field("last_frame_at_end", tl, "Cut last", "Take the very last frame as well", B, True,
-              hover="The last frame sits at the end of the video, or at the start of Cut last when that is on; it does nothing while "
-                    "Use one step of is on, as in the reference program"),
-        Field("intro_on", tl, "Density: Intro", "Count the first", B, False,
-              hover="The first part of the video gets its own step between the frames. \"rarer\" always counts, and the middle "
-                    "then takes the frames the intro no longer uses; \"denser\" and \"every\" count only with Use one step of "
-                    "on, and for the Special Matrix only with Extend the matrix on"),
-        Field("intro_percent", tl, "Density: Intro", "", F, 10.0, called="Density Intro, %"),
-        Field("intro_seconds", tl, "Density: Intro", "", F, 30.0, called="Density Intro, seconds"),
-        Field("intro_unit", tl, "Density: Intro", "as intro", C, "seconds", CUT_LONG, style=RADIO, label_after=True,
-              called="Density Intro, the unit"),
-        Field("intro_density", tl, "Density: Intro", "and take shots", C, "rarely", DENSITY, style=RADIO,
-              called="Density Intro, the answer"),
-        Field("intro_oftener", tl, "Density: Intro", "", I, 5, called="Density Intro, denser"),
-        Field("intro_rarely", tl, "Density: Intro", "", I, 5, called="Density Intro, rarer"),
-        Field("intro_every_seconds", tl, "Density: Intro", "", F, 10.0, called="Density Intro, every"),
-        Field("outro_on", tl, "Density: Outro", "Count the last", B, False,
-              hover="The last part of the video gets its own step between the frames, from the frame whose next one would fall in it. "
-                    "\"rarer\" always counts, and the middle then takes the frames the outro no longer uses; \"denser\" "
-                    "and \"every\" count only with Use one step of on, and for the Special Matrix only with Extend the matrix on"),
-        Field("outro_percent", tl, "Density: Outro", "", F, 10.0, called="Density Outro, %"),
-        Field("outro_seconds", tl, "Density: Outro", "", F, 30.0, called="Density Outro, seconds"),
-        Field("outro_unit", tl, "Density: Outro", "as outro", C, "seconds", CUT_LONG, style=RADIO, label_after=True,
-              called="Density Outro, the unit"),
-        Field("outro_density", tl, "Density: Outro", "and take shots", C, "rarely", DENSITY, style=RADIO,
-              called="Density Outro, the answer"),
-        Field("outro_oftener", tl, "Density: Outro", "", I, 5, called="Density Outro, denser"),
-        Field("outro_rarely", tl, "Density: Outro", "", I, 5, called="Density Outro, rarer"),
-        Field("outro_every_seconds", tl, "Density: Outro", "", F, 10.0, called="Density Outro, every"),
-        Field("replace_single_colour_frames", tl, "Frames", "Try another frame for a frame of one colour", B, False,
-              hover="A frame of one colour (black, white or any other) is replaced by the frame from the middle of the step to the next "
-                    "frame, as in the reference program; when that one is of one colour too, the frame stays"),
-
-        Field("timeline_flow", tl, "Timeline Flow", "", C, "row_by_row",
-              (("row_by_row", "Row by Row"), ("column_by_column", "Column by Column"), ("shuffle", "Shuffle times")), style=RADIO, called="Timeline Flow",
-              hover="The order in which the frames fill the places, for every Matrix Type: Column by Column goes by the left edges of the "
-                    "tiles, then their tops; Shuffle times gives the same video the same order every time"),
-        Field("special_use", o, SPECIAL, "Use", C, "preset",
-              (("preset", "Preset"), ("construction_set", "Construction Set"), ("slot_1", "Slot 1"), ("slot_2", "Slot 2"),
-               ("slot_3", "Slot 3")), style=RADIO, hover="The layout of the Special Matrix: the preset below, or one of your own sets"),
-        Field("special_preset", o, SPECIAL, "Preset", I, 1, style=PRESET,
-              hover=f"The presets 1 to {len(PRESETS)}; # is a small tile, a letter a larger one"),
-        Field("special_layout", o, SPECIAL, "Construction Set", T, "", style=PICTURE, hover=LAYOUT_HELP),
-        Field("special_slot_1", o, SPECIAL, "Slot 1", T, "", style=PICTURE, hover=LAYOUT_HELP),
-        Field("special_slot_2", o, SPECIAL, "Slot 2", T, "", style=PICTURE, hover=LAYOUT_HELP),
-        Field("special_slot_3", o, SPECIAL, "Slot 3", T, "", style=PICTURE, hover=LAYOUT_HELP),
-
-        Field("simple_fit_screen_shape", o, SIMPLE, "Adjust Simple Matrix to fit your Screen's Aspect Ratio", B, False,
-              hover="For videos that are not 16:9; only with Simple Matrix, Auto Height on and Force 16:9 off: the X x Y tiles "
-                    "are laid out in the columns and rows whose sheet comes closest to the shape of the Largest sheet width and height"),
-        Field("simple_swap_for_vertical", o, SIMPLE, "Swap Tile Width and Height for Vertical Videos", B, True,
-              hover="Tile Width 400 gives 224x400 instead of 400x224 for a vertical video"),
-
-        Field("thousands_with_spaces", mi, "Miscellaneous", "Separate thousands by spaces (2 324 MB vs 2324 MB)", B, True,
+        Field("header_template", HEADER, HEADER_TEXT, "Header text", T, DEFAULT_TEMPLATE, style=TEMPLATE,
+              hover="Each line is a line of the header; a click on a variable in the list puts it where the cursor is. Empty: no header"),
+        Field("header_font", HEADER, HEADER_FONT, "Choose font", FONT, "Roboto Mono", parts=("header_font_size", "header_bold"),
+              called="Header font"),
+        Field("header_font_size", HEADER, HEADER_FONT, "Font size", I, 20, shown=False, called="Header font size"),
+        Field("header_bold", HEADER, HEADER_FONT, "Bold", B, True, shown=False, called="Header bold"),
+        Field("header_colour", HEADER, HEADER_FONT, "Colour", COL, "#ffffff", called="Header colour"),
+        Field("header_position", HEADER, HEADER_FONT, "Position", C, "top_left", CORNERS, style=MENU, called="Header position"),
+        Field("thousands_with_spaces", HEADER, HEADER_FONT, "Separate thousands by spaces (2 324 MB)", B, True,
               hover="The file size in the header in bytes, MB and GB"),
-        Field("zoom_small_pictures", mi, "Miscellaneous", "Zoom-in small imported pictures to fit the Tile frame", B, False,
-              hover="Your background and the Watermark: a picture smaller than its room is scaled up to fill it"),
 
-        Field("frame_files_effects", en, "Frame captures", "Apply effects on shot", B, False,
-              hover="With Save each frame capture as a separate output file (Settings): each frame file gets the tile effects and the "
-                    "time text of the profile, as its tile on the sheet; the shadow lies outside the tile and is left out"),
-        Field("frame_files_watermark", en, "Frame captures", "Apply watermark on shot", B, False,
-              hover="Each frame file gets the profile's Watermark, when it is on, in its corner"),
-        Field("frame_files_original_size", en, "Frame captures", "Keep original frame size", B, False,
-              hover="Each frame file at the video's own size instead of the size of its tile"),
-        Field("frame_files_time_in_name", en, "Frame captures", "Add time to filename", B, False,
-              hover="The frame's time is added to the name of each frame file: clip.mp4.0002 - 00-01-05.jpg"),
-        Field("combine_horizontally", en, "Combine", "Horizontally", B, False,
-              hover="With Combine all files into one picture (Settings): the sheets side by side in one row; otherwise one under "
-                    "the other"),
-        Field("combine_pack", en, "Combine", "in pack", T, "All",
-              hover="All: every sheet of the run in one picture; a number: a picture per so many sheets, numbered "
-                    "(_Holiday.all_pack.0001.jpg)"),
-        Field("own_folder", en, "Output folder", "Your folder", P, "",
-              hover="The folder for every sheet when Output folder is on (Settings); it is made when it is missing"),
-        Field("keep_original_date", en, "Date and time", "Save files with the original Date/Time", B, True,
-              hover="The sheet gets the date and time of the video's last change"),
-        Field("naming", en, "File naming scheme", "File naming scheme", C, "default",
-              (("default", "Default"), ("folder_name", "Based on the Folder name"), ("folder_and_file", "Folder name + File name")), style=RADIO,
-              hover="Default: the video's name (clip.mp4.jpg); Based on the Folder name: the name of the video's folder with a number "
-                    "per sheet in that folder (Holiday_0001.jpg); Folder name + File name: both (Holiday_clip.mp4.jpg)"),
-        Field("prevent_collisions", en, "File naming scheme", "Prevent collisions", B, False,
-              hover="A sheet of another video never overwrites this one: when the name is taken by a sheet of another video, the first "
-                    "free number is added (clip.mp4_(COPY_0001).jpg); a sheet of this video itself is made again"),
-        Field("remove_video_extension", en, "File naming scheme", "Remove video extension", B, False),
-        Field("custom_suffix_on", en, "File naming scheme", "Add custom suffix to filenames:", B, False,
+        Field("background_colour", BACKGROUND, bw, "Background colour", COL, "#000000"),
+        Field("background_image_on", BACKGROUND, bw, "Your background", B, False,
+              hover="The picture behind the tiles and the header, centred: a larger picture is scaled down to cover the sheet, a smaller "
+                    "one keeps its size unless Zoom in pictures smaller than their room is on"),
+        Field("background_image", BACKGROUND, bw, "", P, "", called="Background picture"),
+        Field("watermark_on", BACKGROUND, bw, "Watermark", B, False,
+              hover="The picture over the whole sheet in the chosen corner, inside the margin: a larger picture is scaled down to fit, a "
+                    "smaller one keeps its size unless Zoom in pictures smaller than their room is on"),
+        Field("watermark_image", BACKGROUND, bw, "", P, "", called="Watermark picture"),
+        Field("watermark_transparent_colour", BACKGROUND, bw, "Transparent colour", COL, "#ffffff",
+              hover="Pixels of exactly this colour become transparent; the picture's own transparency is kept too"),
+        Field("watermark_opacity", BACKGROUND, bw, "Opacity", I, 20, called="Watermark opacity", hover="0 is invisible, 100 is solid"),
+        Field("watermark_position", BACKGROUND, bw, "Corner", C, "bottom_right", CORNERS, style=MENU, called="Watermark corner"),
+        Field("zoom_small_pictures", BACKGROUND, bw, "Zoom in pictures smaller than their room", B, False,
+              hover="Your background and the watermark: a picture smaller than its room is scaled up to fill it"),
+        Field("outside_border_on", BACKGROUND, sb, "A line around the whole sheet", B, False,
+              hover="A line of one pixel in this colour around the whole sheet, at its very edge"),
+        Field("outside_border_colour", BACKGROUND, sb, "Colour", COL, "#ffffff", called="Sheet border colour"),
+
+        Field("own_folder_on", FILES, wh, "Save sheets:", B, False, (("off", "next to each video"), ("on", "in this folder")),
+              style=RADIO_DOWN, called="Save sheets in this folder",
+              hover="Next to each video, or every sheet in one folder; the folder is made when it is missing"),
+        Field("own_folder", FILES, wh, "", P, "", called="The folder for the sheets"),
+        Field("preserve_folders", FILES, wh, "Keep the folder structure", B, False,
+              hover="The video's own folders are made again inside the folder, from the disk or share the video sits on, so videos of "
+                    "the same name from different folders keep their sheets apart"),
+        Field("delete_orphans", FILES, wh, "Delete sheets whose video is gone", B, False,
+              hover="At Start every picture in the folder whose video has gone is deleted; a picture is kept while its video's folder "
+                    "cannot be reached, and one that holds no video is never touched"),
+        Field("folder_per_job", FILES, wh, "A folder for each video", B, False,
+              hover="Each video's sheets go to a folder of their own, named after the sheet (clip.mp4); when a file of that name is "
+                    "there already, after the video without its extension, and otherwise clip.mp4_folder"),
+        Field("folder_per_run", FILES, wh, "A new folder for each run", B, False,
+              hover="Each Start puts its sheets in a new folder Run_000001, counting up from the numbers already in that folder"),
+        Field("naming", FILES, nm, "Name:", C, "default",
+              (("default", "the video's name"), ("folder_name", "the folder's name with a number"), ("folder_and_file", "both")), style=RADIO,
+              hover="The video's name: clip.mp4.jpg; the folder's name with a number: the name of the video's folder with a number per "
+                    "sheet in that folder (Holiday_0001.jpg); both: Holiday_clip.mp4.jpg", called="Name"),
+        Field("remove_video_extension", FILES, nm, "Remove the video extension", B, False),
+        Field("custom_suffix_on", FILES, nm, "Add a suffix", B, False,
               hover="The text is added to the name just before the extension, exactly as typed (clip.mp4_sheet.jpg)"),
-        Field("custom_suffix", en, "File naming scheme", "Suffix", T, ""),
-        Field("output_format", en, "Picture", "Picture format", C, "jpg",
+        Field("custom_suffix", FILES, nm, "", T, "", called="Suffix"),
+        Field("existing_sheets", FILES, ex, "Videos whose sheets exist:", C, "make_again", (("make_again", "make them again"), ("skip", "skip them")),
+              style=RADIO, hover="Skip them: a video is skipped when every file it would make is there already; only the names are "
+                                 "looked at, not what is in the files", called="Videos whose sheets exist"),
+        Field("name_taken", FILES, ex, "When the name is taken:", C, "overwrite",
+              (("overwrite", "write over it"), ("number_other", "add a number if it is another video's sheet"),
+               ("number_always", "always add a number")), style=RADIO_DOWN,
+              hover="Write over it: the file is replaced. Another video's sheet: the first free number is added (clip.mp4_(COPY_0001).jpg), "
+                    "a sheet of this video itself is made again. Always: a sheet never replaces a file, the next run gets the next number",
+              called="When the name is taken"),
+        Field("output_format", FILES, fi, "File type", C, "jpg",
               (("jpg", "JPG"), ("bmp", "BMP"), ("png", "PNG"), ("tiff", "TIFF")),
               hover="The file type of the sheets, the frame files and the combined picture; BMP and TIFF files are many times "
                     "larger than JPG"),
-        Field("jpeg_quality", en, "Picture", "JPEG quality", I, 90),
-        Field("video_extensions", en, "Videos", "Video Extensions", T, DEFAULT_EXTENSIONS, style=EXTENSIONS,
-              hover="The extensions a file must have to count as a video, for Add Folders, Add Files and a drop on the window; "
-                    "the button opens the list to tick them"),
-        Field("sheet_timeout", en, "Timeouts", "Longest time for one sheet", C, "180", TIMEOUTS,
-              hover="A video whose sheet takes longer than this is stopped and fails with a message; the run goes on with the next "
-                    "video. One call to ffprobe or ffmpeg keeps its own limit of 60 seconds"),
+        Field("jpeg_quality", FILES, fi, "Quality", I, 90, called="JPEG quality"),
+        Field("keep_original_date", FILES, fi, "Give the files the video's date and time", B, True,
+              hover="The sheet gets the date and time of the video's last change"),
 
-        Field("colour_scheme", st, "Settings", "Colours", C, "system",
+        Field("frame_files_on", EXTRA_FILES, ff, "Also save each frame as a picture", B, False,
+              hover="Each frame of a sheet is also saved as a picture of its own next to the sheet, named after it with the frame's "
+                    "number from 0000: clip.mp4.0002.jpg"),
+        Field("frame_files_effects", EXTRA_FILES, ff, "With the tile effects", B, False,
+              hover="Each frame file gets the tile effects and the time of the profile, as its tile on the sheet; the shadow lies "
+                    "outside the tile and is left out"),
+        Field("frame_files_watermark", EXTRA_FILES, ff, "With the watermark", B, False,
+              hover="Each frame file gets the profile's watermark, when it is on, in its corner"),
+        Field("frame_files_original_size", EXTRA_FILES, ff, "At the video's own size", B, False,
+              hover="Each frame file at the video's own size instead of the size of its tile"),
+        Field("frame_files_time_in_name", EXTRA_FILES, ff, "The time in the name", B, False,
+              hover="The frame's time is added to the name of each frame file: clip.mp4.0002 - 00-01-05.jpg"),
+        Field("combine_on", EXTRA_FILES, op, "Also put all sheets of a run in one picture", B, False,
+              hover="After a run, the sheets it made are put in one picture, named after the folder the first video is in "
+                    "(_Holiday.all.jpg), in the folder of the first sheet"),
+        Field("combine_horizontally", EXTRA_FILES, op, "Side by side", B, False,
+              hover="The sheets side by side in one row; otherwise one under the other"),
+        Field("combine_pack", EXTRA_FILES, op, "Sheets per picture", T, "All",
+              hover="All: every sheet of the run in one picture; a number: a picture per so many sheets, numbered "
+                    "(_Holiday.all_pack.0001.jpg)"),
+
+        Field("colour_scheme", PROGRAM, "Settings", "Colours", C, "system",
               choices=(("system", "Follow the system"), ("light", "Light"), ("dark", "Dark")),
               hover="Light or dark windows; Follow the system switches along with the system"),
-        Field("own_folder_on", st, "Settings", "Output folder", B, False,
-              hover="The sheets go to Your folder (Environment) instead of next to the video"),
-        Field("preserve_folders", st, "Settings", "Preserve folders structure", B, False,
-              hover="With Output folder on: the video's own folders are made again inside Your folder, from the disk or share the "
-                    "video sits on, so videos of the same name from different folders keep their sheets apart"),
-        Field("delete_orphans", st, "Settings", "Delete orphan Screenlists in the Output Folder", B, False,
-              hover="With Output folder on: at Start every picture in Your folder whose video has gone is deleted; a picture is kept "
-                    "while its video's folder cannot be reached, and one that holds no video is never touched"),
-        Field("multi_files_on", st, "Settings", "Multi-Files for the \"Specific timestep\"", B, False,
-              hover="With Use one step of and Extend the matrix (Advanced Timeline Control) both on: when the steps give more frames "
-                    "than one sheet holds, several sheets of the profile's grid (clip.mp4_multi.0001.jpg), each with its stamp "
-                    "[001 / 003] in a corner, beside the one sheet that holds every frame"),
-        Field("frame_files_on", st, "Settings", "Save each frame capture as a separate output file", B, False,
-              hover="Each frame of a sheet is also saved as a picture of its own next to the sheet, named after it with the frame's "
-                    "number from 0000: clip.mp4.0002.jpg; its options are in the Environment window"),
-        Field("combine_on", st, "Settings", "Combine all files into one picture", B, False,
-              hover="After a run, the sheets it made are put in one picture, one under the other, named after the folder the first "
-                    "video is in (_Holiday.all.jpg), in the folder of the first sheet; its options are in the Environment window"),
-        Field("numbered_names", st, "Settings", "Incremental filenames", B, False,
-              hover="A sheet never overwrites a file: when the name is taken, the first free number is added "
-                    "(clip.mp4_(COPY_0001).jpg, the next run clip.mp4_(COPY_0002).jpg). It does nothing while Skip is on"),
-        Field("folder_per_job", st, "Settings", "Save each job in its own folder", B, False,
-              hover="Each video's sheets go to a folder of their own, named after the sheet (clip.mp4); when a file of that name is "
-                    "there already, after the video without its extension, and otherwise clip.mp4_folder"),
-        Field("folder_per_run", st, "Settings", "Create a new folder for each run", B, False,
-              hover="Each Start puts its sheets in a new folder Run_000001, counting up from the numbers already in that folder"),
-        Field("skip_existing", st, "Settings", "Skip the video file if ALL output files already EXIST on the disk (content is NOT checked)", B, False),
+        Field("video_extensions", PROGRAM, "Videos", "Video Extensions", T, DEFAULT_EXTENSIONS, style=EXTENSIONS,
+              hover="The extensions a file must have to count as a video, for Add Folders, Add Files and a drop on the window; "
+                    "the button opens the list to tick them"),
+        Field("sheet_timeout", PROGRAM, "Timeouts", "Longest time for one sheet", C, "180", TIMEOUTS,
+              hover="A video whose sheet takes longer than this is stopped and fails with a message; the run goes on with the next "
+                    "video. One call to ffprobe or ffmpeg keeps its own limit of 60 seconds"),
     ]
 
 
 FIELDS: tuple[Field, ...] = tuple(_mark_program(_fields()))
 BY_KEY: dict[str, Field] = {field.key: field for field in FIELDS}
-TABS: tuple[str, ...] = tuple(dict.fromkeys(field.tab for field in FIELDS))  # the windows, the Options window first
+TABS: tuple[str, ...] = (*PROFILE_PAGES, *SHARED_PAGES)  # the pages, in the order of the Settings window (D-029)
 PROFILE_FIELDS: tuple[Field, ...] = tuple(field for field in FIELDS if not field.program)
 PROGRAM_FIELDS: tuple[Field, ...] = tuple(field for field in FIELDS if field.program)

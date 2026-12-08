@@ -18,9 +18,10 @@ from chrono_thumbnails.ui.sheetjob import fitted_size, make_sheet_image
 from tests.conftest import VideoSamples
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_effects.py 0.0.70"
+__version__ = "test_ui_effects.py 2.0.100"
 
 # --- Version history ----------------------------------------------------
+# v2.0.100: The keys of the merged choices; a message names the field by its new name (D-029)
 # v0.0.70: Cut Corners cuts a corner off straight (D-025)
 # v0.0.67: Force 16:9 with bars, the white border around the frame, the Outside border as a line (D-022, D-025)
 # v0.0.64: The stand-ins for reading and grabbing take the Cancel argument of 0.0.63
@@ -32,7 +33,7 @@ LAYOUT = SheetLayout(Grid(1, 1, 40, 20), AutoGridRules(400, 300, 5, 0, 5, 5, 60,
 BLUE = (0, 0, 255)
 FRAMES = [Frame(1.0, 40, 20, bytes(BLUE) * 800)]
 EFFECT_KEYS = ("white_border_on", "greyscale", "outside_border_on", "cut_corners", "outline_on", "shadow_on", "background_image_on",
-               "watermark_on", "zoom_small_pictures", "background_for_16_9")
+               "watermark_on", "zoom_small_pictures", "bars_in")
 
 
 def plain_profile(**values: int | str | bool) -> Profile:
@@ -148,7 +149,7 @@ def test_the_watermark_lies_over_the_sheet_without_its_transparency_colour(qtbot
     ({"background_image_on": True, "background_image": "/no/such/picture.png"}, "Your background: the picture /no/such/picture.png"),
     ({"watermark_on": True, "watermark_image": "NOT_A_PICTURE"}, "Watermark: the picture"),
     ({"watermark_on": False, "watermark_opacity": 101, "shadow_on": True, "shadow_opacity": -1}, "Shadow opacity must be from 0 to 100"),
-    ({"white_border_on": True, "white_border_px": -1}, "pixels must be 0 or more"),
+    ({"white_border_on": True, "white_border_px": -1}, "White border width must be 0 or more"),
     ({"outline_on": True, "outline_px": -2}, "Outline width must be 0 or more"),
 ])
 def test_a_bad_value_or_picture_gives_a_message(qtbot: QtBot, tmp_path: Path, values: dict[str, int | str | bool], message: str) -> None:
@@ -200,8 +201,8 @@ def test_force_16_9_puts_bars_around_the_frame(qtbot: QtBot, monkeypatch: pytest
 
     monkeypatch.setattr(sheetjob, "probe_video", probe)
     monkeypatch.setattr(sheetjob, "grab_frame", fake)
-    profile = plain_profile(grid_mode="simple", simple_columns=1, simple_rows=1, simple_tile_width=160, simple_force_16_9=True,
-                            header_template="", background_for_16_9=own_colour, background_colour="#0000ff")
+    profile = plain_profile(grid_mode="simple", simple_columns=1, simple_rows=1, simple_tile_width=160, tile_height="force_16_9",
+                            header_template="", bars_in="background" if own_colour else "black", background_colour="#0000ff")
     image = make_sheet_image(Path("/v/clip.mp4"), profile, threading.Event()).image
     assert grabs == [grabbed]
     margin = profile.whole("margin")

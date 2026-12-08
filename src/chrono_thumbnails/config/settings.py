@@ -1,18 +1,21 @@
 """The settings of the program itself, apart from the profiles: the last folder and profile, the number of videos at the same time,
-the window sizes, and the ten fields of the Settings window, the same for every profile (D-017). A missing or damaged file gives the defaults; it never stops the program, and a
+the window sizes, and the fields of the shared pages of the Settings window, the same for every profile (D-017, D-029). A missing or damaged file gives the defaults; it never stops the program, and a
 bad value falls back to its default with a problem line for the person."""
 import json
 import os
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from chrono_thumbnails.config.fields import BY_KEY, ENVIRONMENT, PROGRAM_FIELDS, FieldValue
+from chrono_thumbnails.config.choices import program_choices
+from chrono_thumbnails.config.fields import BY_KEY, PROGRAM_FIELDS, FieldValue
 from chrono_thumbnails.config.profile import FieldValues, checked, config_folder
 
 # --- Version ------------------------------------------------------------
-__version__ = "settings.py 1.0.75"
+__version__ = "settings.py 2.0.100"
 
 # --- Version history ----------------------------------------------------
+# v2.0.100: Every setting of the program under "program"; the old "environment" part is still read; the sheets that exist as
+#           two choices, by the old rule; the drawing pane of the Settings window keeps its state (D-029)
 # v1.0.75: Every window's place and size are kept, so each one opens again where it was left (D-017)
 # v0.0.30: The profile window's size is kept with the layout it belongs to, so a new layout opens at its own natural size (D-015)
 # v0.0.29: The profile window's size is kept as profile_window_geometry; the old editor_window_geometry is kept unread (D-015)
@@ -29,7 +32,7 @@ def default_parallel() -> int:
 
 @dataclass
 class ProgramSettings(FieldValues):
-    """The fields of the Settings window."""
+    """The fields of the shared pages of the Settings window."""
 
     values: dict[str, FieldValue] = field(default_factory=lambda: {spec.key: spec.default for spec in PROGRAM_FIELDS})
 
@@ -45,6 +48,10 @@ class Settings:
     profile_window_layout: int = 0  # the layout of the profile window that size belongs to; a size of another layout is not used
     item_columns: list[int] = field(default_factory=list)  # the widths of the item list's columns; empty gives the program's own
     window_places: dict[str, str] = field(default_factory=dict)  # where each window stood and how large it was, by its title (D-017)
+    sketch_open: bool = True  # the drawing pane of the Settings window is open (D-029)
+    sketch_width: int = 0  # its width in pixels; 0 gives its own
+    sketch_seconds: int = 5400  # the length of the video it draws for, in seconds
+    sketch_shape: str = "16:9"  # and that video's shape
     program: ProgramSettings = field(default_factory=ProgramSettings)
     problems: list[str] = field(default_factory=list)  # one line per program setting that fell back to its default; never saved
     unknown: dict[str, object] = field(default_factory=dict)  # entries of a newer version, kept unchanged
@@ -53,7 +60,7 @@ class Settings:
 
 
 KNOWN: tuple[str, ...] = ("last_folder", "include_subfolders", "last_profile", "parallel_videos", "main_window_geometry", "profile_window_geometry", "profile_window_layout",
-                         "item_columns", "window_places")
+                         "item_columns", "window_places", "sketch_open", "sketch_width", "sketch_seconds", "sketch_shape")
 ITEM_COLUMNS = 5
 
 
@@ -81,16 +88,22 @@ def load_settings() -> Settings:
     widths = settings.item_columns
     if len(widths) != ITEM_COLUMNS or not all(type(width) is int and 0 < width < 100_000 for width in widths):
         settings.item_columns = []  # damaged widths give the program's own; they are a convenience, not worth a problem line
-    for section, unknown in (("program", settings.unknown_program), ("environment", settings.unknown_environment)):
-        stored = data.get(section)
+    # before 2.0.100 part of them stood under "environment"; it is read first, so a value under "program" counts (D-029)
+    sections = [(section, unknown, data.get(section)) for section, unknown in (("environment", settings.unknown_environment),
+                                                                                ("program", settings.unknown_program))]
+    found = {str(key): value for _, _, stored in sections if isinstance(stored, dict) for key, value in stored.items()}
+    choices = program_choices(found)
+    for section, unknown, stored in sections:
         if not isinstance(stored, dict):
             continue
+        if section == "program":
+            stored = {**choices, **stored}
         for key, value in stored.items():
             spec = BY_KEY.get(str(key))
             if spec is None:
                 unknown[str(key)] = value
                 continue
-            if not spec.program or (spec.tab == ENVIRONMENT) != (section == "environment"):
+            if not spec.program:
                 continue
             good = checked(spec, value)
             if good is None:
@@ -106,8 +119,8 @@ def save_settings(settings: Settings) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     temporary = path.with_name(".settings.saving")
     data: dict[str, object] = {**settings.unknown, **{name: getattr(settings, name) for name in KNOWN}}
-    environment = {key: value for key, value in settings.program.values.items() if BY_KEY[key].tab == ENVIRONMENT}
-    data["program"] = {**settings.unknown_program, **{key: value for key, value in settings.program.values.items() if key not in environment}}
-    data["environment"] = {**settings.unknown_environment, **environment}  # the Environment settings in a part of their own (D-017)
+    data["program"] = {**settings.unknown_program, **settings.program.values}  # every setting of the program (D-029)
+    if settings.unknown_environment:  # what an older or newer version kept there stays
+        data["environment"] = dict(settings.unknown_environment)
     temporary.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     os.replace(temporary, path)

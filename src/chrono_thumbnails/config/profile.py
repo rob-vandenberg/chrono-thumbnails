@@ -12,12 +12,15 @@ import tempfile
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from chrono_thumbnails.config.choices import profile_choices
 from chrono_thumbnails.config.fields import BY_KEY, PROFILE_FIELDS, Field, FieldValue, Kind
 
 # --- Version ------------------------------------------------------------
-__version__ = "profile.py 0.0.61"
+__version__ = "profile.py 2.0.100"
 
 # --- Version history ----------------------------------------------------
+# v2.0.100: An older profile gets the tile height, the frames that do not fit and Multi-Files as one choice each, by the old rule (D-029); a rename may change
+#           the case of the name alone, also on Windows
 # v0.0.61: Import and Export: a profile read from and written to a file the person chooses; a file that is no profile is refused (D-027)
 # v0.0.49: On Windows the settings live in %APPDATA%\chrono-thumbnails; the folder of before is moved there once (D-012)
 # v0.0.4: A profile holds only the values of the sheet; the program's settings in an older profile are kept unread (D-017)
@@ -136,6 +139,8 @@ def profile_from_json(name: str, text: str) -> LoadedProfile:
     if not isinstance(stored, dict):
         return LoadedProfile(profile, [f"{name}: the profile file holds no values; every value is back at its default"])
     problems: list[str] = []
+    old_multi_files = _old_multi_files() if "overflow" not in stored and stored.get("specific_step_extend") is True else False
+    stored = {**profile_choices(stored, old_multi_files), **stored}  # the old fields themselves are kept, unread (D-029)
     for key, value in stored.items():
         key = str(key)
         spec = BY_KEY.get(key)
@@ -148,6 +153,17 @@ def profile_from_json(name: str, text: str) -> LoadedProfile:
         else:
             profile.values[key] = good
     return LoadedProfile(profile, problems)
+
+
+def _old_multi_files() -> bool:
+    """Multi-Files as settings.json of a version before 2.0.100 holds it, the same for every profile then; it now belongs to each
+    profile (D-029). A missing or damaged file means off, as it did."""
+    try:
+        data = json.loads((config_folder() / "settings.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError, RecursionError, UnicodeDecodeError):
+        return False
+    program = data.get("program") if isinstance(data, dict) else None
+    return isinstance(program, dict) and program.get("multi_files_on") is True
 
 
 def profile_to_json(profile: Profile) -> str:
@@ -232,6 +248,6 @@ def delete_profile(name: str) -> None:
 def rename_profile(old: str, new: str) -> None:
     if not valid_name(new):
         raise ValueError(f"{new!r} cannot be a profile name")
-    if file_of(new).exists():
-        raise FileExistsError(f"a profile named {new} already exists")
+    if file_of(new).exists() and not (new.casefold() == old.casefold() and file_of(new).samefile(file_of(old))):
+        raise FileExistsError(f"a profile named {new} already exists")  # a change of case alone is a rename, also on Windows
     os.rename(file_of(old), file_of(new))

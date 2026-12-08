@@ -1,14 +1,17 @@
 """Our own profile and program settings, said in the names the block behind a sheet uses (D-028). A field we do not have keeps
 the value the block always had, so the row of fields is complete whatever the profile holds."""
+from chrono_thumbnails.config.choices import (bars_in_background, extends, main_sheet_too, prevent_collisions, several_sheets,
+                                              skip_existing, tile_height)
 from chrono_thumbnails.config.fields import TIMEOUTS
 from chrono_thumbnails.config.profile import Profile
 from chrono_thumbnails.config.settings import ProgramSettings
 from chrono_thumbnails.core.sheetblock import colour_of, font_of
 
 # --- Version ------------------------------------------------------------
-__version__ = "blockvalues.py 1.1.78"
+__version__ = "blockvalues.py 2.0.100"
 
 # --- Version history ----------------------------------------------------
+# v2.0.100: The merged choices give the block's old fields; Multi-Files comes from the profile (D-029)
 # v1.1.78: Initial: the profile and the settings in the block's own names (D-028)
 
 _UNIT_IS_SECONDS = {"seconds": 1, "percent": 0}  # the block's choice: 0 counts in %, 1 counts in seconds
@@ -28,10 +31,10 @@ def profile_values(profile: Profile) -> dict[str, object]:
         "yTiles": profile.whole("simple_rows") if simple else 0,
         "tileWidth": profile.whole("simple_tile_width") if simple else 0,
         "tileHeight": profile.whole("simple_tile_height") if simple else 0,
-        "autoHeight": profile.flag("simple_auto_height"),
-        "fitScreen": profile.flag("simple_fit_screen"),
-        "asOriginal": profile.flag("simple_as_original"),
-        "force169": profile.flag("simple_force_16_9"),
+        "autoHeight": tile_height(profile) == "video_shape",
+        "fitScreen": tile_height(profile) == "fit_sheet",
+        "asOriginal": tile_height(profile) == "original",
+        "force169": tile_height(profile) == "force_16_9",
         "gapWidth": profile.whole("gap_width"),
         "gapHeight": profile.whole("gap_height"),
         "specificTime": profile.flag("specific_step_on"),
@@ -65,8 +68,8 @@ def profile_values(profile: Profile) -> dict[str, object]:
         "takeShotsLastTimesRarely": profile.number("outro_rarely"),
         "takeShotsLastSeconds": profile.number("outro_every_seconds"),
         "substituteBlackFrames": profile.flag("replace_single_colour_frames"),
-        "extendMatrixForSpecificTime": profile.flag("specific_step_extend"),
-        "createTheMainPicture": profile.flag("main_screenlist"),
+        "extendMatrixForSpecificTime": extends(profile),
+        "createTheMainPicture": main_sheet_too(profile),
         "simpleMatrixOrTemplate": profile.text("grid_mode") != "special",
         "templateNumber": profile.whole("special_preset"),
         "whiteBorders": profile.flag("white_border_on"),
@@ -76,7 +79,7 @@ def profile_values(profile: Profile) -> dict[str, object]:
         "bgColor": colour_of(profile.text("background_colour")),
         "customBG": profile.flag("background_image_on"),
         "customBGPath": profile.text("background_image"),
-        "useItFor169": profile.flag("background_for_16_9"),
+        "useItFor169": bars_in_background(profile),
         "timeStamp": profile.flag("time_on"),
         "timeFont": font_of(profile.text("time_font"), profile.number("time_font_size"), profile.flag("time_bold")),
         "timeColor": colour_of(profile.text("time_colour")),
@@ -109,7 +112,7 @@ def profile_values(profile: Profile) -> dict[str, object]:
 def sheet_values(profile: Profile, program: ProgramSettings) -> dict[str, object]:
     """Everything the block's profile bean holds: the profile itself, and the few of its fields that are a setting of the
     program with us (D-028)."""
-    return profile_values(profile) | {"multiFiles": program.flag("multi_files_on")}
+    return profile_values(profile) | {"multiFiles": several_sheets(profile)}  # a profile's own since 2.0.100 (D-029)
 
 
 def program_values(program: ProgramSettings) -> dict[str, object]:
@@ -129,13 +132,13 @@ def program_values(program: ProgramSettings) -> dict[str, object]:
         "vtxExt": True,  # our sheets do carry the block
         "removeVideoExt": program.flag("remove_video_extension"),
         "jpegQuality": program.whole("jpeg_quality"),
-        "skipExisting": program.flag("skip_existing"),
+        "skipExisting": skip_existing(program),
         "itsOwnFolder": program.flag("folder_per_job"),
-        "incrementalFilenames": program.flag("numbered_names"),
+        "incrementalFilenames": program.text("name_taken") == "number_always",
         "addSuffix": program.flag("custom_suffix_on"),
         "suffix": program.text("custom_suffix"),
         "timeLimit": _place_of(program.text("sheet_timeout"), TIMEOUTS, 6),
         "theSameDateTime": program.flag("keep_original_date"),
         "deleteBrokenVTXInTheOutputFolder": program.flag("delete_orphans"),
-        "preventCollisions": 1 if program.flag("prevent_collisions") else 0,
+        "preventCollisions": 1 if prevent_collisions(program) else 0,
     }

@@ -1,40 +1,36 @@
-import json
 import threading
 from collections.abc import Callable
 from pathlib import Path
 
 import pytest
 from PySide6.QtCore import QEvent, QMimeData, QPoint, QPointF, QRect, QSize, Qt, QTimer, QUrl
-from PySide6.QtGui import QShortcut, QColor, QGuiApplication, QImage, QDragEnterEvent, QDragLeaveEvent, QDropEvent, QFont, QFontDatabase, QFontMetrics, QPalette, QScreen
+from PySide6.QtGui import (QShortcut, QColor, QGuiApplication, QImage, QDragEnterEvent, QDragLeaveEvent, QDropEvent, QFont, QFontDatabase, QPalette, QScreen)
 from PySide6.QtTest import QTest
-from PySide6.QtWidgets import (QComboBox, QApplication, QCheckBox, QDialog, QFileDialog, QFontDialog, QGroupBox, QLabel, QMessageBox, QPlainTextEdit, QProgressBar,
-                               QPushButton, QRadioButton, QSpinBox, QStyle, QWidget)
+from PySide6.QtWidgets import QApplication, QDialog, QFontDialog, QMessageBox, QPlainTextEdit, QProgressBar, QPushButton, QWidget
 from pytestqt.qtbot import QtBot
 
-from chrono_thumbnails.config.fields import FIELDS, PROFILE_FIELDS, PROGRAM_FIELDS
-from chrono_thumbnails.config.profile import Profile, file_of, list_profiles, load_profile, save_profile
-from chrono_thumbnails.core.headertext import DEFAULT_TEMPLATE, VARIABLES
+from chrono_thumbnails.config.profile import Profile, list_profiles, save_profile
 from chrono_thumbnails.config.settings import ProgramSettings, Settings, load_settings, save_settings
 from chrono_thumbnails.engine.jobs import Cancelled
 from chrono_thumbnails.core.programversion import program_version
-from chrono_thumbnails.ui import colours, mainwindow, optionwindows, profileeditor, sheetjob
+from chrono_thumbnails.ui import colours, mainwindow, optionwindows, sheetjob
 from chrono_thumbnails.ui.app import name_the_application
-from chrono_thumbnails.ui.bundledfonts import register_bundled_fonts
 from chrono_thumbnails.ui.colours import faded, readable_on
 from chrono_thumbnails.ui.mainwindow import MainWindow
 from chrono_thumbnails.ui.runner import BackgroundRun
-from chrono_thumbnails.config.fields import BY_KEY, ENVIRONMENT
 from chrono_thumbnails.core.videonames import KNOWN_EXTENSIONS, chosen_extensions
-from chrono_thumbnails.ui.optionwindows import ExtensionsWindow, SettingsWindow
-from chrono_thumbnails.ui.profileeditor import LATER_HOVER, ProfileEditor
+from chrono_thumbnails.ui.optionwindows import ExtensionsWindow
+from chrono_thumbnails.ui.settingswindow import SettingsWindow
 from chrono_thumbnails.ui.sheetjob import SheetResult
 from tests.conftest import VideoSamples
 from tests.ui.test_ui_sheet import fast_profile
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_windows.py 1.1.83"
+__version__ = "test_ui_windows.py 2.0.100"
 
 # --- Version history ----------------------------------------------------
+# v2.0.100: The tests of the Profiles, Environment and Settings windows go with them; those that still hold check the one Settings
+#           window, here or in test_ui_settingswindow.py; F2 and F3 are gone (D-029)
 # v1.1.83: The window has a smallest size, so a narrow window needs a narrow screen and a kept size is lifted (D-015)
 # v1.1.82: The layout number is 5 and the window fits a 600-pixel screen, so the small-screen test uses 500 (D-015)
 # v1.1.80: The header text box is three lines high, which makes the profile window shorter (D-020)
@@ -233,27 +229,6 @@ def test_the_title_bar_shows_the_name_and_the_version(qtbot: QtBot) -> None:
         application.setApplicationDisplayName(earlier[1])
         application.setDesktopFileName(earlier[2])
 
-
-
-def test_colours_follow_the_system_by_default_and_a_choice_applies_at_once_and_is_saved(qtbot: QtBot,
-                                                                                         monkeypatch: pytest.MonkeyPatch) -> None:
-    # D-017 (0.0.52): Follow the system, Light or Dark in the Settings window, applied at once and at the next start
-    applied: list[str] = []
-    monkeypatch.setattr(optionwindows, "apply_colours", applied.append)
-    monkeypatch.setattr(mainwindow, "apply_colours", applied.append)
-    window = MainWindow()
-    qtbot.addWidget(window)
-    assert applied == ["system"]
-    settings = SettingsWindow(window.settings, window)
-    qtbot.addWidget(settings)
-    colours = settings.editors["colour_scheme"]
-    assert [text for _, text in colours.spec.choices] == ["Follow the system", "Light", "Dark"]
-    assert [spec.key for spec in FIELDS if spec.tab == "Settings" and spec.group == "Settings"][0] == "colour_scheme"  # the first line
-    settings.changed("colour_scheme", "dark")
-    assert applied == ["system", "dark"] and load_settings().program.text("colour_scheme") == "dark"
-    again = MainWindow()
-    qtbot.addWidget(again)
-    assert applied[-1] == "dark"  # the next start
 
 
 def test_apply_colours_asks_qt_for_the_scheme(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -505,72 +480,6 @@ def test_escape_on_the_closing_question_keeps_the_window_and_the_run(qtbot: QtBo
     qtbot.waitUntil(lambda: not window._length_runs, timeout=10000)
 
 
-def test_the_editor_has_every_field_and_marks_the_later_ones(qtbot: QtBot) -> None:
-    # decision D-008: every field in the dialogs from the start
-    save_profile(Profile("Mine"))
-    editor = ProfileEditor("Mine", Settings())
-    qtbot.addWidget(editor)
-    shown = [spec for spec in PROFILE_FIELDS if spec.shown]
-    assert set(editor.editors) == {spec.key for spec in shown}
-    for spec in shown:
-        assert (LATER_HOVER in editor.editors[spec.key].widget.toolTip()) == (not spec.takes_effect)
-
-
-def test_an_edit_is_saved_and_a_switch_with_changes_asks(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch) -> None:
-    answers = Answers(monkeypatch, QMessageBox.StandardButton.Discard)
-    save_profile(Profile("A"))
-    save_profile(Profile("B"))
-    editor = ProfileEditor("A", Settings())
-    qtbot.addWidget(editor)
-    margin = editor.editors["margin"].widget
-    assert isinstance(margin, QSpinBox)
-    margin.setValue(12)
-    assert editor.save_button.isEnabled()
-    editor.save_button.click()
-    assert load_profile("A").profile.values["margin"] == 12
-    time_text = editor.editors["time_on"].widget
-    assert isinstance(time_text, QCheckBox)
-    time_text.setChecked(False)
-    editor.names.setCurrentRow(1)
-    assert len(answers.shown) == 1 and editor.current_name() == "B"
-    assert load_profile("A").profile.values["time_on"] is True
-
-
-def test_new_copy_rename_and_delete(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch) -> None:
-    Answers(monkeypatch, QMessageBox.StandardButton.Yes)
-    names = iter(["New one", "Copied", "Renamed"])
-    def typed_name(parent: QWidget, title: str, label: str, text: str = "") -> tuple[str, bool]:
-        return next(names), True
-
-    monkeypatch.setattr(profileeditor, "ask_text", typed_name)
-    save_profile(Profile("A"))
-    editor = ProfileEditor("A", Settings())
-    qtbot.addWidget(editor)
-    editor.new_button.click()
-    editor.copy_button.click()
-    assert list_profiles() == ["A", "Copied", "New one"] and editor.current_name() == "Copied"
-    editor.rename_button.click()
-    assert list_profiles() == ["A", "New one", "Renamed"]
-    editor.delete_button.click()
-    assert list_profiles() == ["A", "New one"]
-
-
-def test_the_preview_shows_a_sheet_without_saving(qtbot: QtBot, test_videos: VideoSamples, tmp_path: Path) -> None:
-    save_profile(fast_profile())
-    editor = ProfileEditor("fast", Settings())
-    qtbot.addWidget(editor)
-    editor.show()
-    folder = tmp_path / "videos"
-    folder.mkdir()
-    video = folder / "clip.mp4"
-    video.write_bytes(test_videos.plain.read_bytes())
-    editor.preview(video)
-    qtbot.waitUntil(lambda: editor.last_preview is not None, timeout=10000)
-    assert editor.last_preview is not None
-    editor.last_preview.close()
-    assert sorted(path.name for path in folder.iterdir()) == ["clip.mp4"]
-
-
 def test_a_second_add_does_not_stop_the_lengths_of_the_first(qtbot: QtBot, test_videos: VideoSamples, tmp_path: Path) -> None:
     first = []
     for number in range(6):
@@ -596,106 +505,6 @@ def test_separate_selected_rows_each_move_one_place(qtbot: QtBot, tmp_path: Path
     window.move_selected(step)
     assert "".join(Path(str(path)).stem for path in window.queued_paths()) == expected
     assert sorted(window.queue.indexOfTopLevelItem(item) for item in window.queue.selectedItems()) == sorted(expected.index(str(row)) for row in selected)
-
-
-def test_a_copy_after_discard_holds_the_saved_values(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch) -> None:
-    Answers(monkeypatch, QMessageBox.StandardButton.Discard)
-    def typed_name(parent: QWidget, title: str, label: str, text: str = "") -> tuple[str, bool]:
-        return "Copied", True
-    monkeypatch.setattr(profileeditor, "ask_text", typed_name)
-    save_profile(Profile("A"))
-    editor = ProfileEditor("A", Settings())
-    qtbot.addWidget(editor)
-    margin = editor.editors["margin"].widget
-    assert isinstance(margin, QSpinBox)
-    margin.setValue(77)
-    editor.copy_button.click()
-    assert load_profile("Copied").profile.values["margin"] == 5
-
-
-def test_the_chosen_profile_stays_after_editing_and_follows_a_rename(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch) -> None:
-    Answers(monkeypatch, QMessageBox.StandardButton.Yes)
-    save_profile(Profile("A"))
-    save_profile(Profile("B"))
-    window = MainWindow()
-    qtbot.addWidget(window)
-    window.profile_box.setCurrentText("A")
-
-    def browse(editor: ProfileEditor) -> int:
-        editor.names.setCurrentRow(1)
-        return 0
-
-    monkeypatch.setattr(ProfileEditor, "exec", browse)
-    window.edit_profiles()
-    assert window.profile_box.currentText() == "A"
-
-    def rename(parent: QWidget, title: str, label: str, text: str = "") -> tuple[str, bool]:
-        return "A2", True
-
-    def rename_a(editor: ProfileEditor) -> int:
-        editor.rename_button.click()
-        editor.names.setCurrentRow(0)
-        return 0
-
-    monkeypatch.setattr(profileeditor, "ask_text", rename)
-    monkeypatch.setattr(ProfileEditor, "exec", rename_a)
-    window.edit_profiles()
-    assert window.profile_box.currentText() == "A2"
-
-
-def test_no_preview_opens_after_the_editor_closed(qtbot: QtBot, test_videos: VideoSamples, tmp_path: Path) -> None:
-    save_profile(fast_profile())
-    editor = ProfileEditor("fast", Settings())
-    qtbot.addWidget(editor)
-    editor.show()
-    editor.preview(test_videos.plain)
-    run = editor._preview
-    assert run is not None
-    assert run.wait(10)  # the sheet is made; its result waits in Qt's queue until events are handled
-    editor.close()
-    qtbot.waitUntil(lambda: editor._preview is None, timeout=10000)
-    assert editor.last_preview is None
-
-
-def test_the_chosen_profile_is_not_confused_with_a_later_one_of_the_same_name(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch) -> None:
-    Answers(monkeypatch, QMessageBox.StandardButton.Yes)
-    save_profile(Profile("A"))
-    save_profile(Profile("Z"))
-    window = MainWindow()
-    qtbot.addWidget(window)
-    window.profile_box.setCurrentText("A")
-    names = iter(["B", "A", "C"])
-
-    def typed_name(parent: QWidget, title: str, label: str, text: str = "") -> tuple[str, bool]:
-        return next(names), True
-
-    def rename_recreate_rename(editor: ProfileEditor) -> int:
-        editor.rename_button.click()  # A becomes B
-        editor.new_button.click()  # a new, unrelated A
-        editor.rename_button.click()  # the new A becomes C
-        return 0
-
-    monkeypatch.setattr(profileeditor, "ask_text", typed_name)
-    monkeypatch.setattr(ProfileEditor, "exec", rename_recreate_rename)
-    window.edit_profiles()
-    assert window.profile_box.currentText() == "B"
-
-
-def test_a_deleted_chosen_profile_gives_the_first_one(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch) -> None:
-    Answers(monkeypatch, QMessageBox.StandardButton.Yes)
-    for name in ("A", "M", "Z"):
-        save_profile(Profile(name))
-    window = MainWindow()
-    qtbot.addWidget(window)
-    window.profile_box.setCurrentText("M")
-
-    def delete_m(editor: ProfileEditor) -> int:
-        editor.delete_button.click()
-        return 0
-
-    monkeypatch.setattr(ProfileEditor, "exec", delete_m)
-    window.edit_profiles()
-    assert window.profile_box.currentText() == "A"
 
 
 # --- dropping files and folders ---------------------------------------------------------------------------------------------------
@@ -932,29 +741,6 @@ def test_the_drop_mark_shows_while_dragging_and_goes_away(qtbot: QtBot, test_vid
 # --- the windows of the reference program (D-015) -----------------------------------------------------------------------------
 
 
-def test_every_smaller_window_opens_from_its_button_and_holds_its_fields(qtbot: QtBot) -> None:
-    save_profile(Profile("A"))
-    editor = ProfileEditor("A", Settings())
-    qtbot.addWidget(editor)
-    for window, button in editor.window_buttons.items():
-        button.click()
-        assert editor.windows[window].isVisible()
-        for spec in (spec for spec in FIELDS if spec.tab == window and spec.shown):
-            assert editor.windows[window].isAncestorOf(editor.editors[spec.key].widget)
-        editor.windows[window].close()
-
-
-def test_closing_the_editor_closes_its_smaller_windows(qtbot: QtBot) -> None:
-    save_profile(Profile("A"))
-    editor = ProfileEditor("A", Settings())
-    qtbot.addWidget(editor)
-    editor.show()
-    editor.window_buttons["Miscellaneous"].click()
-    assert editor.windows["Miscellaneous"].isVisible()
-    editor.close()
-    assert not any(window.isVisible() for window in editor.windows.values())
-
-
 def font_dialog_answer(change: Callable[[QFontDialog], None] | None) -> Callable[[QFontDialog], int]:
     """Stands in for the person in the font dialog: makes the change, if any, and presses OK."""
 
@@ -966,218 +752,12 @@ def font_dialog_answer(change: Callable[[QFontDialog], None] | None) -> Callable
     return answer
 
 
-def test_ok_without_a_change_keeps_the_font_and_closing_closes_the_preview(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch, test_videos: VideoSamples,
-                                                                          tmp_path: Path) -> None:
-    Answers(monkeypatch, QMessageBox.StandardButton.Discard)  # a failure leaves changes: closing then asks, and is answered
-    save_profile(Profile("A"))
-    editor = ProfileEditor("A", Settings())
-    qtbot.addWidget(editor)
-    editor.show()
-
-    choose_font = [button for button in editor.editors["header_font"].widget.findChildren(QPushButton)][0]
-    monkeypatch.setattr(QFontDialog, "exec", font_dialog_answer(None))  # OK on what the dialog shows, a stand-in when the font is not there
-    choose_font.click()
-    assert not editor.dirty and editor.current("header_font") == "Roboto Mono" and editor.current("header_bold") is True
-    shown: list[QFont] = []
-
-    def pick_the_shown_font(dialog: QFontDialog) -> None:
-        shown.append(dialog.currentFont())
-        dialog.setCurrentFont(QFont(another_installed_font()))
-        dialog.setCurrentFont(shown[0])  # chosen on purpose, after looking at another: it is saved, also when it is the stand-in
-
-    monkeypatch.setattr(QFontDialog, "exec", font_dialog_answer(pick_the_shown_font))
-    choose_font.click()
-    assert editor.dirty and (editor.current("header_font"), editor.current("header_bold")) == (shown[0].family(), shown[0].bold())
-    editor.show_profile("A")  # back to the saved profile, so closing asks nothing
-    folder = tmp_path / "videos"
-    folder.mkdir()
-    video = folder / "clip.mp4"
-    video.write_bytes(test_videos.plain.read_bytes())
-    editor.preview(video)
-    qtbot.waitUntil(lambda: editor.last_preview is not None and editor.last_preview.isVisible(), timeout=15000)
-    qtbot.waitUntil(lambda: editor._preview is None, timeout=5000)
-    editor.close()
-    assert editor.last_preview is not None and not editor.last_preview.isVisible()
-
-
-def test_radio_buttons_a_change_menu_and_choose_font_edit_the_profile(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch) -> None:
-    save_profile(Profile("A"))
-    editor = ProfileEditor("A", Settings())
-    qtbot.addWidget(editor)
-    matrix = editor.editors["grid_mode"].widget  # the Matrix Type is a dropdown since 0.0.68 (D-015)
-    assert isinstance(matrix, QComboBox)
-    matrix.setCurrentText("Special Matrix")
-    corner = editor.editors["time_corner"].widget
-    assert isinstance(corner, QPushButton) and corner.text() == "Change (Bottom Right)"
-    menu = corner.menu()
-    assert menu is not None
-    [action for action in menu.actions() if action.text() == "Top Left"][0].trigger()
-    assert corner.text() == "Change (Top Left)"
-    other = another_installed_font()
-    chosen = QFont(other)
-    chosen.setPointSize(31)
-    chosen.setBold(False)
-
-    def pick(dialog: QFontDialog) -> None:
-        dialog.setCurrentFont(chosen)
-
-    monkeypatch.setattr(QFontDialog, "exec", font_dialog_answer(pick))
-    [button for button in editor.editors["header_font"].widget.findChildren(QPushButton)][0].click()
-    editor.save_button.click()
-    values = load_profile("A").profile.values
-    assert (values["grid_mode"], values["time_corner"]) == ("special", "top_left")
-    assert (values["header_font"], values["header_font_size"], values["header_bold"]) == (other, 31, False)
-
-
-def test_a_click_on_a_variable_puts_it_at_the_cursor_and_tab_moves_on(qtbot: QtBot) -> None:
-    # D-020: the header text over the whole width; the variables below it are links that put themselves where the cursor is
-    register_bundled_fonts()  # as the program does at its start, whatever test ran before
-    save_profile(Profile("A"))
-    editor = ProfileEditor("A", Settings())
-    qtbot.addWidget(editor)
-    editor.show()
-    field = editor.editors["header_template"].widget
-    text = field.findChildren(QPlainTextEdit)[0]
-    links = [label for label in field.findChildren(QLabel) if "<a " in label.text()][0]
-    assert text.toPlainText() == DEFAULT_TEMPLATE and text.tabChangesFocus()
-    typing = QFontMetrics(text.font())
-    assert typing.horizontalAdvance("i") == typing.horizontalAdvance("W")  # what lines up while typing lines up on the sheet
-    assert [variable for variable, _ in VARIABLES] == [part.split(">")[1].split("<")[0] for part in links.text().split("<a ")[1:]]
-    cursor = text.textCursor()
-    cursor.setPosition(len("File Name  : "))
-    text.setTextCursor(cursor)
-    links.linkHovered.emit("6")
-    assert links.toolTip().startswith("FPS:")
-    links.linkActivated.emit("6")  # what a click on %fps% sends
-    assert editor.dirty and editor.current("header_template") == DEFAULT_TEMPLATE.replace("File Name  : ", "File Name  : %fps%", 1)
-    links.linkActivated.emit("99")  # no variable: nothing happens
-    editor.save_button.click()
-    assert load_profile("A").profile.values["header_template"] == editor.current("header_template")
-
-
-def test_the_header_text_and_its_font_are_two_sections_one_under_the_other(qtbot: QtBot) -> None:
-    # D-020, the owner's design: "Header text" with the box and the variables; below it a section without title for font, color, position
-    save_profile(Profile("A"))
-    editor = ProfileEditor("A", Settings())
-    qtbot.addWidget(editor)
-    editor.resize(1300, 900)  # narrower than the Options page: it must scroll, not squeeze
-    editor.show()
-    QApplication.processEvents()
-    text_box = editor.editors["header_template"].widget.parentWidget()
-    font_box = editor.editors["header_font"].widget.parentWidget()
-    assert isinstance(text_box, QGroupBox) and isinstance(font_box, QGroupBox) and text_box is not font_box
-    assert (text_box.title(), font_box.title()) == ("Header text", "")
-    assert font_box.y() > text_box.y() and font_box.x() == text_box.x()
-    assert editor.editors["header_colour"].widget.parentWidget() is font_box and editor.editors["header_position"].widget.parentWidget() is font_box
-    assert editor.editors["header_template"].widget.width() > text_box.width() - 30  # the box takes the whole width of its section
-    assert not [box for box in editor.findChildren(QGroupBox) if box.title() == "Technical details"]
-    assert editor.options.width() >= editor.options.minimumSizeHint().width()  # a narrow window scrolls, it never squeezes the groups
-
-
 def screen_of(monkeypatch: pytest.MonkeyPatch, width: int, height: int) -> None:
     """The test screen as large as a real one: the offscreen screen of the tests is only 800 x 800."""
     def available(screen: QScreen) -> QRect:
         return QRect(0, 0, width, height)
 
     monkeypatch.setattr(QScreen, "availableGeometry", available)
-
-
-def test_the_options_are_one_column_at_their_own_size_and_the_other_groups_open_by_buttons(qtbot: QtBot,
-                                                                                         monkeypatch: pytest.MonkeyPatch) -> None:
-    # D-015 (0.0.68): one column of groups; only the chosen Matrix Type's section is shown; Effects opens by a button
-    screen_of(monkeypatch, 1920, 1040)
-    save_profile(Profile("A"))
-    editor = ProfileEditor("A", Settings())
-    qtbot.addWidget(editor)
-    editor.show()
-    qtbot.waitExposed(editor)
-    boxes = {box.title(): box for box in editor.options.findChildren(QGroupBox)}
-    # Background has a window of its own since 1.0.75 (D-015), so it is no longer a group of this column
-    order = ["Matrix Type", "Automatic Matrix", "Simple Matrix", "Special Matrix", "Sheet", "Header text", ""]
-    assert sorted(boxes) == sorted(order)
-    assert boxes["Automatic Matrix"].isVisibleTo(editor.options)  # the chosen type
-    assert not boxes["Simple Matrix"].isVisibleTo(editor.options) and not boxes["Special Matrix"].isVisibleTo(editor.options)
-    matrix = editor.editors["grid_mode"].widget
-    assert isinstance(matrix, QComboBox)
-    matrix.setCurrentText("Simple Matrix")
-    assert boxes["Simple Matrix"].isVisibleTo(editor.options) and not boxes["Automatic Matrix"].isVisibleTo(editor.options)
-    matrix.setCurrentText("Automatic Matrix")
-    editor.dirty = False  # the switch back leaves nothing to save, so closing the editor asks nothing
-    QApplication.processEvents()  # the groups take their new places after the section was swapped
-    order = [title for title in order if title not in ("Simple Matrix", "Special Matrix")]
-    corners = [boxes[title].mapTo(editor.options, boxes[title].rect().topLeft()) for title in order]
-    assert len({corner.x() for corner in corners}) == 1 and [corner.y() for corner in corners] == sorted(corner.y() for corner in corners)
-    for title in order:
-        box = boxes[title]
-        assert box.height() == box.sizeHint().height(), title  # no group is stretched
-    scroll = editor.options_scroll
-    assert not scroll.horizontalScrollBar().isVisible() and not scroll.verticalScrollBar().isVisible()
-    assert editor.size() == editor.natural_size() and editor.width() <= 1000 and editor.height() <= 1000
-    assert [button.text() for button in editor.window_buttons.values()] == ["Effects", "Timeline Control", "Miscellaneous", "Background"]
-    widths = {button.width() for button in editor.window_buttons.values()}
-    assert widths == {max(button.sizeHint().width() for button in editor.window_buttons.values())}
-    for window, groups in (("Effects", ["Tile Effects", "Other Effects"]),):
-        assert [box.title() for box in editor.windows[window].findChildren(QGroupBox)] == groups
-
-
-def test_in_a_wider_profile_window_the_groups_widen_and_the_buttons_keep_their_width_at_the_right_edge(qtbot: QtBot,
-                                                                                                       monkeypatch: pytest.MonkeyPatch) -> None:
-    # D-015: the button bar has a fixed width at the right; what lies between the profile list and it belongs to the groups
-    screen_of(monkeypatch, 1920, 1040)
-    save_profile(Profile("A"))
-    editor = ProfileEditor("A", Settings())
-    qtbot.addWidget(editor)
-    editor.show()
-    qtbot.waitExposed(editor)
-    buttons = list(editor.window_buttons.values())
-    width = buttons[0].width()
-    group = [box for box in editor.options.findChildren(QGroupBox) if box.title() == "Automatic Matrix"][0]
-    narrow = group.width()
-    editor.resize(editor.width() + 300, editor.height())
-    QApplication.processEvents()
-    assert group.width() == narrow + 300 and all(button.width() == width for button in buttons)
-    layout = editor.layout()
-    assert layout is not None
-    right_edge = buttons[0].mapTo(editor, buttons[0].rect().topRight()).x()
-    assert editor.width() - 1 - right_edge == layout.contentsMargins().right()
-
-
-def test_in_a_narrow_profile_window_the_groups_scroll_and_the_buttons_stay_in_view(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch) -> None:
-    # D-015: the button bar is never scrolled out of view, whatever the window's width
-    screen_of(monkeypatch, 700, 1040)  # narrower than the window needs, the only way it is narrow since 1.1.83
-    save_profile(Profile("A"))
-    editor = ProfileEditor("A", Settings())
-    qtbot.addWidget(editor)
-    editor.show()
-    qtbot.waitExposed(editor)
-    width = editor.button_bar.width()
-    QApplication.processEvents()
-    assert editor.options_scroll.horizontalScrollBar().isVisible()
-    assert not editor.options_scroll.isAncestorOf(editor.button_bar) and editor.button_bar.width() == width
-    for corner in (editor.button_bar.rect().topRight(), editor.button_bar.rect().bottomLeft()):
-        assert editor.rect().contains(editor.button_bar.mapTo(editor, corner))
-    assert all(button.width() >= button.sizeHint().width() for button in editor.window_buttons.values())  # no caption is cut
-
-
-def test_a_size_saved_for_another_layout_of_the_profile_window_is_not_used(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch) -> None:
-    # D-015: the 0.0.29 window was about 1460 wide; the one column of 0.0.30 opens at its own natural size
-    screen_of(monkeypatch, 1920, 1040)
-    save_profile(Profile("A"))
-    first = ProfileEditor("A", Settings())
-    qtbot.addWidget(first)
-    first.show()
-    qtbot.waitExposed(first)
-    first.resize(780, 700)
-    settings = Settings()
-    first.settings = settings
-    first.close()
-    assert settings.profile_window_layout == profileeditor.WINDOW_LAYOUT
-    settings.profile_window_layout = profileeditor.WINDOW_LAYOUT - 1  # as saved by the layout before
-    editor = ProfileEditor("A", settings)
-    qtbot.addWidget(editor)
-    editor.show()
-    qtbot.waitExposed(editor)
-    assert editor.size() == editor.natural_size() != QSize(780, 700)
 
 
 def test_the_four_move_buttons_move_the_chosen_rows(qtbot: QtBot, tmp_path: Path) -> None:
@@ -1739,32 +1319,6 @@ def test_the_list_is_written_and_read_back(qtbot: QtBot, test_videos: VideoSampl
     qtbot.waitUntil(lambda: not window._length_runs, timeout=15000)
 
 
-def test_the_keys_of_the_reference_program_work(qtbot: QtBot, test_videos: VideoSamples, tmp_path: Path,
-                                                monkeypatch: pytest.MonkeyPatch) -> None:
-    # D-018 item 14 (0.0.70): Ins, Shift+Ins, Del, Ctrl+Del, Ctrl+Enter, Esc, F2, F3, Ctrl+S
-    window = MainWindow()
-    qtbot.addWidget(window)
-    keys = {shortcut.key().toString(): shortcut for shortcut in window.findChildren(QShortcut)}
-    assert set(keys) >= {"Ins", "Shift+Ins", "Del", "Ctrl+Del", "Ctrl+Return", "Esc", "F2", "F3", "Ctrl+S"}
-    (tmp_path / "one.mp4").write_bytes(b"v")
-    (tmp_path / "two.mp4").write_bytes(b"v")
-    window.add_videos([tmp_path / "one.mp4", tmp_path / "two.mp4"], [])
-    window.queue_items()[0].setSelected(True)
-    keys["Del"].activated.emit()  # Del removes the chosen row
-    assert len(window.queued_paths()) == 1
-    keys["Ctrl+Del"].activated.emit()  # Ctrl+Del clears the list
-    assert window.queued_paths() == []
-    asked: list[str] = []
-    monkeypatch.setattr(window, "ask_files", lambda: asked.append("files"))
-    monkeypatch.setattr(window, "ask_folders", lambda: asked.append("folders"))
-    window.add_shortcuts()  # the keys hold the methods, so they are bound again after the patch
-    added = {shortcut.key().toString(): shortcut for shortcut in window.findChildren(QShortcut)[len(keys):]}
-    added["Ins"].activated.emit()
-    added["Shift+Ins"].activated.emit()
-    assert asked == ["files", "folders"]
-    qtbot.waitUntil(lambda: not window._length_runs, timeout=15000)
-
-
 def test_a_key_can_never_do_what_its_button_cannot(qtbot: QtBot, test_videos: VideoSamples, tmp_path: Path) -> None:
     # D-018 item 14 (0.0.70): the keys press their own buttons, so nothing happens while that button is off
     window = MainWindow()
@@ -1785,187 +1339,14 @@ def test_a_key_can_never_do_what_its_button_cannot(qtbot: QtBot, test_videos: Vi
     qtbot.waitUntil(lambda: not window._length_runs, timeout=15000)
 
 
-def test_the_video_extensions_window_ticks_the_extensions(qtbot: QtBot) -> None:
-    # D-017 (0.0.68): the button opens a window of tick boxes; none ticked means every extension the program knows
-    main = MainWindow()
-    qtbot.addWidget(main)
-    window = SettingsWindow(main.settings, main, ENVIRONMENT)
-    qtbot.addWidget(window)
-    button = window.editors["video_extensions"].widget
-    assert isinstance(button, QPushButton) and button.text().endswith(f"({len(KNOWN_EXTENSIONS)} of {len(KNOWN_EXTENSIONS)})")
-    picker = ExtensionsWindow(".mp4 .mkv", window)
-    qtbot.addWidget(picker)
-    assert picker.boxes[".mp4"].isChecked() and not picker.boxes[".avi"].isChecked()
-    picker.boxes[".avi"].setChecked(True)
-    assert picker.text() == ".avi .mkv .mp4"
-    for box in picker.boxes.values():
-        box.setChecked(False)
-    assert chosen_extensions(picker.text()) == frozenset(KNOWN_EXTENSIONS)
-
-
-def test_load_defaults_puts_the_environment_window_back_after_a_question(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch) -> None:
-    # D-017 (0.0.68): it asks first, and Cancel keeps everything
-    main = MainWindow()
-    qtbot.addWidget(main)
-    settings = main.settings
-    settings.program.set("jpeg_quality", 55)
-    settings.program.set("sheet_timeout", "600")
-    window = SettingsWindow(settings, main, ENVIRONMENT)
-    qtbot.addWidget(window)
-    Answers(monkeypatch, QMessageBox.StandardButton.No)
-    window.load_defaults()
-    assert settings.program.whole("jpeg_quality") == 55  # nothing changed
-    Answers(monkeypatch, QMessageBox.StandardButton.Yes)
-    window.load_defaults()
-    assert settings.program.whole("jpeg_quality") == BY_KEY["jpeg_quality"].default
-    assert settings.program.text("sheet_timeout") == BY_KEY["sheet_timeout"].default
-    assert load_settings().program.whole("jpeg_quality") == BY_KEY["jpeg_quality"].default  # written at once
-
-
-def test_an_edit_in_the_sheet_group_and_the_effects_window_is_a_change_of_the_profile(qtbot: QtBot) -> None:
-    # D-015: the groups and windows edit the same profile, so Save saves what was changed in them
-    save_profile(Profile("A"))
-    editor = ProfileEditor("A", Settings())
-    qtbot.addWidget(editor)
-    gap = editor.editors["gap_width"].widget
-    time_text = editor.editors["time_on"].widget
-    assert isinstance(gap, QSpinBox) and isinstance(time_text, QCheckBox)
-    assert editor.options.isAncestorOf(gap) and editor.windows["Effects"].isAncestorOf(time_text)
-    gap.setValue(9)
-    time_text.setChecked(False)
-    assert editor.dirty
-    editor.save_button.click()
-    values = load_profile("A").profile.values
-    assert (values["gap_width"], values["time_on"]) == (9, False)
-
-
-def test_on_a_small_screen_the_profile_window_fits_and_its_groups_scroll(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch) -> None:
-    # G-2: a window larger than the screen would hide Save and Close
-    screen_of(monkeypatch, 1366, 500)  # too low for the groups even squeezed to their smallest, with the fonts of Linux and of Windows
-    save_profile(Profile("A"))
-    editor = ProfileEditor("A", Settings())
-    qtbot.addWidget(editor)
-    editor.show()
-    qtbot.waitExposed(editor)
-    assert editor.width() <= 1366 and editor.height() <= 500
-    assert editor.options_scroll.verticalScrollBar().isVisible()
-
-
-def test_the_old_near_full_screen_size_of_the_profile_window_is_not_used_again(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch,
-                                                                                settings_folder_of_the_test: Path) -> None:
-    # D-015: the size saved before 0.0.29 is kept in settings.json but not read, so the window opens once at its natural size
-    screen_of(monkeypatch, 2560, 1400)
-    save_profile(Profile("A"))
-    old = Settings()
-    old.unknown["editor_window_geometry"] = "AdnQywADAAAAAAAAAAAAAAAACf8AAAWfAAAAAAAAAAAAAAn/AAAFnwAAAAAAAAAACgAAAAAAAAAAAAAACf8AAAWf"
-    save_settings(old)
-    settings = load_settings()
-    editor = ProfileEditor("A", settings)
-    qtbot.addWidget(editor)
-    editor.show()
-    qtbot.waitExposed(editor)
-    assert editor.size() == editor.natural_size()
-    editor.resize(950, 650)  # above the smallest size of 1.1.83, so it is kept as it is
-    editor.close()
-    save_settings(settings)
-    stored = json.loads((settings_folder_of_the_test / "chrono-thumbnails" / "settings.json").read_text())
-    assert stored["editor_window_geometry"] == old.unknown["editor_window_geometry"] and stored["profile_window_geometry"] != ""
-    again = ProfileEditor("A", load_settings())  # a saved size comes back
-    qtbot.addWidget(again)
-    again.show()
-    qtbot.waitExposed(again)
-    # the height comes back as it was kept; the real test screen is 800 wide, so Qt squeezes the width and the smallest size
-    # of 1.1.83 lifts it back to where the groups fit
-    assert again.height() == 650 and again.width() == again.minimumSize().width()
-
-
 def test_a_new_profile_has_the_owners_values_of_the_reference_program() -> None:
     values = Profile("new").values
     program = Settings().program.values  # D-017: the Environment and Settings values belong to the program
-    assert (program["remove_video_extension"], program["skip_existing"], values["outline_on"]) == (False, False, True)
+    assert (program["remove_video_extension"], program["existing_sheets"], values["outline_on"]) == (False, "make_again", True)
     assert (values["first_frame_at_start"], values["last_frame_at_end"]) == (True, True)
     assert (values["simple_columns"], values["simple_rows"], values["simple_tile_width"], values["timeline_flow"]) == (8, 7, 278, "row_by_row")
     assert (values["header_font"], values["header_font_size"], values["header_bold"]) == ("Roboto Mono", 20, True)  # D-020
     assert values["header_template"] == "File Name  : %filename%\nResolution : %resolution%\nDuration   : %duration%"
-
-
-def test_the_settings_window_holds_every_program_setting_and_saves_it_for_every_profile(qtbot: QtBot, test_videos: VideoSamples) -> None:
-    # D-017: the Settings window belongs to the program, the same for every profile
-    window = window_with_videos(qtbot, [test_videos.plain, test_videos.rotated[90]])
-    assert window.items_label.text() == "Items: 2" and window.items_box.title() == ""
-    window.show()
-    qtbot.waitExposed(window)
-    # since 1.0.76 Items stands on the Progress line, under the list and at its right edge (D-018 item 16)
-    label = window.items_label.mapTo(window.items_box, window.items_label.rect().topLeft())
-    list_box = window.queue.mapTo(window.items_box, window.queue.rect().bottomRight())
-    assert window.items_label.parentWidget() is window.items_box
-    assert label.y() >= list_box.y()  # under the list
-    assert abs(label.x() + window.items_label.width() - list_box.x()) <= 4  # at the list's right edge
-    assert window.done_label.mapTo(window.items_box, window.done_label.rect().topLeft()).x() < label.x()
-    settings = SettingsWindow(window.settings, window)
-    assert set(settings.editors) == {spec.key for spec in PROGRAM_FIELDS if spec.shown and spec.tab == "Settings"}  # only its own ten
-    skip = settings.editors["skip_existing"].widget
-    assert isinstance(skip, QCheckBox) and not skip.isChecked()
-    skip.setChecked(True)
-    assert load_settings().program.flag("skip_existing")
-    assert "skip_existing" not in load_profile("fast").profile.values
-    settings.close()
-    lengths_read(qtbot, window)
-
-
-def test_profiles_environment_and_settings_open_their_windows_and_the_add_row_is_below_the_list(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch) -> None:
-    opened: list[str] = []
-
-    def run_editor(editor: ProfileEditor) -> int:
-        opened.append("Profiles")
-        return 0
-
-    def run_settings(settings: SettingsWindow) -> int:
-        opened.append(settings.windowTitle())
-        return 0
-
-    monkeypatch.setattr(ProfileEditor, "exec", run_editor)
-    monkeypatch.setattr(SettingsWindow, "exec", run_settings)
-    window = window_with_videos(qtbot, [])
-    window.show()
-    assert [button.text() for button in (window.profiles_button, window.environment_button, window.settings_button)] == ["Profiles", "Environment", "Settings"]
-    window.profiles_button.click()
-    window.environment_button.click()
-    window.settings_button.click()
-    assert opened == ["Profiles", "Environment", "Settings"]
-    add_row_top = window.add_folders_button.mapTo(window, window.add_folders_button.rect().topLeft()).y()
-    done_top = window.progress.mapTo(window, window.progress.rect().topLeft()).y()
-    assert window.queue.mapTo(window, window.queue.rect().bottomLeft()).y() < done_top < add_row_top
-    for width in (900, 1400):  # the progress is exactly as wide as the list above it, at any window width
-        window.resize(width, 600)
-        QApplication.processEvents()
-        bar = (window.progress.mapTo(window, window.progress.rect().topLeft()).x(), window.progress.mapTo(window, window.progress.rect().topRight()).x())
-        items = (window.queue.mapTo(window, window.queue.rect().topLeft()).x(), window.queue.mapTo(window, window.queue.rect().topRight()).x())
-        assert bar == items  # the bar's own edges, not those of a box around it
-    assert window.progress.alignment() & Qt.AlignmentFlag.AlignHCenter  # Windows draws text that is not centred beside a shorter bar
-    assert keeps_its_text_colour(window.progress)
-    editor = ProfileEditor("fast", Settings())
-    qtbot.addWidget(editor)
-    assert "Environment" not in editor.windows  # D-017: each button opens only its own window
-    environment = SettingsWindow(Settings(), editor, "Environment")
-    assert set(environment.editors) == {spec.key for spec in FIELDS if spec.tab == "Environment" and spec.shown}
-    assert not set(environment.editors) & set(Profile("x").values)  # a profile holds none of them
-    environment.close()
-
-
-def test_the_settings_window_clears_its_message_after_a_good_save(qtbot: QtBot) -> None:
-    settings = Settings()
-    settings.problems.append("Settings: JPEG quality had an unusable value; it is back at its default")
-    parent = QWidget()
-    qtbot.addWidget(parent)
-    window = SettingsWindow(settings, parent)
-    assert window.problem.text().startswith("Settings: JPEG quality")
-    skip = window.editors["skip_existing"].widget
-    assert isinstance(skip, QCheckBox)
-    skip.setChecked(True)
-    assert window.problem.text() == "" and settings.problems == []  # reopening the window shows no repaired problem
-    assert load_settings().program.flag("skip_existing") and load_settings().problems == []
-    window.close()
 
 
 def click_cell(window: MainWindow, row: int, column: int) -> None:
@@ -2230,39 +1611,6 @@ def test_the_column_widths_are_saved_and_come_back(qtbot: QtBot, tmp_path: Path)
     assert (again.queue.columnWidth(mainwindow.LENGTH), again.queue.columnWidth(mainwindow.SIZE)) == (140, 230)
 
 
-def test_the_header_text_box_is_three_lines_high_and_the_window_is_shorter_for_it(qtbot: QtBot,
-                                                                                 monkeypatch: pytest.MonkeyPatch) -> None:
-    # D-020 (1.1.80): the owner's design; the box holds three lines, so everything under it and the window itself move up
-    screen_of(monkeypatch, 1920, 1040)
-    save_profile(Profile("A"))
-    editor = ProfileEditor("A", Settings())
-    qtbot.addWidget(editor)
-    editor.resize(editor.natural_size())
-    editor.show()
-    QApplication.processEvents()
-    box = editor.editors["header_template"].widget.findChildren(QPlainTextEdit)[0]
-    assert optionwindows.TEMPLATE_LINES == 3
-    assert box.height() == box.minimumHeight()  # it takes the room it asks for, not the room a text box asks for by itself
-    bar = box.verticalScrollBar()
-    box.setPlainText("one\ntwo\nthree")
-    QApplication.processEvents()
-    assert not bar.isVisible() and bar.maximum() == 0  # three lines stand in it without a bar
-    box.setPlainText("one\ntwo\nthree\nfour")
-    QApplication.processEvents()
-    assert bar.maximum() > 0  # a fourth line scrolls, as any longer header does
-    # the same window with six lines has a taller box, and is taller for it
-    monkeypatch.setattr(optionwindows, "TEMPLATE_LINES", 6)
-    taller = ProfileEditor("A", Settings())
-    qtbot.addWidget(taller)
-    taller.show()
-    QApplication.processEvents()
-    tall_box = taller.editors["header_template"].widget.findChildren(QPlainTextEdit)[0]
-    paper = box.document()
-    line = paper.documentLayout().blockBoundingRect(paper.firstBlock()).height()  # as the box lays a line out, not the font
-    assert tall_box.minimumHeight() - box.minimumHeight() == 3 * line  # exactly three lines more
-    assert taller.natural_size().height() > editor.natural_size().height()
-
-
 @pytest.mark.parametrize("points", [8, 10, 12, 14, 16])
 def test_the_header_text_box_holds_its_lines_at_every_font_size(qtbot: QtBot, points: int) -> None:
     # D-020 (1.1.80): a box measured from the font scrolls at some sizes; this one holds its lines at all of them
@@ -2284,32 +1632,44 @@ def test_the_header_text_box_holds_its_lines_at_every_font_size(qtbot: QtBot, po
     assert bar.maximum() > 0  # and one line more scrolls, so the box is no taller than it must be
 
 
-def test_a_profile_window_kept_by_an_older_version_opens_at_its_own_size(qtbot: QtBot,
-                                                                        monkeypatch: pytest.MonkeyPatch) -> None:
-    # D-015 (1.1.80): the arrangement changed, so a size kept for the older one is not used; it is kept again from now on
-    assert profileeditor.WINDOW_LAYOUT == 5  # raised for Preview in the button column and the status line beside OK
-    screen_of(monkeypatch, 1920, 1040)
+
+def test_the_keys_of_the_reference_program_work(qtbot: QtBot, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    # D-018 item 14 (0.0.70): Ins, Shift+Ins, Del, Ctrl+Del, Ctrl+Enter, Esc, Ctrl+S; F2 and F3 went with the left column (D-029)
+    window = MainWindow()
+    qtbot.addWidget(window)
+    keys = {shortcut.key().toString(): shortcut for shortcut in window.findChildren(QShortcut)}
+    assert set(keys) >= {"Ins", "Shift+Ins", "Del", "Ctrl+Del", "Ctrl+Return", "Esc", "Ctrl+S"} and not {"F2", "F3"} & set(keys)
+    (tmp_path / "one.mp4").write_bytes(b"v")
+    (tmp_path / "two.mp4").write_bytes(b"v")
+    window.add_videos([tmp_path / "one.mp4", tmp_path / "two.mp4"], [])
+    window.queue_items()[0].setSelected(True)
+    keys["Del"].activated.emit()  # Del removes the chosen row
+    assert len(window.queued_paths()) == 1
+    keys["Ctrl+Del"].activated.emit()  # Ctrl+Del clears the list
+    assert window.queued_paths() == []
+    asked: list[str] = []
+    monkeypatch.setattr(window, "ask_files", lambda: asked.append("files"))
+    monkeypatch.setattr(window, "ask_folders", lambda: asked.append("folders"))
+    window.add_shortcuts()  # the keys hold the methods, so they are bound again after the patch
+    added = {shortcut.key().toString(): shortcut for shortcut in window.findChildren(QShortcut)[len(keys):]}
+    added["Ins"].activated.emit()
+    added["Shift+Ins"].activated.emit()
+    assert asked == ["files", "folders"]
+    qtbot.waitUntil(lambda: not window._length_runs, timeout=15000)
+
+
+def test_the_video_extensions_window_ticks_the_extensions(qtbot: QtBot) -> None:
+    # D-017 (0.0.68): the button opens a window of tick boxes; none ticked means every extension the program knows
     save_profile(Profile("A"))
-    settings = Settings()
-    first = ProfileEditor("A", settings)
-    qtbot.addWidget(first)
-    first.show()
-    QApplication.processEvents()
-    first.resize(first.width() + 200, first.height() + 150)  # a size of the person's own
-    QApplication.processEvents()
-    kept = first.height()  # the height is what this arrangement changed; the offscreen screen does not keep a width
-    first.close()  # closing keeps that size, under this arrangement's number
-    assert settings.profile_window_layout == profileeditor.WINDOW_LAYOUT and settings.profile_window_geometry
-    again = ProfileEditor("A", settings)
-    qtbot.addWidget(again)
-    again.show()
-    QApplication.processEvents()
-    assert again.height() == kept  # the same arrangement: the size comes back
-    again.close()
-    settings.profile_window_layout = profileeditor.WINDOW_LAYOUT - 1  # as a size kept by 1.1.79 stands in the settings
-    older = ProfileEditor("A", settings)
-    qtbot.addWidget(older)
-    older.show()
-    QApplication.processEvents()
-    assert older.height() != kept  # a size of another arrangement is left alone
-    assert older.height() <= older.natural_size().height()  # it opens at its own size instead
+    window = SettingsWindow("A", Settings())
+    qtbot.addWidget(window)
+    button = window.editors["video_extensions"].widget
+    assert isinstance(button, QPushButton) and button.text().endswith(f"({len(KNOWN_EXTENSIONS)} of {len(KNOWN_EXTENSIONS)})")
+    picker = ExtensionsWindow(".mp4 .mkv", window)
+    qtbot.addWidget(picker)
+    assert picker.boxes[".mp4"].isChecked() and not picker.boxes[".avi"].isChecked()
+    picker.boxes[".avi"].setChecked(True)
+    assert picker.text() == ".avi .mkv .mp4"
+    for box in picker.boxes.values():
+        box.setChecked(False)
+    assert chosen_extensions(picker.text()) == frozenset(KNOWN_EXTENSIONS)

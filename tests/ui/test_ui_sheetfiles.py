@@ -29,9 +29,10 @@ from tests.conftest import VideoSamples
 from tests.test_sheetfiles import cannot_lock_a_folder
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_sheetfiles.py 1.0.73"
+__version__ = "test_ui_sheetfiles.py 2.0.100"
 
 # --- Version history ----------------------------------------------------
+# v2.0.100: Multi-Files and what does not fit the grid are one choice of the profile; the plan reads it from there (D-029)
 # v0.0.68: Preserve folders structure instead of One Level Up (D-026 item 1)
 # v0.0.65: The names and folders of the reference program, Multi-Files with Extend Matrix and its stamp (D-026)
 # v0.0.63: A video cancelled at a later part of Multi-Files, or whose date cannot be set, keeps none of its sheets (D-026)
@@ -40,9 +41,9 @@ __version__ = "test_ui_sheetfiles.py 1.0.73"
 # v0.0.60: Initial: the place and name of the sheets, Skip, the date and time, Multi-Files with the Main Screenlist (D-026)
 
 STARTED = datetime(2026, 11, 13, 14, 5, 9)
-OPTIONS = ("own_folder_on", "own_folder", "preserve_folders", "delete_orphans", "naming", "prevent_collisions",
-           "custom_suffix_on", "custom_suffix", "keep_original_date", "multi_files_on", "numbered_names", "folder_per_job",
-           "folder_per_run", "main_screenlist")
+OPTIONS = ("own_folder_on", "own_folder", "preserve_folders", "delete_orphans", "naming", "name_taken",
+           "custom_suffix_on", "custom_suffix", "keep_original_date", "overflow", "existing_sheets", "folder_per_job",
+           "folder_per_run")
 
 
 def fast_profile(**values: bool | int | float | str) -> Profile:
@@ -56,7 +57,7 @@ def fast_profile(**values: bool | int | float | str) -> Profile:
 def stepped_profile(**values: bool | int | float | str) -> Profile:
     """A Simple matrix of 2 tiles with a frame every 0.5 s of the 3-second video: more steps than one sheet holds."""
     return fast_profile(**{"grid_mode": "simple", "simple_columns": 2, "simple_rows": 1, "simple_tile_width": 32, "specific_step_on": True,
-                           "specific_step_seconds": 0.5, "specific_step_extend": True, **values})
+                           "specific_step_seconds": 0.5, "overflow": "grow", **values})
 
 
 def program(**values: bool | str) -> ProgramSettings:
@@ -108,17 +109,17 @@ def test_the_name_options_and_collisions(qtbot: QtBot, test_videos: VideoSamples
     # D-026 items 4 and 5
     video = video_in(tmp_path, test_videos)
     settings = program(naming="folder_and_file", remove_video_extension=True, custom_suffix_on=True, custom_suffix="_sheet",
-                       prevent_collisions=True)
+                       name_taken="number_other")
     names = [make_sheet(video, fast_profile(), settings, threading.Event()).output.name for _ in range(2)]
     assert names == ["Holiday_clip_sheet.jpg", "Holiday_clip_sheet.jpg"]  # the same video again: its own sheet is made again
-    numbered = program(naming="folder_name", numbered_names=True)
+    numbered = program(naming="folder_name", name_taken="number_always")
     assert make_sheet(video, fast_profile(), numbered, threading.Event()).output.name == "Holiday_0001.jpg"
 
 
 def test_skip_works_with_the_place_and_name_options(qtbot: QtBot, test_videos: VideoSamples, tmp_path: Path) -> None:
     # D-026 item 8
     video = video_in(tmp_path, test_videos)
-    settings = program(own_folder_on=True, own_folder=str(tmp_path / "out"), numbered_names=True, skip_existing=True)
+    settings = program(own_folder_on=True, own_folder=str(tmp_path / "out"), name_taken="number_always", existing_sheets="skip")
     first = make_sheet(video, fast_profile(), settings, threading.Event())
     assert (first.output.name, first.skipped) == ("clip.mp4.jpg", False)
     again = make_sheet(video, fast_profile(), settings, threading.Event())
@@ -168,34 +169,35 @@ def steps_of(video: Path, profile: Profile) -> int:
 def test_multi_files_give_a_numbered_sheet_per_so_many_steps(qtbot: QtBot, test_videos: VideoSamples, tmp_path: Path) -> None:
     # D-026 item 6: every step gets a place, on as many sheets of the profile's grid as needed
     video = video_in(tmp_path, test_videos)
-    profile = stepped_profile()
+    profile = stepped_profile(overflow="several")
     parts = math.ceil(steps_of(video, profile) / 2)
     assert parts >= 3
-    plan = plan_sheets(video, profile, multi_files=True)
+    plan = plan_sheets(video, profile)
     assert plan.parts == tuple(range(1, parts + 1)) and all(len(sheet.layout.places()) == 2 for sheet in plan.sheets)
     assert [position for sheet in plan.sheets for position in sheet.positions] == sorted({position for sheet in plan.sheets
                                                                                           for position in sheet.positions})
-    result = make_sheet(video, profile, program(multi_files_on=True), threading.Event())
+    several = stepped_profile(overflow="several")  # Multi-Files: the profile's own since 2.0.100 (D-029)
+    result = make_sheet(video, several, program(), threading.Event())
     assert [path.name for path in result.outputs] == [f"clip.mp4_multi.{part:04d}.jpg" for part in range(1, parts + 1)]
     assert all(not QImage(str(path)).isNull() for path in result.outputs)
-    assert make_sheet(video, profile, program(multi_files_on=True, skip_existing=True), threading.Event()).skipped
+    assert make_sheet(video, several, program(existing_sheets="skip"), threading.Event()).skipped
 
 
 def test_multi_files_asks_for_extend_matrix_as_well(qtbot: QtBot, test_videos: VideoSamples, tmp_path: Path) -> None:
     # D-026 item 6: in the reference program Multi-Files works only with "Use Specific timestep" and "Extend Matrix" both on
     video = video_in(tmp_path, test_videos)
-    profile = stepped_profile(specific_step_extend=False)
-    plan = plan_sheets(video, profile, multi_files=True)
+    profile = stepped_profile(overflow="leave_out")
+    plan = plan_sheets(video, profile)
     assert plan.parts == (0,)  # without Extend Matrix one sheet of the profile's grid, whatever the steps
-    result = make_sheet(video, profile, program(multi_files_on=True), threading.Event())
+    result = make_sheet(video, profile, program(), threading.Event())
     assert [path.name for path in result.outputs] == ["clip.mp4.jpg"]
 
 
 def test_a_part_of_multi_files_carries_its_stamp(qtbot: QtBot, test_videos: VideoSamples, tmp_path: Path) -> None:
     # D-026 item 6: each part has "[001 / 003]" in a corner; the main sheet has none
     video = video_in(tmp_path, test_videos)
-    profile = stepped_profile(main_screenlist=True)
-    plan = plan_sheets(video, profile, multi_files=True)
+    profile = stepped_profile(overflow="several_and_all")
+    plan = plan_sheets(video, profile)
     parts = max(plan.parts)
     assert parts >= 3 and plan.parts[0] == 0
     frames = [None] * len(plan.sheets[1].layout.places())
@@ -210,10 +212,9 @@ def test_the_stamp_of_a_part_covers_no_tile_and_no_header_line(qtbot: QtBot, tes
     # D-026 item 6: the stamp has a line of its own at the top, also when the header is at the bottom or there is no header
     video = video_in(tmp_path, test_videos)
     for header in ("bottom_left", "top_left"):
-        profile = stepped_profile(header_position=header)
-        plan = plan_sheets(video, profile, multi_files=True)
-        part, main = plan.sheets[0], plan_sheets(video, stepped_profile(header_position=header, specific_step_extend=False),
-                                                 multi_files=False).sheets[0]
+        profile = stepped_profile(header_position=header, overflow="several")
+        plan = plan_sheets(video, profile)
+        part, main = plan.sheets[0], plan_sheets(video, stepped_profile(header_position=header, overflow="leave_out")).sheets[0]
         band = stamp_band(profile)
         assert part.layout.rules.header_height == main.layout.rules.header_height + band  # the line is kept free
         frames = [None] * len(part.layout.places())
@@ -228,11 +229,11 @@ def test_the_stamp_of_a_part_covers_no_tile_and_no_header_line(qtbot: QtBot, tes
 
 def test_the_main_screenlist_comes_first_and_multi_files_off_gives_one_sheet(qtbot: QtBot, test_videos: VideoSamples, tmp_path: Path) -> None:
     video = video_in(tmp_path, test_videos)
-    result = make_sheet(video, stepped_profile(main_screenlist=True), program(multi_files_on=True), threading.Event())
+    result = make_sheet(video, stepped_profile(overflow="several_and_all"), program(), threading.Event())
     assert result.outputs[0].name == "clip.mp4.jpg" and result.outputs[1].name == "clip.mp4_multi.0001.jpg"
-    assert plan_sheets(video, stepped_profile(main_screenlist=True)).parts == (0,)  # without Multi-Files: one sheet, as before
-    assert plan_sheets(video, stepped_profile(specific_step_seconds=10.0), multi_files=True).parts == (0,)  # the steps fit one sheet
-    extended = plan_sheets(video, stepped_profile(main_screenlist=True, specific_step_extend=True), multi_files=True)
+    assert plan_sheets(video, stepped_profile(overflow="grow")).parts == (0,)  # without Multi-Files: one sheet, as before
+    assert plan_sheets(video, stepped_profile(specific_step_seconds=10.0, overflow="several")).parts == (0,)  # the steps fit one sheet
+    extended = plan_sheets(video, stepped_profile(overflow="several_and_all"))
     assert len(extended.sheets[0].layout.places()) > 2 and len(extended.sheets[1].layout.places()) == 2  # the main sheet grows
 
 
@@ -241,7 +242,7 @@ def test_two_videos_of_one_name_in_one_output_folder_each_keep_their_own_sheet(q
     # D-026 item 5: two videos of one name from different folders in one Output folder each keep their own sheet
     first, second = video_in(tmp_path, test_videos, "a"), video_in(tmp_path, test_videos, "b")
     out = tmp_path / "out"
-    settings = program(own_folder_on=True, own_folder=str(out), prevent_collisions=True)
+    settings = program(own_folder_on=True, own_folder=str(out), name_taken="number_other")
     made = [make_sheet(video, fast_profile(), settings, threading.Event()) for video in (first, second)]
     assert [(result.output.name, result.skipped) for result in made] == [("clip.mp4.jpg", False), ("clip.mp4_(COPY_0001).jpg", False)]
     assert [read_source(result.output) for result in made] == [str(first), str(second)]
@@ -249,7 +250,7 @@ def test_two_videos_of_one_name_in_one_output_folder_each_keep_their_own_sheet(q
     assert [result.output for result in again] == [made[0].output, made[1].output]  # each video writes its own sheet again
     assert sorted(path.name for path in out.iterdir()) == ["clip.mp4.jpg", "clip.mp4_(COPY_0001).jpg"]
     # Skip looks only at the names, as in the reference program: the second video is skipped although its sheet is not there
-    skipped = make_sheet(second, fast_profile(), program(own_folder_on=True, own_folder=str(out), skip_existing=True), threading.Event())
+    skipped = make_sheet(second, fast_profile(), program(own_folder_on=True, own_folder=str(out), existing_sheets="skip"), threading.Event())
     assert (skipped.output.name, skipped.skipped) == ("clip.mp4.jpg", True)
 
 
@@ -257,14 +258,14 @@ def test_a_sheet_of_another_video_is_kept_and_this_video_takes_a_copy_name(qtbot
     # D-026 items 5 and 8: Skip looks only at the name; Prevent collisions keeps another video's sheet and numbers from _(COPY_0001)
     video = video_in(tmp_path, test_videos)
     old = video.parent / "clip.mp4.jpg"
-    settings = program(prevent_collisions=True)
+    settings = program(name_taken="number_other")
     sheetjob.save_image(QImage(8, 8, QImage.Format.Format_RGB32), old, settings, str(tmp_path / "Other" / "clip.mp4"))  # another video's
     result = make_sheet(video, fast_profile(), settings, threading.Event())
     assert (result.output.name, result.skipped, read_source(result.output)) == ("clip.mp4_(COPY_0001).jpg", False, str(video))
     assert read_source(old) == str(tmp_path / "Other" / "clip.mp4")  # the other video's sheet is still there
     again = make_sheet(video, fast_profile(), settings, threading.Event())
     assert again.output == result.output  # its own number again, written over
-    skipped = make_sheet(video, fast_profile(), program(prevent_collisions=True, skip_existing=True), threading.Event())
+    skipped = make_sheet(video, fast_profile(), program(name_taken="number_other", existing_sheets="skip"), threading.Event())
     assert (skipped.output, skipped.skipped) == (old, True)  # Skip asks only whether the name is there
 
 
@@ -292,8 +293,8 @@ def test_each_part_is_saved_before_the_next_is_drawn_and_its_frames_let_go(qtbot
                                                                            monkeypatch: pytest.MonkeyPatch) -> None:
     # D-026 item 6: Multi-Files keeps no drawn sheet and no frame a later sheet does not need
     video = video_in(tmp_path, test_videos)
-    profile = stepped_profile()
-    plan = plan_sheets(video, profile, multi_files=True)
+    profile = stepped_profile(overflow="several")  # Multi-Files, the profile's own (D-029)
+    plan = plan_sheets(video, profile)
     assert len(plan.sheets) >= 3 and all(len(sheet.positions) == 2 for sheet in plan.sheets[:-1])
     grabbed: list[weakref.ref[Frame]] = []
     original_grab = sheetjob.grab_frame
@@ -313,7 +314,7 @@ def test_each_part_is_saved_before_the_next_is_drawn_and_its_frames_let_go(qtbot
             seen.append((done, len(list(video.parent.glob("clip.mp4_multi.*.jpg"))), sum(reference() is not None for reference in earlier)))
 
     monkeypatch.setattr(sheetjob, "grab_frame", grab)
-    result = make_sheet(video, profile, program(multi_files_on=True), threading.Event(), progress)
+    result = make_sheet(video, profile, program(), threading.Event(), progress)
     assert [path.name for path in result.outputs] == [f"clip.mp4_multi.{part:04d}.jpg" for part in range(1, len(plan.sheets) + 1)]
     assert seen == [(done, (done - 1) // 2, 0) for done in range(3, 2 * len(plan.sheets), 2)]
 
@@ -321,8 +322,8 @@ def test_each_part_is_saved_before_the_next_is_drawn_and_its_frames_let_go(qtbot
 def test_a_video_cancelled_at_a_later_part_keeps_none_of_its_sheets(qtbot: QtBot, test_videos: VideoSamples, tmp_path: Path) -> None:
     # D-026 item 8 (0.0.63): each part of Multi-Files is saved at once; a cancel at part 2 of 3 left part 1 behind
     video = video_in(tmp_path, test_videos)
-    profile = stepped_profile()
-    assert len(plan_sheets(video, profile, multi_files=True).sheets) >= 3
+    profile = stepped_profile(overflow="several")  # Multi-Files, the profile's own (D-029)
+    assert len(plan_sheets(video, profile).sheets) >= 3
     cancelled = threading.Event()
     parts_saved: list[int] = []
 
@@ -332,7 +333,7 @@ def test_a_video_cancelled_at_a_later_part_keeps_none_of_its_sheets(qtbot: QtBot
             cancelled.set()
 
     with pytest.raises(Cancelled):
-        make_sheet(video, profile, program(multi_files_on=True, frame_files_on=True), cancelled, progress)
+        make_sheet(video, profile, program(frame_files_on=True), cancelled, progress)
     assert parts_saved == [1]
     assert sorted(path.name for path in video.parent.iterdir()) == ["clip.mp4"]
 
@@ -346,7 +347,7 @@ def test_a_date_that_cannot_be_set_keeps_the_sheets_with_a_note(qtbot: QtBot, te
         raise OSError(f"the video's date and time could not be set on {sheet} (test)")
 
     monkeypatch.setattr(sheetjob, "copy_date", no_date)
-    result = make_sheet(video, stepped_profile(main_screenlist=True), program(multi_files_on=True), threading.Event())
+    result = make_sheet(video, stepped_profile(overflow="several_and_all"), program(), threading.Event())
     assert len(result.outputs) > 1 and all(path.is_file() for path in result.outputs)
     assert len(result.notes) == len(result.outputs) and all("could not be set" in note for note in result.notes)
 

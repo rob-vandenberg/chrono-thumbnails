@@ -14,7 +14,7 @@ Blender Foundation).*
 
 ![The main window (dark theme)](art/readme/main-window-dark.png)
 
-*The main window with three films in the list, dark theme.*
+*The main window, dark theme: the list of films, Start and Stop, and the Settings button under Clear All.*
 
 ![The main window (light theme)](art/readme/main-window-light.png)
 
@@ -23,10 +23,10 @@ Blender Foundation).*
 ## Using it
 
 1. Add films with **Add Folders**, **Add Files** or **Add URL**, or drop them on the window.
-2. Choose a profile, a saved set of everything a sheet looks like, or open **Profiles** and change it.
+2. Choose a profile, a saved set of everything a sheet looks like, or open **Settings** (Ctrl+S) and change it.
 3. Press **Start**.
 4. Each sheet is saved next to its video, under the video's own name: `clip.mp4.jpg`. To put them all in one folder
-   instead, type the folder in **Environment** and switch **Output folder** on in **Settings**.
+   instead, choose **in this folder** on the **Files** page of **Settings**.
 
 ## What it does
 
@@ -43,16 +43,15 @@ Blender Foundation).*
 5. **The look you want:** your own header text with the film's own values in it, the time on every frame in the corner
    you pick, white borders, a drop shadow, a cut corner, a watermark, a background colour or picture, black-and-white
    frames.
-6. **One picture per frame** as well, when you switch that on in **Settings**.
-7. **One picture per run,** holding every sheet of that run, also a switch in **Settings**.
-8. **Long films in parts:** a film that needs more tiles than fit on one sheet can be given a sheet per part. It takes
-   three switches together: *Use one step of* and *Extend the matrix* in the timeline, and *Multi-Files* in
-   **Settings**.
+6. **One picture per frame** as well, when you switch that on under **Extra files** in **Settings**.
+7. **One picture per run,** holding every sheet of that run, also a switch under **Extra files**.
+8. **Long films in parts:** with one frame every so many seconds, a film that needs more tiles than fit on one sheet can
+   be given a sheet per part: choose *several sheets* under *When they do not fit the grid* on the **Moments** page.
 9. **Films by web address:** an address of the film itself, starting with `http`, `https`, `ftp`, `ftps`, `sftp`,
    `rtmp`, `rtmps`, `rtsp`, `rtsps`, `mms`, `mmsh` or `srt`. A page of a video site is not an address of a film, so
    that does not work.
-10. **Profiles** for everything above: make them, copy them, rename them, and take them to another computer with Import
-   and Export.
+10. **Profiles** for everything above: make them, save one under another name, rename them, and take them to another
+   computer with Import and Export.
 11. **One bad file never stops a run:** a file that cannot be read fails alone and the run goes on to the next.
 
 Videos are files with one of 32 known extensions (`.mp4`, `.mkv`, `.mov`, `.avi`, `.webm` and the rest), and you say
@@ -69,25 +68,28 @@ it belongs to no single film.
 
 ## The windows
 
-![The profile window (dark theme)](art/readme/profile-dark.png)
+![The Settings window on the Layout page (dark theme)](art/readme/settings-layout-dark.png)
 
-*Profiles: the matrix type and its settings, the size of the sheet and the gaps between the tiles, and the header text,
-which can hold the film's own values. The buttons on the right open the effects, the timeline, the background and the
-rest.*
+*Settings, Layout: the sidebar holds the five parts of a profile, in the order a sheet is made, and the pages that are the
+same for every profile. The row at the top chooses the profile and makes, renames and deletes profiles; ⋮ holds Save as,
+Import and Export. The pane at the right draws the sheet as numbered tiles for a video of the length and shape you set, at
+once with every change, and Preview makes the real sheet of a film.*
 
-![The profile window (light theme)](art/readme/profile-light.png)
+![The Settings window on the Layout page (light theme)](art/readme/settings-layout-light.png)
 
-*The same window in the light theme.*
+*The same page in the light theme.*
 
-![The Advanced Timeline Control window (dark theme)](art/readme/timeline-dark.png)
+![The Moments page (dark theme)](art/readme/settings-moments-dark.png)
 
-*Timeline Control: which moments the frames are taken from, what is left out at the start and the end, where the frames
-fall closer together, and in which order the sheet is filled.*
+*Moments: which moments the frames are taken from, what is left out at the start and the end, where the frames fall closer
+together, and in which order the sheet is filled; each tile in the drawing shows its time. What does not apply is greyed,
+and says why when you point at it.*
 
-![The Environment window (light theme)](art/readme/environment-light.png)
+![The Files page (light theme)](art/readme/settings-files-light.png)
 
-*Environment, light theme: where the sheets go, under what name, in which picture format, which file types count as a
-video, and how long one sheet may take.*
+*Files, light theme: where the sheets go, under what name, what happens when a sheet is already there, and in which picture
+format. Extra files and Program hold the extra pictures, the colours, which file types count as a video, and how long one
+sheet may take.*
 
 ## Installing
 

@@ -10,6 +10,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
 
+from chrono_thumbnails.config.choices import numbered, prevent_collisions
 from chrono_thumbnails.config.profile import FieldValues
 from chrono_thumbnails.core.sheetname import (LAST_COPY, LAST_RUN, Naming, NamingRules, SheetNameError, base_folder, first_number,
                                               job_folder_names, next_number, part_text, run_folder_name, scheme_numbered,
@@ -18,9 +19,10 @@ from chrono_thumbnails.core.videonames import FORMATS_WITH_SOURCE
 from chrono_thumbnails.core.webaddress import Video
 
 # --- Version ------------------------------------------------------------
-__version__ = "sheetfiles.py 0.0.71"
+__version__ = "sheetfiles.py 2.0.100"
 
 # --- Version history ----------------------------------------------------
+# v2.0.100: The sheets that exist are read from their choices (D-029)
 # v0.0.71: A format that keeps no video in the file (BMP, TIFF): with Prevent collisions the name alone decides, so a file that
 #          is already there is never written over and the sheet takes the next number (D-026 item 5)
 # v0.0.70: A format that keeps no video in the file (BMP, TIFF): Prevent collisions never writes over a sheet
@@ -36,7 +38,7 @@ __version__ = "sheetfiles.py 0.0.71"
 
 
 def naming_rules(program: FieldValues, platform: str = sys.platform) -> NamingRules:
-    """The fields of the Settings and Environment windows that place and name a sheet."""
+    """The fields of the Files page that place and name a sheet (D-029)."""
     return NamingRules(
         own_folder=program.text("own_folder") if program.flag("own_folder_on") else None,
         preserve_folders=program.flag("preserve_folders"),
@@ -45,9 +47,8 @@ def naming_rules(program: FieldValues, platform: str = sys.platform) -> NamingRu
         naming=Naming(program.text("naming")),
         remove_extension=program.flag("remove_video_extension"),
         suffix=program.text("custom_suffix") if program.flag("custom_suffix_on") else "",
-        # Incremental filenames works only while Skip existing is off, as in the reference program (D-026 item 5)
-        numbered=program.flag("numbered_names") and not program.flag("skip_existing"),
-        prevent_collisions=program.flag("prevent_collisions"),
+        numbered=numbered(program),  # "always add a number" works only while the sheets that exist are made again (D-026 item 5)
+        prevent_collisions=prevent_collisions(program),
         extension=program.text("output_format"),
         source_kept=program.text("output_format") in FORMATS_WITH_SOURCE,
         windows=platform == "win32",

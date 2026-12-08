@@ -1,0 +1,576 @@
+import json
+from collections.abc import Callable
+from pathlib import Path
+
+import pytest
+from PySide6.QtCore import QByteArray, QPoint, QSize
+from PySide6.QtGui import QFontMetrics, QShortcut
+from PySide6.QtWidgets import QLabel, QMessageBox, QPlainTextEdit, QPushButton, QSpinBox, QWidget
+from pytestqt.qtbot import QtBot
+
+from chrono_thumbnails.config.applies import STEP
+from chrono_thumbnails.config.fields import BY_KEY, FIELDS, PROFILE_PAGES, SHARED_PAGES
+from chrono_thumbnails.config.profile import Profile, file_of, list_profiles, load_profile, save_profile
+from chrono_thumbnails.config.settings import Settings, load_settings
+from chrono_thumbnails.core.headertext import DEFAULT_TEMPLATE, VARIABLES
+from chrono_thumbnails.core.specialgrid import PRESETS, layout_picture
+from chrono_thumbnails.ui import mainwindow, settingswindow
+from chrono_thumbnails.ui.bundledfonts import register_bundled_fonts
+from chrono_thumbnails.ui.mainwindow import MainWindow
+from chrono_thumbnails.ui.settingswindow import PROFILES, SettingsWindow
+from chrono_thumbnails.ui.sketchpane import LEAST_WIDTH, plan_summary, sample_info
+from tests.conftest import VideoSamples
+from tests.ui.test_ui_sheet import fast_profile
+from tests.ui.test_ui_windows import Answers
+
+# --- Version ------------------------------------------------------------
+__version__ = "test_ui_settingswindow.py 2.0.100"
+
+# --- Version history ----------------------------------------------------
+# v2.0.100: Initial: the one Settings window, its sidebar, profile row, bottom row and drawing pane (D-029); the tests of the
+#           Profiles, Environment and Settings windows that still hold are carried over to it
+
+
+def settings_window(qtbot: QtBot, chosen: str = "A", settings: Settings | None = None, shown: bool = False) -> SettingsWindow:
+    if not file_of(chosen).exists():
+        save_profile(Profile(chosen))
+    window = SettingsWindow(chosen, settings if settings is not None else load_settings())
+    qtbot.addWidget(window)
+    if shown:
+        window.show()
+        qtbot.waitExposed(window)
+        qtbot.wait(20)  # the window takes its size and opens its pane one turn after it shows, as Qt sizes a new window itself
+    return window
+
+
+def file_answer(path: Path) -> Callable[..., str]:
+    """What a file window answers: this file."""
+    def answer(*arguments: object) -> str:
+        return str(path)
+
+    return answer
+
+
+def typed(monkeypatch: pytest.MonkeyPatch, *names: str) -> None:
+    """The names the person types, one per question for a name."""
+    answers = iter(names)
+
+    def ask_text(parent: QWidget | None, title: str, label: str, start: str = "") -> tuple[str, bool]:
+        return next(answers), True
+
+    monkeypatch.setattr(settingswindow, "ask_text", ask_text)
+
+
+# --- the sidebar and the pages ----------------------------------------------------------------------------------------------------
+
+
+def test_the_sidebar_holds_nine_fixed_items_and_one_click_shows_a_page(qtbot: QtBot) -> None:
+    # D-029: Profiles with its five parts indented under it, then Files, Extra files and Program; always open
+    window = settings_window(qtbot, shown=True)
+    top = [window.sidebar.topLevelItem(index) for index in range(window.sidebar.topLevelItemCount())]
+    assert [item.text(0) for item in top if item is not None] == [PROFILES, *SHARED_PAGES]
+    profiles = window.items[PROFILES]
+    children = [profiles.child(index) for index in range(profiles.childCount())]
+    assert [item.text(0) for item in children if item is not None] == list(PROFILE_PAGES)
+    assert profiles.isExpanded() and not window.sidebar.itemsExpandable()
+    assert window.page() == PROFILE_PAGES[0]  # it opens on Layout
+    for page in (*PROFILE_PAGES, *SHARED_PAGES):
+        window.sidebar.setCurrentItem(window.items[page])  # one click
+        assert window.page() == page and window.pages[page].isVisible()
+        assert window.names.isVisible() == (page in PROFILE_PAGES)  # the profile row stands on the profile pages only
+
+
+def test_a_click_on_profiles_shows_layout_with_layout_lit(qtbot: QtBot) -> None:
+    window = settings_window(qtbot, shown=True)
+    window.sidebar.setCurrentItem(window.items["Files"])
+    window.sidebar.setCurrentItem(window.items[PROFILES])
+    qtbot.waitUntil(lambda: window.sidebar.currentItem() is window.items[PROFILE_PAGES[0]])
+    assert window.pages[PROFILE_PAGES[0]].isVisible()
+
+
+def test_every_field_has_its_editor_on_its_own_page(qtbot: QtBot) -> None:
+    window = settings_window(qtbot)
+    shown = {spec.key for spec in FIELDS if spec.shown}
+    assert set(window.editors) == shown
+    for key, editor in window.editors.items():
+        page = BY_KEY[key].tab
+        assert window.pages[page].isAncestorOf(editor.widget) or window.matrix_stack.isAncestorOf(editor.widget), key
+
+
+def test_the_spacing_follows_the_application_requirements(qtbot: QtBot) -> None:
+    # APPLICATION-REQUIREMENTS 2.5: 12 px to the edge, 18 between the sidebar and the page, 24 above the buttons, 6 between them
+    window = settings_window(qtbot, shown=True)
+    layout = window.layout()
+    assert layout is not None
+    margins = layout.contentsMargins()
+    assert (margins.left(), margins.top(), margins.bottom()) == (12, 12, 12)
+    assert window.pages[PROFILE_PAGES[0]].mapTo(window, QPoint(0, 0)).x() - (window.sidebar.x() + window.sidebar.width()) == 18
+    assert window.cancel_button.x() - (window.apply_button.x() + window.apply_button.width()) == 6
+    assert window.width() - (window.cancel_button.x() + window.cancel_button.width()) == 12
+    assert window.ok_button.y() - (window.area.y() + window.area.height()) >= 24
+
+
+def test_switching_the_layout_type_swaps_only_its_group_in_a_place_of_one_size(qtbot: QtBot) -> None:
+    # D-029: the three types are radio buttons; the group of the chosen one stands in a fixed place, so nothing else moves
+    window = settings_window(qtbot, shown=True)
+    sheet_size = window.editors["sheet_max_width"].widget
+    place = (window.matrix_stack.geometry(), sheet_size.mapTo(window, QPoint(0, 0)))
+    for mode, holder in window.matrix_boxes.items():
+        window.field_changed("grid_mode", mode)
+        assert window.matrix_stack.currentWidget() is holder
+        assert (window.matrix_stack.geometry(), sheet_size.mapTo(window, QPoint(0, 0))) == place
+    assert len(window.editors["grid_mode"].options) == 3
+
+
+def test_what_does_not_apply_is_greyed_and_says_why(qtbot: QtBot) -> None:
+    # D-029: no setting is ever silently ignored
+    window = settings_window(qtbot)
+    overflow = window.editors["overflow"].widget
+    assert not overflow.isEnabled() and overflow.toolTip().startswith(STEP)
+    window.field_changed("specific_step_on", True)
+    assert overflow.isEnabled() and not overflow.toolTip().startswith(STEP)
+    always = window.editors["name_taken"].options["number_always"]
+    assert always.isEnabled()
+    window.field_changed("existing_sheets", "skip")
+    assert not always.isEnabled() and always.toolTip()
+
+
+# --- the profile row ----------------------------------------------------------------------------------------------------------------
+
+
+def test_new_save_as_rename_and_delete_act_at_once(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch) -> None:
+    # D-029: + makes a profile with the defaults, Save as a copy of the profile shown, ✎ renames, ✕ asks and deletes
+    answers = Answers(monkeypatch, QMessageBox.StandardButton.Yes)
+    typed(monkeypatch, "New one", "Copied", "Renamed")
+    window = settings_window(qtbot)
+    window.field_changed("margin", 17)
+    window.new_button.click()
+    assert list_profiles() == ["A", "New one"] and window.names.currentText() == "New one"
+    assert window.current("margin") == BY_KEY["margin"].default
+    window.names.setCurrentText("A")
+    assert window.current("margin") == 17  # the change of A stays while another profile was shown
+    window.save_as_action.trigger()
+    assert list_profiles() == ["A", "Copied", "New one"] and window.names.currentText() == "Copied"
+    assert load_profile("Copied").profile.whole("margin") == 17
+    window.rename_button.click()
+    assert list_profiles() == ["A", "New one", "Renamed"]
+    window.delete_button.click()
+    assert answers.shown == ["Delete the profile Renamed?"] and list_profiles() == ["A", "New one"]
+
+
+def test_a_rename_may_keep_the_name_or_change_only_its_case(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch) -> None:
+    # review of 2.0.100: OK on the name as it stood said that the profile already exists; on Windows a change of case did too
+    answers = Answers(monkeypatch, QMessageBox.StandardButton.Yes)
+    typed(monkeypatch, "movies", "Movies")
+    window = settings_window(qtbot, chosen="movies")
+    window.rename_button.click()
+    assert list_profiles() == ["movies"] and answers.shown == []
+    window.rename_button.click()
+    assert list_profiles() == ["Movies"] and window.names.currentText() == "Movies" and answers.shown == []
+
+
+def test_the_last_profile_cannot_be_deleted(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch) -> None:
+    answers = Answers(monkeypatch, QMessageBox.StandardButton.Yes)
+    window = settings_window(qtbot)
+    assert not window.delete_button.isEnabled() and "last" in window.delete_button.toolTip()
+    window.delete_current()
+    assert list_profiles() == ["A"] and answers.shown == []
+
+
+def test_a_name_that_exists_is_asked_again(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch) -> None:
+    answers = Answers(monkeypatch, QMessageBox.StandardButton.Yes)
+    typed(monkeypatch, "A", "B")
+    window = settings_window(qtbot)
+    window.new_button.click()
+    assert answers.shown == ["A profile named A already exists."] and list_profiles() == ["A", "B"]
+
+
+def test_the_window_opens_on_the_chosen_profile_and_leaves_the_main_windows_choice(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch) -> None:
+    # D-029: changing the dropdown here does not change the main window's choice; a rename is followed, a delete gives the first
+    Answers(monkeypatch, QMessageBox.StandardButton.Yes)
+    for name in ("A", "M", "Z"):
+        save_profile(Profile(name))
+    main = MainWindow()
+    qtbot.addWidget(main)
+    main.profile_box.setCurrentText("M")
+    steps: list[str] = []
+
+    def browse(window: SettingsWindow) -> int:
+        steps.append(window.names.currentText())
+        window.names.setCurrentText("Z")
+        return 0
+
+    monkeypatch.setattr(SettingsWindow, "exec", browse)
+    main.settings_button.click()
+    assert steps == ["M"] and main.profile_box.currentText() == "M"
+    typed(monkeypatch, "M2")
+
+    def rename(window: SettingsWindow) -> int:
+        window.rename_button.click()
+        window.names.setCurrentText("A")
+        return 0
+
+    monkeypatch.setattr(SettingsWindow, "exec", rename)
+    main.edit_settings()
+    assert main.profile_box.currentText() == "M2"
+
+    def delete(window: SettingsWindow) -> int:
+        window.delete_button.click()
+        return 0
+
+    monkeypatch.setattr(SettingsWindow, "exec", delete)
+    main.edit_settings()
+    assert main.profile_box.currentText() == "A" and list_profiles() == ["A", "Z"]
+
+
+# --- the bottom row -------------------------------------------------------------------------------------------------------------------
+
+
+def test_ok_keeps_every_change_of_every_profile_and_page(qtbot: QtBot) -> None:
+    save_profile(Profile("B"))
+    window = settings_window(qtbot)
+    window.field_changed("margin", 17)
+    window.names.setCurrentText("B")
+    window.field_changed("margin", 23)
+    window.field_changed("existing_sheets", "skip")
+    window.ok_button.click()
+    assert load_profile("A").profile.whole("margin") == 17 and load_profile("B").profile.whole("margin") == 23
+    assert load_settings().program.text("existing_sheets") == "skip"
+    assert "existing_sheets" not in load_profile("B").profile.values  # a shared setting belongs to no profile (D-017)
+    assert not window.isVisible()
+
+
+def test_apply_keeps_and_stays_and_cancel_keeps_nothing_since(qtbot: QtBot) -> None:
+    settings = load_settings()
+    window = settings_window(qtbot, settings=settings, shown=True)
+    window.field_changed("margin", 17)
+    window.field_changed("existing_sheets", "skip")
+    window.apply_button.click()
+    assert window.isVisible() and load_profile("A").profile.whole("margin") == 17 and load_settings().program.text("existing_sheets") == "skip"
+    window.field_changed("margin", 29)
+    window.field_changed("existing_sheets", "make_again")
+    window.cancel_button.click()
+    assert load_profile("A").profile.whole("margin") == 17
+    assert settings.program.text("existing_sheets") == "skip" and load_settings().program.text("existing_sheets") == "skip"
+
+
+def test_cancel_puts_the_colours_back_at_once(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch) -> None:
+    # D-017 (0.0.52): Colours shows at once; D-029: Cancel puts it back
+    applied: list[str] = []
+    monkeypatch.setattr(settingswindow, "apply_colours", applied.append)
+    window = settings_window(qtbot)
+    colours = window.editors["colour_scheme"]
+    assert [text for _, text in colours.spec.choices] == ["Follow the system", "Light", "Dark"]
+    window.field_changed("colour_scheme", "dark")
+    assert applied == ["dark"]
+    window.reject()
+    assert applied == ["dark", "system"] and load_settings().program.text("colour_scheme") == "system"
+
+
+def test_colours_chosen_and_kept_apply_at_the_next_start(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch) -> None:
+    applied: list[str] = []
+    monkeypatch.setattr(settingswindow, "apply_colours", applied.append)
+    monkeypatch.setattr(mainwindow, "apply_colours", applied.append)
+    window = settings_window(qtbot)
+    window.field_changed("colour_scheme", "dark")
+    window.ok_button.click()
+    again = MainWindow()
+    qtbot.addWidget(again)
+    assert applied == ["dark", "dark"]
+
+
+def test_restore_defaults_puts_back_the_page_in_view_after_a_question(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch) -> None:
+    # D-029: on a profile page that part of the profile shown; on a shared page that page
+    answers = Answers(monkeypatch, QMessageBox.StandardButton.No)
+    window = settings_window(qtbot)
+    window.field_changed("margin", 17)
+    window.field_changed("timeline_flow", "column_by_column")
+    window.field_changed("existing_sheets", "skip")
+    window.defaults_button.click()
+    assert window.current("margin") == 17  # No changes nothing
+    answers.answer = QMessageBox.StandardButton.Yes
+    window.defaults_button.click()
+    assert answers.shown[-1] == "Put every setting of Layout of the profile A back to its default?"
+    assert window.current("margin") == BY_KEY["margin"].default and window.current("timeline_flow") == "column_by_column"
+    assert window.current("existing_sheets") == "skip"
+    window.sidebar.setCurrentItem(window.items["Files"])
+    window.defaults_button.click()
+    assert answers.shown[-1] == "Put every setting of Files back to its default?" and window.current("existing_sheets") == "make_again"
+    assert window.current("timeline_flow") == "column_by_column"
+
+
+def test_a_profile_that_cannot_be_written_keeps_the_window_open(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch) -> None:
+    # OR-4: a full or read-only disk may not swallow the person's work; the window stays so they can try again
+    answers = Answers(monkeypatch, QMessageBox.StandardButton.Yes)
+    window = settings_window(qtbot, shown=True)
+
+    def refuse(profile: object) -> None:
+        raise OSError(28, "No space left on device")
+
+    monkeypatch.setattr(settingswindow, "save_profile", refuse)
+    window.field_changed("margin", 17)
+    window.ok_button.click()
+    assert window.isVisible() and window.current("margin") == 17
+    assert any("could not be saved" in said for said in answers.shown)
+
+
+def test_the_window_keeps_its_place_and_a_settings_file_with_problems_is_never_written_for_it(qtbot: QtBot,
+                                                                                            monkeypatch: pytest.MonkeyPatch) -> None:
+    # D-017: a window opens where it was left; a file this program could not read in full is not written over for that alone
+    settings = load_settings()
+    window = settings_window(qtbot, settings=settings, shown=True)
+    window.resize(QSize(1300, 800))
+    window.cancel_button.click()
+    kept = load_settings().window_places.get(settingswindow.TITLE)
+    assert kept  # written at once
+    restored: list[bytes] = []
+
+    def restore(self: SettingsWindow, geometry: QByteArray) -> bool:
+        restored.append(bytes(geometry.data()))
+        return True
+
+    monkeypatch.setattr(SettingsWindow, "restoreGeometry", restore)
+    settings_window(qtbot, settings=load_settings(), shown=True)  # the test screen is smaller than the window, so Qt would shrink it
+    assert restored == [QByteArray.fromBase64(kept.encode()).data()]
+    monkeypatch.undo()
+    written: list[Settings] = []
+    monkeypatch.setattr(settingswindow, "save_settings", written.append)
+    troubled = load_settings()
+    troubled.problems.append("Settings: something had an unusable value; it is back at its default")
+    third = settings_window(qtbot, settings=troubled, shown=True)
+    third.cancel_button.click()
+    assert troubled.window_places.get(settingswindow.TITLE) and written == []
+
+
+# --- the drawing pane ---------------------------------------------------------------------------------------------------------------
+
+
+def test_the_pane_starts_open_closes_by_its_button_and_the_strip_opens_it_again(qtbot: QtBot) -> None:
+    # D-029: behind the (i); closed, a strip in the window's margin reopens it; open or closed is kept
+    window = settings_window(qtbot, shown=True)
+    qtbot.waitUntil(lambda: window.pane.isVisible())
+    assert window.info_button.isChecked() and not window.strip.isVisible()
+    page_width = window.profile_stack.width()
+    window.info_button.click()
+    assert not window.pane.isVisible() and window.strip.isVisible() and not window.info_button.isChecked()
+    qtbot.waitUntil(lambda: window.profile_stack.width() > page_width)  # the page takes the room of the pane
+    window.ok_button.click()
+    assert load_settings().sketch_open is False
+    again = settings_window(qtbot, settings=load_settings(), shown=True)
+    assert not again.pane.isVisible() and again.strip.isVisible()
+    again.strip.clicked.emit()
+    assert again.pane.isVisible() and again.info_button.isChecked() and not again.strip.isVisible()
+
+
+def test_the_pane_dragged_past_its_least_width_closes_and_its_width_is_kept(qtbot: QtBot) -> None:
+    window = settings_window(qtbot, shown=True)
+    qtbot.waitUntil(lambda: window.pane.isVisible())
+    total = sum(window.splitter.sizes())
+    window.splitter.setSizes([total - LEAST_WIDTH - 40, LEAST_WIDTH + 40])
+    window.splitter.splitterMoved.emit(total - LEAST_WIDTH - 40, 1)
+    assert window.settings.sketch_width == window.splitter.sizes()[1] >= LEAST_WIDTH
+    window.splitter.setSizes([total, 0])  # what Qt does when the handle is dragged past the least width of a collapsible pane
+    window.splitter.splitterMoved.emit(total, 1)
+    assert not window.pane.isVisible() and window.strip.isVisible() and window.settings.sketch_open is False
+    window.resize(window.width() + 200, window.height())  # room for a wider pane
+    qtbot.waitUntil(lambda: window.splitter.width() > window.profile_stack.minimumSizeHint().width() + LEAST_WIDTH + 100)
+    right = window.splitter.mapToGlobal(QPoint(window.splitter.width(), 0)).x()
+    window.strip.dragged.emit(right - 30)  # a drag on the strip opens the pane, at its least width at the narrowest
+    assert window.pane.isVisible() and window.splitter.sizes()[1] >= LEAST_WIDTH and window.settings.sketch_open
+    assert window.strip.isVisible()  # review of 2.0.100: a strip that hid at once lost the mouse, so the pane stopped following
+    window.strip.dragged.emit(right - LEAST_WIDTH - 60)
+    assert window.splitter.sizes()[1] >= LEAST_WIDTH + 50  # it follows the drag
+    window.strip.drag_ended.emit()
+    assert not window.strip.isVisible() and window.settings.sketch_width == window.splitter.sizes()[1]
+
+
+def test_the_pane_stands_on_the_profile_pages_only(qtbot: QtBot) -> None:
+    window = settings_window(qtbot, shown=True)
+    qtbot.waitUntil(lambda: window.pane.isVisible())
+    window.sidebar.setCurrentItem(window.items["Program"])
+    assert not window.pane.isVisible() and not window.info_button.isVisible()
+
+
+def numbered_places(window: SettingsWindow) -> list[tuple[int, int]]:
+    """The places of the tiles, as (left, top), in the order of the numbers the drawing gives them."""
+    plan = window.pane.sketch.plan
+    assert plan is not None
+    sheet = plan.sheets[0]
+    places = sheet.layout.places()
+    return [(places[place].left, places[place].top) for place in sheet.order]
+
+
+def test_the_drawing_numbers_the_tiles_row_by_row_or_column_by_column(qtbot: QtBot) -> None:
+    # D-029, D-024: the numbers follow the order the frames fill the tiles
+    window = settings_window(qtbot, shown=True)
+    for key, value in (("grid_mode", "simple"), ("simple_columns", 3), ("simple_rows", 2)):
+        window.field_changed(key, value)
+    by_rows = numbered_places(window)
+    assert len(by_rows) == 6 and by_rows == sorted(by_rows, key=lambda place: (place[1], place[0]))
+    window.field_changed("timeline_flow", "column_by_column")
+    by_columns = numbered_places(window)
+    assert by_columns == sorted(by_columns) and by_columns != by_rows
+    assert window.pane.summary.text().startswith("3 x 2, ")
+
+
+def test_the_drawing_is_made_for_the_sample_video_and_its_line_says_the_grid(qtbot: QtBot) -> None:
+    window = settings_window(qtbot, shown=True)
+    profile = window.profile
+    assert profile is not None and window.pane.seconds() == 5400 and window.pane.shape.currentText() == "16:9"
+    plan = window.pane.sketch.plan
+    assert plan is not None and window.pane.summary.text() == plan_summary(plan)
+    assert "a frame every" in window.pane.summary.text()
+    window.pane.shape.setCurrentText("9:16")
+    assert window.settings.sketch_shape == "9:16" and window.pane.sketch.plan is not plan
+    assert sample_info(10, "9:16").stored_height == 1920
+
+
+def test_the_drawing_makes_several_sheets_only_when_the_profile_asks_for_them(qtbot: QtBot) -> None:
+    # D-029: Multi-Files is the profile's own choice; the drawing follows it as a run does
+    window = settings_window(qtbot, shown=True)
+    for key, value in (("grid_mode", "simple"), ("simple_columns", 2), ("simple_rows", 2), ("specific_step_on", True),
+                       ("specific_step_seconds", 60.0), ("overflow", "grow")):
+        window.field_changed(key, value)
+    plan = window.pane.sketch.plan
+    assert plan is not None and plan.parts == (0,) and "sheets" not in window.pane.summary.text()
+    window.field_changed("overflow", "several")
+    plan = window.pane.sketch.plan
+    assert plan is not None and len(plan.parts) > 1 and 0 not in plan.parts
+    assert window.pane.summary.text().endswith(f"{len(plan.parts)} sheets")
+
+
+def test_the_drawing_shows_each_tiles_time_on_moments(qtbot: QtBot) -> None:
+    window = settings_window(qtbot, shown=True)
+    assert not window.pane.sketch.times
+    window.sidebar.setCurrentItem(window.items["Moments"])
+    assert window.pane.sketch.times
+
+
+def test_the_preview_button_shows_a_sheet_without_saving(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch, test_videos: VideoSamples,
+                                                         tmp_path: Path) -> None:
+    # D-029: [Preview] in the pane does what Preview… did: a video, then its real sheet with the settings as they stand
+    save_profile(fast_profile())
+    window = settings_window(qtbot, chosen="fast", shown=True)
+    folder = tmp_path / "videos"
+    folder.mkdir()
+    video = folder / "clip.mp4"
+    video.write_bytes(test_videos.plain.read_bytes())
+    monkeypatch.setattr(settingswindow, "ask_open_file", file_answer(video))
+    window.pane.preview_button.click()
+    qtbot.waitUntil(lambda: window.last_preview is not None, timeout=10000)
+    assert window.last_preview is not None
+    window.last_preview.close()
+    qtbot.waitUntil(lambda: window.pane.preview_button.isEnabled(), timeout=10000)
+    assert sorted(path.name for path in folder.iterdir()) == ["clip.mp4"]
+
+
+def test_cancel_stops_a_preview_that_is_still_being_made(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch, test_videos: VideoSamples) -> None:
+    # review of 2.0.100: OK, Cancel and Esc left the preview's work running after the window was gone
+    save_profile(fast_profile())
+    window = settings_window(qtbot, chosen="fast", shown=True)
+    window.preview(test_videos.plain)
+    run = window._preview
+    assert run is not None
+    window.cancel_button.click()
+    assert run.cancelled.is_set() and not window.isVisible()
+    qtbot.waitUntil(lambda: window._preview is None, timeout=10000)
+    assert window.last_preview is None  # no preview window comes after the window closed
+
+
+# --- the fields of the pages ----------------------------------------------------------------------------------------------------------
+
+
+def test_a_click_on_a_variable_puts_it_at_the_cursor(qtbot: QtBot) -> None:
+    # D-020: the header text over the whole width; the variables below it are links that put themselves where the cursor is
+    register_bundled_fonts()  # as the program does at its start, whatever test ran before
+    window = settings_window(qtbot)
+    field = window.editors["header_template"].widget
+    text = field.findChildren(QPlainTextEdit)[0]
+    links = [label for label in field.findChildren(QLabel) if "<a " in label.text()][0]
+    assert text.toPlainText() == DEFAULT_TEMPLATE and text.tabChangesFocus()
+    typing = QFontMetrics(text.font())
+    assert typing.horizontalAdvance("i") == typing.horizontalAdvance("W")  # what lines up while typing lines up on the sheet
+    assert [variable for variable, _ in VARIABLES] == [part.split(">")[1].split("<")[0] for part in links.text().split("<a ")[1:]]
+    cursor = text.textCursor()
+    cursor.setPosition(len("File Name  : "))
+    text.setTextCursor(cursor)
+    links.linkActivated.emit("6")  # what a click on %fps% sends
+    assert window.current("header_template") == DEFAULT_TEMPLATE.replace("File Name  : ", "File Name  : %fps%", 1)
+    window.ok_button.click()
+    assert load_profile("A").profile.values["header_template"] == window.current("header_template")
+
+
+def test_the_mosaic_shows_the_preset_and_the_own_sets(qtbot: QtBot) -> None:
+    # D-023: the preset's number with its picture, a box of several lines for the Construction Set and each slot
+    window = settings_window(qtbot)
+    window.field_changed("grid_mode", "special")
+    preset = window.editors["special_preset"].widget
+    spin = preset.findChildren(QSpinBox)[0]
+    picture = preset.findChildren(QLabel)[0]
+    assert picture.text() == layout_picture(PRESETS[0])
+    spin.setValue(29)
+    assert picture.text() == layout_picture(PRESETS[28]) and window.current("special_preset") == 29
+    spin.setValue(99)
+    assert picture.text() == "No preset 99"
+    window.field_changed("special_use", "construction_set")
+    box = window.editors["special_layout"].widget
+    assert isinstance(box, QPlainTextEdit) and box.isEnabled()
+    box.setPlainText("AA#\nAA#")
+    assert window.current("special_layout") == "AA#\nAA#"
+
+
+def test_export_writes_the_profile_as_shown_and_import_adds_it_under_a_new_name(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch,
+                                                                                tmp_path: Path) -> None:
+    # D-027: Export takes the values on screen; Import of a name that exists asks for another name
+    Answers(monkeypatch, QMessageBox.StandardButton.Yes)
+    window = settings_window(qtbot)
+    window.field_changed("margin", 17)
+    monkeypatch.setattr(settingswindow, "ask_save_file", file_answer(tmp_path / "exported"))
+    window.export_action.trigger()
+    written = json.loads((tmp_path / "exported.json").read_text(encoding="utf-8"))
+    assert written["name"] == "A" and written["values"]["margin"] == 17
+    monkeypatch.setattr(settingswindow, "ask_open_file", file_answer(tmp_path / "exported.json"))
+    typed(monkeypatch, "B")
+    window.import_action.trigger()
+    assert list_profiles() == ["A", "B"] and window.names.currentText() == "B"
+    assert load_profile("B").profile.whole("margin") == 17
+    assert load_profile("A").profile.whole("margin") == BY_KEY["margin"].default  # A is kept by OK or Apply only
+
+
+def test_a_file_that_is_no_profile_is_not_imported(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    # OR-4: it fails alone with a clear message
+    answers = Answers(monkeypatch, QMessageBox.StandardButton.Yes)
+    window = settings_window(qtbot)
+    bad = tmp_path / "notes.json"
+    bad.write_text("[1, 2, 3]", encoding="utf-8")
+    monkeypatch.setattr(settingswindow, "ask_open_file", file_answer(bad))
+    window.import_action.trigger()
+    assert answers.shown == [f"{bad} could not be imported: the file is no profile: it holds no profile values."]
+    assert list_profiles() == ["A"] and not file_of("notes").exists()
+
+
+# --- the main window ------------------------------------------------------------------------------------------------------------------
+
+
+def test_the_main_window_has_one_settings_button_under_clear_all_and_ctrl_s(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch) -> None:
+    # D-029: the left column is gone; F2 and F3 went with it
+    main = MainWindow()
+    qtbot.addWidget(main)
+    main.show()
+    qtbot.waitExposed(main)
+    assert not [button for button in main.findChildren(QPushButton) if button.text() in ("Profiles", "Environment")]
+    button = main.settings_button
+    assert button.text() == "Settings" and button.isVisible()
+    gap = button.y() - (main.clear_button.y() + main.clear_button.height())
+    assert gap > 0 and abs(button.x() - main.clear_button.x()) <= 2
+    keys = {shortcut.key().toString(): shortcut for shortcut in main.findChildren(QShortcut)}
+    assert "Ctrl+S" in keys and "F2" not in keys and "F3" not in keys
+    opened: list[str] = []
+
+    def record(window: SettingsWindow) -> int:
+        opened.append(window.windowTitle())
+        return 0
+
+    monkeypatch.setattr(SettingsWindow, "exec", record)
+    keys["Ctrl+S"].activated.emit()
+    assert opened == ["Settings"]

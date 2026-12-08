@@ -14,9 +14,10 @@ from chrono_thumbnails.engine.sheetfiles import (check_writable, copy_date, exis
                                                  video_source)
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_sheetfiles.py 0.0.71"
+__version__ = "test_sheetfiles.py 2.0.100"
 
 # --- Version history ----------------------------------------------------
+# v2.0.100: The sheets that exist and a taken name are one choice each (D-029)
 # v0.0.71: A BMP or TIFF sheet holds no video, so with Prevent collisions a picture that is there is never written over and the
 #          sheet takes the next number (D-026 item 5)
 # v0.0.68: Preserve folders structure instead of One Level Up (D-026 item 1)
@@ -92,9 +93,9 @@ def test_incremental_filenames_number_only_a_name_that_exists(tmp_path: Path) ->
 def test_incremental_filenames_does_nothing_while_skip_is_on() -> None:
     # D-026 item 5: "Works only when Skip existing feature is disabled"
     program = ProgramSettings()
-    program.set("numbered_names", True)
+    program.set("name_taken", "number_always")
     assert naming_rules(program).numbered is True
-    program.set("skip_existing", True)
+    program.set("existing_sheets", "skip")
     assert naming_rules(program).numbered is False
 
 

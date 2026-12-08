@@ -10,9 +10,10 @@ from chrono_thumbnails.config.profile import (Profile, delete_profile, file_of, 
 from chrono_thumbnails.config.settings import Settings, load_settings, save_settings, settings_file
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_profile.py 0.0.49"
+__version__ = "test_profile.py 2.0.100"
 
 # --- Version history ----------------------------------------------------
+# v2.0.100: The program settings of the sheets that exist are one choice (D-029)
 # v0.0.49: The settings folder per system; the Windows folder of before is moved to %APPDATA% once
 # v0.0.20: The header fields that left for the header text are kept unread in an older profile (D-020)
 # v0.0.13: Damaged widths of the item list's columns give the program's own (D-018)
@@ -108,14 +109,14 @@ def test_a_value_that_does_not_fit_cannot_be_set() -> None:
 
 def test_settings_come_back_and_damaged_settings_give_defaults() -> None:
     settings = Settings(last_folder="/videos", parallel_videos=3)
-    settings.program.set("skip_existing", True)
+    settings.program.set("existing_sheets", "skip")
     save_settings(settings)
     assert load_settings() == settings
-    settings_file().write_text(json.dumps({"parallel_videos": "many", "program": {"skip_existing": True, "numbered_names": "yes", "margin": 9},
+    settings_file().write_text(json.dumps({"parallel_videos": "many", "program": {"existing_sheets": "skip", "name_taken": 5, "margin": 9},
                                            "last_folder": 5, "include_subfolders": False}))
     loaded = load_settings()
     assert (loaded.last_folder, loaded.include_subfolders) == ("", False)
-    assert (loaded.parallel_videos, loaded.program.flag("skip_existing")) == (Settings().parallel_videos, True)
+    assert (loaded.parallel_videos, loaded.program.text("existing_sheets")) == (Settings().parallel_videos, "skip")
     assert "margin" not in loaded.program.values and len(loaded.problems) == 1  # a profile field is no program setting
     settings_file().write_text(json.dumps({"program": {"a_newer_setting": [1]}, "a_newer_entry": "x"}))
     save_settings(load_settings())
@@ -129,9 +130,9 @@ def test_a_profile_holds_no_program_setting_and_keeps_an_old_one_unread() -> Non
     # D-017: the Settings window belongs to the program
     assert not any(BY_KEY[key].program for key in Profile("x").values)
     with pytest.raises(KeyError):
-        Profile("x").set("skip_existing", True)
-    loaded = profile_from_json("Old", json.dumps({"values": {"skip_existing": True, "margin": 9}}))
-    assert loaded.profile.unknown == {"skip_existing": True} and loaded.profile.values["margin"] == 9 and loaded.problems == []
+        Profile("x").set("existing_sheets", "skip")
+    loaded = profile_from_json("Old", json.dumps({"values": {"existing_sheets": "skip", "margin": 9}}))
+    assert loaded.profile.unknown == {"existing_sheets": "skip"} and loaded.profile.values["margin"] == 9 and loaded.problems == []
 
 
 @pytest.mark.parametrize("text", ['{"values": {"max_seconds_between_frames": 1' + "0" * 400 + '}}', '{"values": {"margin": 1' + "0" * 5000 + '}}'])

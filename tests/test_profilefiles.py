@@ -6,9 +6,10 @@ import pytest
 from chrono_thumbnails.config.profile import IMPORTED_NAME, Profile, ProfileFileError, export_profile, import_profile
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_profilefiles.py 0.0.61"
+__version__ = "test_profilefiles.py 2.0.100"
 
 # --- Version history ----------------------------------------------------
+# v2.0.100: A message names the field by its new name (D-029)
 # v0.0.61: Initial: Import and Export of profile files (D-027)
 
 
@@ -29,7 +30,7 @@ def test_an_import_is_checked_as_a_loaded_profile() -> None:
     loaded = import_profile(text, "odd.json")
     assert loaded.profile.name == "Odd" and loaded.profile.whole("margin") == 9
     assert loaded.profile.whole("sheet_max_width") == Profile("x").whole("sheet_max_width")
-    assert loaded.problems == ["Odd: Largest sheet width (px) had an unusable value; it is back at its default"]
+    assert loaded.problems == ["Odd: Largest sheet width had an unusable value; it is back at its default"]
 
 
 @pytest.mark.parametrize(("stored", "file_name", "expected"), [(None, "From file.json", "From file"), ("", "From file.json", "From file"),

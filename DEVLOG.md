@@ -560,3 +560,21 @@ The delivery scripts of the language folder replace `gitpush.sh`, `build-release
 owner's conversion of every project). The package files are named with hyphens (`packaging/package_linux.sh`,
 `packaging/chrono-thumbnails.iss`, `packaging/build_windows.ps1`, `packaging/PACKAGING.md`, `README.md`), and the Windows
 setup also installs `LICENSE` next to the program (the owner). The program itself is unchanged.
+
+## 2.0.100 (2026-12-08): one Settings window with a drawing pane of the sheet
+
+The setup windows were designed again from scratch (D-029), after an inventory of every setting and a long talk with the
+owner. One window "Settings" replaces Profiles, Environment, Settings and the smaller option windows: a sidebar of nine fixed
+items (Profiles with Layout, Moments, Tiles, Header and Background under it; Files, Extra files, Program), a profile row in
+the style of Chrono IP Scanner with new, rename, delete and a ⋮ menu with Save as, Import and Export, and OK, Apply, Cancel
+and Restore Defaults at the bottom. A drawing pane at the right of the profile pages shows the sheet as numbered rectangles for
+a sample video, at once with every change; its Preview button makes the real sheet of a video. The tile height, the frames
+that do not fit and the sheets that exist became one choice each, Multi-Files moved into the profile, and whatever does not
+apply is greyed with the reason on hover. The main window lost its left column for one Settings button under Clear All,
+opened by Ctrl+S. Older profiles and settings are converted by the old rules; for 2048 combinations of the merged settings,
+four video shapes and lengths, the sheet plan was compared with 1.2.87 and found the same. Messages now name a field by its
+full name, as the labels are shorter. The reviewers found that OK, Cancel and Esc left a running preview going and that a
+rename refused the profile's own name or a change of its case alone; both are fixed, with a test each.
+Open: the window's least size is about 1120 x 795 pixels, so it fits a 1366 x 768 screen only in width.
+Open: a profile with both Incremental filenames and Prevent collisions on now says 0 for preventCollisions in the block
+behind its sheets; the names of the sheets are the same.

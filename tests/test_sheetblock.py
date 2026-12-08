@@ -11,9 +11,10 @@ from chrono_thumbnails.core.sheetblock import (BEGIN, END, ENVIRONMENT_BEAN, LEN
                                                 make_block, read_block)
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_sheetblock.py 1.1.79"
+__version__ = "test_sheetblock.py 2.0.100"
 
 # --- Version history ----------------------------------------------------
+# v2.0.100: The block reads the merged choices of the profile and the program (D-029)
 # v1.1.79: A sheet carries the names a viewer looks its classes up by (D-028)
 # v1.1.78: Initial: the block behind the sheet picture (D-028)
 
@@ -198,7 +199,8 @@ def test_the_profile_is_said_in_the_blocks_own_names() -> None:
     profile.values["timeline_flow"] = "column_by_column"
     assert profile_values(profile)["timelineDirection"] == 0
     settings = ProgramSettings()
-    settings.values.update({"sheet_timeout": "60", "multi_files_on": True})
+    settings.values.update({"sheet_timeout": "60"})
+    profile.values["overflow"] = "several"  # Multi-Files: the profile's own since 2.0.100 (D-029)
     program = program_values(settings)
     assert program["timeLimit"] == 3  # the place in the list of times, not the seconds
     assert program["vtxExt"] is True
