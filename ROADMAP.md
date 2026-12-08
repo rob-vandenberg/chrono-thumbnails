@@ -10,6 +10,7 @@ The order of the work (D-009). Nothing is pushed to GitHub before the first work
 | 4 | The Simple and Special matrix (D-002, D-022, D-023) | Done in 0.0.56 and 0.0.57, to be tested by the owner |
 | 5 | The remaining options (D-024 to D-027) | Done in 0.0.58 to 0.0.64, to be tested by the owner |
 | 6 | Every option works exactly like the reference program, from its own help texts and code (HANDOVER.md section 8): stage A names and output, stage B the timeline, stage C the matrix and the effects | Done in 0.0.65 to 0.0.72: stages A, B and C and the three groups of the later list; to be tested by the owner |
+| 27 | The header variables at the top and as high as their lines (D-020) | Done in 2.0.110, to be tested by the owner |
 | 26 | The pane opens again while dragged; Mosaic names above their boxes; Color 60; the page place 500 (D-029, D-023) | Done in 2.0.109, to be tested by the owner |
 | 25 | The page place at least 520 wide; every page fits; the header's variables wrap (D-029, D-020) | Done in 2.0.108, to be tested by the owner |
 | 24 | The page place at least 560 pixels wide (D-029) | Done in 2.0.107, to be tested by the owner |

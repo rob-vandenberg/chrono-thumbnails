@@ -24,9 +24,10 @@ from tests.ui.test_ui_sheet import fast_profile
 from tests.ui.test_ui_windows import Answers
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_settingswindow.py 2.0.109"
+__version__ = "test_ui_settingswindow.py 2.0.110"
 
 # --- Version history ----------------------------------------------------
+# v2.0.110: The header variables at the top and as high as their lines; the Header text block without room to spare
 # v2.0.109: A pane dragged shut opens again while held; the Mosaic's names above their boxes; Color 60; the page place 500
 # v2.0.108: The page place at least 520 wide; every page fits in it, the header's variables wrap
 # v2.0.107: The page place at least 560 wide (PAGE_WIDTH)
@@ -867,4 +868,19 @@ def test_the_mosaic_names_stand_above_their_boxes_and_a_colour_button_is_60_wide
     slots = [window.editors[f"special_slot_{number}"].widget.mapTo(page, QPoint(0, 0)) for number in (1, 2, 3)]
     assert slots[0].y() == slots[1].y() == slots[2].y() and slots[0].x() < slots[1].x() < slots[2].x()
     assert window.editors["header_colour"].widget.width() == 60
+
+
+def test_the_header_variables_stand_at_the_top_and_are_as_high_as_their_lines(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch) -> None:
+    # 2.0.110, the owner: they stood centred in an area as high as their lines at the narrowest width, which made the block too tall
+    wide_screen(monkeypatch)
+    window = settings_window(qtbot, shown=True)
+    window.resize(1147, 860)
+    window.sidebar.setCurrentItem(window.items["Header"])
+    variables = [label for label in window.editors["header_template"].widget.findChildren(QLabel) if label.wordWrap()][0]
+    lines = QLabel.heightForWidth(variables, 409)  # the width of the owner's screenshot: four lines
+    qtbot.waitUntil(lambda: variables.width() >= 400 and variables.height() == QLabel.heightForWidth(variables, variables.width()))
+    assert variables.alignment() & Qt.AlignmentFlag.AlignTop and variables.height() <= lines + 1
+    block = group_of(window.editors["header_template"].widget)
+    text = window.editors["header_template"].widget.findChildren(QPlainTextEdit)[0]
+    assert block.height() == block.sizeHint().height() < text.height() + variables.height() + 60  # only title, gaps, margins
 

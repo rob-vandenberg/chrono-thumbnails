@@ -658,3 +658,10 @@ mouse; now it folds to nothing and stays, opens again when the mouse goes back, 
 there. The Mosaic's names stand above their boxes, the three slots side by side (the Mosaic needs 454 pixels); every
 [Color] button is 60 pixels wide; the page place goes down to 500 (the widest page, Files, needs 478). The tests failed on
 2.0.108.
+
+## 2.0.110 (2026-12-08): the header variables at the top, as high as their lines
+
+The owner: the wrapping variables of 2.0.108 stood centred in an area as high as their lines at their narrowest width (238
+pixels for 51 of text), which made the Header text block about 442 pixels high; they now stand at the top and ask only for
+the height of their lines at their width (the block: 221). A fault of 2.0.108, found by the owner. The test failed on
+2.0.109. No reviewers: only a height and an alignment changed.

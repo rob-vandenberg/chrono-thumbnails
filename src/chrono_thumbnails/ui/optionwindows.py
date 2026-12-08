@@ -20,9 +20,10 @@ from chrono_thumbnails.core.videonames import DEFAULT_EXTENSIONS, KNOWN_EXTENSIO
 from chrono_thumbnails.ui.ownwindows import PICTURES, DropsDown, ask_colour, ask_open_file, own_font_window
 
 # --- Version ------------------------------------------------------------
-__version__ = "optionwindows.py 2.0.109"
+__version__ = "optionwindows.py 2.0.110"
 
 # --- Version history ----------------------------------------------------
+# v2.0.110: The header variables stand at the top and are only as high as their lines at their width (the owner)
 # v2.0.109: A [Color] button is 60 pixels wide; the Mosaic's boxes have their names above them (the owner)
 # v2.0.108: The header variables wrap with the width; the watermark's Corner and the header's
 #           Position have a line of their own, so Header and Background fit in 520 pixels (the owner)
@@ -686,10 +687,16 @@ class WrappingLabel(QLabel):
     def __init__(self, text: str) -> None:
         super().__init__(text)
         self.setWordWrap(True)
+        self.setAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignTop)  # never centred in room it was given
 
     @override
     def hasHeightForWidth(self) -> bool:
         return False
+
+    @override
+    def sizeHint(self) -> QSize:
+        # Qt's own answer is the height at its narrowest width, many lines too high (2.0.110): the height of its lines now
+        return QSize(super().sizeHint().width(), self.minimumHeight())
 
     @override
     def resizeEvent(self, event: QResizeEvent) -> None:
