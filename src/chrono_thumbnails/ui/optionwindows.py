@@ -9,7 +9,7 @@ from PySide6.QtCore import QSize, Qt
 from PySide6.QtGui import QAction, QColor, QFont, QFontMetrics, QResizeEvent, QTextDocument
 from PySide6.QtWidgets import (QButtonGroup, QCheckBox, QComboBox, QDialog, QDialogButtonBox, QDoubleSpinBox, QGridLayout, QGroupBox,
                                QHBoxLayout, QLabel, QLineEdit, QMenu, QPlainTextEdit, QPushButton, QPlainTextDocumentLayout, QRadioButton,
-                               QSizePolicy, QSpinBox, QVBoxLayout, QWidget)
+                               QSizePolicy, QSpinBox, QStyle, QStyleOptionComboBox, QVBoxLayout, QWidget)
 
 from chrono_thumbnails.config.applies import idle_fields, idle_options
 from chrono_thumbnails.config.fields import (EXTENSIONS, HEADER_FONT, MENU, PICTURE, PRESET, RADIO, RADIO_DOWN, TEMPLATE, TYPE, Field,
@@ -20,9 +20,11 @@ from chrono_thumbnails.core.videonames import DEFAULT_EXTENSIONS, KNOWN_EXTENSIO
 from chrono_thumbnails.ui.ownwindows import PICTURES, DropsDown, ask_colour, ask_open_file, own_font_window
 
 # --- Version ------------------------------------------------------------
-__version__ = "optionwindows.py 2.0.110"
+__version__ = "optionwindows.py 2.0.111"
 
 # --- Version history ----------------------------------------------------
+# v2.0.111: Every list is as wide as the choice it shows, not its longest entry, also a choice the program shows; opened, it
+#           shows every entry in full (the owner)
 # v2.0.110: The header variables stand at the top and are only as high as their lines at their width (the owner)
 # v2.0.109: A [Color] button is 60 pixels wide; the Mosaic's boxes have their names above them (the owner)
 # v2.0.108: The header variables wrap with the width; the watermark's Corner and the header's
@@ -101,6 +103,7 @@ class FieldEditor:
         self.option_rows: dict[str, QHBoxLayout] = {}  # and the line each one stands on, where a field may join it (D-029)
         self.widget: QWidget
         self._show: Callable[[FieldValue], None]
+        self.fit: Callable[[], None] | None = None  # a list's width follows its choice, also one the program shows (2.0.111)
 
         def changed(value: FieldValue) -> None:
             on_change(spec.key, value)
@@ -434,6 +437,8 @@ class FieldEditor:
             self.widget.blockSignals(False)
             for child in self.widget.findChildren(QWidget):
                 child.blockSignals(False)
+        if self.fit is not None:
+            self.fit()  # the signal of the new choice was blocked above
 
 
 BESIDE: frozenset[str] = frozenset({  # fields shown on the same line as the field before them (D-029)
@@ -523,13 +528,34 @@ def _fixed_font() -> QFont:
     return font
 
 
+def _combo_width(combo: QComboBox, text: str) -> int:
+    """The width the list needs to show the given text, its arrow and its frame, as the style draws it."""
+    option = QStyleOptionComboBox()
+    combo.initStyleOption(option)
+    metrics = combo.fontMetrics()
+    content = QSize(metrics.horizontalAdvance(text), metrics.height())
+    return combo.style().sizeFromContents(QStyle.ContentsType.CT_ComboBox, option, content, combo).width()
+
+
+def _as_wide_as_its_choice(combo: QComboBox) -> Callable[[], None]:
+    """The list is as wide as the choice it shows and follows every new choice; opened, it is wide enough for every entry."""
+    def fit() -> None:
+        combo.setFixedWidth(_combo_width(combo, combo.currentText()))
+    texts = [combo.itemText(index) for index in range(combo.count())]
+    longest = max((_combo_width(combo, text) for text in texts), default=0)
+    combo.view().setMinimumWidth(longest)
+    combo.currentIndexChanged.connect(fit)
+    fit()
+    return fit
+
+
 def _compact(editor: FieldEditor) -> None:
     """The widget keeps the size of its content, as in the reference program; a field of a later version is greyed out."""
     widget = editor.widget
     if isinstance(widget, (QSpinBox, QDoubleSpinBox)):
         widget.setMaximumWidth(NUMBER_WIDTH)
     elif isinstance(widget, QComboBox):
-        widget.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToContents)
+        editor.fit = _as_wide_as_its_choice(widget)
     for line in [widget] if isinstance(widget, QLineEdit) else widget.findChildren(QLineEdit):
         line.setMaximumWidth(TEXT_WIDTH)
     widget.setEnabled(editor.spec.takes_effect)

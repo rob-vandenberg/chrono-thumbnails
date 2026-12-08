@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 from PySide6.QtCore import QByteArray, QPoint, QSize, Qt
 from PySide6.QtGui import QFontMetrics, QShortcut
-from PySide6.QtWidgets import QGroupBox, QLabel, QMessageBox, QPlainTextEdit, QPushButton, QSpinBox, QWidget
+from PySide6.QtWidgets import QComboBox, QGroupBox, QLabel, QMessageBox, QPlainTextEdit, QPushButton, QSpinBox, QWidget
 from pytestqt.qtbot import QtBot
 
 from chrono_thumbnails.config.applies import STEP
@@ -24,9 +24,10 @@ from tests.ui.test_ui_sheet import fast_profile
 from tests.ui.test_ui_windows import Answers
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_settingswindow.py 2.0.110"
+__version__ = "test_ui_settingswindow.py 2.0.111"
 
 # --- Version history ----------------------------------------------------
+# v2.0.111: A list is as wide as its choice, opened it shows every entry; Moments fits at 500
 # v2.0.110: The header variables at the top and as high as their lines; the Header text block without room to spare
 # v2.0.109: A pane dragged shut opens again while held; the Mosaic's names above their boxes; Color 60; the page place 500
 # v2.0.108: The page place at least 520 wide; every page fits in it, the header's variables wrap
@@ -884,3 +885,35 @@ def test_the_header_variables_stand_at_the_top_and_are_as_high_as_their_lines(qt
     text = window.editors["header_template"].widget.findChildren(QPlainTextEdit)[0]
     assert block.height() == block.sizeHint().height() < text.height() + variables.height() + 60  # only title, gaps, margins
 
+
+
+def test_a_list_is_as_wide_as_its_choice_and_opened_shows_every_entry(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch) -> None:
+    # 2.0.111, the owner: a list is as wide as the choice it shows, not its longest entry, so Moments fits at 500 without a sideways scroll bar
+    wide_screen(monkeypatch)
+    window = settings_window(qtbot, shown=True)
+    window.resize(1, window.height())
+    window.sidebar.setCurrentItem(window.items["Moments"])
+    combo = window.editors["overflow"].widget
+    assert isinstance(combo, QComboBox)
+    combo.setCurrentIndex(combo.findData("leave_out"))
+    metrics = combo.fontMetrics()
+    longest = max(metrics.horizontalAdvance(combo.itemText(index)) for index in range(combo.count()))
+    shown = metrics.horizontalAdvance(combo.currentText())
+    assert shown < combo.width() < longest  # room for its own text and arrow, not for the longest entry
+    narrow = combo.width()
+    combo.setCurrentIndex(combo.findText("several sheets plus one with all frames"))
+    assert combo.width() > longest  # a longer choice makes the list wider
+    combo.setCurrentIndex(combo.findData("leave_out"))
+    assert combo.width() == narrow
+    window.editors["overflow"].show("several_and_all")  # a choice the program shows, as for another profile or Restore Defaults
+    assert combo.currentData() == "several_and_all" and combo.width() > longest
+    window.editors["overflow"].show("leave_out")
+    assert combo.width() == narrow
+    combo.showPopup()
+    qtbot.waitUntil(lambda: combo.view().isVisible())
+    assert combo.view().viewport().width() >= longest  # opened, every entry is shown in full
+    combo.hidePopup()
+    qtbot.waitUntil(lambda: not combo.view().isVisible())
+    scroll = window.scrolls["Moments"]
+    qtbot.waitUntil(lambda: window.profile_stack.width() == 500 and window.pages["Moments"].isVisible())
+    qtbot.waitUntil(lambda: scroll.horizontalScrollBar().maximum() == 0)

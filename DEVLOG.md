@@ -665,3 +665,11 @@ The owner: the wrapping variables of 2.0.108 stood centred in an area as high as
 pixels for 51 of text), which made the Header text block about 442 pixels high; they now stand at the top and ask only for
 the height of their lines at their width (the block: 221). A fault of 2.0.108, found by the owner. The test failed on
 2.0.109. No reviewers: only a height and an alignment changed.
+
+## 2.0.111 (2026-12-08): every list as wide as its choice
+
+The owner: the Moments page scrolled sideways on his desktop. The cause: the list "When they do not fit the grid" took the
+width of its longest entry, "several sheets plus one with all frames" (247 pixels offscreen, more with a larger font). Every
+list of the Settings window is now as wide as the choice it shows and follows a new choice; opened, it is wide enough for
+every entry. Both reviewers of round 1 found that a choice the program shows (another profile, Restore Defaults) did not
+resize the list, as its signal is blocked then; fixed and tested. The test failed on 2.0.110.
