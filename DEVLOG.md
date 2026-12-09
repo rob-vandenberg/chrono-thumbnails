@@ -879,3 +879,7 @@ alters how the page looks. Tests: three new, each failing on 3.0.136, and a guar
 The owner: Noto Sans at 10 points is the font of the windows on Linux and Windows. The four Noto Sans files and their licence come with
 the program (Windows has no Noto Sans); the window tests use the same font. Built at the owner's word with 15 window tests failing in
 Dutch: the main window is wider than the 800-pixel test screen, and Files (670) and Moments (515) need more than their place in Dutch.
+
+## 3.0.139 (2026-12-09): Videos at the same time 50 pixels narrower
+The owner's mock-up: the number box at the bottom right of the main window is 50 pixels narrower than Qt's own width (97 to 47 at
+100 %), at every scale. No changelist and no reviewers at the owner's word; the related window tests, types and layers pass.

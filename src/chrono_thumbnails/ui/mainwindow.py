@@ -48,9 +48,10 @@ from chrono_thumbnails.ui.updatewindows import Updates
 from chrono_thumbnails.ui.sheetjob import SheetResult, make_sheet, not_yet_working, read_source
 
 # --- Version ------------------------------------------------------------
-__version__ = "mainwindow.py 3.0.132"
+__version__ = "mainwindow.py 3.0.139"
 
 # --- Version history ----------------------------------------------------
+# v3.0.139: Videos at the same time 50 pixels narrower (the owner's mock-up)
 # v3.0.132: One _place_rows and _blank_pixmap; queue_items used; orphan_folder and combined_name from below; comments (D-034)
 # v3.0.131: unreadable in the language in use with ffprobe's reason on hover; every text of the Size cell measured; no limit of 1024 videos at the same time; settings that cannot be written are said (D-034)
 # v3.0.130: Each file window and Add URL keeps its own place; every message and the Stop question are dialog boxes of a fixed size (D-034)
@@ -119,6 +120,21 @@ SIZE_ROLE = Qt.ItemDataRole.UserRole + 1  # in the Size column: the size as text
 STATE_ROLE = Qt.ItemDataRole.UserRole + 2  # in the mark column: the row's RowState, never read back from what a cell shows (D-034)
 LENGTH_ROLE = Qt.ItemDataRole.UserRole + 3  # in the Length column: True once the video's length was read, or found unreadable
 UNKNOWN_SIZE = "?"  # the size of a web address until the server tells it (D-027)
+PARALLEL_NARROWER_PX = 50  # Videos at the same time is this much narrower than Qt's own width, at 100 % (the owner's mock-up)
+
+
+class NarrowerSpinBox(QSpinBox):
+    """A number box narrower than Qt makes it by PARALLEL_NARROWER_PX, at every scale."""
+
+    @override
+    def sizeHint(self) -> QSize:
+        hint = super().sizeHint()
+        return QSize(hint.width() - scaled_size(PARALLEL_NARROWER_PX), hint.height())
+
+    @override
+    def minimumSizeHint(self) -> QSize:
+        hint = super().minimumSizeHint()
+        return QSize(min(hint.width(), self.sizeHint().width()), hint.height())
 
 
 class RowState(Enum):
@@ -446,7 +462,7 @@ class MainWindow(QMainWindow):
         items_layout.addLayout(done_column, 2, 0)
 
         bottom = QHBoxLayout()
-        self.parallel_box = QSpinBox()
+        self.parallel_box = NarrowerSpinBox()
         self.parallel_box.setRange(1, QT_INT_LIMIT)  # the program forces no maximum of its own (OR-2, D-034); Qt holds no more
         self.parallel_box.setValue(self.settings.parallel_videos)
         # the number lives in the settings; the box shows it and changes it (D-034)

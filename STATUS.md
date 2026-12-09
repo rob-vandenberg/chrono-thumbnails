@@ -1,6 +1,7 @@
 # Status
 
 ## Now
+Version 3.0.139 makes the Videos at the same time field 50 pixels narrower, as in the owner's mock-up.
 Version 3.0.138 uses Noto Sans at 10 points in every window, on Linux and Windows. In Dutch the Files and Moments pages need more room than the 720 by 550 window gives them; the owner checks it.
 Version 3.0.137 lays out Settings > Files with one rule: radio buttons one under the other, the first on its label's line, and every checkbox on its own line. The other pages follow when the owner says so. Next: the owner tests 3.0.130 to 3.0.137.
 Version 3.0.136 sizes the Settings window by its inside: it first opens at 720 x 550 pixels and is never smaller, whatever title bar the desktop draws, and the space above its buttons is exactly 24 pixels. Next: the owner tests 3.0.130 to 3.0.136.
