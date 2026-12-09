@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: Chrono Thumbnails\n"
 "Report-Msgid-Bugs-To: https://github.com/rob-vandenberg/chrono-thumbnails/"
 "issues\n"
-"POT-Creation-Date: 2026-12-09 12:40+0100\n"
+"POT-Creation-Date: 2026-12-09 12:56+0100\n"
 "PO-Revision-Date: 2026-12-09 12:00+0100\n"
 "Last-Translator: Chrono Thumbnails\n"
 "Language-Team: Chrono Thumbnails\n"
@@ -1825,8 +1825,8 @@ msgid "the shape of the video is unknown"
 msgstr "videoens format er ukendt"
 
 #: chrono_thumbnails/core/autogrid.py:142
-#: chrono_thumbnails/core/simplegrid.py:131
-#: chrono_thumbnails/core/specialgrid.py:224
+#: chrono_thumbnails/core/simplegrid.py:132
+#: chrono_thumbnails/core/specialgrid.py:225
 msgid "a gap, the margin or the header is below zero"
 msgstr "et mellemrum, margenen eller sidehovedet er under nul"
 
@@ -1842,7 +1842,7 @@ msgstr "flest rækker skal mindst være færrest rækker"
 msgid "not even one thumbnail fits on a sheet of this size"
 msgstr "ikke engang én miniature passer på et ark i denne størrelse"
 
-#: chrono_thumbnails/core/combine.py:30
+#: chrono_thumbnails/core/combine.py:31
 #, python-brace-format
 msgid ""
 "Sheets per picture must be {ALL} or a whole number of sheets of 1 or more, "
@@ -1927,35 +1927,35 @@ msgstr ""
 "{name} skal være fra 0 sekunder eller fra 0 til 100 procent, ikke {amount} "
 "{value}"
 
-#: chrono_thumbnails/core/positions.py:70 chrono_thumbnails/core/timeline.py:89
-#: chrono_thumbnails/core/timeline.py:229
+#: chrono_thumbnails/core/positions.py:70 chrono_thumbnails/core/timeline.py:90
+#: chrono_thumbnails/core/timeline.py:230
 #, python-brace-format
 msgid "the number of frames must be at least 1, not {count}"
 msgstr "antallet af billeder skal mindst være 1, ikke {count}"
 
-#: chrono_thumbnails/core/sheetname.py:66
+#: chrono_thumbnails/core/sheetname.py:67
 #, python-brace-format
 msgid "{what} \"{name}\" is empty"
 msgstr "{what} \"{name}\" er tom"
 
-#: chrono_thumbnails/core/sheetname.py:68
+#: chrono_thumbnails/core/sheetname.py:69
 #, python-brace-format
 msgid "{what} \"{name}\" is no name"
 msgstr "{what} \"{name}\" er intet navn"
 
-#: chrono_thumbnails/core/sheetname.py:70
+#: chrono_thumbnails/core/sheetname.py:71
 #, python-brace-format
 msgid "{what} \"{name}\" holds a slash"
 msgstr "{what} \"{name}\" indeholder en skråstreg"
 
-#: chrono_thumbnails/core/sheetname.py:73
+#: chrono_thumbnails/core/sheetname.py:74
 #, python-brace-format
 msgid ""
 "{what} \"{name}\" holds a character Windows does not allow ({characters})"
 msgstr ""
 "{what} \"{name}\" indeholder et tegn, Windows ikke tillader ({characters})"
 
-#: chrono_thumbnails/core/sheetname.py:75
+#: chrono_thumbnails/core/sheetname.py:76
 #, python-brace-format
 msgid ""
 "{what} \"{name}\" ends with a dot or a space, which Windows does not allow"
@@ -1963,12 +1963,12 @@ msgstr ""
 "{what} \"{name}\" slutter med et punktum eller et mellemrum, hvilket Windows "
 "ikke tillader"
 
-#: chrono_thumbnails/core/sheetname.py:77
+#: chrono_thumbnails/core/sheetname.py:78
 #, python-brace-format
 msgid "{what} \"{name}\" is a name Windows keeps for a device"
 msgstr "{what} \"{name}\" er et navn, Windows har reserveret til en enhed"
 
-#: chrono_thumbnails/core/sheetname.py:148
+#: chrono_thumbnails/core/sheetname.py:149
 msgid ""
 "Save sheets in this folder is on, but no folder is chosen in The folder for "
 "the sheets (Files)"
@@ -1976,28 +1976,28 @@ msgstr ""
 "Gem ark i denne mappe er slået til, men ingen mappe er valgt under Mappen "
 "til arkene (Filer)"
 
-#: chrono_thumbnails/core/sheetname.py:151
+#: chrono_thumbnails/core/sheetname.py:152
 #, python-brace-format
 msgid "The folder for the sheets \"{own_folder}\" is no full path"
 msgstr "Mappen til arkene \"{own_folder}\" er ikke en fuld sti"
 
-#: chrono_thumbnails/core/sheetname.py:155
+#: chrono_thumbnails/core/sheetname.py:156
 msgid "Preserve folders structure: the folder"
 msgstr "Bevar mappestrukturen: mappen"
 
-#: chrono_thumbnails/core/sheetname.py:165
+#: chrono_thumbnails/core/sheetname.py:166
 msgid "the run's folder"
 msgstr "kørslens mappe"
 
-#: chrono_thumbnails/core/sheetname.py:167
+#: chrono_thumbnails/core/sheetname.py:168
 msgid "the job's folder"
 msgstr "jobbets mappe"
 
-#: chrono_thumbnails/core/sheetname.py:221
+#: chrono_thumbnails/core/sheetname.py:222
 msgid "the sheet's name"
 msgstr "arkets navn"
 
-#: chrono_thumbnails/core/sheetname.py:233
+#: chrono_thumbnails/core/sheetname.py:234
 msgid ""
 "a video by web address is saved in The folder for the sheets (Files, "
 "Settings) or in the \"Internet\" folder of the settings folder, and neither "
@@ -2006,8 +2006,8 @@ msgstr ""
 "en video fra en webadresse gemmes i Mappen til arkene (Indstillinger, Filer) "
 "eller i mappen \"Internet\" i indstillingsmappen, og ingen af dem er angivet"
 
-#: chrono_thumbnails/core/simplegrid.py:72
-#: chrono_thumbnails/core/specialgrid.py:229
+#: chrono_thumbnails/core/simplegrid.py:73
+#: chrono_thumbnails/core/specialgrid.py:230
 msgid ""
 "the margin and the header leave no room for thumbnails on a sheet of the "
 "largest size"
@@ -2015,13 +2015,13 @@ msgstr ""
 "margenen og sidehovedet levner ingen plads til miniaturer på et ark i den "
 "største størrelse"
 
-#: chrono_thumbnails/core/simplegrid.py:85
+#: chrono_thumbnails/core/simplegrid.py:86
 #, python-brace-format
 msgid "{columns} x {rows} tiles do not fit on a sheet of the largest size"
 msgstr ""
 "{columns} x {rows} felter passer ikke på et ark i den største størrelse"
 
-#: chrono_thumbnails/core/simplegrid.py:107
+#: chrono_thumbnails/core/simplegrid.py:108
 msgid ""
 "the largest sheet width and height must be above zero to fit the screen's "
 "shape"
@@ -2029,20 +2029,20 @@ msgstr ""
 "arkets største bredde og højde skal være over nul for at passe til skærmens "
 "format"
 
-#: chrono_thumbnails/core/simplegrid.py:129
-#: chrono_thumbnails/core/specialgrid.py:222
+#: chrono_thumbnails/core/simplegrid.py:130
+#: chrono_thumbnails/core/specialgrid.py:223
 msgid "the size of the video is unknown"
 msgstr "videoens størrelse er ukendt"
 
-#: chrono_thumbnails/core/simplegrid.py:133
+#: chrono_thumbnails/core/simplegrid.py:134
 msgid "Columns and Rows must be at least 1"
 msgstr "Kolonner og Rækker skal mindst være 1"
 
-#: chrono_thumbnails/core/simplegrid.py:141
+#: chrono_thumbnails/core/simplegrid.py:142
 msgid "the Tile Width must be at least 1"
 msgstr "Feltets bredde skal mindst være 1"
 
-#: chrono_thumbnails/core/simplegrid.py:150
+#: chrono_thumbnails/core/simplegrid.py:151
 #, python-brace-format
 msgid ""
 "a Tile Width of {tile_width} leaves a tile of less than 1 pixel for this "
@@ -2050,8 +2050,12 @@ msgid ""
 msgstr ""
 "en feltbredde på {tile_width} giver et felt på under 1 pixel for denne video"
 
-#: chrono_thumbnails/core/specialgrid.py:25
-msgid "One line per row of cells: # is a small tile, . an empty cell, and a letter or digit filling a rectangle of cells is one larger tile (AA over AA is a tile of 2 x 2 cells). / also ends a row; spaces are left out. The frames fill the tiles in the order of the Order setting (Moments)"
+#: chrono_thumbnails/core/specialgrid.py:26
+msgid ""
+"One line per row of cells: # is a small tile, . an empty cell, and a letter "
+"or digit filling a rectangle of cells is one larger tile (AA over AA is a "
+"tile of 2 x 2 cells). / also ends a row; spaces are left out. The frames "
+"fill the tiles in the order of the Order setting (Moments)"
 msgstr ""
 "Én linje pr. række af celler: # er et lille felt, . en tom celle, og et "
 "bogstav eller ciffer, der fylder et rektangel af celler, er ét større felt "
@@ -2059,36 +2063,36 @@ msgstr ""
 "mellemrum udelades. Billederne fylder felterne i den rækkefølge, der er "
 "valgt under Rækkefølge"
 
-#: chrono_thumbnails/core/specialgrid.py:138
+#: chrono_thumbnails/core/specialgrid.py:139
 msgid "the layout's grid has no cells"
 msgstr "layoutets gitter har ingen celler"
 
-#: chrono_thumbnails/core/specialgrid.py:140
+#: chrono_thumbnails/core/specialgrid.py:141
 msgid "the layout has no tiles"
 msgstr "layoutet har ingen felter"
 
-#: chrono_thumbnails/core/specialgrid.py:143
+#: chrono_thumbnails/core/specialgrid.py:144
 #, python-brace-format
 msgid "tile {number} (column {column}, row {row}, {width} x {height} cells)"
 msgstr ""
 "felt {number} (kolonne {column}, række {row}, {width} x {height} celler)"
 
-#: chrono_thumbnails/core/specialgrid.py:145
+#: chrono_thumbnails/core/specialgrid.py:146
 #, python-brace-format
 msgid "{name} has no cells"
 msgstr "{name} har ingen celler"
 
-#: chrono_thumbnails/core/specialgrid.py:147
+#: chrono_thumbnails/core/specialgrid.py:148
 #, python-brace-format
 msgid "{name} lies outside the grid of {columns} x {rows} cells"
 msgstr "{name} ligger uden for gitteret på {columns} x {rows} celler"
 
-#: chrono_thumbnails/core/specialgrid.py:152
+#: chrono_thumbnails/core/specialgrid.py:153
 #, python-brace-format
 msgid "{name} overlaps tile {other}"
 msgstr "{name} overlapper felt {other}"
 
-#: chrono_thumbnails/core/specialgrid.py:162
+#: chrono_thumbnails/core/specialgrid.py:163
 #, python-brace-format
 msgid ""
 "the layout has no tiles: use {SMALL_TILE} for a small tile and letters for a "
@@ -2097,7 +2101,7 @@ msgstr ""
 "layoutet har ingen felter: brug {SMALL_TILE} til et lille felt og bogstaver "
 "til et større"
 
-#: chrono_thumbnails/core/specialgrid.py:181
+#: chrono_thumbnails/core/specialgrid.py:182
 #, python-brace-format
 msgid ""
 "the cells of \"{mark}\" from column {column}, row {row} do not fill a "
@@ -2106,7 +2110,7 @@ msgstr ""
 "cellerne i \"{mark}\" fra kolonne {column}, række {row} fylder ikke et "
 "rektangel"
 
-#: chrono_thumbnails/core/specialgrid.py:236
+#: chrono_thumbnails/core/specialgrid.py:237
 #, python-brace-format
 msgid ""
 "a layout of {columns} x {rows} cells does not fit on a sheet of the largest "
@@ -2115,35 +2119,35 @@ msgstr ""
 "et layout på {columns} x {rows} celler passer ikke på et ark i den største "
 "størrelse"
 
-#: chrono_thumbnails/core/timeline.py:69
+#: chrono_thumbnails/core/timeline.py:70
 #, python-brace-format
 msgid "with Frames: one every, the seconds must be above 0, not {step_seconds}"
 msgstr ""
 "Sekunder mellem billeder skal være over 0 sekunder, ikke {step_seconds}"
 
-#: chrono_thumbnails/core/timeline.py:71
+#: chrono_thumbnails/core/timeline.py:72
 #, python-brace-format
 msgid "Move each frame must be from 0 percent, not {randomize_percent}"
 msgstr ""
 "Flyt hvert billede tilfældigt skal være fra 0 procent, ikke "
 "{randomize_percent}"
 
-#: chrono_thumbnails/core/timeline.py:78
+#: chrono_thumbnails/core/timeline.py:79
 #, python-brace-format
 msgid "the {value} value of {name} must be above 0, not {factor}"
 msgstr "værdien {value} af {name} skal være over 0, ikke {factor}"
 
-#: chrono_thumbnails/core/timeline.py:207
+#: chrono_thumbnails/core/timeline.py:208
 msgid "only Frames: one every asks for a number of places"
 msgstr ""
 "kun ét billede for hvert bestemt antal sekunder beder om et antal pladser"
 
-#: chrono_thumbnails/core/timeline.py:213
+#: chrono_thumbnails/core/timeline.py:214
 #, python-brace-format
 msgid "with Frames: one every {step_seconds} seconds there are too many frames"
 msgstr "ét billede for hvert {step_seconds} sekunder giver for mange billeder"
 
-#: chrono_thumbnails/core/timeline.py:232
+#: chrono_thumbnails/core/timeline.py:233
 msgid "only Frames: one every gives the positions without a number of places"
 msgstr ""
 "kun ét billede for hvert bestemt antal sekunder giver positionerne uden et "
@@ -2392,12 +2396,12 @@ msgid "The system's software installer could not install the update: {reason}"
 msgstr ""
 "Systemets softwareinstallation kunne ikke installere opdateringen: {reason}"
 
-#: chrono_thumbnails/ui/combine.py:33
+#: chrono_thumbnails/ui/combine.py:34
 #, python-brace-format
 msgid "the sheet {path} could not be read ({errorString})"
 msgstr "arket {path} kunne ikke læses ({errorString})"
 
-#: chrono_thumbnails/ui/combine.py:39
+#: chrono_thumbnails/ui/combine.py:40
 #, python-brace-format
 msgid ""
 "the combined picture of {width} x {height} pixels is too large for a JPEG "
@@ -2408,7 +2412,7 @@ msgstr ""
 "fil, som højst rummer {JPEG_LARGEST_SIDE} pixel på hver led; vælg PNG "
 "(Filer) eller færre ark pr. billede"
 
-#: chrono_thumbnails/ui/combine.py:41 chrono_thumbnails/ui/combine.py:66
+#: chrono_thumbnails/ui/combine.py:42 chrono_thumbnails/ui/combine.py:67
 #, python-brace-format
 msgid ""
 "the combined picture of {width} x {height} pixels is too large to make on "
@@ -3140,7 +3144,7 @@ msgstr ""
 "Indstillingerne kunne ikke gemmes ({reason}); de gælder, til programmet "
 "lukkes."
 
-#: chrono_thumbnails/ui/sheet.py:167 chrono_thumbnails/ui/sheetjob.py:201
+#: chrono_thumbnails/ui/sheet.py:167 chrono_thumbnails/ui/sheetjob.py:202
 #, python-brace-format
 msgid ""
 "a sheet of {width} x {height} pixels is too large to make on this computer"
@@ -3167,22 +3171,22 @@ msgstr "{label}: intet billede er valgt"
 msgid "{label}: the picture {text} cannot be read ({errorString})"
 msgstr "{label}: billedet {text} kan ikke læses ({errorString})"
 
-#: chrono_thumbnails/ui/sheetjob.py:104
+#: chrono_thumbnails/ui/sheetjob.py:105
 #, python-brace-format
 msgid "{field}: \"{choice}\" takes effect in a later version"
 msgstr "{field}: \"{choice}\" træder i kraft i en senere version"
 
-#: chrono_thumbnails/ui/sheetjob.py:107
+#: chrono_thumbnails/ui/sheetjob.py:108
 #, python-brace-format
 msgid "{field}: takes effect in a later version"
 msgstr "{field}: træder i kraft i en senere version"
 
-#: chrono_thumbnails/ui/sheetjob.py:178
+#: chrono_thumbnails/ui/sheetjob.py:179
 #, python-brace-format
 msgid "there is no preset {number}: the presets are 1 to {len}"
 msgstr "der er intet forvalg {number}: forvalgene er 1 til {len}"
 
-#: chrono_thumbnails/ui/sheetjob.py:286
+#: chrono_thumbnails/ui/sheetjob.py:287
 #, python-brace-format
 msgid ""
 "with Frames: one every {step_seconds} seconds there are too many frames for "
@@ -3191,13 +3195,13 @@ msgstr ""
 "ét billede for hvert {step_seconds} sekunder giver for mange billeder til "
 "\"gør gitteret større\""
 
-#: chrono_thumbnails/ui/sheetjob.py:438 chrono_thumbnails/ui/sheetjob.py:450
-#: chrono_thumbnails/ui/sheetjob.py:452
+#: chrono_thumbnails/ui/sheetjob.py:439 chrono_thumbnails/ui/sheetjob.py:451
+#: chrono_thumbnails/ui/sheetjob.py:453
 #, python-brace-format
 msgid "the sheet could not be saved in {parent} ({errorString})"
 msgstr "arket kunne ikke gemmes i {parent} ({errorString})"
 
-#: chrono_thumbnails/ui/sheetjob.py:629
+#: chrono_thumbnails/ui/sheetjob.py:630
 #, python-brace-format
 msgid ""
 "the sheet took longer than the Longest time for one sheet ({text} seconds, "

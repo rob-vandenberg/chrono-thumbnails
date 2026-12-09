@@ -28,13 +28,15 @@ from chrono_thumbnails.core import language
 from chrono_thumbnails.core.language import Text
 
 # --- Version ------------------------------------------------------------
-__version__ = "languageswitch.py 2.0.121"
+__version__ = "languageswitch.py 2.0.124"
 
 # --- Version history ----------------------------------------------------
+# v2.0.124: Qt's own words its files lack (the file window's "Look in" and "Files of type") come from the program's own qtfix files
 # v2.0.121: Initial release, taken from Chrono FTP 1.0.71 (Q220, D-033); a header follows every change of language, not only the first
 
 
 QT_TRANSLATIONS: str = "qtbase_{code}.qm"  # Qt's own texts, as PySide6 ships them
+QT_FIXES: str = "qtfix_{code}.qm"  # the program's own: Qt's words its file of a language lacks, asked first
 NOTED: str = "chronoText:"  # the start of the name of a property in which a part keeps a Text it was given, per thing it set
 SOURCE_ROLE: int = Qt.ItemDataRole.UserRole.value + 0x7A11  # where a row, a choice or a header keeps the Text of its words
 TIP_SOURCE_ROLE: int = SOURCE_ROLE + 1  # and of its tooltip
@@ -71,6 +73,7 @@ class _Notifier(QObject):
 class _State:
     notifier: _Notifier | None = None
     qt_translator: QTranslator | None = None
+    qt_fixes: QTranslator | None = None
     installed: bool = False
 
 
@@ -91,19 +94,30 @@ def qt_translations_folders() -> list[Path]:
 def install_qt_translation(application: QApplication, code: str) -> QTranslator | None:
     """Qt's own words in the language of the program, in place of the ones before: nl_BE first, then nl. A language Qt has no file for
     keeps them in US English."""
-    if _State.qt_translator is not None:
-        application.removeTranslator(_State.qt_translator)
-        _State.qt_translator = None
+    for old in (_State.qt_translator, _State.qt_fixes):
+        if old is not None:
+            application.removeTranslator(old)
+    _State.qt_translator = _State.qt_fixes = None
     if code == language.DEFAULT_LANGUAGE:
         return None
+    fixes = QTranslator(application)
+    if fixes.load(str(language.TRANSLATIONS_FOLDER / "qt" / QT_FIXES.format(code=code))):
+        _State.qt_fixes = fixes  # installed after Qt's own below, so Qt asks it first
     for name in dict.fromkeys((code, code.split("_")[0])):
         for folder in qt_translations_folders():
             translator = QTranslator(application)
             if translator.load(str(folder / QT_TRANSLATIONS.format(code=name))):
                 application.installTranslator(translator)
                 _State.qt_translator = translator
+                _install_fixes(application)
                 return translator
+    _install_fixes(application)
     return None
+
+
+def _install_fixes(application: QApplication) -> None:
+    if _State.qt_fixes is not None:
+        application.installTranslator(_State.qt_fixes)
 
 
 # --- noting the texts a part is given ------------------------------------------------------------------------------------------

@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # --- Version ------------------------------------------------------------
-# update_translations.sh 2.0.121
+# update_translations.sh 2.0.124
 # --- Version history ----------------------------------------------------
+# v2.0.124: Also compiles the qtfix files: Qt's words its own files lack
 # v2.0.121: Initial release, taken from Chrono FTP 1.0.71 (Q220, D-033); it also compiles Qt's own words for pt_PT and nb; no python-format mark
 #
 # Makes src/chrono_thumbnails/translations/chrono-thumbnails.pot from the code: every text marked with _(), N_() or
@@ -9,7 +10,8 @@
 # POT), saves the language as src/chrono_thumbnails/translations/<code>.po (nl.po, de.po, pt_PT.po) and PoEdit writes
 # <code>.mo beside it, which the program reads. Run this script after texts changed; it also updates each .po with the
 # texts that are new, so PoEdit shows them as untranslated, and compiles every .po again. Qt's own words for the two
-# languages Qt has none of (translations/qt/qtbase_pt_PT.ts and qtbase_nb.ts) are compiled to .qm with pyside6-lrelease.
+# languages Qt has none of (translations/qt/qtbase_pt_PT.ts and qtbase_nb.ts), and the words Qt's own files lack (qtfix_*.ts), are
+# compiled to .qm with pyside6-lrelease.
 # Needs GNU gettext (xgettext, msgmerge, msgfmt): sudo apt install gettext.
 set -euo pipefail
 

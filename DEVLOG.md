@@ -775,3 +775,9 @@ Settings window (Combine in pack, Your folder, Output folder, Environment, X Til
 the matrix, Timeline Flow); they now name today's labels and pages, worded as the translators already had them. Every translation kept
 its text under the new English; en_GB took the new English.
 
+## 2.0.124 (2026-12-09): The file window's "Look in" and "Files of type" in the chosen language
+The owner found the Dutch file window still showing "Look in:" and "Files of type:" in English. Qt 6 asks for "&Look in:" and
+"Files of &type:", with their shortcut letter; Qt's own files of nine of the languages (da, es, fr, it, nl, nb, pt_PT, fi, ja) have
+only the old words without it. The program's own translations/qt/qtfix_<code>.ts give the two words, Qt's own wording with a shortcut
+letter, and are loaded after Qt's own file so Qt asks them first. A test opens the file window in every language.
+

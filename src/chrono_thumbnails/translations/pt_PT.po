@@ -7,7 +7,7 @@ msgstr ""
 "Project-Id-Version: Chrono Thumbnails\n"
 "Report-Msgid-Bugs-To: https://github.com/rob-vandenberg/chrono-thumbnails/"
 "issues\n"
-"POT-Creation-Date: 2026-12-09 12:40+0100\n"
+"POT-Creation-Date: 2026-12-09 12:56+0100\n"
 "PO-Revision-Date: 2026-12-09 12:00+0100\n"
 "Last-Translator: Chrono Thumbnails\n"
 "Language-Team: Chrono Thumbnails\n"
@@ -1837,8 +1837,8 @@ msgid "the shape of the video is unknown"
 msgstr "a forma do vídeo é desconhecida"
 
 #: chrono_thumbnails/core/autogrid.py:142
-#: chrono_thumbnails/core/simplegrid.py:131
-#: chrono_thumbnails/core/specialgrid.py:224
+#: chrono_thumbnails/core/simplegrid.py:132
+#: chrono_thumbnails/core/specialgrid.py:225
 msgid "a gap, the margin or the header is below zero"
 msgstr "um espaço, a margem ou o cabeçalho está abaixo de zero"
 
@@ -1854,7 +1854,7 @@ msgstr "o máximo de linhas tem de ser pelo menos o mínimo de linhas"
 msgid "not even one thumbnail fits on a sheet of this size"
 msgstr "nem sequer uma miniatura cabe numa folha deste tamanho"
 
-#: chrono_thumbnails/core/combine.py:30
+#: chrono_thumbnails/core/combine.py:31
 #, python-brace-format
 msgid ""
 "Sheets per picture must be {ALL} or a whole number of sheets of 1 or more, "
@@ -1939,35 +1939,35 @@ msgstr ""
 "{name} tem de ser a partir de 0 segundos, ou de 0 a 100 por cento, não "
 "{amount} {value}"
 
-#: chrono_thumbnails/core/positions.py:70 chrono_thumbnails/core/timeline.py:89
-#: chrono_thumbnails/core/timeline.py:229
+#: chrono_thumbnails/core/positions.py:70 chrono_thumbnails/core/timeline.py:90
+#: chrono_thumbnails/core/timeline.py:230
 #, python-brace-format
 msgid "the number of frames must be at least 1, not {count}"
 msgstr "o número de fotogramas tem de ser pelo menos 1, não {count}"
 
-#: chrono_thumbnails/core/sheetname.py:66
+#: chrono_thumbnails/core/sheetname.py:67
 #, python-brace-format
 msgid "{what} \"{name}\" is empty"
 msgstr "{what} \"{name}\" está vazio"
 
-#: chrono_thumbnails/core/sheetname.py:68
+#: chrono_thumbnails/core/sheetname.py:69
 #, python-brace-format
 msgid "{what} \"{name}\" is no name"
 msgstr "{what} \"{name}\" não é um nome"
 
-#: chrono_thumbnails/core/sheetname.py:70
+#: chrono_thumbnails/core/sheetname.py:71
 #, python-brace-format
 msgid "{what} \"{name}\" holds a slash"
 msgstr "{what} \"{name}\" contém uma barra"
 
-#: chrono_thumbnails/core/sheetname.py:73
+#: chrono_thumbnails/core/sheetname.py:74
 #, python-brace-format
 msgid ""
 "{what} \"{name}\" holds a character Windows does not allow ({characters})"
 msgstr ""
 "{what} \"{name}\" contém um caráter que o Windows não permite ({characters})"
 
-#: chrono_thumbnails/core/sheetname.py:75
+#: chrono_thumbnails/core/sheetname.py:76
 #, python-brace-format
 msgid ""
 "{what} \"{name}\" ends with a dot or a space, which Windows does not allow"
@@ -1975,12 +1975,12 @@ msgstr ""
 "{what} \"{name}\" termina com um ponto ou um espaço, o que o Windows não "
 "permite"
 
-#: chrono_thumbnails/core/sheetname.py:77
+#: chrono_thumbnails/core/sheetname.py:78
 #, python-brace-format
 msgid "{what} \"{name}\" is a name Windows keeps for a device"
 msgstr "{what} \"{name}\" é um nome que o Windows reserva para um dispositivo"
 
-#: chrono_thumbnails/core/sheetname.py:148
+#: chrono_thumbnails/core/sheetname.py:149
 msgid ""
 "Save sheets in this folder is on, but no folder is chosen in The folder for "
 "the sheets (Files)"
@@ -1988,28 +1988,28 @@ msgstr ""
 "Guardar folhas nesta pasta está ativado, mas não está escolhida nenhuma "
 "pasta em A pasta das folhas (Ficheiros)"
 
-#: chrono_thumbnails/core/sheetname.py:151
+#: chrono_thumbnails/core/sheetname.py:152
 #, python-brace-format
 msgid "The folder for the sheets \"{own_folder}\" is no full path"
 msgstr "A pasta das folhas \"{own_folder}\" não é um caminho completo"
 
-#: chrono_thumbnails/core/sheetname.py:155
+#: chrono_thumbnails/core/sheetname.py:156
 msgid "Preserve folders structure: the folder"
 msgstr "Manter a estrutura de pastas: a pasta"
 
-#: chrono_thumbnails/core/sheetname.py:165
+#: chrono_thumbnails/core/sheetname.py:166
 msgid "the run's folder"
 msgstr "a pasta da execução"
 
-#: chrono_thumbnails/core/sheetname.py:167
+#: chrono_thumbnails/core/sheetname.py:168
 msgid "the job's folder"
 msgstr "a pasta da tarefa"
 
-#: chrono_thumbnails/core/sheetname.py:221
+#: chrono_thumbnails/core/sheetname.py:222
 msgid "the sheet's name"
 msgstr "o nome da folha"
 
-#: chrono_thumbnails/core/sheetname.py:233
+#: chrono_thumbnails/core/sheetname.py:234
 msgid ""
 "a video by web address is saved in The folder for the sheets (Files, "
 "Settings) or in the \"Internet\" folder of the settings folder, and neither "
@@ -2019,8 +2019,8 @@ msgstr ""
 "Definições) ou na pasta \"Internet\" da pasta das definições, e nenhuma está "
 "definida"
 
-#: chrono_thumbnails/core/simplegrid.py:72
-#: chrono_thumbnails/core/specialgrid.py:229
+#: chrono_thumbnails/core/simplegrid.py:73
+#: chrono_thumbnails/core/specialgrid.py:230
 msgid ""
 "the margin and the header leave no room for thumbnails on a sheet of the "
 "largest size"
@@ -2028,12 +2028,12 @@ msgstr ""
 "a margem e o cabeçalho não deixam espaço para miniaturas numa folha do maior "
 "tamanho"
 
-#: chrono_thumbnails/core/simplegrid.py:85
+#: chrono_thumbnails/core/simplegrid.py:86
 #, python-brace-format
 msgid "{columns} x {rows} tiles do not fit on a sheet of the largest size"
 msgstr "{columns} x {rows} peças não cabem numa folha do maior tamanho"
 
-#: chrono_thumbnails/core/simplegrid.py:107
+#: chrono_thumbnails/core/simplegrid.py:108
 msgid ""
 "the largest sheet width and height must be above zero to fit the screen's "
 "shape"
@@ -2041,20 +2041,20 @@ msgstr ""
 "a maior largura e altura da folha têm de ser superiores a zero para se "
 "ajustarem à forma do ecrã"
 
-#: chrono_thumbnails/core/simplegrid.py:129
-#: chrono_thumbnails/core/specialgrid.py:222
+#: chrono_thumbnails/core/simplegrid.py:130
+#: chrono_thumbnails/core/specialgrid.py:223
 msgid "the size of the video is unknown"
 msgstr "o tamanho do vídeo é desconhecido"
 
-#: chrono_thumbnails/core/simplegrid.py:133
+#: chrono_thumbnails/core/simplegrid.py:134
 msgid "Columns and Rows must be at least 1"
 msgstr "Colunas e Linhas têm de ser pelo menos 1"
 
-#: chrono_thumbnails/core/simplegrid.py:141
+#: chrono_thumbnails/core/simplegrid.py:142
 msgid "the Tile Width must be at least 1"
 msgstr "a Largura da peça tem de ser pelo menos 1"
 
-#: chrono_thumbnails/core/simplegrid.py:150
+#: chrono_thumbnails/core/simplegrid.py:151
 #, python-brace-format
 msgid ""
 "a Tile Width of {tile_width} leaves a tile of less than 1 pixel for this "
@@ -2063,8 +2063,12 @@ msgstr ""
 "uma Largura da peça de {tile_width} deixa uma peça com menos de 1 píxel para "
 "este vídeo"
 
-#: chrono_thumbnails/core/specialgrid.py:25
-msgid "One line per row of cells: # is a small tile, . an empty cell, and a letter or digit filling a rectangle of cells is one larger tile (AA over AA is a tile of 2 x 2 cells). / also ends a row; spaces are left out. The frames fill the tiles in the order of the Order setting (Moments)"
+#: chrono_thumbnails/core/specialgrid.py:26
+msgid ""
+"One line per row of cells: # is a small tile, . an empty cell, and a letter "
+"or digit filling a rectangle of cells is one larger tile (AA over AA is a "
+"tile of 2 x 2 cells). / also ends a row; spaces are left out. The frames "
+"fill the tiles in the order of the Order setting (Moments)"
 msgstr ""
 "Uma linha por cada linha de células: # é uma peça pequena, . uma célula "
 "vazia, e uma letra ou dígito que preenche um retângulo de células é uma peça "
@@ -2072,36 +2076,36 @@ msgstr ""
 "os espaços são ignorados. Os fotogramas preenchem as peças pela ordem "
 "definida em Ordem"
 
-#: chrono_thumbnails/core/specialgrid.py:138
+#: chrono_thumbnails/core/specialgrid.py:139
 msgid "the layout's grid has no cells"
 msgstr "a grelha da disposição não tem células"
 
-#: chrono_thumbnails/core/specialgrid.py:140
+#: chrono_thumbnails/core/specialgrid.py:141
 msgid "the layout has no tiles"
 msgstr "a disposição não tem peças"
 
-#: chrono_thumbnails/core/specialgrid.py:143
+#: chrono_thumbnails/core/specialgrid.py:144
 #, python-brace-format
 msgid "tile {number} (column {column}, row {row}, {width} x {height} cells)"
 msgstr ""
 "peça {number} (coluna {column}, linha {row}, {width} x {height} células)"
 
-#: chrono_thumbnails/core/specialgrid.py:145
+#: chrono_thumbnails/core/specialgrid.py:146
 #, python-brace-format
 msgid "{name} has no cells"
 msgstr "{name} não tem células"
 
-#: chrono_thumbnails/core/specialgrid.py:147
+#: chrono_thumbnails/core/specialgrid.py:148
 #, python-brace-format
 msgid "{name} lies outside the grid of {columns} x {rows} cells"
 msgstr "{name} está fora da grelha de {columns} x {rows} células"
 
-#: chrono_thumbnails/core/specialgrid.py:152
+#: chrono_thumbnails/core/specialgrid.py:153
 #, python-brace-format
 msgid "{name} overlaps tile {other}"
 msgstr "{name} sobrepõe-se à peça {other}"
 
-#: chrono_thumbnails/core/specialgrid.py:162
+#: chrono_thumbnails/core/specialgrid.py:163
 #, python-brace-format
 msgid ""
 "the layout has no tiles: use {SMALL_TILE} for a small tile and letters for a "
@@ -2110,7 +2114,7 @@ msgstr ""
 "a disposição não tem peças: use {SMALL_TILE} para uma peça pequena e letras "
 "para uma maior"
 
-#: chrono_thumbnails/core/specialgrid.py:181
+#: chrono_thumbnails/core/specialgrid.py:182
 #, python-brace-format
 msgid ""
 "the cells of \"{mark}\" from column {column}, row {row} do not fill a "
@@ -2119,7 +2123,7 @@ msgstr ""
 "as células de \"{mark}\" a partir da coluna {column}, linha {row} não "
 "preenchem um retângulo"
 
-#: chrono_thumbnails/core/specialgrid.py:236
+#: chrono_thumbnails/core/specialgrid.py:237
 #, python-brace-format
 msgid ""
 "a layout of {columns} x {rows} cells does not fit on a sheet of the largest "
@@ -2128,36 +2132,36 @@ msgstr ""
 "uma disposição de {columns} x {rows} células não cabe numa folha do maior "
 "tamanho"
 
-#: chrono_thumbnails/core/timeline.py:69
+#: chrono_thumbnails/core/timeline.py:70
 #, python-brace-format
 msgid "with Frames: one every, the seconds must be above 0, not {step_seconds}"
 msgstr ""
 "em Fotogramas: um a cada, os segundos têm de ser superiores a 0, não "
 "{step_seconds}"
 
-#: chrono_thumbnails/core/timeline.py:71
+#: chrono_thumbnails/core/timeline.py:72
 #, python-brace-format
 msgid "Move each frame must be from 0 percent, not {randomize_percent}"
 msgstr ""
 "Mover cada fotograma ao acaso tem de ser a partir de 0 por cento, não "
 "{randomize_percent}"
 
-#: chrono_thumbnails/core/timeline.py:78
+#: chrono_thumbnails/core/timeline.py:79
 #, python-brace-format
 msgid "the {value} value of {name} must be above 0, not {factor}"
 msgstr "o valor {value} de {name} tem de ser superior a 0, não {factor}"
 
-#: chrono_thumbnails/core/timeline.py:207
+#: chrono_thumbnails/core/timeline.py:208
 msgid "only Frames: one every asks for a number of places"
 msgstr "só Fotogramas: um a cada pede um número de lugares"
 
-#: chrono_thumbnails/core/timeline.py:213
+#: chrono_thumbnails/core/timeline.py:214
 #, python-brace-format
 msgid "with Frames: one every {step_seconds} seconds there are too many frames"
 msgstr ""
 "com Fotogramas: um a cada {step_seconds} segundos há demasiados fotogramas"
 
-#: chrono_thumbnails/core/timeline.py:232
+#: chrono_thumbnails/core/timeline.py:233
 msgid "only Frames: one every gives the positions without a number of places"
 msgstr "só Fotogramas: um a cada dá as posições sem um número de lugares"
 
@@ -2405,12 +2409,12 @@ msgstr ""
 "O instalador de software do sistema não conseguiu instalar a atualização: "
 "{reason}"
 
-#: chrono_thumbnails/ui/combine.py:33
+#: chrono_thumbnails/ui/combine.py:34
 #, python-brace-format
 msgid "the sheet {path} could not be read ({errorString})"
 msgstr "não foi possível ler a folha {path} ({errorString})"
 
-#: chrono_thumbnails/ui/combine.py:39
+#: chrono_thumbnails/ui/combine.py:40
 #, python-brace-format
 msgid ""
 "the combined picture of {width} x {height} pixels is too large for a JPEG "
@@ -2421,7 +2425,7 @@ msgstr ""
 "ficheiro JPEG, que tem no máximo {JPEG_LARGEST_SIDE} píxeis de lado; escolha "
 "PNG (Tipo de ficheiro, Ficheiros) ou menos Folhas por imagem"
 
-#: chrono_thumbnails/ui/combine.py:41 chrono_thumbnails/ui/combine.py:66
+#: chrono_thumbnails/ui/combine.py:42 chrono_thumbnails/ui/combine.py:67
 #, python-brace-format
 msgid ""
 "the combined picture of {width} x {height} pixels is too large to make on "
@@ -3150,7 +3154,7 @@ msgstr ""
 "Não foi possível guardar as definições ({reason}); aplicam-se até o programa "
 "fechar."
 
-#: chrono_thumbnails/ui/sheet.py:167 chrono_thumbnails/ui/sheetjob.py:201
+#: chrono_thumbnails/ui/sheet.py:167 chrono_thumbnails/ui/sheetjob.py:202
 #, python-brace-format
 msgid ""
 "a sheet of {width} x {height} pixels is too large to make on this computer"
@@ -3178,22 +3182,22 @@ msgstr "{label}: nenhuma imagem está escolhida"
 msgid "{label}: the picture {text} cannot be read ({errorString})"
 msgstr "{label}: não é possível ler a imagem {text} ({errorString})"
 
-#: chrono_thumbnails/ui/sheetjob.py:104
+#: chrono_thumbnails/ui/sheetjob.py:105
 #, python-brace-format
 msgid "{field}: \"{choice}\" takes effect in a later version"
 msgstr "{field}: \"{choice}\" tem efeito numa versão posterior"
 
-#: chrono_thumbnails/ui/sheetjob.py:107
+#: chrono_thumbnails/ui/sheetjob.py:108
 #, python-brace-format
 msgid "{field}: takes effect in a later version"
 msgstr "{field}: tem efeito numa versão posterior"
 
-#: chrono_thumbnails/ui/sheetjob.py:178
+#: chrono_thumbnails/ui/sheetjob.py:179
 #, python-brace-format
 msgid "there is no preset {number}: the presets are 1 to {len}"
 msgstr "não existe a predefinição {number}: as predefinições são de 1 a {len}"
 
-#: chrono_thumbnails/ui/sheetjob.py:286
+#: chrono_thumbnails/ui/sheetjob.py:287
 #, python-brace-format
 msgid ""
 "with Frames: one every {step_seconds} seconds there are too many frames for "
@@ -3202,13 +3206,13 @@ msgstr ""
 "com Fotogramas: um a cada {step_seconds} segundos há demasiados fotogramas "
 "para Quando não cabem: aumentar a grelha"
 
-#: chrono_thumbnails/ui/sheetjob.py:438 chrono_thumbnails/ui/sheetjob.py:450
-#: chrono_thumbnails/ui/sheetjob.py:452
+#: chrono_thumbnails/ui/sheetjob.py:439 chrono_thumbnails/ui/sheetjob.py:451
+#: chrono_thumbnails/ui/sheetjob.py:453
 #, python-brace-format
 msgid "the sheet could not be saved in {parent} ({errorString})"
 msgstr "não foi possível guardar a folha em {parent} ({errorString})"
 
-#: chrono_thumbnails/ui/sheetjob.py:629
+#: chrono_thumbnails/ui/sheetjob.py:630
 #, python-brace-format
 msgid ""
 "the sheet took longer than the Longest time for one sheet ({text} seconds, "

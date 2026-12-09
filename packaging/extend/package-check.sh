@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # --- Version ------------------------------------------------------------
-# package-check.sh 2.0.121
+# package-check.sh 2.0.124
 
 # --- Version history ----------------------------------------------------
+# v2.0.124: The program's own qtfix files, Qt's words its own files lack, are in the program (D-033)
 # v2.0.121: The 12 translations, Qt's own translations and Noto Sans JP with its licence are in the program (D-033)
 # v2.0.120: jeepney, which installs an update, is in the program (D-032)
 # v2.0.116: The program's own OK, Cancel and Close icons, light and dark, are in the installed package
@@ -27,7 +28,7 @@ TRANSLATIONS=$PROGRAM/chrono_thumbnails/translations
 for code in da de en_GB es fr it nl nb pt_PT fi sv ja; do
     [[ -s "$TRANSLATIONS/$code.mo" ]] || { echo "package-check: $TRANSLATIONS/$code.mo is missing."; exit 1; }
 done
-for file in qt/qtbase_nb.qm qt/qtbase_pt_PT.qm; do
+for file in qt/qtbase_nb.qm qt/qtbase_pt_PT.qm qt/qtfix_da.qm qt/qtfix_es.qm qt/qtfix_fr.qm qt/qtfix_it.qm qt/qtfix_nl.qm qt/qtfix_nb.qm qt/qtfix_pt_PT.qm qt/qtfix_fi.qm qt/qtfix_ja.qm; do
     [[ -s "$TRANSLATIONS/$file" ]] || { echo "package-check: $TRANSLATIONS/$file is missing."; exit 1; }
 done
 for code in da de es fr it nl fi sv ja; do

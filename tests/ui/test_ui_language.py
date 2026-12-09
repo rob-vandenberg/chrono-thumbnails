@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 from PySide6.QtGui import QFontDatabase
-from PySide6.QtWidgets import QApplication, QComboBox
+from PySide6.QtWidgets import QApplication, QComboBox, QFileDialog, QLabel
 from pytestqt.qtbot import QtBot
 
 from chrono_thumbnails.config.applies import DENSE
@@ -144,3 +144,32 @@ def test_the_hover_text_of_a_greyed_answer_comes_in_the_chosen_language(qtbot: Q
     assert not answer.isEnabled() and answer.toolTip() == DENSE  # spread evenly, the default: a denser intro does nothing
     pick(settings, "nl")
     assert answer.toolTip() == "Alleen met één frame per zoveel seconden"
+
+
+THE_PROGRAMS_TRANSLATIONS = language.TRANSLATIONS_FOLDER  # before dutch_at_hand points it at a folder of the test
+
+
+def file_window_labels() -> list[str]:
+    dialog = QFileDialog(None, "", "", "")
+    dialog.setOption(QFileDialog.Option.DontUseNativeDialog)
+    labels = [label.text() for label in dialog.findChildren(QLabel) if label.text()]
+    dialog.deleteLater()
+    return labels
+
+
+@pytest.mark.parametrize("code", [code for code, _name in language.LANGUAGES if code not in (language.DEFAULT_LANGUAGE, "en_GB")])
+def test_the_file_window_has_no_english_label_left_in_any_language(qtbot: QtBot, code: str, monkeypatch: pytest.MonkeyPatch) -> None:
+    # D-033: Qt's own words follow the language; Qt's own file of most languages lacks "Look in" and "Files of type" with their
+    # shortcut letter, which Qt 6 asks for, so the program's own qtfix files give them
+    monkeypatch.setattr(language, "TRANSLATIONS_FOLDER", THE_PROGRAMS_TRANSLATIONS)
+    application = QApplication.instance()
+    assert isinstance(application, QApplication)
+    english = file_window_labels()
+    assert "&Look in:" in english and "Files of &type:" in english
+    try:
+        languageswitch.install_qt_translation(application, code)
+        assert not {"&Look in:", "Files of &type:"} & set(file_window_labels())
+    finally:
+        languageswitch.install_qt_translation(application, language.DEFAULT_LANGUAGE)
+    assert file_window_labels() == english  # back to US English: every one of Qt's own words in English again
+
