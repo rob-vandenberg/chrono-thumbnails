@@ -3,12 +3,13 @@ the cut end, and the length between divided by (frames - 1), so the frames are s
 import math
 from dataclasses import dataclass
 from enum import Enum
-from chrono_thumbnails.core.language import _
+from chrono_thumbnails.core.language import N_, _
 
 # --- Version ------------------------------------------------------------
-__version__ = "positions.py 2.0.121"
+__version__ = "positions.py 3.0.131"
 
 # --- Version history ----------------------------------------------------
+# v3.0.131: A wrong cut names its field as the screen does, in whole translated sentences (D-034)
 # v2.0.121: Every text in the chosen language (D-033)
 # v0.0.58: The part between the cuts is a routine of its own, for the timeline's options (D-024)
 # v0.0.2: A length or cut that is not a finite number is refused
@@ -36,8 +37,8 @@ def frame_span(duration_seconds: float, frame_seconds: float, cut_start: Cut = C
     them, the whole video is used."""
     if not (math.isfinite(duration_seconds) and math.isfinite(frame_seconds)) or duration_seconds <= 0 or frame_seconds <= 0:
         raise ValueError(_("the length of the video and of one frame must be above zero"))
-    for cut in (cut_start, cut_end):
-        check_part(cut, _("a cut"))
+    check_part(cut_start, _(N_("Skip the first, seconds")), _(N_("Skip the first, %")))
+    check_part(cut_end, _(N_("Skip the last, seconds")), _(N_("Skip the last, %")))
     last_possible = last_possible_position(duration_seconds, frame_seconds)
     first = cut_start.seconds_of(duration_seconds)
     last = min(duration_seconds - cut_end.seconds_of(duration_seconds), last_possible)
@@ -46,10 +47,14 @@ def frame_span(duration_seconds: float, frame_seconds: float, cut_start: Cut = C
     return first, last
 
 
-def check_part(part: Cut, name: str) -> None:
-    """A cut, intro or outro is from 0 seconds, or from 0 to 100 percent of the length."""
-    if not math.isfinite(part.amount) or part.amount < 0 or (part.unit is CutUnit.PERCENT and part.amount > 100):
-        raise ValueError(_('{name} must be from 0 seconds, or from 0 to 100 percent, not {amount} {value}').format(name=name, amount=part.amount, value=part.unit.value))
+def check_part(part: Cut, seconds_name: str, percent_name: str) -> None:
+    """A cut, intro or outro is from 0 seconds, or from 0 to 100 percent of the length. The message names the field as the screen
+    does, in the language in use, and is one whole sentence per unit (D-033, D-034)."""
+    if part.unit is CutUnit.PERCENT:
+        if not math.isfinite(part.amount) or not 0 <= part.amount <= 100:
+            raise ValueError(_('{name} must be from 0 to 100, not {amount}').format(name=percent_name, amount=part.amount))
+    elif not math.isfinite(part.amount) or part.amount < 0:
+        raise ValueError(_('{name} must be 0 or more, not {amount}').format(name=seconds_name, amount=part.amount))
 
 
 def last_possible_position(duration_seconds: float, frame_seconds: float) -> float:

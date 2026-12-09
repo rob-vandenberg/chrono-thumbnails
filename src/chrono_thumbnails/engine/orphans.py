@@ -11,9 +11,10 @@ from chrono_thumbnails.engine.jobs import wait_while_held
 from chrono_thumbnails.core.language import _
 
 # --- Version ------------------------------------------------------------
-__version__ = "orphans.py 2.0.121"
+__version__ = "orphans.py 3.0.131"
 
 # --- Version history ----------------------------------------------------
+# v3.0.131: A folder that cannot be read is named under the list, never skipped in silence (D-034)
 # v2.0.121: Every text in the chosen language (D-033)
 # v0.0.70: BMP and TIFF count as pictures of ours too (D-017)
 # v0.0.69: A cancel stops the walk and the deleting at once (D-026 item 10)
@@ -41,11 +42,17 @@ def is_orphan(picture: Path, source: str) -> bool:
         return False
 
 
-def orphan_pictures(folder: Path, read_source: SourceReader, cancelled: threading.Event | None = None) -> list[Path]:
-    """Every picture in `folder` and its subfolders whose video has gone, in order. A folder that cannot be read is skipped, and
-    a cancel stops the walk at once (OR-4)."""
+def orphan_pictures(folder: Path, read_source: SourceReader, cancelled: threading.Event | None = None,
+                    problems: list[str] | None = None) -> list[Path]:
+    """Every picture in `folder` and its subfolders whose video has gone, in order. A folder that cannot be read is skipped with a
+    line in `problems` for the person, so a skipped folder never looks checked (OR-4, D-034); a cancel stops the walk at once."""
     found: list[Path] = []
-    for current, _, names in os.walk(folder, onerror=lambda error: None):
+
+    def unreadable(error: OSError) -> None:
+        if problems is not None:
+            problems.append(_('{path}: could not be read ({value})').format(path=error.filename, value=error.strerror or error))
+
+    for current, _subfolders, names in os.walk(folder, onerror=unreadable):
         wait_while_held(cancelled)  # Stop holds the scan between folders (D-018 item 15)
         if cancelled is not None and cancelled.is_set():
             return found
@@ -65,11 +72,11 @@ def orphan_pictures(folder: Path, read_source: SourceReader, cancelled: threadin
 
 
 def delete_orphans(folder: Path, read_source: SourceReader, cancelled: threading.Event | None = None) -> tuple[list[Path], list[str]]:
-    """Deletes the orphan pictures of `folder`; gives the ones that went and a line per picture that could not be deleted, for
-    the person (OR-4: a picture that cannot be deleted never stops the run). A cancel stops it at once."""
+    """Deletes the orphan pictures of `folder`; gives the ones that went and a line per folder that could not be read and per
+    picture that could not be deleted, for the person (OR-4: a picture that cannot be deleted never stops the run). A cancel stops it at once."""
     deleted: list[Path] = []
     problems: list[str] = []
-    for path in orphan_pictures(folder, read_source, cancelled):
+    for path in orphan_pictures(folder, read_source, cancelled, problems):
         wait_while_held(cancelled)
         if cancelled is not None and cancelled.is_set():
             break

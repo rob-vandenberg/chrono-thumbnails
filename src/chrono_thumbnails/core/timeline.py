@@ -7,14 +7,15 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from enum import Enum
 
-from chrono_thumbnails.core.positions import Cut, check_part, frame_span
+from chrono_thumbnails.core.positions import Cut, CutUnit, check_part, frame_span
 from chrono_thumbnails.core.specialgrid import Place
-from chrono_thumbnails.core.language import _
+from chrono_thumbnails.core.language import N_, _
 
 # --- Version ------------------------------------------------------------
-__version__ = "timeline.py 2.0.123"
+__version__ = "timeline.py 3.0.131"
 
 # --- Version history ----------------------------------------------------
+# v3.0.131: A wrong intro or outro names its field as the screen does, in whole translated sentences (D-034)
 # v2.0.123: Its messages name the labels the Settings window shows today
 # v2.0.121: Every text in the chosen language (D-033)
 # v0.0.66: The positions are stepped as in the reference program: the step is the part between the cuts divided by the number of
@@ -65,18 +66,27 @@ TINY: float = 1e-9  # float dust: a frame a billionth of a second past the end i
 MOST_STEPS: int = 100_000  # the steps counted at most for Extend Matrix, so a tiny step can never run on forever
 
 
+# The fields of the intro and the outro as the Moments page calls them (config/fields.py), for the messages (D-034)
+INTRO_NAMES: dict[CutUnit | Density, str] = {CutUnit.SECONDS: N_("Intro, seconds"), CutUnit.PERCENT: N_("Intro, %"),
+                                             Density.OFTENER: N_("Intro, denser"), Density.RARELY: N_("Intro, rarer"),
+                                             Density.EACH: N_("Intro, every")}
+OUTRO_NAMES: dict[CutUnit | Density, str] = {CutUnit.SECONDS: N_("Outro, seconds"), CutUnit.PERCENT: N_("Outro, %"),
+                                             Density.OFTENER: N_("Outro, denser"), Density.RARELY: N_("Outro, rarer"),
+                                             Density.EACH: N_("Outro, every")}
+
+
 def _check(rules: TimelineRules) -> None:
     if rules.step_seconds is not None and not (math.isfinite(rules.step_seconds) and rules.step_seconds >= TINY):
         raise ValueError(_('with Frames: one every, the seconds must be above 0, not {step_seconds}').format(step_seconds=rules.step_seconds))
     if rules.randomize_percent is not None and not (math.isfinite(rules.randomize_percent) and rules.randomize_percent >= 0):
-        raise ValueError(_('Move each frame must be from 0 percent, not {randomize_percent}').format(randomize_percent=rules.randomize_percent))
-    for part, name in ((rules.intro, "the intro"), (rules.outro, "the outro")):
+        raise ValueError(_('{name} must be 0 or more, not {amount}').format(name=_(N_("Move each frame, %")), amount=rules.randomize_percent))
+    for part, names in ((rules.intro, INTRO_NAMES), (rules.outro, OUTRO_NAMES)):
         if part is None:
             continue
-        check_part(part.length, name)
+        check_part(part.length, _(names[CutUnit.SECONDS]), _(names[CutUnit.PERCENT]))
         factor = {Density.OFTENER: part.oftener, Density.RARELY: part.rarely, Density.EACH: part.each_seconds}[part.density]
         if not (math.isfinite(factor) and factor > 0):
-            raise ValueError(_('the {value} value of {name} must be above 0, not {factor}').format(value=part.density.value, name=name, factor=factor))
+            raise ValueError(_('{name} must be above 0, not {factor}').format(name=_(names[part.density]), factor=factor))
 
 
 def base_step(span_seconds: float, count: int, rules: TimelineRules) -> float:

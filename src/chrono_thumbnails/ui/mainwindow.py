@@ -19,7 +19,7 @@ from PySide6.QtWidgets import (QAbstractItemView, QApplication, QBoxLayout, QChe
                                QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget)
 
 from chrono_thumbnails.config.fields import GENERAL, LAYOUT
-from chrono_thumbnails.config.profile import Profile, list_profiles, load_profile, save_profile
+from chrono_thumbnails.config.profile import QT_INT_LIMIT, Profile, list_profiles, load_profile, reason_of, save_profile
 from chrono_thumbnails.config.settings import ProgramSettings, Settings, load_settings, save_settings
 from chrono_thumbnails.core.language import N_, _, ngettext
 from chrono_thumbnails.core.programversion import program_version
@@ -33,7 +33,7 @@ from chrono_thumbnails.engine.probe import probe_video
 from chrono_thumbnails.ui.colours import apply_colours, faded, readable_on
 from chrono_thumbnails.ui import languageswitch
 from chrono_thumbnails.ui.combine import combine_sheets
-from chrono_thumbnails.ui.ownwindows import DropsDown, ask_folder_and_subfolders, ask_lines, ask_open_file, ask_open_files, ask_save_file, tell
+from chrono_thumbnails.ui.ownwindows import DropsDown, ask_folder_and_subfolders, ask_lines, ask_open_file, ask_open_files, ask_save_file, tell, warn
 from chrono_thumbnails.ui.windowplace import fixed_dialog
 from chrono_thumbnails.ui.runner import BackgroundRun
 from chrono_thumbnails.ui.programscale import program_scale, scaled_size, when_scaled
@@ -41,13 +41,14 @@ from chrono_thumbnails.ui.scaledsizes import add_scaled_spacing
 from chrono_thumbnails.ui.scaledstyle import ScaledStyle
 from chrono_thumbnails.ui.settingswindow import SettingsWindow
 from chrono_thumbnails.ui.sheet import clock
-from chrono_thumbnails.ui.updatewindows import Updates, choice_or_daily
+from chrono_thumbnails.ui.updatewindows import Updates
 from chrono_thumbnails.ui.sheetjob import SheetResult, make_sheet, not_yet_working, read_source
 
 # --- Version ------------------------------------------------------------
-__version__ = "mainwindow.py 3.0.130"
+__version__ = "mainwindow.py 3.0.131"
 
 # --- Version history ----------------------------------------------------
+# v3.0.131: unreadable in the language in use with ffprobe's reason on hover; every text of the Size cell measured; no limit of 1024 videos at the same time; settings that cannot be written are said (D-034)
 # v3.0.130: Each file window and Add URL keeps its own place; every message and the Stop question are dialog boxes of a fixed size (D-034)
 # v2.0.121: Every text in the chosen language (D-033)
 # v2.0.120: stop_for_leaving: an update or a factory reset stops a busy run without a question (D-032)
@@ -115,6 +116,8 @@ DONE_MARK = "✔"
 FAILED_MARK = "✘"
 REMOVE_MARK = "✕"
 READY = N_("Ready for processing")
+SKIPPED = N_("Skipped: sheet exists")
+CANCELLED = N_("Cancelled")
 LIST_FILES = N_("Lists of videos (*.txt *.lst);;All files (*)")  # Import List and Export List (D-018 item 13)
 FRAMES_FORMAT = N_("%v of %m frames, %p%")  # the progress of one video in its Size cell
 DEFAULT_PROFILE = "Default"
@@ -263,7 +266,7 @@ class MainWindow(QMainWindow):
         self.setWindowTitle(program_title())  # the same as the display name, so the system adds nothing to it
         self.settings: Settings = load_settings()
         # the automatic check for updates, shortly after the start and then every hour (D-032); started once the window shows
-        self.updates = Updates(self, lambda: choice_or_daily(self.settings.program.values.get("update_check")), self)
+        self.updates = Updates(self, lambda: self.settings.program.text("update_check"), self)
         apply_colours(self.settings.program.text("colour_scheme"))  # the saved choice of light or dark windows (D-017)
         self._run: BackgroundRun | None = None
         self._asking = False  # the Stop question stands: a run that takes over meanwhile starts held (D-018 item 15)
@@ -311,7 +314,9 @@ class MainWindow(QMainWindow):
         header.setStretchLastSection(False)
         header.setSectionResizeMode(QHeaderView.ResizeMode.Interactive)  # every column can be dragged wider or narrower
         own = {MARK: metrics.horizontalAdvance(DONE_MARK + FAILED_MARK) + 12, LENGTH: metrics.horizontalAdvance("00:00:00") + 24,
-               SIZE: max(metrics.horizontalAdvance(text) for text in (_(READY), _(FRAMES_FORMAT).replace("%v", "9999").replace("%m", "9999").replace("%p", "100"))) + 32,
+               # every text of its own the Size cell can show, in the language in use (D-034); a failure's reason is on hover
+               SIZE: max(metrics.horizontalAdvance(text) for text in (_(READY), _(SKIPPED), _(CANCELLED),
+                                                                      _(FRAMES_FORMAT).replace("%v", "9999").replace("%m", "9999").replace("%p", "100"))) + 32,
                REMOVE: metrics.horizontalAdvance(REMOVE_MARK) + 20}
         saved = self.settings.item_columns
         for column, width in own.items():
@@ -410,7 +415,7 @@ class MainWindow(QMainWindow):
 
         bottom = QHBoxLayout()
         self.parallel_box = QSpinBox()
-        self.parallel_box.setRange(1, 1024)
+        self.parallel_box.setRange(1, QT_INT_LIMIT)  # the program forces no maximum of its own (OR-2, D-034); Qt holds no more
         self.parallel_box.setValue(self.settings.parallel_videos)
         self.parallel_box.setToolTip(_("How many videos are worked on at the same time"))
         for widget in (self.add_folders_button, self.add_files_button, self.add_url_button):
@@ -469,7 +474,7 @@ class MainWindow(QMainWindow):
             try:
                 save_profile(Profile(DEFAULT_PROFILE))
             except OSError as error:
-                self.show_message(_('The default profile could not be saved ({value}).').format(value=error.strerror or type(error).__name__))
+                self.show_message(_('The default profile could not be saved ({value}).').format(value=reason_of(error)))
             names = list_profiles() or [DEFAULT_PROFILE]
         self.profile_box.clear()
         self.profile_box.addItems(names)
@@ -492,8 +497,8 @@ class MainWindow(QMainWindow):
             self.settings.include_subfolders = subfolders  # said in that window, kept for the next time
             try:
                 save_settings(self.settings)  # written at once, so a program that is killed later still knows the answer
-            except OSError:
-                pass  # it holds for this run whatever happens; a tick box is never worth a message
+            except OSError as error:  # it holds for this run; the person is told it is not kept (D-034)
+                self.show_message(_('The settings could not be written ({reason}).').format(reason=reason_of(error)))
         if folder:
             self.settings.last_folder = folder
             self.add_videos([], [Path(folder)])
@@ -575,7 +580,9 @@ class MainWindow(QMainWindow):
     def show_length(self, path: str, value: object, error: str) -> None:
         item = self._items.get(path)
         if item is not None and not item.text(LENGTH):
-            item.setText(LENGTH, clock(value.duration_seconds) if isinstance(value, VideoInfo) else "unreadable")
+            item.setText(LENGTH, clock(value.duration_seconds) if isinstance(value, VideoInfo) else _("unreadable"))
+            if not isinstance(value, VideoInfo) and error:
+                item.setToolTip(LENGTH, error)  # ffprobe's own reason, on hover (D-034, the owner)
             if isinstance(value, VideoInfo) and value.file_size_bytes is not None and isinstance(video_of(path), WebAddress):
                 size = size_text(value.file_size_bytes)  # the size the server told (D-027)
                 item.setData(SIZE, SIZE_ROLE, size)
@@ -1085,11 +1092,11 @@ class MainWindow(QMainWindow):
                     first = ngettext("{note} (and {count} more)", "{note} (and {count} more)", more).format(note=value.notes[0], count=more) \
                         if more else value.notes[0]
                     self.show_message("\n".join(line for line in [self.message.text(), first] if line))
-                self.show_in_size_cell(item, _("Skipped: sheet exists") if value.skipped else str(item.data(SIZE, SIZE_ROLE)),
+                self.show_in_size_cell(item, _(SKIPPED) if value.skipped else str(item.data(SIZE, SIZE_ROLE)),
                                        _('{output} already existed').format(output=value.output) if value.skipped
                                        else "\n".join(str(output) for output in value.outputs or (value.output,)))
             elif error == "cancelled":
-                self.show_in_size_cell(item, _("Cancelled"))
+                self.show_in_size_cell(item, _(CANCELLED))
             else:
                 item.setText(MARK, FAILED_MARK)
                 item.setToolTip(MARK, error)
@@ -1234,6 +1241,7 @@ class MainWindow(QMainWindow):
         self.settings.item_columns = [round(self.queue.columnWidth(column) * 100 / program_scale()) for column in range(self.queue.columnCount())]
         try:
             save_settings(self.settings)
-        except OSError:
-            pass  # the settings are a convenience; closing never fails on them
+        except OSError as error:  # closing never fails on them, but the person is told what is not kept (D-034)
+            warn(self, _("Settings"), _('The settings could not be written ({reason}); the window sizes and the last profile are not '
+                                        'kept.').format(reason=reason_of(error)))
         event.accept()

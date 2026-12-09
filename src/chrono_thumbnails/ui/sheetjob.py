@@ -1,6 +1,5 @@
 """The work for one video: read it, work out its grid, take its frames, draw its sheets and save them where the settings say (D-026). Runs in a job's
 thread (engine/jobs.py); reports its progress through a callback."""
-import math
 import os
 import threading
 import time
@@ -41,9 +40,10 @@ from chrono_thumbnails.ui.sheeteffects import effects_of
 from chrono_thumbnails.core.language import _
 
 # --- Version ------------------------------------------------------------
-__version__ = "sheetjob.py 2.0.123"
+__version__ = "sheetjob.py 3.0.131"
 
 # --- Version history ----------------------------------------------------
+# v3.0.131: An own set that cannot be read names its field in the language in use; Longest time for one sheet without a silent fallback (D-034)
 # v2.0.123: Its messages name the labels the Settings window shows today
 # v2.0.121: Every text in the chosen language (D-033)
 # v2.0.100: The tile height, the frames that do not fit and the sheets that exist are read from their one choice; Multi-Files
@@ -182,7 +182,7 @@ def special_layout(profile: Profile) -> SpecialLayout:
     try:
         return parse_layout(profile.text(key))
     except GridError as error:
-        raise GridError(f"{BY_KEY[key].name}: {error}") from error
+        raise GridError(_('{field}: {error}').format(field=_(BY_KEY[key].name), error=error)) from error
 
 
 def fitted_size(video_width: int, video_height: int, tile_width: int, tile_height: int) -> tuple[int, int]:
@@ -601,12 +601,9 @@ class SheetClock:
 
 
 def sheet_timeout_seconds(program: ProgramSettings) -> float:
-    """The longest time one sheet may take, in seconds (Environment); 0 or less means no time is kept (D-017)."""
-    try:
-        seconds = float(program.text("sheet_timeout"))
-    except ValueError:
-        return 0.0
-    return seconds if math.isfinite(seconds) else 0.0
+    """The longest time one sheet may take, in seconds: one of the choices of Longest time for one sheet, each a whole number of
+    seconds, checked where the settings were read (D-017, D-034)."""
+    return float(program.text("sheet_timeout"))
 
 
 def make_sheet(video: Video, profile: Profile, program: ProgramSettings, cancelled: threading.Event, progress: Progress | None = None,

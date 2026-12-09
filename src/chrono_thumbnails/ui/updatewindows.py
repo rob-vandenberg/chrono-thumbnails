@@ -14,7 +14,6 @@ from PySide6.QtCore import QMargins, QObject, QStandardPaths, Qt, QTimer, Signal
 from PySide6.QtGui import QCloseEvent
 from PySide6.QtWidgets import QApplication, QDialog, QHBoxLayout, QLabel, QMessageBox, QProgressBar, QPushButton, QVBoxLayout, QWidget
 
-from chrono_thumbnails.config.fields import UPDATES_DAILY
 from chrono_thumbnails.engine import updates
 from chrono_thumbnails.engine.releases import DownloadInterrupted, DownloadStopped, GitHubBusy, GitHubUnreachable, UpdateFailed
 from chrono_thumbnails.ui.leaving import leave
@@ -24,9 +23,10 @@ from chrono_thumbnails.ui.scaledsizes import set_scaled_margins, set_scaled_mini
 from chrono_thumbnails.core.language import N_, _
 
 # --- Version ------------------------------------------------------------
-__version__ = "updatewindows.py 3.0.130"
+__version__ = "updatewindows.py 3.0.131"
 
 # --- Version history ----------------------------------------------------
+# v3.0.131: The daily fallback goes: a stored choice was checked where the settings were read (D-034)
 # v3.0.130: Update available and its question are dialog boxes of a fixed size, centred on the main window (D-034)
 # v2.0.121: Every text in the chosen language (D-033)
 # v2.0.120: Initial release, after Chrono FTP 1.0.71's update windows, with Update, Skip this update and Later (D-032, Q228)
@@ -353,7 +353,3 @@ class UpdateWindow(QDialog):
         self.stop()
         super().reject()
 
-
-def choice_or_daily(value: object) -> str:
-    """The setting as the checks use it; a value that is not one of its choices counts as Daily, the first one (OR-4)."""
-    return value if isinstance(value, str) and value in updates.INTERVAL_SECONDS or value == "off" else UPDATES_DAILY

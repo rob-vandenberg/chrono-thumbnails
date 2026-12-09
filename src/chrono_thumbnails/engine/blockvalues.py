@@ -8,19 +8,20 @@ from chrono_thumbnails.config.settings import ProgramSettings
 from chrono_thumbnails.core.sheetblock import colour_of, font_of
 
 # --- Version ------------------------------------------------------------
-__version__ = "blockvalues.py 2.0.100"
+__version__ = "blockvalues.py 3.0.131"
 
 # --- Version history ----------------------------------------------------
+# v3.0.131: A stored choice is looked up directly, never replaced by the first one or by 6 (D-034)
 # v2.0.100: The merged choices give the block's old fields; Multi-Files comes from the profile (D-029)
 # v1.1.78: Initial: the profile and the settings in the block's own names (D-028)
 
 _UNIT_IS_SECONDS = {"seconds": 1, "percent": 0}  # the block's choice: 0 counts in %, 1 counts in seconds
 _CORNERS = {"top_left": 0, "top_right": 1, "bottom_right": 2, "bottom_left": 3}  # the order of the corner list in the block
 _DENSITY = {"oftener": 0, "rarely": 1, "each": 2}  # the order of the three answers in the block
-def _place_of(value: str, among: tuple[tuple[str, str], ...], fallback: int) -> int:
-    """The place of a choice in its list; the block holds that place, not the value itself."""
-    keys = [key for key, _label in among]
-    return keys.index(value) if value in keys else fallback
+def _place_of(value: str, among: tuple[tuple[str, str], ...]) -> int:
+    """The place of a choice in its list; the block holds that place, not the value itself. Every stored choice was checked where
+    the settings were read, so a value not in the list is a fault of the program and raises, never another choice (D-034)."""
+    return [key for key, _label in among].index(value)
 
 
 def profile_values(profile: Profile) -> dict[str, object]:
@@ -42,28 +43,28 @@ def profile_values(profile: Profile) -> dict[str, object]:
         "randomize": profile.flag("randomize_on"),
         "randomizePercent": round(profile.number("randomize_percent")),
         "cutFirst": profile.flag("cut_start_on"),
-        "cutFirstChoice": _UNIT_IS_SECONDS.get(profile.text("cut_start_unit"), 0),
+        "cutFirstChoice": _UNIT_IS_SECONDS[profile.text("cut_start_unit")],
         "cutFirstPercents": round(profile.number("cut_start_percent")),
         "cutFirstSeconds": profile.number("cut_start_seconds"),
         "cutLast": profile.flag("cut_end_on"),
-        "cutLastChoice": _UNIT_IS_SECONDS.get(profile.text("cut_end_unit"), 0),
+        "cutLastChoice": _UNIT_IS_SECONDS[profile.text("cut_end_unit")],
         "cutLastPercents": round(profile.number("cut_end_percent")),
         "cutLastSeconds": profile.number("cut_end_seconds"),
         "captureFirst": profile.flag("first_frame_at_start"),
         "captureLast": profile.flag("last_frame_at_end"),
         "considerFirst": profile.flag("intro_on"),
-        "considerFirstChoice": _UNIT_IS_SECONDS.get(profile.text("intro_unit"), 0),
+        "considerFirstChoice": _UNIT_IS_SECONDS[profile.text("intro_unit")],
         "considerFirstPercents": round(profile.number("intro_percent")),
         "considerFirstSeconds": profile.number("intro_seconds"),
         "considerLast": profile.flag("outro_on"),
-        "considerLastChoice": _UNIT_IS_SECONDS.get(profile.text("outro_unit"), 0),
+        "considerLastChoice": _UNIT_IS_SECONDS[profile.text("outro_unit")],
         "considerLastPercents": round(profile.number("outro_percent")),
         "considerLastSeconds": profile.number("outro_seconds"),
-        "takeShotsFirstChoice": _DENSITY.get(profile.text("intro_density"), 0),
+        "takeShotsFirstChoice": _DENSITY[profile.text("intro_density")],
         "takeShotsFirstTimesOftener": profile.number("intro_oftener"),
         "takeShotsFirstTimesRarely": profile.number("intro_rarely"),
         "takeShotsFirstSeconds": profile.number("intro_every_seconds"),
-        "takeShotsLastChoice": _DENSITY.get(profile.text("outro_density"), 0),
+        "takeShotsLastChoice": _DENSITY[profile.text("outro_density")],
         "takeShotsLastTimesOftener": profile.number("outro_oftener"),
         "takeShotsLastTimesRarely": profile.number("outro_rarely"),
         "takeShotsLastSeconds": profile.number("outro_every_seconds"),
@@ -86,7 +87,7 @@ def profile_values(profile: Profile) -> dict[str, object]:
         "timeContour": profile.flag("time_contour_on"),
         "timeContourColor": colour_of(profile.text("time_contour_colour")),
         "timeOpacity": profile.whole("time_opacity"),
-        "timePosition": _CORNERS.get(profile.text("time_corner"), 0),
+        "timePosition": _CORNERS[profile.text("time_corner")],
         "grayScale": profile.flag("greyscale"),
         "dropShadow": profile.flag("shadow_on"),
         "shadowColor": colour_of(profile.text("shadow_colour")),
@@ -137,7 +138,7 @@ def program_values(program: ProgramSettings) -> dict[str, object]:
         "incrementalFilenames": program.text("name_taken") == "number_always",
         "addSuffix": program.flag("custom_suffix_on"),
         "suffix": program.text("custom_suffix"),
-        "timeLimit": _place_of(program.text("sheet_timeout"), TIMEOUTS, 6),
+        "timeLimit": _place_of(program.text("sheet_timeout"), TIMEOUTS),
         "theSameDateTime": program.flag("keep_original_date"),
         "deleteBrokenVTXInTheOutputFolder": program.flag("delete_orphans"),
         "preventCollisions": 1 if prevent_collisions(program) else 0,

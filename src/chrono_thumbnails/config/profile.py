@@ -3,6 +3,7 @@
 A profile file is input that may be old, new or damaged: a field it lacks gets its default, a field this version does not know is
 kept as it is and written back, and a value of the wrong kind falls back to its default with a problem line for the person (D-007).
 """
+import errno
 import json
 import math
 import os
@@ -15,11 +16,13 @@ from pathlib import Path
 from chrono_thumbnails.config.choices import profile_choices
 from chrono_thumbnails.config.fields import BY_KEY, PROFILE_FIELDS, Field, FieldValue, Kind
 from chrono_thumbnails.core.language import _
+from chrono_thumbnails.core.sheetname import name_problem
 
 # --- Version ------------------------------------------------------------
-__version__ = "profile.py 2.0.121"
+__version__ = "profile.py 3.0.131"
 
 # --- Version history ----------------------------------------------------
+# v3.0.131: Why a file could not be read, in plain translated words; on Windows a profile name follows the Windows rules (D-034)
 # v2.0.121: Every text in the chosen language (D-033)
 # v2.0.100: An older profile gets the tile height, the frames that do not fit and Multi-Files as one choice each, by the old rule (D-029); a rename may change
 #           the case of the name alone, also on Windows
@@ -206,9 +209,19 @@ def file_of(name: str) -> Path:
 
 
 def valid_name(name: str) -> bool:
-    """A name that can be a file name of its own: not empty, no slash, no leading dot, no zero byte."""
+    """A name that can be a file name of its own: not empty, no slash, no leading dot, no zero byte; on Windows also none of the
+    characters, endings and device names Windows refuses (D-034)."""
     stripped = name.strip()
-    return bool(stripped) and stripped == name and "/" not in name and "\0" not in name and not name.startswith(".") and len(name.encode()) <= 200
+    return (bool(stripped) and stripped == name and "/" not in name and "\0" not in name and not name.startswith(".")
+            and len(name.encode()) <= 200 and windows_name_problem(name) is None)
+
+
+def windows_name_problem(name: str) -> str | None:
+    """On Windows, why Windows refuses this profile name, as a whole sentence in the language in use; None elsewhere, or when it may."""
+    if sys.platform != "win32":
+        return None
+    problem = name_problem(name, windows=True)
+    return problem.format(what=_("The profile name"), name=name) if problem is not None else None
 
 
 def list_profiles() -> list[str]:
@@ -219,11 +232,28 @@ def list_profiles() -> list[str]:
         return []
 
 
+def reason_of(error: BaseException) -> str:
+    """Why a file could not be read or written, in plain words of the language in use, never the name of a Python error (D-034)."""
+    if isinstance(error, FileNotFoundError):
+        return _("the file is not there")
+    if isinstance(error, PermissionError):
+        return _("there is no permission for it")
+    if isinstance(error, IsADirectoryError):
+        return _("it is a folder, not a file")
+    if isinstance(error, UnicodeError):
+        return _("it is not a text file")
+    if isinstance(error, OSError) and error.errno == errno.ENOSPC:
+        return _("the disk is full")
+    if isinstance(error, OSError) and error.strerror:
+        return error.strerror  # the system's own words
+    return str(error) or _("an unknown error")
+
+
 def load_profile(name: str) -> LoadedProfile:
     try:
         text = file_of(name).read_text(encoding="utf-8")
     except (OSError, UnicodeDecodeError) as error:
-        return LoadedProfile(Profile(name), [_('{name}: the profile could not be read ({name__}); every value is at its default').format(name=name, name__=type(error).__name__)])
+        return LoadedProfile(Profile(name), [_('{name}: the profile could not be read ({reason}); every value is at its default').format(name=name, reason=reason_of(error))])
     return profile_from_json(name, text)
 
 

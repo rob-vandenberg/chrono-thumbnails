@@ -802,3 +802,15 @@ key is read once. Every dialog box (Video Extensions, Colour, New and Rename pro
 has a fixed size, no maximize button, and opens centred on the main window. Qt's message boxes shrink to their text inside their own
 showEvent, so the helper centres again at each size taken while showing. Choose font has one way to open; it now hides the scaled
 copies of a font too. New helper ui/windowplace.py; tests in tests/ui/test_ui_windowplace.py (22), failing on 2.0.125.
+
+
+## 3.0.131 (2026-12-09): The audit findings a person sees
+Step 2 of changelist 3.0.130 (sections B and C, autonomous mode). Each finding was confirmed against the code first; part 4 #6
+(texts put together from a value stayed in the old language) was not real: the program's own _() texts are made again with their
+values after a change of language, so it was dropped. Fixed: untranslated and pieced-together messages (now whole sentences naming
+the field as on screen, translated in all twelve languages), Python error names as reasons, Windows profile names, silent fallbacks to
+another choice, swallowed errors, the PowerShell quoting of a typographic quote (checked on the Windows twin), widths fitted to
+English, unscaled pane sizes, the header text box height after a profile switch, the import's text replacement, the 1024 limit, the
+translated All, ffprobe's reason on hover. Also fixed: the place filters of 3.0.130 could lose their fields when Python collected
+them; they are now held while their window lives. Tests: tests/test_audit_seen.py (17) and tests/ui/test_ui_audit_seen.py (8), each
+failing on 3.0.130.

@@ -5,7 +5,7 @@ import math
 from collections.abc import Callable
 from typing import override
 
-from PySide6.QtCore import QMargins, QSize, Qt
+from PySide6.QtCore import QMargins, QObject, QSize, Qt, Slot
 from PySide6.QtGui import QAction, QColor, QFont, QResizeEvent, QTextDocument, QWheelEvent
 from PySide6.QtWidgets import (QButtonGroup, QCheckBox, QComboBox, QDialog, QDialogButtonBox, QDoubleSpinBox, QGridLayout, QGroupBox,
                                QHBoxLayout, QLabel, QLineEdit, QMenu, QPlainTextEdit, QPushButton, QPlainTextDocumentLayout, QRadioButton,
@@ -17,17 +17,19 @@ from chrono_thumbnails.config.fields import (EXTENSIONS, HEADER_FONT, MENU, PICT
 from chrono_thumbnails.core.headertext import VARIABLES
 from chrono_thumbnails.core.language import N_, _
 from chrono_thumbnails.ui.programscale import LARGEST_SCALE, SCALE_STEP, SMALLEST_SCALE, scaled_size, usable_scale, when_scaled
-from chrono_thumbnails.ui.scaledsizes import (add_scaled_spacing, set_scaled_fixed_width, set_scaled_margins, set_scaled_maximum_width,
+from chrono_thumbnails.ui.scaledsizes import (add_scaled_spacing, set_scaled_margins, set_scaled_maximum_width,
                                               set_scaled_minimum_width, set_scaled_spacing)
 from chrono_thumbnails.core.specialgrid import PRESETS, layout_picture
 from chrono_thumbnails.core.videonames import DEFAULT_EXTENSIONS, KNOWN_EXTENSIONS, chosen_extensions, extensions_text
+from chrono_thumbnails.ui import languageswitch
 from chrono_thumbnails.ui.windowplace import fixed_dialog
 from chrono_thumbnails.ui.ownwindows import PICTURES, DropsDown, ask_colour, ask_open_file, own_font_window
 
 # --- Version ------------------------------------------------------------
-__version__ = "optionwindows.py 3.0.130"
+__version__ = "optionwindows.py 3.0.131"
 
 # --- Version history ----------------------------------------------------
+# v3.0.131: A list measures its entries as they read, also after a change of language; the Color button as wide as its word needs, at least 60; a stored choice never shown as another; the header text box takes the height of the profile shown (D-034)
 # v3.0.130: Choose image keeps its own place; Video Extensions is a dialog box of a fixed size (D-034)
 # v2.0.121: Every field's words and hover text in the chosen language (D-033)
 # v2.0.118: A number on a slider with its percentage beside it, kept when the slider is let go (D-031)
@@ -78,10 +80,19 @@ COLOUR_WIDTH = 60  # pixels, every [Color] button (the owner, 2.0.109)
 class ColourButton(QPushButton):
     def __init__(self, on_change: Callable[[str], None]) -> None:
         super().__init__(_("Color"))
-        set_scaled_fixed_width(self, COLOUR_WIDTH)
+        when_scaled(self, self._fit)
+        languageswitch.notifier().changed.connect(self._fit)
         self._colour = "#000000"
         self._on_change = on_change
         self.clicked.connect(self.choose)
+
+    def _fit(self) -> None:
+        """At least the owner's width, and wider when its word in the language in use needs more (D-034). Measured from the word and
+        the button's own margins: a style's size hint gives a button with a word some least width of its own (Fusion 80 pixels)."""
+        style = self.style()
+        needed = (self.fontMetrics().horizontalAdvance(self.text()) + 2 * style.pixelMetric(QStyle.PixelMetric.PM_ButtonMargin, None, self)
+                  + 2 * style.pixelMetric(QStyle.PixelMetric.PM_DefaultFrameWidth, None, self))
+        self.setFixedWidth(max(scaled_size(COLOUR_WIDTH), needed))
 
     def set_colour(self, colour: str) -> None:
         self._colour = colour
@@ -189,8 +200,8 @@ class FieldEditor:
                 def chosen(index: int) -> None:
                     changed(str(combo.itemData(index)))
 
-                def show_choice(value: FieldValue) -> None:
-                    combo.setCurrentIndex(max(0, combo.findData(value)))
+                def show_choice(value: FieldValue) -> None:  # a stored choice was checked where it was read (D-034)
+                    combo.setCurrentIndex(combo.findData(value))
 
                 combo.currentIndexChanged.connect(chosen)
                 self.widget, self._show = combo, show_choice
@@ -260,7 +271,7 @@ class FieldEditor:
             layout.addStretch()
 
         def show_radio(value: FieldValue) -> None:
-            buttons.get(str(value), buttons[spec.choices[0][0]]).setChecked(True)
+            buttons[str(value)].setChecked(True)  # a stored choice was checked where it was read, never another one shown (D-034)
 
         return row, show_radio
 
@@ -314,7 +325,7 @@ class FieldEditor:
         menu = QMenu(button)
 
         def show_menu(value: FieldValue) -> None:
-            button.setText(_("Change ({choice})").format(choice=_(texts.get(str(value), spec.choices[0][1]))))
+            button.setText(_("Change ({choice})").format(choice=_(texts[str(value)])))
 
         for value, text in spec.choices:
             action = QAction(_(text), menu)
@@ -489,6 +500,7 @@ class FieldEditor:
 
         def show_template(value: FieldValue) -> None:
             text.setPlainText(str(value))
+            fit_the_text()  # its own signal is blocked while a value is shown, so it takes the height of these lines here (D-034)
 
         return field, show_template
 
@@ -609,17 +621,29 @@ def _combo_width(combo: QComboBox, text: str) -> int:
 
 def _as_wide_as_its_choice(combo: QComboBox) -> Callable[[], None]:
     """The list is as wide as the choice it shows and follows every new choice; opened, it is wide enough for every entry."""
-    def fit() -> None:
-        combo.setFixedWidth(_combo_width(combo, combo.currentText()))
-    texts = [combo.itemText(index) for index in range(combo.count())]
-
-    def fit_all() -> None:  # again at every UI scaling (D-031)
+    def fit() -> None:  # the entries as they read now, so a new language is measured in its own words (D-034)
+        texts = [combo.itemText(index) for index in range(combo.count())]
         combo.view().setMinimumWidth(max((_combo_width(combo, text) for text in texts), default=0))
-        fit()
+        combo.setFixedWidth(_combo_width(combo, combo.currentText()))
 
     combo.currentIndexChanged.connect(fit)
-    when_scaled(combo, fit_all)
+    when_scaled(combo, fit)  # again at every UI scaling (D-031)
+    _FitsAgain(combo, fit)  # and after every change of language, when its entries read differently (D-034)
     return fit
+
+
+class _FitsAgain(QObject):
+    """Runs fit after every change of language for as long as its list lives: a slot of an object that goes with the list is let
+    go with it, where a bare function would be called on a list that is gone."""
+
+    def __init__(self, combo: QComboBox, fit: Callable[[], None]) -> None:
+        super().__init__(combo)
+        self.fit = fit
+        languageswitch.notifier().changed.connect(self.fit_again)
+
+    @Slot()
+    def fit_again(self) -> None:
+        self.fit()
 
 
 def _compact(editor: FieldEditor) -> None:

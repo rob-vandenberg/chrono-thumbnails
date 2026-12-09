@@ -6,12 +6,13 @@ from dataclasses import dataclass, replace
 from enum import Enum
 
 from chrono_thumbnails.core.autogrid import AutoGridRules, Grid, GridError
-from chrono_thumbnails.core.language import _
+from chrono_thumbnails.core.language import N_, _
 
 # --- Version ------------------------------------------------------------
-__version__ = "simplegrid.py 2.0.123"
+__version__ = "simplegrid.py 3.0.131"
 
 # --- Version history ----------------------------------------------------
+# v3.0.131: Its messages name Tile width as the screen does (D-034)
 # v2.0.123: Its messages name the labels the Settings window shows today
 # v2.0.121: Every text in the chosen language (D-033)
 # v0.0.68: Tile Height: with no height option on, the tile is the Tile Width by the Tile Height as typed (D-022 item 2.5)
@@ -139,7 +140,7 @@ def simple_grid(video_width: int, video_height: int, simple: SimpleGridRules, sh
     if option is TileHeight.FIT_SCREEN:
         return Grid(simple.columns, simple.rows, *_fit_screen_tile(simple.columns, simple.rows, aspect, sheet, simple.stepped))
     if simple.tile_width < 1:
-        raise GridError(_("the Tile Width must be at least 1"))
+        raise GridError(_('{name} must be at least 1').format(name=_(N_("Tile width"))))
     swapped = simple.swap_for_vertical and video_height > video_width
     if option is TileHeight.FORCE_16_9:
         tile = _set_tile(simple.tile_width, 1 / WIDE_SHAPE if swapped else WIDE_SHAPE, swapped)
@@ -148,7 +149,7 @@ def simple_grid(video_width: int, video_height: int, simple: SimpleGridRules, sh
     else:
         tile = _set_tile(simple.tile_width, aspect, swapped)
     if tile[0] < 1 or tile[1] < 1:
-        raise GridError(_('a Tile Width of {tile_width} leaves a tile of less than 1 pixel for this video').format(tile_width=simple.tile_width))
+        raise GridError(_('{name} {value} leaves a tile of less than 1 pixel for this video').format(name=_(N_("Tile width")), value=simple.tile_width))
     columns, rows = simple.columns, simple.rows
     if option is TileHeight.AUTO and simple.fit_screen_shape and not is_wide(video_width, video_height):
         columns, rows = _screen_shaped(columns, rows, tile, sheet)

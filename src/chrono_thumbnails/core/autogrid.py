@@ -4,12 +4,13 @@ has no empty places. The fewest and most rows come from the profile's rows for a
 sheet width and height are a maximum and a shape: the viewer fits the sheet on screen. Pure: no process is started here."""
 import math
 from dataclasses import dataclass
-from chrono_thumbnails.core.language import _
+from chrono_thumbnails.core.language import N_, _
 
 # --- Version ------------------------------------------------------------
-__version__ = "autogrid.py 2.0.121"
+__version__ = "autogrid.py 3.0.131"
 
 # --- Version history ----------------------------------------------------
+# v3.0.131: Its messages name the rows for a square video as the screen does (D-034)
 # v2.0.121: Every text in the chosen language (D-033)
 # v0.0.58: Extend Matrix: a grid for a given number of frames, the most rows not counting (D-024)
 # v0.0.41: The rows for a shape are rounded down instead of to the nearest: a 3:4 video starts at 2 rows (D-003)
@@ -141,9 +142,10 @@ def automatic_grid(span_seconds: float, aspect: float, rules: AutoGridRules, at_
     if rules.gap_width < 0 or rules.gap_height < 0 or rules.margin < 0 or rules.header_height < 0:
         raise GridError(_("a gap, the margin or the header is below zero"))
     if rules.fewest_rows_square < 1:
-        raise GridError(_("the fewest rows must be at least 1"))
+        raise GridError(_('{name} must be at least 1').format(name=_(N_("Fewest rows for a square video"))))
     if rules.most_rows_square < rules.fewest_rows_square:
-        raise GridError(_("the most rows must be at least the fewest rows"))
+        raise GridError(_('{name} must be at least {other}').format(name=_(N_("Most rows for a square video")),
+                                                                  other=_(N_("Fewest rows for a square video"))))
     count = frames_needed(span_seconds, rules) if at_least is None else at_least
     fitting = _most_fitting_rows(aspect, rules)
     low = min(rows_for_shape(rules.fewest_rows_square, aspect), fitting)

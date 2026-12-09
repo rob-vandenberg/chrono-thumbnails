@@ -9,9 +9,10 @@ from chrono_thumbnails.core.webaddress import Video, video_folder, video_name
 from chrono_thumbnails.core.language import N_
 
 # --- Version ------------------------------------------------------------
-__version__ = "headertext.py 2.0.121"
+__version__ = "headertext.py 3.0.131"
 
 # --- Version history ----------------------------------------------------
+# v3.0.131: Today's date in the language in use (D-034)
 # v2.0.121: Every text in the chosen language (D-033)
 # v0.0.70: Four variables more, as the reference program has them: the audio languages, the full path, today\'s date and the
 #          date the video was last written (D-020)
@@ -34,7 +35,7 @@ VARIABLES: tuple[tuple[str, str], ...] = (  # (variable, what it shows), in the 
     ("%subtitles%", N_("Subtitles")),
     ("%audiolanguages%", N_("Audio languages")),
     ("%path%", N_("Full path")),
-    ("%date%", "Today's date"),
+    ("%date%", N_("Today's date")),
     ("%filedate%", N_("File date")),
 )
 DEFAULT_TEMPLATE: str = "File Name  : %filename%\nResolution : %resolution%\nDuration   : %duration%"

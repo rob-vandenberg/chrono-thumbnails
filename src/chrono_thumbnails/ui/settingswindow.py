@@ -14,7 +14,8 @@ from PySide6.QtWidgets import (QApplication, QDialog, QFrame, QGridLayout, QGrou
 
 from chrono_thumbnails.config.fields import BY_KEY, FIELDS, GENERAL, MATRIX_GROUPS, MOMENTS, PROFILE_PAGES, SHARED_PAGES, FieldValue
 from chrono_thumbnails.config.profile import (SUFFIX, Profile, ProfileFileError, delete_profile, export_profile, file_of, import_profile,
-                                               list_profiles, load_profile, rename_profile, save_profile, valid_name)
+                                              list_profiles, load_profile, profile_from_json, reason_of, rename_profile, save_profile, valid_name,
+                                              windows_name_problem)
 from chrono_thumbnails.config.settings import Settings, save_settings
 from chrono_thumbnails.core.language import N_, _
 from chrono_thumbnails.core.videonames import KNOWN_EXTENSIONS
@@ -30,15 +31,16 @@ from chrono_thumbnails.ui.optionwindows import FieldEditor, group_box, groups_of
 from chrono_thumbnails.ui.ownwindows import DropsDown, ask_open_file, ask_save_file, ask_text, ask_yes_no, tell
 from chrono_thumbnails.ui.runner import BackgroundRun
 from chrono_thumbnails.ui.sheetjob import Sheet, make_sheet_image, not_yet_working
-from chrono_thumbnails.ui.updatewindows import Updates, choice_or_daily
+from chrono_thumbnails.ui.updatewindows import Updates
 from chrono_thumbnails.ui.windowplace import fixed_dialog, remember_place
 from chrono_thumbnails.ui.sketchpane import (HANDLE_WIDTH, LEAST_WIDTH, OWN_WIDTH, STRIP_WIDTH, ClosedPaneStrip, PaneSplitter, RoundButton, SketchPane,
                                              draw_dots, draw_info)
 
 # --- Version ------------------------------------------------------------
-__version__ = "settingswindow.py 3.0.130"
+__version__ = "settingswindow.py 3.0.131"
 
 # --- Version history ----------------------------------------------------
+# v3.0.131: Plain reasons; an imported profile under a new name is checked again under that name; the sidebar as wide as its names need, at least 160; a profile name by the Windows rules on Windows (D-034)
 # v3.0.130: The Settings window keeps its place under a fixed key, the old title key read once; the Preview window remembers its place; every message is a dialog box of a fixed size (D-034)
 # v2.0.125: A sidebar row is known by its page, not by its translated words, so every page opens in every language
 # v2.0.121: Language first on General, shown at once and put back by Cancel; every text in the chosen language (D-033)
@@ -73,7 +75,8 @@ BESIDE_SIDEBAR = 18  # between the sidebar and the page
 ABOVE_BUTTONS = 24  # above the row of buttons at the bottom
 BETWEEN_BUTTONS = 6
 MESSAGE_LINES = 2  # the message beside the buttons always keeps room for this many lines, so nothing moves when one comes
-SIDEBAR_WIDTH = 160  # pixels at 100 % scaling (the owner, 2.0.101)
+SIDEBAR_WIDTH = 160  # pixels at 100 % scaling (the owner, 2.0.101); wider only when a page's name needs it (D-034)
+SIDEBAR_AIR = 12  # pixels at 100 %: room after the longest name, so it never touches the edge
 PAGE_WIDTH = 515  # the place of a page is never narrower, at 100 % scaling; the window's least width follows (the owner, 2.0.113)
 LEAST_HEIGHT = 580  # the window with its title bar and frame (the owner, 2.0.101); the first time it opens this high, and
 # as wide as the page place, the sidebar and the open pane need (2.0.105)
@@ -155,7 +158,7 @@ class SettingsWindow(QDialog):
         # Check now asks the main window's checks, so an update found offers itself once; alone (as in a test) it has its own (D-032)
         updates = getattr(parent, "updates", None)
         self.updates: Updates = updates if isinstance(updates, Updates) else Updates(
-            None, lambda: choice_or_daily(self.settings.program.values.get("update_check")), self)
+            None, lambda: self.settings.program.text("update_check"), self)
         self.followed: str | None = chosen  # the main window's profile under its current name; None once it is deleted
         self.kept_program: dict[str, FieldValue] = dict(settings.program.values)  # as at the last Apply, for Cancel
         self.working: dict[str, Profile] = {}  # every profile visited, with its changes not yet kept
@@ -336,7 +339,11 @@ class SettingsWindow(QDialog):
                 editor.show(settings.program.values[key])
         self.fill_names(chosen)
         self.say("\n".join(settings.problems))
-        set_scaled_fixed_width(self.sidebar, SIDEBAR_WIDTH)
+        self._fit_sidebar()
+        # after a change of the scale its rows measure themselves in the new font only once Qt has handled the style change that
+        # the scale posts, so the width is taken then; measured at once it took the rows of the scale before (D-034)
+        when_scaled(self.sidebar, lambda: QTimer.singleShot(0, self.sidebar, self._fit_sidebar))
+        languageswitch.notifier().changed.connect(self._fit_sidebar)
         self.sidebar.setCurrentItem(self.items.get(opening, self.items[PROFILE_PAGES[0]]))
         if settings.sketch_open:
             self.open_pane(self.pane_width())
@@ -580,7 +587,8 @@ class SettingsWindow(QDialog):
             if own and name.casefold() == own.casefold():
                 return name
             if not valid_name(name):
-                tell(self, title, _("A profile name cannot be empty, start or end with a space, start with a dot, or hold a slash."))
+                tell(self, title, windows_name_problem(name)
+                     or _("A profile name cannot be empty, start or end with a space, start with a dot, or hold a slash."))
             elif file_of(name).exists():
                 tell(self, title, _('A profile named {name} already exists.').format(name=name))
             else:
@@ -591,7 +599,7 @@ class SettingsWindow(QDialog):
         try:
             save_profile(profile)
         except (OSError, ValueError) as error:
-            tell(self, title, _('The profile could not be saved ({reason}).').format(reason=_reason(error)))
+            tell(self, title, _('The profile could not be saved ({reason}).').format(reason=reason_of(error)))
             return False
         self.working[profile.name] = profile
         self.kept_values[profile.name] = dict(profile.values)
@@ -625,7 +633,7 @@ class SettingsWindow(QDialog):
         try:
             rename_profile(old, name)
         except (OSError, ValueError) as error:
-            tell(self, _("Rename profile"), _('The profile could not be renamed ({reason}).').format(reason=_reason(error)))
+            tell(self, _("Rename profile"), _('The profile could not be renamed ({reason}).').format(reason=reason_of(error)))
             return
         profile = self.working.pop(old)
         profile.name = name
@@ -649,7 +657,7 @@ class SettingsWindow(QDialog):
         try:
             delete_profile(name)
         except OSError as error:
-            tell(self, _("Delete profile"), _('The profile could not be deleted ({reason}).').format(reason=_reason(error)))
+            tell(self, _("Delete profile"), _('The profile could not be deleted ({reason}).').format(reason=reason_of(error)))
             return
         self.working.pop(name, None)
         self.kept_values.pop(name, None)
@@ -665,21 +673,23 @@ class SettingsWindow(QDialog):
         if not chosen:
             return
         try:
-            loaded = import_profile(Path(chosen).read_text(encoding="utf-8"), Path(chosen).name)
+            text = Path(chosen).read_text(encoding="utf-8")
+            loaded = import_profile(text, Path(chosen).name)
         except ProfileFileError as error:
             tell(self, _("Import profile"), _('{chosen} could not be imported: {error}.').format(chosen=chosen, error=error))
             return
         except (OSError, UnicodeDecodeError) as error:
-            tell(self, _("Import profile"), _('{chosen} could not be read ({reason}).').format(chosen=chosen, reason=_reason(error)))
+            tell(self, _("Import profile"), _('{chosen} could not be read ({reason}).').format(chosen=chosen, reason=reason_of(error)))
             return
         profile = loaded.profile
         if file_of(profile.name).exists():
             name = self.ask_name(_("Import profile"), profile.name, _('A profile named {name} already exists. Name of the imported profile:').format(name=profile.name))
             if name is None:
                 return
-            profile = profile.copy(name)
+            loaded = profile_from_json(name, text)  # checked again under its new name, so every problem line names it (D-034)
+            profile = loaded.profile
         if self._create(profile, _("Import profile")):
-            self.say("\n".join(problem.replace(loaded.profile.name, profile.name, 1) for problem in loaded.problems))
+            self.say("\n".join(loaded.problems))
 
     def export_file(self) -> None:
         """The profile as shown, kept or not, to a profile file the person chooses (D-027)."""
@@ -693,7 +703,7 @@ class SettingsWindow(QDialog):
         try:
             export_profile(self.profile, path)
         except OSError as error:
-            tell(self, _("Export profile"), _('The profile could not be written to {path} ({reason}).').format(path=path, reason=_reason(error)))
+            tell(self, _("Export profile"), _('The profile could not be written to {path} ({reason}).').format(path=path, reason=reason_of(error)))
 
     def show_more(self) -> None:
         self.more_menu.popup(self.more_button.mapToGlobal(QPoint(0, self.more_button.height())))
@@ -750,10 +760,15 @@ class SettingsWindow(QDialog):
         if place.bottom() > screen.bottom():  # grown downwards past the screen with a larger scale: moved up onto it (D-031)
             self.move(self.x(), max(screen.top(), self.y() - (place.bottom() - screen.bottom())))
 
+    def _fit_sidebar(self) -> None:
+        """The owner's width, and wider when a page's name in the language in use needs more, so no name is cut (D-034)."""
+        needed = self.sidebar.sizeHintForColumn(0) + 2 * self.sidebar.frameWidth() + scaled_size(SIDEBAR_AIR)
+        self.sidebar.setFixedWidth(max(scaled_size(SIDEBAR_WIDTH), needed))
+
     def _fit_the_screen(self) -> None:
         """The page place at least PAGE_WIDTH pixels wide; on a screen too narrow for the window that needs, it gives up exactly what is
         missing and scrolls sideways, so the window is never wider than the screen (the owner, Q209)."""
-        rest = scaled_size(EDGE + SIDEBAR_WIDTH + BESIDE_SIDEBAR + STRIP_WIDTH)  # margins, sidebar and the strip or the pages' margin
+        rest = scaled_size(EDGE + BESIDE_SIDEBAR + STRIP_WIDTH) + self.sidebar.maximumWidth()  # margins, sidebar, strip or margin
         if self.pane.isVisibleTo(self) and self.area.currentIndex() == 0:
             rest += scaled_size(HANDLE_WIDTH + LEAST_WIDTH)
         room = available_width(self) - self.frame_size().width()
@@ -903,7 +918,7 @@ class SettingsWindow(QDialog):
             try:
                 save_profile(profile)
             except (OSError, ValueError) as error:
-                failed.append(_('The profile {name} could not be saved ({reason}).').format(name=name, reason=_reason(error)))
+                failed.append(_('The profile {name} could not be saved ({reason}).').format(name=name, reason=reason_of(error)))
                 continue
             self.changed.discard(name)
             self.kept_values[name] = dict(profile.values)
@@ -911,7 +926,7 @@ class SettingsWindow(QDialog):
         try:
             save_settings(self.settings)
         except OSError as error:
-            failed.append(_('The settings could not be saved ({reason}); they apply until the program closes.').format(reason=_reason(error)))
+            failed.append(_('The settings could not be saved ({reason}); they apply until the program closes.').format(reason=reason_of(error)))
         else:
             self.settings.problems.clear()  # the whole file was written with usable values: the load problems are over
             self.kept_program = dict(self.settings.program.values)
@@ -1064,6 +1079,3 @@ def _scrolling(page: QWidget) -> QScrollArea:
     scroll.setWidget(page)
     return scroll
 
-
-def _reason(error: BaseException) -> str:
-    return (error.strerror if isinstance(error, OSError) and error.strerror else None) or str(error) or type(error).__name__

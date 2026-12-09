@@ -11,9 +11,10 @@ from chrono_thumbnails.config.settings import Settings, load_settings, save_sett
 from chrono_thumbnails.ui.programscale import program_scale
 
 # --- Version ------------------------------------------------------------
-__version__ = "windowplace.py 3.0.130"
+__version__ = "windowplace.py 3.0.131"
 
 # --- Version history ----------------------------------------------------
+# v3.0.131: The filters are held while their window lives, so Qt never calls one whose fields are gone (D-034)
 # v3.0.130: Initial: every window remembers its size and place under a fixed key, every dialog box is fixed (D-034)
 
 MAXIMIZED = "maximized"
@@ -126,6 +127,15 @@ def screen_of(rect: QRect) -> QRect | None:
     return None
 
 
+_WATCHING: set[QObject] = set()  # the filters below, held here as long as their window lives: Qt keeps only the C++ side, and a
+# filter whose Python side was collected would be called without its own fields
+
+
+def _held_while_alive(watcher: QObject) -> None:
+    _WATCHING.add(watcher)
+    watcher.destroyed.connect(lambda: _WATCHING.discard(watcher))
+
+
 class _KeepsPlace(QObject):
     """Restores the window's place when it shows, and keeps it when it hides: OK, Cancel, Esc and the close button all hide it."""
 
@@ -136,6 +146,7 @@ class _KeepsPlace(QObject):
         self.shown = False
         self.centring = False
         window.installEventFilter(self)
+        _held_while_alive(self)
 
     @override
     def eventFilter(self, watched: QObject, event: QEvent) -> bool:
@@ -182,6 +193,7 @@ class _Centres(QObject):
         self.window = window
         self.showing = False
         window.installEventFilter(self)
+        _held_while_alive(self)
 
     @override
     def eventFilter(self, watched: QObject, event: QEvent) -> bool:

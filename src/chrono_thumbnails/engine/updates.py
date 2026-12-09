@@ -17,7 +17,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import cast
 
-from chrono_thumbnails.config.fields import UPDATES_DAILY as DAILY, UPDATES_MONTHLY as MONTHLY, UPDATES_WEEKLY as WEEKLY
+from chrono_thumbnails.config.fields import UPDATES_DAILY as DAILY, UPDATES_MONTHLY as MONTHLY, UPDATES_OFF as OFF, UPDATES_WEEKLY as WEEKLY
 from chrono_thumbnails.config.profile import config_folder
 from chrono_thumbnails.engine.releases import (
     RELEASES_ADDRESS, Release, ReleaseFile, UpdateFailed, download, fetch_releases, interrupter, parse_version, version_text,
@@ -26,9 +26,11 @@ from chrono_thumbnails.core.programversion import program_version
 from chrono_thumbnails.core.language import N_, _
 
 # --- Version ------------------------------------------------------------
-__version__ = "updates.py 2.0.122"
+__version__ = "updates.py 3.0.131"
 
 # --- Version history ----------------------------------------------------
+# v3.0.131: A path with a typographic quote reaches PowerShell whole; an update check that is Off says so itself; a skip that
+#           cannot be cleared says why that is harmless (D-034)
 # v2.0.122: The Windows waiter starts without a window instead of detached: detached, PowerShell never ran it, so Factory reset did not start the program again
 # v2.0.121: Every text in the chosen language (D-033)
 # v2.0.120: Initial release, taken from Chrono FTP 1.0.71 (Q220, D-032), with a restart that waits at most 30 seconds
@@ -146,9 +148,9 @@ def _write_whole(path: Path, content: dict[str, object]) -> None:
 def due(choice: str, now: float, state: UpdateState) -> bool:
     """Whether the automatic check should ask GitHub now: the interval chosen has passed since GitHub last answered (or the clock was
     set back past it); never with Never."""
-    interval = INTERVAL_SECONDS.get(choice)
-    if interval is None:
+    if choice == OFF:
         return False
+    interval = INTERVAL_SECONDS[choice]  # checked where the settings were read: another value is a fault of the program (D-034)
     return not (state.checked_at <= now < state.checked_at + interval)
 
 
@@ -241,7 +243,7 @@ def fetch(
         try:
             _write_state(UpdateState(state.checked_at, ""))
         except OSError:
-            pass
+            pass  # this very version is installed next, and a skip only holds back versions newer than the one running (D-034)
     return Downloaded(str(target), version_text(numbers), installer.sha256)
 
 
@@ -335,6 +337,17 @@ def start_setup(downloaded: Downloaded) -> None:
         raise UpdateProblem(_(NOT_THIS_COMPUTER_TEXT))
 
 
+POWERSHELL_QUOTES = "'\u2018\u2019\u201a\u201b"  # PowerShell ends a quoted text at the straight quote and at these four typographic ones
+
+
+def powershell_quoted(part: str) -> str:
+    """The text as PowerShell reads it between single quotes: every quote character it knows is doubled, so a path such as
+    C:\\Users\\O’Brien stays one text (D-034)."""
+    for quote in POWERSHELL_QUOTES:
+        part = part.replace(quote, quote * 2)
+    return "'" + part + "'"
+
+
 def restart_command(kind: str | None = None) -> list[str]:
     """What starts this program again: the installed program on Linux, never sys.executable (in the packaged program Nuitka makes it
     the program folder joined with the name of the Python that built it, a file that is not there); the program file itself on
@@ -353,11 +366,9 @@ def restart(command: list[str], platform: str = sys.platform) -> None:
     (ui/leaving.py), so the waiter never waits long, and the new copy never finds the old one still running."""
     pid = str(os.getpid())
     if platform == "win32":
-        def quoted(part: str) -> str:
-            return "'" + part.replace("'", "''") + "'"
-        start = f"Start-Process -FilePath {quoted(command[0])}"
+        start = f"Start-Process -FilePath {powershell_quoted(command[0])}"
         if len(command) > 1:
-            start += " -ArgumentList " + ", ".join(quoted(part) for part in command[1:])
+            start += " -ArgumentList " + ", ".join(powershell_quoted(part) for part in command[1:])
         script = f"Wait-Process -Id {pid} -Timeout 30 -ErrorAction SilentlyContinue; {start}"
         subprocess.Popen(  # noqa: S603, S607 - PowerShell gets this program's own number and its own path only
             ["powershell", "-NoProfile", "-NonInteractive", "-WindowStyle", "Hidden", "-Command", script],

@@ -22,9 +22,10 @@ from chrono_thumbnails.ui.sheetjob import SheetPlan, plan_for_info
 from chrono_thumbnails.core.language import _, ngettext
 
 # --- Version ------------------------------------------------------------
-__version__ = "sketchpane.py 2.0.121"
+__version__ = "sketchpane.py 3.0.131"
 
 # --- Version history ----------------------------------------------------
+# v3.0.131: The least height of the drawing and the tab of the closed strip follow the UI scaling (D-034)
 # v2.0.121: Every text in the chosen language (D-033)
 # v2.0.118: Its spacing, handle, strip and round buttons follow the UI scaling; the widths here are at 100 % (D-031)
 # v2.0.109: The splitter says when its handle is let go, so a pane dragged shut can be dragged open again before that
@@ -75,6 +76,9 @@ def plan_summary(plan: SheetPlan) -> str:
     return ", ".join(parts)
 
 
+LEAST_SKETCH_HEIGHT = 60  # pixels at 100 %: the drawing is never lower than this (D-031, D-034)
+TAB_WIDTH = 7  # pixels at 100 %: the tab on the closed strip that opens the pane again
+
 class SheetSketch(QWidget):
     """The sheet as the profile lays it out, scaled to the pane: the background, the header's lines, and every tile numbered in
     the order the frames fill them, with the time each one shows when the times are asked for."""
@@ -104,7 +108,7 @@ class SheetSketch(QWidget):
             sheet = self.plan.sheets[0].layout
             sheet_width, sheet_height = sheet_size(sheet.grid, sheet.rules)
             shape = sheet_height / sheet_width if sheet_width > 0 else shape
-        return max(60, min(int(width * shape), 2 * width))
+        return max(scaled_size(LEAST_SKETCH_HEIGHT), min(int(width * shape), 2 * width))
 
     @override
     def sizeHint(self) -> QSize:
@@ -303,7 +307,7 @@ class ClosedPaneStrip(QWidget):
         self._dragging = False
 
     def tab(self) -> QRect:
-        wide = min(self.width(), 7)
+        wide = min(self.width(), scaled_size(TAB_WIDTH))
         high = self.fontMetrics().height() * 2
         return QRect(0, (self.height() - high) // 2, wide, high)
 

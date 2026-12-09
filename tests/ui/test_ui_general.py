@@ -1,5 +1,6 @@
 """Settings > General, step 3 (D-032): Check for updates with Check now, the window that offers an update with Update, Skip this update
 and Later, Factory reset, and the end of the program for an update or a factory reset."""
+import json
 import os
 import subprocess
 import sys
@@ -20,12 +21,13 @@ from chrono_thumbnails.engine.factoryreset import FactoryResetFailed, delete_all
 from chrono_thumbnails.engine.releases import GitHubUnreachable
 from chrono_thumbnails.ui import leaving, updatewindows
 from chrono_thumbnails.ui.settingswindow import FACTORY_RESET_BUTTON, SettingsWindow
-from chrono_thumbnails.ui.updatewindows import UpdateWindow, Updates, choice_or_daily
+from chrono_thumbnails.ui.updatewindows import UpdateWindow, Updates
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_general.py 2.0.120"
+__version__ = "test_ui_general.py 3.0.131"
 
 # --- Version history ----------------------------------------------------
+# v3.0.131: An unknown update choice is reported where settings.json is read (D-034)
 # v2.0.120: Initial release (D-032, Q223, Q228)
 
 FOUND = updates.UpdateCheck(updates.AVAILABLE, "2.0.120", "2.0.121", "https://github.com/rob-vandenberg/chrono-thumbnails/releases/tag/2.0.121",
@@ -87,9 +89,14 @@ def test_check_for_updates_is_a_list_of_daily_weekly_monthly_and_off_with_daily_
     assert window.check_now_button.text() == "Check now"
 
 
-@pytest.mark.parametrize(("stored", "used"), [("weekly", "weekly"), ("off", "off"), ("hourly", UPDATES_DAILY), (7, UPDATES_DAILY), (None, UPDATES_DAILY)])
-def test_a_stored_choice_that_is_none_of_the_four_counts_as_daily(stored: object, used: str) -> None:
-    assert choice_or_daily(stored) == used
+@pytest.mark.parametrize(("stored", "used"), [("weekly", "weekly"), ("off", "off"), ("hourly", UPDATES_DAILY), (7, UPDATES_DAILY)])
+def test_a_stored_choice_that_is_none_of_the_four_is_reported_where_the_settings_are_read(stored: object, used: str) -> None:
+    # D-034: never silently another choice; the default with a line for the person, where settings.json is read
+    config_folder().mkdir(parents=True, exist_ok=True)
+    (config_folder() / "settings.json").write_text(json.dumps({"program": {"update_check": stored}}), encoding="utf-8")
+    settings = load_settings()
+    assert settings.program.text("update_check") == used
+    assert len(settings.problems) == (0 if stored == used else 1)  # a value it cannot use is said, never hidden
 
 
 @pytest.mark.parametrize(("outcome", "said"), [
