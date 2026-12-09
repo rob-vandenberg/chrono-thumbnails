@@ -35,13 +35,15 @@ from chrono_thumbnails.ui.runner import BackgroundRun
 from chrono_thumbnails.ui.sheetjob import Sheet, make_sheet_image, not_yet_working
 from chrono_thumbnails.ui.updatewindows import Updates
 from chrono_thumbnails.ui.windowplace import fixed_dialog, remember_place
+from chrono_thumbnails.ui.themes import colour
 from chrono_thumbnails.ui.sketchpane import (HANDLE_WIDTH, LEAST_WIDTH, OWN_WIDTH, STRIP_WIDTH, ClosedPaneStrip, PaneSplitter, RoundButton, SketchPane,
                                              draw_dots, draw_info)
 
 # --- Version ------------------------------------------------------------
-__version__ = "settingswindow.py 3.0.136"
+__version__ = "settingswindow.py 3.0.140"
 
 # --- Version history ----------------------------------------------------
+# v3.0.140: The word of Delete takes its red from the theme table (D-036)
 # v3.0.136: The window's least and first size is its inside, 720 x 550, the title bar and frame on top; exactly 24 above the buttons,
 #           the message beside them one line; a frame without side borders counts as known (the owner)
 # v3.0.135: One rule: the pane on screen widens the window by its width, the pane gone narrows it again, for whatever reason, a
@@ -262,7 +264,7 @@ class SettingsWindow(QDialog):
         self.new_button = _tool("+", _("New profile, with the defaults"))
         self.rename_button = _tool("✎", _("Rename the profile"))
         self.delete_button = _tool("✕", _("Delete the profile"))
-        self.delete_button.setStyleSheet("QToolButton { color: #d9302c; } QToolButton:disabled { color: palette(placeholder-text); }")
+        self.delete_button.setStyleSheet(f"QToolButton {{ color: {colour('danger').name()}; }} QToolButton:disabled {{ color: palette(placeholder-text); }}")
         self.info_button = RoundButton(draw_info, _("Show or hide the drawing of the sheet"))
         self.info_button.setCheckable(True)
         self.more_button = RoundButton(draw_dots, _("More"))

@@ -10,6 +10,7 @@ The order of the work (D-009). Nothing is pushed to GitHub before the first work
 | 4 | The Simple and Special matrix (D-002, D-022, D-023) | Done in 0.0.56 and 0.0.57, to be tested by the owner |
 | 5 | The remaining options (D-024 to D-027) | Done in 0.0.58 to 0.0.64, to be tested by the owner |
 | 6 | Every option works exactly like the reference program, from its own help texts and code (HANDOVER.md section 8): stage A names and output, stage B the timeline, stage C the matrix and the effects | Done in 0.0.65 to 0.0.72: stages A, B and C and the three groups of the later list; to be tested by the owner |
+| 48 | The program's own Dark and Light themes, from Breeze, with its own icons (D-036) | Done in 3.0.140, released |
 | 47 | Noto Sans 10 pt as the font of every window, Linux and Windows (D-020) | Done in 3.0.138, released |
 | 46 | Changelist 3.0.137: Settings > Files, radio buttons one under the other and every checkbox on its own line (D-029) | Done in 3.0.137, released |
 | 45 | Changelist 3.0.136: the Settings window sized by its inside, 720 x 550, and exactly 24 px above the buttons (D-029) | Done in 3.0.136, released |

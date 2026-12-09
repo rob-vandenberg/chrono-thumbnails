@@ -14,14 +14,17 @@ from PySide6.QtWidgets import (QApplication, QProxyStyle, QSizePolicy, QStyle, Q
                                QStyleOptionTabWidgetFrame, QStyleOptionToolButton, QToolBar, QToolButton, QWidget)
 from PySide6.QtCore import Qt
 
-from chrono_thumbnails.ui.colours import OWN_ICONS, outline_indicator, own_icon
+from chrono_thumbnails.ui.colours import OWN_ICONS, own_icon
 from chrono_thumbnails.ui.exactfont import exact_font, exact_pixel_size
+from chrono_thumbnails.ui.themedraw import draw_own_complex, draw_own_control, draw_own_primitive
+from chrono_thumbnails.ui.themeicons import theme_icon
 from chrono_thumbnails.ui.programscale import is_measuring_at_full_size, program_scale, scaled_size, set_measuring_at_full_size
 
 # --- Version ------------------------------------------------------------
-__version__ = "scaledstyle.py 3.0.132"
+__version__ = "scaledstyle.py 3.0.140"
 
 # --- Version history ----------------------------------------------------
+# v3.0.140: Buttons, fields, frames, lists, scroll bars and tick boxes drawn in the theme's colours; every icon the program's own (D-036)
 # v3.0.132: A comment says how many scaled screens there can be (D-034)
 # v2.0.119: Every part drawn at its real size, with Fusion's own sizes scaled through the dots per inch, so lines fall on whole pixels
 # v2.0.118: Initial release, translated from Chrono IP Scanner's scaled_style.cpp, with the own outlines and icons of D-030 (D-031)
@@ -303,13 +306,14 @@ class ScaledStyle(QProxyStyle):
 
     @override
     def drawPrimitive(self, element: QStyle.PrimitiveElement, option: QStyleOption, painter: QPainter, widget: QWidget | None = None) -> None:
+        if draw_own_primitive(element, option, painter):  # in the theme's colours, at its real size (D-036)
+            return
         factor = scale_factor()
         if factor == 1.0 or is_measuring_at_full_size() or element in _INDICATORS:
             super().drawPrimitive(element, option, painter, widget)
         else:
             with DrawnAtRealSize(option, factor, widget):
                 super().drawPrimitive(element, option, painter, widget)
-        outline_indicator(element, option, painter)
 
     @override
     def drawControl(self, element: QStyle.ControlElement, option: QStyleOption, painter: QPainter, widget: QWidget | None = None) -> None:
@@ -317,6 +321,8 @@ class ScaledStyle(QProxyStyle):
             centred = QStyleOptionToolButton(option)
             _centre_beside_icon(centred)
             option = centred
+        if draw_own_control(element, option, painter):  # in the theme's colours, at its real size (D-036)
+            return
         factor = scale_factor()
         if factor == 1.0 or is_measuring_at_full_size() or element in _INDICATOR_CONTROLS:
             super().drawControl(element, option, painter, widget)
@@ -329,6 +335,8 @@ class ScaledStyle(QProxyStyle):
                            widget: QWidget | None = None) -> None:
         # A group box passes its option on to the tick box in its title, so it is drawn as the tick boxes are; its frame is a part of
         # its own and comes through drawPrimitive at its real size.
+        if draw_own_complex(self, control, option, painter, widget):  # in the theme's colours, at its real size (D-036)
+            return
         factor = scale_factor()
         if factor == 1.0 or is_measuring_at_full_size() or control == QStyle.ComplexControl.CC_GroupBox:
             super().drawComplexControl(control, option, painter, widget)
@@ -340,12 +348,18 @@ class ScaledStyle(QProxyStyle):
     def standardIcon(self, standardIcon: QStyle.StandardPixmap, option: QStyleOption | None = None, widget: QWidget | None = None) -> QIcon:
         # The OK, Cancel, Yes, No and Close buttons of every window and dialog box carry our own icons in the program's theme: the
         # desktop's are coloured for the desktop's theme and could not be seen on a light window (D-030).
+        # Every other icon is the program's own too, in the theme's colours, or none: never the desktop's or Qt's (D-036).
         name = OWN_ICONS.get(standardIcon)
-        return own_icon(name) if name is not None else super().standardIcon(standardIcon, option, widget)
+        return own_icon(name) if name is not None else theme_icon(standardIcon)
 
 
 
 def use_fusion(application: QApplication, platform: str = sys.platform) -> None:
     """At the start, before any window: Fusion on every system, scaled by the UI scaling, in the program's own light and dark colours,
     with its own outlines and button icons (D-030, D-031)."""
+    # No icon theme of the desktop's: every icon a window asks for by name falls back to the style's, which are the program's own (D-036).
+    QIcon.setThemeSearchPaths([])
+    QIcon.setFallbackSearchPaths([])
+    QIcon.setThemeName("")
+    QIcon.setFallbackThemeName("")
     application.setStyle(ScaledStyle(QStyleFactory.create("Fusion"), platform))

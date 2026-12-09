@@ -21,12 +21,14 @@ from chrono_thumbnails.ui.programscale import program_scale, scaled_size, when_s
 from chrono_thumbnails.ui.scaledsizes import set_scaled_fixed_width, set_scaled_spacing
 from chrono_thumbnails.ui.sheet import grid_top_of, header_font
 from chrono_thumbnails.ui.sheetjob import SheetPlan, plan_for_info
+from chrono_thumbnails.ui.themes import colour as theme_colour
 from chrono_thumbnails.core.language import _, ngettext
 
 # --- Version ------------------------------------------------------------
-__version__ = "sketchpane.py 3.0.132"
+__version__ = "sketchpane.py 3.0.140"
 
 # --- Version history ----------------------------------------------------
+# v3.0.140: The tiles and marks of the drawing take their colours from the theme table (D-036)
 # v3.0.132: The shape is kept as data of its entry, never read from the words shown; one constant for the default;
 #           allow_preview and show_progress (D-034)
 # v3.0.131: The least height of the drawing and the tab of the closed strip follow the UI scaling (D-034)
@@ -147,7 +149,7 @@ class SheetSketch(QWidget):
         margin = layout.rules.margin
         numbers = {place: number for number, place in enumerate(sheet.order)}
         number_font = QFont(self.font())
-        tile = QColor("#6b6f76")
+        tile = theme_colour("sample_tile")
         for index, place in enumerate(layout.places()):
             rect = QRectF(margin + place.left, top + place.top, place.width, place.height)
             number = numbers.get(index, len(sheet.order))
@@ -163,7 +165,7 @@ class SheetSketch(QWidget):
             label = str(number + 1) + (f"\n{clock_text(sheet.positions[number])}" if self.times else "")
             number_font.setPixelSize(max(1, int(min(rect.height() / (3.2 if self.times else 2.2), rect.width() / 3))))
             painter.setFont(number_font)
-            painter.setPen(QColor("#ffffff"))
+            painter.setPen(theme_colour("sample_mark_text"))
             painter.drawText(rect, Qt.AlignmentFlag.AlignCenter, label)
         painter.end()
 
@@ -429,13 +431,13 @@ def draw_info(painter: QPainter, area: QRectF, colour: QColor) -> None:
     """A blue disc with a white "i"."""
     disc = area.adjusted(area.width() * 0.2, area.height() * 0.2, -area.width() * 0.2, -area.height() * 0.2)
     painter.setPen(Qt.PenStyle.NoPen)
-    painter.setBrush(QColor("#2f7fd4"))
+    painter.setBrush(theme_colour("sample_mark"))
     painter.drawEllipse(disc)
     font = QFont(painter.font())
     font.setBold(True)
     font.setPixelSize(max(1, int(disc.height() * 0.75)))
     painter.setFont(font)
-    painter.setPen(QColor("#ffffff"))
+    painter.setPen(theme_colour("sample_mark_text"))
     painter.drawText(disc, Qt.AlignmentFlag.AlignCenter, "i")
 
 

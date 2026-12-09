@@ -55,6 +55,9 @@ A module imports only from its own layer or a lower one; only `ui` imports PySid
 | `ui/sheet.py` | Draws the sheet: header (D-020), thumbnails, time text (D-004), with the effects of `ui/sheeteffects.py`; one frame as a frame file (D-027); says where every thumbnail landed, for the block the sheet carries (D-028) |
 | `ui/sheeteffects.py` | The tile effects, the outside border, the own background and the watermark: read and checked per video, and drawn (D-025) |
 | `ui/colours.py` | Light or dark windows from the Colours setting (D-017) |
+| `ui/themes.py` | The Dark and Light tables: every colour of the windows (D-036) |
+| `ui/themedraw.py` | Buttons, fields, frames, scroll bars, tick boxes and the like drawn in the theme's colours (D-036) |
+| `ui/themeicons.py` | The program's own icons in the theme's colours, also for the file windows (D-036) |
 | `ui/sheetjob.py` | The work for one video: grid, frames, drawing, saving; the sheets of Multi-Files (D-013, D-026); the frame files (D-027) |
 | `ui/combine.py` | Combine all files into one picture: the sheets of a run read back and drawn in one picture per pack (D-027) |
 | `ui/runner.py` | Runs work in the background and reports to the window through Qt signals |

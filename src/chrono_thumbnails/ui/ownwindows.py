@@ -11,12 +11,14 @@ from PySide6.QtWidgets import (QCheckBox, QComboBox, QColorDialog, QDialog, QFil
 from chrono_thumbnails.core.language import N_, _
 from chrono_thumbnails.ui.exactfont import hide_exact_fonts
 from chrono_thumbnails.ui.popupplace import keep_inside
+from chrono_thumbnails.ui.themeicons import OwnFileIcons
 from chrono_thumbnails.ui.windowplace import fixed_dialog, remember_place
 
 # --- Version ------------------------------------------------------------
-__version__ = "ownwindows.py 3.0.134"
+__version__ = "ownwindows.py 3.0.140"
 
 # --- Version history ----------------------------------------------------
+# v3.0.140: The file windows show the program's own icons of folders, files and drives (D-036)
 # v3.0.134: The list stays inside its window (the owner)
 # v3.0.132: One _text_answer and _folder_window; a comment on where the list opens (D-034)
 # v3.0.130: The file, font and Add URL windows remember their size and place, each under its own key; the colour and text windows
@@ -79,6 +81,9 @@ def _file_window(parent: QWidget | None, title: str, start: str, filters: str, p
     remember_place(dialog, place)
     dialog.setOption(QFileDialog.Option.DontUseNativeDialog)
     dialog.setOption(QFileDialog.Option.HideNameFilterDetails)  # "Videos", not every pattern behind it (2.0.125, the owner)
+    icons = OwnFileIcons()  # folders, files and drives in the program's own icons, never the system's (D-036)
+    dialog.setIconProvider(icons)
+    setattr(dialog, "own_icons", icons)  # Qt does not keep the provider alive; the window does
     types = dialog.findChild(QComboBox, "fileTypeCombo")  # Qt's own name for the "Files of type" list of its file window
     if types is not None:  # it asks for room for a few words, not for its longest entry, so the window can be made narrow
         types.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)

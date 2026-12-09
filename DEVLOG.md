@@ -883,3 +883,9 @@ Dutch: the main window is wider than the 800-pixel test screen, and Files (670) 
 ## 3.0.139 (2026-12-09): Videos at the same time 50 pixels narrower
 The owner's mock-up: the number box at the bottom right of the main window is 50 pixels narrower than Qt's own width (97 to 47 at
 100 %), at every scale. No changelist and no reviewers at the owner's word; the related window tests, types and layers pass.
+
+## 3.0.140 (2026-12-09): The program's own Dark and Light themes
+The owner: one table with every colour, Dark and Light, like Breeze and like 1.1.84, nothing from Qt, Fusion, KDE or Windows, the
+same on both systems, also in the file windows. themes.py holds both tables; themedraw.py draws the parts whose colours Fusion
+made itself; themeicons.py draws every icon. The slider handle keeps straight sides, so its edge stays on a whole pixel at every
+scale. No changelist and no reviewers at the owner's word; the related window tests, types and layers pass.

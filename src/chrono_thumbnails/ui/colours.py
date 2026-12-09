@@ -2,21 +2,23 @@
 "Follow the system" gives the choice back to the system, and the program then switches along when the system switches.
 
 The program draws with Qt's Fusion style on Windows and Linux alike, as Chrono IP Scanner does, and gives it the light or dark colours
-itself (D-030): the Windows style draws only light (0.0.53), and on Linux the desktop's own style and colours would follow the desktop's
+itself (D-030), from its own tables in themes.py (D-036): the Windows style draws only light (0.0.53), and on Linux the desktop's own style and colours would follow the desktop's
 theme instead of the program's."""
 
 from pathlib import Path
 
-from PySide6.QtCore import QRect, QRectF, Qt
-from PySide6.QtGui import QColor, QGuiApplication, QIcon, QPainter, QPalette
-from PySide6.QtWidgets import QAbstractButton, QApplication, QStyle, QStyleOption
+from PySide6.QtCore import Qt
+from PySide6.QtGui import QColor, QGuiApplication, QIcon
+from PySide6.QtWidgets import QAbstractButton, QApplication, QStyle
 
 from chrono_thumbnails.config.fields import SCHEME_DARK, SCHEME_LIGHT, SCHEME_SYSTEM
+from chrono_thumbnails.ui.themes import DARK, LIGHT, palette_of, set_theme_in_use, theme_in_use
 
 # --- Version ------------------------------------------------------------
-__version__ = "colours.py 3.0.132"
+__version__ = "colours.py 3.0.140"
 
 # --- Version history ----------------------------------------------------
+# v3.0.140: The palette comes from the program's own Dark and Light tables (themes.py); the outline of tick boxes is drawn with them (D-036)
 # v3.0.132: A comment says why _following is module-wide (D-034)
 # v2.0.118: The layer over Fusion moved into the scaled style (scaledstyle.py, D-031); the icons and outlines stay here
 # v2.0.116: Fusion and the program's own light and dark colours on Linux too, as on Windows (D-030)
@@ -31,25 +33,6 @@ _chosen: list[str] = [SCHEME_SYSTEM]  # the last choice, for when the system swi
 _following: list[bool] = [False]  # whether the palette now follows the system; module-wide, as the application palette is
 
 
-def dark_palette() -> QPalette:
-    """Fusion's colours for dark windows."""
-    palette = QPalette()
-    window, base, text, dim = QColor(45, 45, 45), QColor(30, 30, 30), QColor(230, 230, 230), QColor(130, 130, 130)
-    for role, colour in ((QPalette.ColorRole.Window, window), (QPalette.ColorRole.WindowText, text), (QPalette.ColorRole.Base, base),
-                         (QPalette.ColorRole.AlternateBase, QColor(40, 40, 40)), (QPalette.ColorRole.Text, text),
-                         (QPalette.ColorRole.Button, QColor(55, 55, 55)), (QPalette.ColorRole.ButtonText, text),
-                         (QPalette.ColorRole.BrightText, QColor(255, 80, 80)), (QPalette.ColorRole.Highlight, QColor(42, 130, 218)),
-                         (QPalette.ColorRole.HighlightedText, QColor(255, 255, 255)), (QPalette.ColorRole.ToolTipBase, window),
-                         (QPalette.ColorRole.ToolTipText, text), (QPalette.ColorRole.PlaceholderText, dim),
-                         (QPalette.ColorRole.Link, QColor(100, 170, 255)), (QPalette.ColorRole.Light, QColor(70, 70, 70)),
-                         (QPalette.ColorRole.Midlight, QColor(60, 60, 60)), (QPalette.ColorRole.Mid, QColor(50, 50, 50)),
-                         (QPalette.ColorRole.Dark, QColor(25, 25, 25)), (QPalette.ColorRole.Shadow, QColor(0, 0, 0))):
-        palette.setColor(role, colour)
-    for role in (QPalette.ColorRole.WindowText, QPalette.ColorRole.Text, QPalette.ColorRole.ButtonText):
-        palette.setColor(QPalette.ColorGroup.Disabled, role, dim)
-    return palette
-
-
 ICONS: Path = Path(__file__).parent / "resources" / "icons"
 OWN_ICONS: dict[QStyle.StandardPixmap, str] = {  # the buttons of every window and message, as Chrono IP Scanner gives them (D-030)
     QStyle.StandardPixmap.SP_DialogOkButton: "ok", QStyle.StandardPixmap.SP_DialogYesButton: "ok",
@@ -58,43 +41,14 @@ OWN_ICONS: dict[QStyle.StandardPixmap, str] = {  # the buttons of every window a
 
 
 def is_dark() -> bool:
-    """Whether the windows are dark now: their own colour tells, whatever chose it."""
-    return QApplication.palette().color(QPalette.ColorRole.Window).lightness() < 128
+    """Whether the windows are dark now: the theme in use tells, whatever chose it (D-036)."""
+    return theme_in_use() is DARK
 
 
 def own_icon(name: str) -> QIcon:
     """One of the program's own button icons, in the set of the windows' theme now, never the desktop's icon theme: the desktop's are
     coloured for the desktop's theme and cannot be seen on a window of the other theme (D-030)."""
     return QIcon(str(ICONS / f"{name}-{'dark' if is_dark() else 'light'}.svg"))
-
-
-INDICATORS = (QStyle.PrimitiveElement.PE_IndicatorRadioButton, QStyle.PrimitiveElement.PE_IndicatorCheckBox,
-              QStyle.PrimitiveElement.PE_IndicatorItemViewItemCheck)
-
-
-def outline_indicator(element: QStyle.PrimitiveElement, option: QStyleOption, painter: QPainter) -> None:
-    """Chrono IP Scanner's outline of a tick box and a round button (D-030). Fusion outlines them darker than the window, which cannot
-    be seen on a dark one; and it picks its outline by the desktop's colour scheme, not by the program's colours, so on a desktop that
-    reports dark a box of the light theme is outlined so light that it cannot be seen on white. Both get an outline of the program's own."""
-    colours: QPalette = option.palette  # pyrefly: ignore[bad-assignment]  (the stubs give the attribute no type)
-    dark_window = colours.window().color().lightness() <= 127
-    dark_desktop = QGuiApplication.styleHints().colorScheme() == Qt.ColorScheme.Dark
-    if element not in INDICATORS or (not dark_window and not dark_desktop):
-        return
-    colour = QColor(colours.text().color())
-    state: QStyle.StateFlag = option.state  # pyrefly: ignore[bad-assignment]  (the stubs give the attribute no type)
-    colour.setAlphaF(0.5 if state & QStyle.StateFlag.State_Enabled else 0.25)
-    painter.save()
-    painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-    painter.setBrush(Qt.BrushStyle.NoBrush)
-    painter.setPen(colour)
-    place: QRect = option.rect  # pyrefly: ignore[bad-assignment]  (the stubs give the attribute no type)
-    outline = QRectF(place).adjusted(0.5, 0.5, -0.5, -0.5)
-    if element == QStyle.PrimitiveElement.PE_IndicatorRadioButton:
-        painter.drawEllipse(outline)
-    else:
-        painter.drawRoundedRect(outline, 2, 2)
-    painter.restore()
 
 
 def button_icon(button: QAbstractButton, which: QStyle.StandardPixmap) -> None:
@@ -108,7 +62,9 @@ def button_icon(button: QAbstractButton, which: QStyle.StandardPixmap) -> None:
 def _paint() -> None:
     choice = _chosen[0]
     dark = choice == SCHEME_DARK or (choice == SCHEME_SYSTEM and QGuiApplication.styleHints().colorScheme() == Qt.ColorScheme.Dark)
-    QApplication.setPalette(dark_palette() if dark else QApplication.style().standardPalette())
+    theme = DARK if dark else LIGHT
+    set_theme_in_use(theme)
+    QApplication.setPalette(palette_of(theme))  # every colour from the program's own table, never Qt's or the desktop's (D-036)
 
 
 def apply_colours(choice: str) -> None:
