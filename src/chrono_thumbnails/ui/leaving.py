@@ -11,16 +11,18 @@ from PySide6.QtWidgets import QApplication, QMessageBox
 
 from chrono_thumbnails.engine.factoryreset import FactoryResetFailed, delete_all_settings
 from chrono_thumbnails.engine.updates import Downloaded, UpdateFailed, restart, restart_command, start_setup
+from chrono_thumbnails.core.language import N_, _
 
 # --- Version ------------------------------------------------------------
-__version__ = "leaving.py 2.0.120"
+__version__ = "leaving.py 2.0.121"
 
 # --- Version history ----------------------------------------------------
+# v2.0.121: Every text in the chosen language (D-033)
 # v2.0.120: Initial release (D-032)
 
-NOT_RESET_TITLE: str = "Factory reset"
-NOT_RESET_TEXT: str = "Not every setting could be deleted, so Chrono Thumbnails did not start again.\n\n{path}\n{reason}"
-NOT_STARTED_TEXT: str = "The update could not be started: {reason}"
+NOT_RESET_TITLE: str = N_("Factory reset")
+NOT_RESET_TEXT: str = N_("Not every setting could be deleted, so Chrono Thumbnails did not start again.\n\n{path}\n{reason}")
+NOT_STARTED_TEXT: str = N_("The update could not be started: {reason}")
 
 
 @dataclass
@@ -61,7 +63,7 @@ def after_the_windows() -> None:
         try:
             delete_all_settings()
         except FactoryResetFailed as error:
-            QMessageBox.warning(None, NOT_RESET_TITLE, NOT_RESET_TEXT.format(path=str(error.path), reason=error.reason))
+            QMessageBox.warning(None, _(NOT_RESET_TITLE), _(NOT_RESET_TEXT).format(path=str(error.path), reason=error.reason))
             started_again = False
     if started_again:
         try:
@@ -70,7 +72,7 @@ def after_the_windows() -> None:
             else:
                 restart(restart_command())
         except (UpdateFailed, OSError) as error:
-            QMessageBox.warning(None, NOT_RESET_TITLE if LEAVING.factory_reset else "Update", NOT_STARTED_TEXT.format(reason=str(error)))
+            QMessageBox.warning(None, _(NOT_RESET_TITLE) if LEAVING.factory_reset else _("Update"), _(NOT_STARTED_TEXT).format(reason=str(error)))
     end_the_process()
 
 

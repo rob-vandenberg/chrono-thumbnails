@@ -7,11 +7,13 @@ import json
 import math
 from dataclasses import dataclass
 from fractions import Fraction
+from chrono_thumbnails.core.language import _
 
 # --- Version ------------------------------------------------------------
-__version__ = "videoinfo.py 0.0.70"
+__version__ = "videoinfo.py 2.0.121"
 
 # --- Version history ----------------------------------------------------
+# v2.0.121: Every text in the chosen language (D-033)
 # v0.0.70: The language of each audio track, for the header (D-020)
 # v0.0.49: A turn that is no quarter turn is kept, and the frame's size is the box around the turned frame (D-005)
 # v0.0.2: The length of the video stream wins over the length of the file; the stream number is kept
@@ -150,20 +152,20 @@ def parse_ffprobe_json(text: str) -> VideoInfo:
     try:
         data = _dict(json.loads(text))
     except (json.JSONDecodeError, RecursionError):
-        raise VideoInfoError("the file's properties could not be read") from None
+        raise VideoInfoError(_("the file's properties could not be read")) from None
     streams = _list_of_dicts(data.get("streams"))
     file_format = _dict(data.get("format"))
     video = next((stream for stream in streams if stream.get("codec_type") == "video" and _dict(stream.get("disposition")).get("attached_pic") != 1), None)
     if video is None:
-        raise VideoInfoError("the file holds no video")
+        raise VideoInfoError(_("the file holds no video"))
     width, height = _number(video.get("width")), _number(video.get("height"))
     if width is None or height is None or width < 1 or height < 1 or width != int(width) or height != int(height):
-        raise VideoInfoError("the size of the video could not be read")
+        raise VideoInfoError(_("the size of the video could not be read"))
     duration = _number(video.get("duration"))  # the video's own length: the file's may be longer when the sound runs on
     if duration is None or duration <= 0:
         duration = _number(file_format.get("duration"))
     if duration is None or duration <= 0:
-        raise VideoInfoError("the length of the video could not be read")
+        raise VideoInfoError(_("the length of the video could not be read"))
     index = _number(video.get("index"))
     frame_rate = _ratio(video.get("avg_frame_rate")) or _ratio(video.get("r_frame_rate"))
     audio = next((stream for stream in streams if stream.get("codec_type") == "audio"), None)

@@ -1,14 +1,16 @@
 """The fonts that come with Chrono Thumbnails (decision D-020): Noto Sans Mono, the header's default since 2.0.106, and Roboto Mono, the
 default before, so a header lined up with spaces looks the same on every computer, whatever fonts are installed. Their license, the SIL
-Open Font License 1.1, is in fonts/OFL-NotoSansMono.txt and fonts/OFL.txt."""
+Open Font License 1.1, is in fonts/OFL-NotoSansMono.txt and fonts/OFL.txt. Noto Sans JP comes too, for the windows in Japanese on a
+computer without a Japanese font (D-033); its licence, the same, is in fonts/NotoSansCJK-OFL.txt."""
 from pathlib import Path
 
 from PySide6.QtGui import QFontDatabase
 
 # --- Version ------------------------------------------------------------
-__version__ = "bundledfonts.py 2.0.106"
+__version__ = "bundledfonts.py 2.0.121"
 
 # --- Version history ----------------------------------------------------
+# v2.0.121: Noto Sans JP, used only on a computer without a Japanese font (D-033)
 # v2.0.106: Noto Sans Mono regular and bold, the header's new default (the owner)
 # v0.0.20: Initial: Roboto Mono regular and bold
 
@@ -25,3 +27,20 @@ def register_bundled_fonts() -> list[str]:
         if font_id >= 0:
             families.extend(QFontDatabase.applicationFontFamilies(font_id))
     return families
+
+
+JAPANESE_FONT_FILES: tuple[str, ...] = ("NotoSansJP-Regular.otf", "NotoSansJP-Bold.otf")
+
+
+def japanese_font_when_missing() -> str | None:
+    """On a computer without a font for Japanese: Noto Sans JP, usable in this run only, nothing installed into the system; returns
+    its family, for the windows to fall back on. None when the computer has one, or the file is missing or damaged (D-033)."""
+    if QFontDatabase.families(QFontDatabase.WritingSystem.Japanese):
+        return None
+    family: str | None = None
+    for name in JAPANESE_FONT_FILES:
+        font_id = QFontDatabase.addApplicationFont(str(FONT_FOLDER / name))
+        families = QFontDatabase.applicationFontFamilies(font_id) if font_id >= 0 else []
+        if family is None and families:
+            family = families[0]
+    return family

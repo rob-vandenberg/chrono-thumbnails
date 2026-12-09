@@ -8,16 +8,18 @@ from PySide6.QtCore import QPoint
 from PySide6.QtGui import QColor, QFont
 from PySide6.QtWidgets import (QCheckBox, QComboBox, QColorDialog, QDialog, QFileDialog, QFontDialog, QGridLayout, QInputDialog,
                                QListView, QWidget)
+from chrono_thumbnails.core.language import N_, _
 
 # --- Version ------------------------------------------------------------
-__version__ = "ownwindows.py 2.0.104"
+__version__ = "ownwindows.py 2.0.121"
 
 # --- Version history ----------------------------------------------------
+# v2.0.121: Every text in the chosen language (D-033)
 # v2.0.104: A file window can be made narrower than its list of file types (the owner)
 # v1.0.76: The Add Folders window asks about the subfolders itself (D-018 item 16)
 # v1.0.75: Initial: the colour, font, file and folder windows of the program itself (D-017)
 
-PICTURES = "Pictures (*.png *.jpg *.jpeg *.bmp *.webp);;All files (*)"
+PICTURES = N_("Pictures (*.png *.jpg *.jpeg *.bmp *.webp);;All files (*)")
 WIDER = 1.5  # a window that asks for text opens half again as wide as it needs, so a name or a web address fits (D-017)
 
 
@@ -34,10 +36,10 @@ def own_window(parent: QWidget | None) -> QWidget | None:
     return parent.window() if parent is not None else None
 
 
-def ask_colour(parent: QWidget | None, colour: QColor, title: str = "Colour") -> QColor:
+def ask_colour(parent: QWidget | None, colour: QColor, title: str | None = None) -> QColor:
     """The colour the person picks; an invalid colour when the window is left without one."""
     dialog = QColorDialog(colour, own_window(parent))
-    dialog.setWindowTitle(title)
+    dialog.setWindowTitle(_("Colour") if title is None else title)
     dialog.setOption(QColorDialog.ColorDialogOption.DontUseNativeDialog)
     try:
         return dialog.currentColor() if dialog.exec() == QDialog.DialogCode.Accepted.value else QColor()
@@ -45,10 +47,10 @@ def ask_colour(parent: QWidget | None, colour: QColor, title: str = "Colour") ->
         dialog.deleteLater()
 
 
-def own_font_window(font: QFont, parent: QWidget | None, title: str = "Choose font") -> QFontDialog:
+def own_font_window(font: QFont, parent: QWidget | None, title: str | None = None) -> QFontDialog:
     """The program's own font window, for the caller to run and read."""
     dialog = QFontDialog(font, own_window(parent))
-    dialog.setWindowTitle(title)
+    dialog.setWindowTitle(_("Choose font") if title is None else title)
     dialog.setOption(QFontDialog.FontDialogOption.DontUseNativeDialog)
     return dialog
 
@@ -105,9 +107,9 @@ def ask_folder_and_subfolders(parent: QWidget | None, title: str, start: str, su
     dialog = _file_window(parent, title, start, "")
     dialog.setFileMode(QFileDialog.FileMode.Directory)
     dialog.setOption(QFileDialog.Option.ShowDirsOnly)
-    box = QCheckBox("Include subfolders")
+    box = QCheckBox(_("Include subfolders"))
     box.setChecked(subfolders)
-    box.setToolTip("Also the videos in the folders inside the folder you pick")
+    box.setToolTip(_("Also the videos in the folders inside the folder you pick"))
     layout = dialog.layout()
     if isinstance(layout, QGridLayout):  # the window Qt draws is a grid: the tick box gets a row of its own under it
         layout.addWidget(box, layout.rowCount(), 0, 1, layout.columnCount())

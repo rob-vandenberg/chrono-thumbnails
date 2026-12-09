@@ -23,20 +23,16 @@ from chrono_thumbnails.engine.releases import (
     RELEASES_ADDRESS, Release, ReleaseFile, UpdateFailed, download, fetch_releases, interrupter, parse_version, version_text,
 )
 from chrono_thumbnails.core.programversion import program_version
+from chrono_thumbnails.core.language import N_, _
 
 # --- Version ------------------------------------------------------------
-__version__ = "updates.py 2.0.120"
+__version__ = "updates.py 2.0.121"
 
 # --- Version history ----------------------------------------------------
+# v2.0.121: Every text in the chosen language (D-033)
 # v2.0.120: Initial release, taken from Chrono FTP 1.0.71 (Q220, D-032), with a restart that waits at most 30 seconds
 
 
-def _(text: str) -> str:
-    """The words as they stand; the language of step 4 puts them through its files."""
-    return text
-
-
-N_ = _
 DEB: str = "deb"
 RPM: str = "rpm"
 WINDOWS: str = "windows"

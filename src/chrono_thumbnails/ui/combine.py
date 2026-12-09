@@ -12,11 +12,13 @@ from chrono_thumbnails.core.sheetname import combined_base
 from chrono_thumbnails.engine.jobs import Cancelled, wait_while_held
 from chrono_thumbnails.engine.sheetfiles import naming_rules, release_name, take_name
 from chrono_thumbnails.ui.sheetjob import QT_LARGEST_SIZE, save_image
+from chrono_thumbnails.core.language import _
 
 # --- Version ------------------------------------------------------------
-__version__ = "combine.py 0.0.65"
+__version__ = "combine.py 2.0.121"
 
 # --- Version history ----------------------------------------------------
+# v2.0.121: Every text in the chosen language (D-033)
 # v0.0.65: Stacked in one column and named "_<folder of the first video>.all", with "_pack.0001" per pack (D-027)
 # v0.0.61: Initial: the sheets of a run in one picture, Horizontally or close to a square, in packs (D-027)
 
@@ -28,16 +30,15 @@ def _read(path: Path) -> QImage:
     QImageReader.setAllocationLimit(0)  # Qt refuses pictures over 256 MB decoded; the program sets no limit (OR-2)
     image = reader.read()
     if image.isNull():
-        raise OSError(f"the sheet {path} could not be read ({reader.errorString()})")
+        raise OSError(_('the sheet {path} could not be read ({errorString})').format(path=path, errorString=reader.errorString()))
     return image
 
 
 def _check_size(width: int, height: int, file_format: str) -> None:
     if file_format == "jpg" and max(width, height) > JPEG_LARGEST_SIDE:
-        raise ValueError(f"the combined picture of {width} x {height} pixels is too large for a JPEG file, which holds at most "
-                         f"{JPEG_LARGEST_SIDE} pixels a side; choose PNG (Environment) or fewer sheets in pack")
+        raise ValueError(_('the combined picture of {width} x {height} pixels is too large for a JPEG file, which holds at most {JPEG_LARGEST_SIDE} pixels a side; choose PNG (Environment) or fewer sheets in pack').format(width=width, height=height, JPEG_LARGEST_SIDE=JPEG_LARGEST_SIDE))
     if width > QT_LARGEST_SIZE or height > QT_LARGEST_SIZE:
-        raise ValueError(f"the combined picture of {width} x {height} pixels is too large to make on this computer")
+        raise ValueError(_('the combined picture of {width} x {height} pixels is too large to make on this computer').format(width=width, height=height))
 
 
 def combine_sheets(sheets: list[Path], program: ProgramSettings, background: str, folder_name: str, cancelled: threading.Event) -> list[Path]:
@@ -62,7 +63,7 @@ def combine_sheets(sheets: list[Path], program: ProgramSettings, background: str
         _check_size(packing.width, packing.height, rules.extension)
         picture = QImage(packing.width, packing.height, QImage.Format.Format_RGB32)
         if picture.isNull():
-            raise ValueError(f"the combined picture of {packing.width} x {packing.height} pixels is too large to make on this computer")
+            raise ValueError(_('the combined picture of {width} x {height} pixels is too large to make on this computer').format(width=packing.width, height=packing.height))
         picture.fill(QColor(background))
         painter = QPainter(picture)
         try:

@@ -9,11 +9,13 @@ import threading
 from dataclasses import dataclass
 from chrono_thumbnails.core.webaddress import Video
 from chrono_thumbnails.engine.tools import ToolError, input_argument, input_options, run_tool, time_limit
+from chrono_thumbnails.core.language import _
 
 # --- Version ------------------------------------------------------------
-__version__ = "grab.py 0.0.63"
+__version__ = "grab.py 2.0.121"
 
 # --- Version history ----------------------------------------------------
+# v2.0.121: Every text in the chosen language (D-033)
 # v0.0.63: A web address fails after 30 s without data and has 600 s per call; Cancel stops ffmpeg at once (D-027)
 # v0.0.61: A video by web address too (D-027)
 # v0.0.58: A frame of one colour is recognised, for "Try substituting for any color frames" (D-024)
@@ -84,7 +86,7 @@ def grab_frame(path: Video, stream_index: int, position_seconds: float, width: i
     keyframe, where no frame can be decoded, and ffmpeg gives nothing. Then it jumps to an earlier point (10 s before, then 20, 40 and
     80 s, never before the start of the file) and decodes forward to the position, which starts at a keyframe once it is early enough."""
     if width < 1 or height < 1:
-        raise ValueError(f"a frame must be at least 1 x 1 pixels, not {width} x {height}")
+        raise ValueError(_('a frame must be at least 1 x 1 pixels, not {width} x {height}').format(width=width, height=height))
     expected = width * height * 3
     position = _milliseconds(position_seconds)  # rounded down: rounded up, the last position could pass the last frame
     output = _run_grab(path, stream_index, position, 0, width, height, odd_rotation_clockwise, cancelled)
@@ -95,5 +97,5 @@ def grab_frame(path: Video, stream_index: int, position_seconds: float, width: i
         output = _run_grab(path, stream_index, jump, position - jump, width, height, odd_rotation_clockwise, cancelled)
         step_back *= 2
     if len(output) != expected:
-        raise ToolError(f"ffmpeg gave no frame at {position_seconds:.1f} seconds")
+        raise ToolError(_('ffmpeg gave no frame at {position_seconds:.1f} seconds').format(position_seconds=position_seconds))
     return Frame(position_seconds, width, height, output)

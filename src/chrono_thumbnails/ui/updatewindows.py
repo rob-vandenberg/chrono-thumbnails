@@ -19,11 +19,13 @@ from chrono_thumbnails.engine import updates
 from chrono_thumbnails.engine.releases import DownloadInterrupted, DownloadStopped, GitHubBusy, GitHubUnreachable, UpdateFailed
 from chrono_thumbnails.ui.leaving import leave
 from chrono_thumbnails.ui.scaledsizes import set_scaled_margins, set_scaled_minimum_width, set_scaled_spacing
+from chrono_thumbnails.core.language import N_, _
 
 # --- Version ------------------------------------------------------------
-__version__ = "updatewindows.py 2.0.120"
+__version__ = "updatewindows.py 2.0.121"
 
 # --- Version history ----------------------------------------------------
+# v2.0.121: Every text in the chosen language (D-033)
 # v2.0.120: Initial release, after Chrono FTP 1.0.71's update windows, with Update, Skip this update and Later (D-032, Q228)
 
 WINDOW_WIDTH: int = 460  # the text of the window wraps at this width, at 100 %
@@ -31,26 +33,26 @@ FIRST_CHECK_MILLISECONDS: int = 10_000  # the automatic check runs shortly after
 CHECK_EVERY_MILLISECONDS: int = 3_600_000  # and then every hour while the program runs
 MEGABYTE: int = 1024 * 1024
 
-CHECKING_TEXT: str = "Checking…"
-CURRENT_TEXT: str = "You have the newest version, {running}."
-FOUND_TEXT: str = "Chrono Thumbnails {version} is available."
-NOT_INSTALLED_TEXT: str = "This copy was not installed with an installer, so it can't be updated here."
-COULD_NOT_REACH_TEXT: str = "GitHub could not be reached. Try again later."
-GITHUB_BUSY_TEXT: str = "GitHub did not answer the question. Try again later."
-AVAILABLE_TITLE: str = "Update available"
-AVAILABLE_TEXT: str = "Chrono Thumbnails {version} is available. You have {running}."
-WHAT_IS_NEW_TEXT: str = "What is new in Chrono Thumbnails {version} (on GitHub)"
-UPDATE_TEXT: str = "Update"
-SKIP_TEXT: str = "Skip this update"
-LATER_TEXT: str = "Later"
-STOP_TEXT: str = "Stop"
-CLOSE_TEXT: str = "Close"
-BUSY_TEXT: str = "Thumbnails are being made. The update stops this run and starts Chrono Thumbnails again. Go on?"
-DOWNLOADING_TEXT: str = "Downloading the update…"
-DOWNLOADING_SIZE_TEXT: str = "Downloading the update… {done:,} of {total:,} MB"
-INSTALLING_TEXT: str = "Installing the update… your system may ask for its password."
-INTERRUPTED_TEXT: str = "The download was interrupted. Try again later."
-NOT_DOWNLOADED_TEXT: str = "The update could not be downloaded. Try again later."
+CHECKING_TEXT: str = N_("Checking…")
+CURRENT_TEXT: str = N_("You have the newest version, {running}.")
+FOUND_TEXT: str = N_("Chrono Thumbnails {version} is available.")
+NOT_INSTALLED_TEXT: str = N_("This copy was not installed with an installer, so it can't be updated here.")
+COULD_NOT_REACH_TEXT: str = N_("GitHub could not be reached. Try again later.")
+GITHUB_BUSY_TEXT: str = N_("GitHub did not answer the question. Try again later.")
+AVAILABLE_TITLE: str = N_("Update available")
+AVAILABLE_TEXT: str = N_("Chrono Thumbnails {version} is available. You have {running}.")
+WHAT_IS_NEW_TEXT: str = N_("What is new in Chrono Thumbnails {version} (on GitHub)")
+UPDATE_TEXT: str = N_("Update")
+SKIP_TEXT: str = N_("Skip this update")
+LATER_TEXT: str = N_("Later")
+STOP_TEXT: str = N_("Stop")
+CLOSE_TEXT: str = N_("Close")
+BUSY_TEXT: str = N_("Thumbnails are being made. The update stops this run and starts Chrono Thumbnails again. Go on?")
+DOWNLOADING_TEXT: str = N_("Downloading the update…")
+DOWNLOADING_SIZE_TEXT: str = N_("Downloading the update… {done:,} of {total:,} MB")
+INSTALLING_TEXT: str = N_("Installing the update… your system may ask for its password.")
+INTERRUPTED_TEXT: str = N_("The download was interrupted. Try again later.")
+NOT_DOWNLOADED_TEXT: str = N_("The update could not be downloaded. Try again later.")
 
 
 class MainWindowPart(Protocol):
@@ -71,14 +73,14 @@ def downloads_folder() -> Path:
 def answer_of(error: Exception) -> str:
     """The calm words for a check or a download that failed (OR-4)."""
     if isinstance(error, DownloadInterrupted):
-        return INTERRUPTED_TEXT
+        return _(INTERRUPTED_TEXT)
     if isinstance(error, GitHubUnreachable):
-        return COULD_NOT_REACH_TEXT
+        return _(COULD_NOT_REACH_TEXT)
     if isinstance(error, GitHubBusy):
-        return GITHUB_BUSY_TEXT
+        return _(GITHUB_BUSY_TEXT)
     if isinstance(error, updates.UpdateProblem):
         return str(error)
-    return NOT_DOWNLOADED_TEXT
+    return _(NOT_DOWNLOADED_TEXT)
 
 
 class Updates(QObject):
@@ -111,7 +113,7 @@ class Updates(QObject):
         self._check(by_hand=False)
 
     def check_now(self) -> None:
-        self.answered.emit(CHECKING_TEXT)
+        self.answered.emit(_(CHECKING_TEXT))
         if self.checking:
             self.asked_by_hand = True  # never a click that says nothing (a reviewer of 2.0.120)
             return
@@ -122,7 +124,7 @@ class Updates(QObject):
             return
         self.asked_by_hand = False
         if self.window is not None:
-            self.answered.emit(FOUND_TEXT.format(version=self.window.found.version))
+            self.answered.emit(_(FOUND_TEXT).format(version=self.window.found.version))
         else:
             self._check(by_hand=True)
 
@@ -145,10 +147,10 @@ class Updates(QObject):
             return
         if found.outcome == updates.AVAILABLE:
             if by_hand:
-                self.answered.emit(FOUND_TEXT.format(version=found.version))
+                self.answered.emit(_(FOUND_TEXT).format(version=found.version))
             self._offer(found, by_hand)
         elif by_hand:
-            self.answered.emit(NOT_INSTALLED_TEXT if found.outcome == updates.NOT_INSTALLED else CURRENT_TEXT.format(running=found.running))
+            self.answered.emit(_(NOT_INSTALLED_TEXT) if found.outcome == updates.NOT_INSTALLED else _(CURRENT_TEXT).format(running=found.running))
         self._then_by_hand()
 
     def _on_failed(self, error: object, by_hand: bool) -> None:
@@ -200,17 +202,17 @@ class UpdateWindow(QDialog):
         self.interrupt: Callable[[], None] | None = None  # breaks off the connection of a download at once
         self.installing = False
         self.working = False
-        self.setWindowTitle(AVAILABLE_TITLE)
+        self.setWindowTitle(_(AVAILABLE_TITLE))
         column = QVBoxLayout(self)
         set_scaled_margins(column, QMargins(12, 12, 12, 12))
         set_scaled_spacing(column, 12)
-        self.message = QLabel(AVAILABLE_TEXT.format(version=found.version, running=found.running))
+        self.message = QLabel(_(AVAILABLE_TEXT).format(version=found.version, running=found.running))
         self.message.setTextFormat(Qt.TextFormat.PlainText)
         self.message.setWordWrap(True)
         set_scaled_minimum_width(self.message, WINDOW_WIDTH)
         column.addWidget(self.message)
         self.notes = QLabel(f'<a href="{html.escape(found.page, quote=True)}">'
-                            f"{html.escape(WHAT_IS_NEW_TEXT.format(version=found.version))}</a>")
+                            f"{html.escape(_(WHAT_IS_NEW_TEXT).format(version=found.version))}</a>")
         self.notes.setTextFormat(Qt.TextFormat.RichText)
         self.notes.setOpenExternalLinks(found.page.startswith("https://github.com/"))  # a release page only ever on GitHub
         self.notes.setVisible(bool(found.page))
@@ -221,11 +223,11 @@ class UpdateWindow(QDialog):
         row = QHBoxLayout()
         set_scaled_spacing(row, 6)
         row.addStretch(1)
-        self.update_button = QPushButton(UPDATE_TEXT)
-        self.skip_button = QPushButton(SKIP_TEXT)
-        self.later_button = QPushButton(LATER_TEXT)
-        self.stop_button = QPushButton(STOP_TEXT)
-        self.close_button = QPushButton(CLOSE_TEXT)
+        self.update_button = QPushButton(_(UPDATE_TEXT))
+        self.skip_button = QPushButton(_(SKIP_TEXT))
+        self.later_button = QPushButton(_(LATER_TEXT))
+        self.stop_button = QPushButton(_(STOP_TEXT))
+        self.close_button = QPushButton(_(CLOSE_TEXT))
         for button in (self.update_button, self.skip_button, self.later_button, self.stop_button, self.close_button):
             button.setAutoDefault(False)
             row.addWidget(button)
@@ -252,7 +254,7 @@ class UpdateWindow(QDialog):
 
     def update_now(self) -> None:
         if self.main_window is not None and self.main_window.running():
-            asked = QMessageBox.question(self, AVAILABLE_TITLE, BUSY_TEXT, QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+            asked = QMessageBox.question(self, _(AVAILABLE_TITLE), _(BUSY_TEXT), QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
                                          QMessageBox.StandardButton.No)
             if asked != QMessageBox.StandardButton.Yes:
                 return
@@ -260,7 +262,7 @@ class UpdateWindow(QDialog):
         for button in (self.update_button, self.skip_button, self.later_button):
             button.setVisible(False)
         self.stop_button.setVisible(True)
-        self.message.setText(DOWNLOADING_TEXT)
+        self.message.setText(_(DOWNLOADING_TEXT))
         self.bar.setRange(0, 0)
         self.bar.setVisible(True)
         version = self.found.version
@@ -293,7 +295,7 @@ class UpdateWindow(QDialog):
         if total > 0:
             self.bar.setRange(0, total)
             self.bar.setValue(done)
-            self.message.setText(DOWNLOADING_SIZE_TEXT.format(done=done // MEGABYTE, total=max(1, total // MEGABYTE)))
+            self.message.setText(_(DOWNLOADING_SIZE_TEXT).format(done=done // MEGABYTE, total=max(1, total // MEGABYTE)))
 
     def _install(self, downloaded: object) -> None:
         if not isinstance(downloaded, updates.Downloaded):
@@ -303,7 +305,7 @@ class UpdateWindow(QDialog):
             self.working = False
             leave(self.main_window, setup=downloaded)
             return
-        self.message.setText(INSTALLING_TEXT)
+        self.message.setText(_(INSTALLING_TEXT))
         self.bar.setRange(0, 0)
         self.installing = True  # the window stays until the system's installer is done, so the restart is never lost
 
@@ -332,7 +334,7 @@ class UpdateWindow(QDialog):
         if error is None:  # stopped by the person: nothing to say, the window closes
             self.reject()
             return
-        self.message.setText(answer_of(error) if isinstance(error, Exception) else NOT_DOWNLOADED_TEXT)
+        self.message.setText(answer_of(error) if isinstance(error, Exception) else _(NOT_DOWNLOADED_TEXT))
 
     @override
     def closeEvent(self, event: QCloseEvent) -> None:

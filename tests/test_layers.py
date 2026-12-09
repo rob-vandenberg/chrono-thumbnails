@@ -5,9 +5,10 @@ import tomllib
 from pathlib import Path
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_layers.py 0.0.2"
+__version__ = "test_layers.py 2.0.121"
 
 # --- Version history ----------------------------------------------------
+# v2.0.121: A folder of data (the translations) is no module of a layer (D-033)
 # v0.0.2: The project is called Chrono Thumbnails
 # v0.0.1: Initial, from Chrono FTP
 
@@ -31,7 +32,8 @@ def test_every_module_of_the_program_is_in_a_layer() -> None:
     layers = settings["tool"]["importlinter"]["contracts"][0]["layers"]
     listed = {name.strip().removeprefix("chrono_thumbnails.") for line in layers for name in line.split("|")}
     package = PROJECT_ROOT / "src" / "chrono_thumbnails"
-    found = {path.stem for path in package.iterdir() if path.name not in {"__init__.py", "__pycache__", "py.typed"}}
+    found = {path.stem for path in package.iterdir()  # a module or a package; a folder of data (translations, D-033) is none
+             if path.name != "__init__.py" and (path.suffix == ".py" or (path / "__init__.py").exists())}
     assert found == listed
 
 

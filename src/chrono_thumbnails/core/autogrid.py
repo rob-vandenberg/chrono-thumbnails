@@ -4,11 +4,13 @@ has no empty places. The fewest and most rows come from the profile's rows for a
 sheet width and height are a maximum and a shape: the viewer fits the sheet on screen. Pure: no process is started here."""
 import math
 from dataclasses import dataclass
+from chrono_thumbnails.core.language import _
 
 # --- Version ------------------------------------------------------------
-__version__ = "autogrid.py 0.0.58"
+__version__ = "autogrid.py 2.0.121"
 
 # --- Version history ----------------------------------------------------
+# v2.0.121: Every text in the chosen language (D-033)
 # v0.0.58: Extend Matrix: a grid for a given number of frames, the most rows not counting (D-024)
 # v0.0.41: The rows for a shape are rounded down instead of to the nearest: a 3:4 video starts at 2 rows (D-003)
 # v0.0.38: The smallest and largest grid come from the fewest and most rows of a square video, times the square root of the
@@ -55,7 +57,7 @@ def _space(rules: AutoGridRules) -> tuple[int, int]:
     width = rules.sheet_max_width - 2 * rules.margin
     height = rules.sheet_max_height - 2 * rules.margin - rules.header_height
     if width < 1 or height < 1:
-        raise GridError("the margin and the header leave no room for thumbnails on a sheet of this size")
+        raise GridError(_("the margin and the header leave no room for thumbnails on a sheet of this size"))
     return width, height
 
 
@@ -102,7 +104,7 @@ def _filled(grid: Grid, rules: AutoGridRules) -> Grid:
 def frames_needed(span_seconds: float, rules: AutoGridRules) -> int:
     """One frame per longest time between frames, and at least one."""
     if rules.max_seconds_between_frames <= 0 or not math.isfinite(rules.max_seconds_between_frames):
-        raise GridError("the longest time between frames must be above zero")
+        raise GridError(_("the longest time between frames must be above zero"))
     by_length = math.ceil(max(0.0, span_seconds) / rules.max_seconds_between_frames)
     return max(1, by_length)
 
@@ -135,13 +137,13 @@ def automatic_grid(span_seconds: float, aspect: float, rules: AutoGridRules, at_
     grid of the most rows, so the time between its frames grows. With `at_least` (Extend Matrix of the specific timestep, D-024)
     the grid holds that many frames instead, the most rows not counting, as far as a tile of 1 pixel goes."""
     if not math.isfinite(aspect) or aspect <= 0:
-        raise GridError("the shape of the video is unknown")
+        raise GridError(_("the shape of the video is unknown"))
     if rules.gap_width < 0 or rules.gap_height < 0 or rules.margin < 0 or rules.header_height < 0:
-        raise GridError("a gap, the margin or the header is below zero")
+        raise GridError(_("a gap, the margin or the header is below zero"))
     if rules.fewest_rows_square < 1:
-        raise GridError("the fewest rows must be at least 1")
+        raise GridError(_("the fewest rows must be at least 1"))
     if rules.most_rows_square < rules.fewest_rows_square:
-        raise GridError("the most rows must be at least the fewest rows")
+        raise GridError(_("the most rows must be at least the fewest rows"))
     count = frames_needed(span_seconds, rules) if at_least is None else at_least
     fitting = _most_fitting_rows(aspect, rules)
     low = min(rows_for_shape(rules.fewest_rows_square, aspect), fitting)
@@ -154,7 +156,7 @@ def automatic_grid(span_seconds: float, aspect: float, rules: AutoGridRules, at_
             low = middle + 1
     grid = grid_of_rows(low, aspect, rules)
     if grid.thumbnail_width < 1:
-        raise GridError("not even one thumbnail fits on a sheet of this size")
+        raise GridError(_("not even one thumbnail fits on a sheet of this size"))
     return _filled(grid, rules)
 
 

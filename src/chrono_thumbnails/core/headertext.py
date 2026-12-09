@@ -6,11 +6,13 @@ from pathlib import Path
 
 from chrono_thumbnails.core.videoinfo import VideoInfo
 from chrono_thumbnails.core.webaddress import Video, video_folder, video_name
+from chrono_thumbnails.core.language import N_
 
 # --- Version ------------------------------------------------------------
-__version__ = "headertext.py 0.0.70"
+__version__ = "headertext.py 2.0.121"
 
 # --- Version history ----------------------------------------------------
+# v2.0.121: Every text in the chosen language (D-033)
 # v0.0.70: Four variables more, as the reference program has them: the audio languages, the full path, today\'s date and the
 #          date the video was last written (D-020)
 # v0.0.61: A video by web address: its folder and name are those of the address (D-027)
@@ -18,22 +20,22 @@ __version__ = "headertext.py 0.0.70"
 # v0.0.20: Initial: the header template with its variables; replaces the tick boxes of the header
 
 VARIABLES: tuple[tuple[str, str], ...] = (  # (variable, what it shows), in the order of the legend beside the text box
-    ("%folder%", "Folder"),
-    ("%filename%", "File name"),
-    ("%filesize_gb%", "File size in GB"),
-    ("%filesize_mb%", "File size in MB"),
-    ("%filesize_b%", "File size in bytes"),
-    ("%resolution%", "Resolution"),
-    ("%fps%", "FPS"),
-    ("%duration%", "Duration"),
-    ("%bitrate%", "Bitrate"),
-    ("%videotech%", "Video tech"),
-    ("%audiotech%", "Audio tech"),
-    ("%subtitles%", "Subtitles"),
-    ("%audiolanguages%", "Audio languages"),
-    ("%path%", "Full path"),
+    ("%folder%", N_("Folder")),
+    ("%filename%", N_("File name")),
+    ("%filesize_gb%", N_("File size in GB")),
+    ("%filesize_mb%", N_("File size in MB")),
+    ("%filesize_b%", N_("File size in bytes")),
+    ("%resolution%", N_("Resolution")),
+    ("%fps%", N_("FPS")),
+    ("%duration%", N_("Duration")),
+    ("%bitrate%", N_("Bitrate")),
+    ("%videotech%", N_("Video tech")),
+    ("%audiotech%", N_("Audio tech")),
+    ("%subtitles%", N_("Subtitles")),
+    ("%audiolanguages%", N_("Audio languages")),
+    ("%path%", N_("Full path")),
     ("%date%", "Today's date"),
-    ("%filedate%", "File date"),
+    ("%filedate%", N_("File date")),
 )
 DEFAULT_TEMPLATE: str = "File Name  : %filename%\nResolution : %resolution%\nDuration   : %duration%"
 _VARIABLE = re.compile(r"%[a-z_]+%")

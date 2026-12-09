@@ -9,11 +9,13 @@ from pathlib import Path
 
 from chrono_thumbnails.core.webaddress import Video
 from chrono_thumbnails.engine.jobs import Cancelled
+from chrono_thumbnails.core.language import _
 
 # --- Version ------------------------------------------------------------
-__version__ = "tools.py 0.0.64"
+__version__ = "tools.py 2.0.121"
 
 # --- Version history ----------------------------------------------------
+# v2.0.121: Every text in the chosen language (D-033)
 # v0.0.64: A stopped program that does not end within 5 s is given up on, so Cancel never hangs
 # v0.0.63: Cancel stops a running ffprobe or ffmpeg at once; a web address fails after 30 s without data and has 600 s per call
 #          (D-027)
@@ -43,7 +45,7 @@ def tool_path(name: str) -> str:
         return str(own)
     found = shutil.which(name)
     if found is None:
-        raise ToolError(f"{name} is not installed; Chrono Thumbnails needs it to read videos")
+        raise ToolError(_('{name} is not installed; Chrono Thumbnails needs it to read videos').format(name=name))
     return found
 
 
@@ -58,7 +60,7 @@ def run_tool(name: str, arguments: list[str], time_limit_seconds: float = TIME_L
         process = subprocess.Popen([tool_path(name), *arguments], stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                                    stdin=subprocess.DEVNULL, creationflags=NO_WINDOW)
     except OSError as error:
-        raise ToolError(f"{name} could not be started ({error.strerror or type(error).__name__})") from None
+        raise ToolError(_('{name} could not be started ({value})').format(name=name, value=error.strerror or type(error).__name__)) from None
     deadline = time.monotonic() + time_limit_seconds
     while True:
         try:
@@ -74,10 +76,12 @@ def run_tool(name: str, arguments: list[str], time_limit_seconds: float = TIME_L
                     pass  # stuck in a read the system does not interrupt: given up on, so Cancel and the run still end
                 if stopped:
                     raise Cancelled from None
-                raise ToolError(f"{name} did not finish within {time_limit_seconds:g} seconds") from None
+                raise ToolError(_('{name} did not finish within {time_limit_seconds:g} seconds').format(name=name, time_limit_seconds=time_limit_seconds)) from None
     if process.returncode != 0:
         last_line = next((line for line in reversed(stderr.decode("utf-8", "replace").splitlines()) if line.strip()), "")
-        raise ToolError(f"{name} could not read the file{': ' + last_line.strip() if last_line else ''}")
+        if last_line:
+            raise ToolError(_('{name} could not read the file: {reason}').format(name=name, reason=last_line.strip()))
+        raise ToolError(_('{name} could not read the file').format(name=name))
     return stdout
 
 

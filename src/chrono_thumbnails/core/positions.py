@@ -3,11 +3,13 @@ the cut end, and the length between divided by (frames - 1), so the frames are s
 import math
 from dataclasses import dataclass
 from enum import Enum
+from chrono_thumbnails.core.language import _
 
 # --- Version ------------------------------------------------------------
-__version__ = "positions.py 0.0.58"
+__version__ = "positions.py 2.0.121"
 
 # --- Version history ----------------------------------------------------
+# v2.0.121: Every text in the chosen language (D-033)
 # v0.0.58: The part between the cuts is a routine of its own, for the timeline's options (D-024)
 # v0.0.2: A length or cut that is not a finite number is refused
 # v0.0.1: Initial: evenly spread positions between the cut start and the cut end, cuts in seconds or in percent of the length
@@ -33,9 +35,9 @@ def frame_span(duration_seconds: float, frame_seconds: float, cut_start: Cut = C
     (duration - frame_seconds): a frame asked for at the very end of a video does not exist. When the cuts leave no length between
     them, the whole video is used."""
     if not (math.isfinite(duration_seconds) and math.isfinite(frame_seconds)) or duration_seconds <= 0 or frame_seconds <= 0:
-        raise ValueError("the length of the video and of one frame must be above zero")
+        raise ValueError(_("the length of the video and of one frame must be above zero"))
     for cut in (cut_start, cut_end):
-        check_part(cut, "a cut")
+        check_part(cut, _("a cut"))
     last_possible = last_possible_position(duration_seconds, frame_seconds)
     first = cut_start.seconds_of(duration_seconds)
     last = min(duration_seconds - cut_end.seconds_of(duration_seconds), last_possible)
@@ -47,7 +49,7 @@ def frame_span(duration_seconds: float, frame_seconds: float, cut_start: Cut = C
 def check_part(part: Cut, name: str) -> None:
     """A cut, intro or outro is from 0 seconds, or from 0 to 100 percent of the length."""
     if not math.isfinite(part.amount) or part.amount < 0 or (part.unit is CutUnit.PERCENT and part.amount > 100):
-        raise ValueError(f"{name} must be from 0 seconds, or from 0 to 100 percent, not {part.amount} {part.unit.value}")
+        raise ValueError(_('{name} must be from 0 seconds, or from 0 to 100 percent, not {amount} {value}').format(name=name, amount=part.amount, value=part.unit.value))
 
 
 def last_possible_position(duration_seconds: float, frame_seconds: float) -> float:
@@ -65,5 +67,5 @@ def even_positions(first: float, last: float, count: int) -> list[float]:
 def frame_positions(duration_seconds: float, frame_seconds: float, count: int, cut_start: Cut = Cut(0), cut_end: Cut = Cut(0)) -> list[float]:
     """`count` positions in seconds, rising, spread evenly over the part the cuts leave (frame_span)."""
     if count < 1:
-        raise ValueError(f"the number of frames must be at least 1, not {count}")
+        raise ValueError(_('the number of frames must be at least 1, not {count}').format(count=count))
     return even_positions(*frame_span(duration_seconds, frame_seconds, cut_start, cut_end), count)

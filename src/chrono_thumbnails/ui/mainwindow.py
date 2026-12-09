@@ -21,6 +21,7 @@ from PySide6.QtWidgets import (QAbstractItemView, QApplication, QBoxLayout, QChe
 from chrono_thumbnails.config.fields import GENERAL, LAYOUT
 from chrono_thumbnails.config.profile import Profile, list_profiles, load_profile, save_profile
 from chrono_thumbnails.config.settings import ProgramSettings, Settings, load_settings, save_settings
+from chrono_thumbnails.core.language import N_, _, ngettext
 from chrono_thumbnails.core.programversion import program_version
 from chrono_thumbnails.core.sheetname import COMBINED_FALLBACK
 from chrono_thumbnails.core.videoinfo import VideoInfo
@@ -30,6 +31,7 @@ from chrono_thumbnails.engine.filelist import collect_videos, is_video_name
 from chrono_thumbnails.engine.orphans import delete_orphans
 from chrono_thumbnails.engine.probe import probe_video
 from chrono_thumbnails.ui.colours import apply_colours, faded, readable_on
+from chrono_thumbnails.ui import languageswitch
 from chrono_thumbnails.ui.combine import combine_sheets
 from chrono_thumbnails.ui.ownwindows import DropsDown, ask_folder_and_subfolders, ask_lines, ask_open_file, ask_open_files, ask_save_file
 from chrono_thumbnails.ui.runner import BackgroundRun
@@ -42,9 +44,10 @@ from chrono_thumbnails.ui.updatewindows import Updates, choice_or_daily
 from chrono_thumbnails.ui.sheetjob import SheetResult, make_sheet, not_yet_working, read_source
 
 # --- Version ------------------------------------------------------------
-__version__ = "mainwindow.py 2.0.120"
+__version__ = "mainwindow.py 2.0.121"
 
 # --- Version history ----------------------------------------------------
+# v2.0.121: Every text in the chosen language (D-033)
 # v2.0.120: stop_for_leaving: an update or a factory reset stops a busy run without a question (D-032)
 # v2.0.118: The window keeps its size while its contents follow the UI scaling: air, margins, columns, rows and signs (D-031)
 # v2.0.116: The Settings button and Ctrl+S open the Settings window on General, the cogwheel on Layout (D-030)
@@ -109,9 +112,9 @@ SIZE_ROLE = Qt.ItemDataRole.UserRole + 1  # in the Size column: the size as text
 DONE_MARK = "✔"
 FAILED_MARK = "✘"
 REMOVE_MARK = "✕"
-READY = "Ready for processing"
-LIST_FILES = "Lists of videos (*.txt *.lst);;All files (*)"  # Import List and Export List (D-018 item 13)
-FRAMES_FORMAT = "%v of %m frames, %p%"  # the progress of one video in its Size cell
+READY = N_("Ready for processing")
+LIST_FILES = N_("Lists of videos (*.txt *.lst);;All files (*)")  # Import List and Export List (D-018 item 13)
+FRAMES_FORMAT = N_("%v of %m frames, %p%")  # the progress of one video in its Size cell
 DEFAULT_PROFILE = "Default"
 DROP_MARK = "QTreeWidget { border: 2px solid palette(highlight); }"  # the list shows that a drag will be taken
 
@@ -248,8 +251,8 @@ def _button_air(layout: QBoxLayout, halves: int, across: bool) -> None:
 class SortBy(Enum):
     """The two sorts of the file list (D-018 item 12)."""
 
-    NAME = "Name"
-    DATE = "Date"
+    NAME = N_("Name")  # shown through _ (D-033)
+    DATE = N_("Date")
 
 
 class MainWindow(QMainWindow):
@@ -269,17 +272,17 @@ class MainWindow(QMainWindow):
         self._results: dict[str, SheetResult] = {}  # the run's results by video, for Combine all files into one picture (D-027)
         self._combine: tuple[ProgramSettings, str] | None = None  # the run's settings and background colour, for Combine
 
-        self.add_folders_button = QPushButton("Add Folders")
-        self.add_files_button = QPushButton("Add Files")
-        self.add_url_button = QPushButton("Add URL")
-        self.add_url_button.setToolTip("Add videos by web address (http, https, ftp, …), one per line")
+        self.add_folders_button = QPushButton(_("Add Folders"))
+        self.add_files_button = QPushButton(_("Add Files"))
+        self.add_url_button = QPushButton(_("Add URL"))
+        self.add_url_button.setToolTip(_("Add videos by web address (http, https, ftp, …), one per line"))
 
         self.progress = QProgressBar()
         centred_bar(self.progress)
         self.message = QLabel()
         self.message.setWordWrap(True)
-        self.done_label = QLabel("Progress")
-        self.items_label = QLabel("Items: 0")  # at the right edge of the list, on the Progress line (D-018 item 16)
+        self.done_label = QLabel(_("Progress"))
+        self.items_label = QLabel(_("Items: 0"))  # at the right edge of the list, on the Progress line (D-018 item 16)
         done_line = QHBoxLayout()
         done_line.setContentsMargins(0, 0, 0, 0)
         done_line.addWidget(self.done_label)
@@ -292,7 +295,7 @@ class MainWindow(QMainWindow):
         done_column.addWidget(self.message)
 
         self.queue = QTreeWidget()
-        self.queue.setHeaderLabels(["", "Length", "File", "Size", ""])
+        self.queue.setHeaderLabels(["", _("Length"), _("File"), _("Size"), ""])
         for column in (LENGTH, SIZE):
             self.queue.headerItem().setTextAlignment(column, Qt.AlignmentFlag.AlignCenter)
         self.queue.setRootIsDecorated(False)
@@ -306,7 +309,7 @@ class MainWindow(QMainWindow):
         header.setStretchLastSection(False)
         header.setSectionResizeMode(QHeaderView.ResizeMode.Interactive)  # every column can be dragged wider or narrower
         own = {MARK: metrics.horizontalAdvance(DONE_MARK + FAILED_MARK) + 12, LENGTH: metrics.horizontalAdvance("00:00:00") + 24,
-               SIZE: max(metrics.horizontalAdvance(text) for text in (READY, "9999 of 9999 frames, 100%")) + 32,
+               SIZE: max(metrics.horizontalAdvance(text) for text in (_(READY), _(FRAMES_FORMAT).replace("%v", "9999").replace("%m", "9999").replace("%p", "100"))) + 32,
                REMOVE: metrics.horizontalAdvance(REMOVE_MARK) + 20}
         saved = self.settings.item_columns
         for column, width in own.items():
@@ -318,34 +321,34 @@ class MainWindow(QMainWindow):
         header.sectionResized.connect(self.fit_columns)
         self.queue.viewport().installEventFilter(self)
         self.top_button = QPushButton()  # the four move buttons stand above the list, left of the two sorts (D-018 item 15)
-        self.top_button.setToolTip("Move the chosen videos to the top of the list")
+        self.top_button.setToolTip(_("Move the chosen videos to the top of the list"))
         self.up_button = QPushButton()
-        self.up_button.setToolTip("Move the chosen videos one place up")
+        self.up_button.setToolTip(_("Move the chosen videos one place up"))
         self.down_button = QPushButton()
-        self.down_button.setToolTip("Move the chosen videos one place down")
+        self.down_button.setToolTip(_("Move the chosen videos one place down"))
         self.bottom_button = QPushButton()
-        self.bottom_button.setToolTip("Move the chosen videos to the bottom of the list")
+        self.bottom_button.setToolTip(_("Move the chosen videos to the bottom of the list"))
         for button in (self.top_button, self.up_button, self.down_button, self.bottom_button):
             button.setFocusPolicy(Qt.FocusPolicy.NoFocus)  # as the sort buttons beside them, so Tab stays in the list and its buttons
-        self.stop_button = QPushButton("Stop")
-        self.stop_button.setToolTip("Stop making sheets; the work waits while you are asked")
-        self.remove_button = QPushButton("Remove")
-        self.clear_button = QPushButton("Clear All")
-        self.clear_button.setToolTip("Remove every video from the list")
-        self.clear_completed_button = QPushButton("Clear Completed")
-        self.clear_completed_button.setToolTip("Remove the videos marked " + DONE_MARK)
-        self.import_list_button = QPushButton("Import List")
-        self.import_list_button.setToolTip("Add the videos of a list file to this list")
-        self.export_list_button = QPushButton("Export List")
-        self.export_list_button.setToolTip("Write this list of videos to a file")
+        self.stop_button = QPushButton(_("Stop"))
+        self.stop_button.setToolTip(_("Stop making sheets; the work waits while you are asked"))
+        self.remove_button = QPushButton(_("Remove"))
+        self.clear_button = QPushButton(_("Clear All"))
+        self.clear_button.setToolTip(_("Remove every video from the list"))
+        self.clear_completed_button = QPushButton(_("Clear Completed"))
+        self.clear_completed_button.setToolTip(_("Remove the videos marked {mark}").format(mark=DONE_MARK))
+        self.import_list_button = QPushButton(_("Import List"))
+        self.import_list_button.setToolTip(_("Add the videos of a list file to this list"))
+        self.export_list_button = QPushButton(_("Export List"))
+        self.export_list_button.setToolTip(_("Write this list of videos to a file"))
         self.import_list_button.clicked.connect(self.import_list)
         self.export_list_button.clicked.connect(self.export_list)
-        self.start_button = QPushButton("Start")
-        self.settings_button = QPushButton("Settings")
-        self.settings_button.setToolTip("The profiles, where the sheets go, and the program's own settings")
+        self.start_button = QPushButton(_("Start"))
+        self.settings_button = QPushButton(_("Settings"))
+        self.settings_button.setToolTip(_("The profiles, where the sheets go, and the program's own settings"))
         self.cogwheel_button = QPushButton()  # a second way to the Settings window, right beside the profile (D-018 item 18)
         self.cogwheel_button.setFlat(True)
-        self.cogwheel_button.setToolTip(self.settings_button.toolTip())
+        self.cogwheel_button.setToolTip(_("The profiles, where the sheets go, and the program's own settings"))  # as Settings
         self.cogwheel_button.setFocusPolicy(Qt.FocusPolicy.NoFocus)  # Tab reaches the Settings button already
         list_buttons = QVBoxLayout()  # Start and Stop first, then the three that change the list, then the two list files (D-018 item 15)
         groups = ((self.start_button, self.stop_button), (self.remove_button, self.clear_completed_button, self.clear_button))
@@ -376,11 +379,11 @@ class MainWindow(QMainWindow):
         self.sort_date_button.clicked.connect(lambda: self.sort_pressed(SortBy.DATE))
         self._sort: tuple[SortBy, bool] | None = None  # the sort in use and whether it goes up; None: the order they were added in
         self.profile_box = DropsDown()  # the profile of the run stands above the list, at the left (D-018 item 16)
-        self.profile_box.setToolTip("The profile used for every video in the run")
+        self.profile_box.setToolTip(_("The profile used for every video in the run"))
         when_scaled(self.profile_box, lambda: self.profile_box.setMinimumWidth(2 * self.profile_box.sizeHint().width()))  # twice as wide as it needs (D-018 item 16)
         items_line = QHBoxLayout()
         items_line.setContentsMargins(0, 0, 0, 0)
-        items_line.addWidget(QLabel("Profile:"))
+        items_line.addWidget(QLabel(_("Profile:")))
         items_line.addWidget(self.profile_box)
 
         def cogwheel_size() -> None:  # as tall as the profile beside it, and square
@@ -394,7 +397,7 @@ class MainWindow(QMainWindow):
         for button in (self.top_button, self.up_button, self.down_button, self.bottom_button):
             items_line.addWidget(button)
         add_scaled_spacing(items_line, 16)  # the move buttons and the sorts are two sets: a gap tells them apart
-        self.sort_label = QLabel("Sort:")  # what the two buttons beside it are for (D-018 item 15)
+        self.sort_label = QLabel(_("Sort:"))  # what the two buttons beside it are for (D-018 item 15)
         items_line.addWidget(self.sort_label)
         items_line.addWidget(self.sort_name_button)
         items_line.addWidget(self.sort_date_button)
@@ -407,14 +410,14 @@ class MainWindow(QMainWindow):
         self.parallel_box = QSpinBox()
         self.parallel_box.setRange(1, 1024)
         self.parallel_box.setValue(self.settings.parallel_videos)
-        self.parallel_box.setToolTip("How many videos are worked on at the same time")
+        self.parallel_box.setToolTip(_("How many videos are worked on at the same time"))
         for widget in (self.add_folders_button, self.add_files_button, self.add_url_button):
             bottom.addWidget(widget)
         _button_air(bottom, 2, across=True)  # the videos and the list files are two sets, with air between them
         for widget in (self.import_list_button, self.export_list_button):
             bottom.addWidget(widget)
         bottom.addStretch()
-        self.parallel_label = QLabel("Videos at the same time:")
+        self.parallel_label = QLabel(_("Videos at the same time:"))
         for widget in (self.parallel_label, self.parallel_box):
             bottom.addWidget(widget)
 
@@ -453,6 +456,7 @@ class MainWindow(QMainWindow):
         self.add_shortcuts()
         self.show_move_buttons()
         self.show_sort_buttons()
+        languageswitch.notifier().changed.connect(self.show_sort_buttons)  # the names it puts together itself (D-033)
         self.update_buttons()
 
     # --- profiles -----------------------------------------------------------------------------------------------------------------
@@ -463,7 +467,7 @@ class MainWindow(QMainWindow):
             try:
                 save_profile(Profile(DEFAULT_PROFILE))
             except OSError as error:
-                self.show_message(f"The default profile could not be saved ({error.strerror or type(error).__name__}).")
+                self.show_message(_('The default profile could not be saved ({value}).').format(value=error.strerror or type(error).__name__))
             names = list_profiles() or [DEFAULT_PROFILE]
         self.profile_box.clear()
         self.profile_box.addItems(names)
@@ -481,7 +485,7 @@ class MainWindow(QMainWindow):
     # --- the queue ----------------------------------------------------------------------------------------------------------------
 
     def ask_folders(self) -> None:
-        folder, subfolders = ask_folder_and_subfolders(self, "Add a folder", self.settings.last_folder, self.settings.include_subfolders)
+        folder, subfolders = ask_folder_and_subfolders(self, _("Add a folder"), self.settings.last_folder, self.settings.include_subfolders)
         if folder:  # a window left without a folder changes nothing, the tick box included (D-018 item 16)
             self.settings.include_subfolders = subfolders  # said in that window, kept for the next time
             try:
@@ -494,19 +498,19 @@ class MainWindow(QMainWindow):
 
     def ask_files(self) -> None:
         patterns = " ".join(f"*{suffix}" for suffix in sorted(self.video_extensions()))
-        files = ask_open_files(self, "Add videos", self.settings.last_folder, f"Videos ({patterns});;All files (*)")
+        files = ask_open_files(self, _("Add videos"), self.settings.last_folder, _('Videos ({patterns});;All files (*)').format(patterns=patterns))
         if files:
             self.settings.last_folder = str(Path(files[0]).parent)
             self.add_videos([Path(name) for name in files if is_video_name(Path(name), self.video_extensions())], [])  # a file that is no video is left out silently (D-014)
 
     def ask_urls(self) -> None:
         """Add URL: one or more web addresses, one per line (D-027); a line that is no web address is named under the list."""
-        text, accepted = ask_lines(self, "Add URL", "Web addresses of videos, one per line (http, https, ftp, …):")
+        text, accepted = ask_lines(self, _("Add URL"), _("Web addresses of videos, one per line (http, https, ftp, …):"))
         if not accepted:
             return
         lines = [line.strip() for line in text.splitlines() if line.strip()]
         addresses = [address for address in map(web_address, lines) if address is not None]
-        problems = [f"{shortened(line)}: not a web address of a video" for line in lines if web_address(line) is None]
+        problems: list[str] = [_('{address}: not a web address of a video').format(address=shortened(line)) for line in lines if web_address(line) is None]
         self.add_videos([], [], problems, addresses)
 
     @staticmethod
@@ -542,7 +546,7 @@ class MainWindow(QMainWindow):
             for column in (MARK, LENGTH, SIZE):
                 item.setTextAlignment(column, Qt.AlignmentFlag.AlignCenter)
             item.setTextAlignment(REMOVE, Qt.AlignmentFlag.AlignCenter)
-            item.setToolTip(REMOVE, "Remove this video from the list")
+            item.setToolTip(REMOVE, _("Remove this video from the list"))
             self.queue.addTopLevelItem(item)
             self._items[str(video)] = item
             self._added.append(str(video))
@@ -624,27 +628,27 @@ class MainWindow(QMainWindow):
         """Export List: every video of the list, one full path or web address per line, in a text file the person chooses, as the
         reference program writes it (D-018 item 13)."""
         start = str(Path(self.settings.last_folder) / "videos.txt") if self.settings.last_folder else "videos.txt"
-        name = ask_save_file(self, "Export the list of videos", start, LIST_FILES)
+        name = ask_save_file(self, _("Export the list of videos"), start, _(LIST_FILES))
         if not name:
             return
         try:  # surrogateescape: a file name that is no proper text on this system is written as it stands
             Path(name).write_text("\n".join(str(path) for path in self.queued_paths()) + "\n", encoding="utf-8",
                                   errors="surrogateescape")
         except (OSError, ValueError) as error:
-            self.show_message(f"The list could not be written ({getattr(error, 'strerror', None) or error})")
+            self.show_message(_('The list could not be written ({value})').format(value=getattr(error, 'strerror', None) or error))
         else:
-            self.show_message(f"List written: {name}")
+            self.show_message(_('List written: {name}').format(name=name))
 
     def import_list(self) -> None:
         """Import List: the videos of a list file are added to the list, as the reference program does; ones that are already in
         it are left out (D-018 item 13)."""
-        name = ask_open_file(self, "Import a list of videos", self.settings.last_folder, LIST_FILES)
+        name = ask_open_file(self, _("Import a list of videos"), self.settings.last_folder, _(LIST_FILES))
         if not name:
             return
         try:  # utf-8-sig: a list written on Windows often starts with a byte order mark
             lines = Path(name).read_text(encoding="utf-8-sig", errors="surrogateescape").splitlines()
         except (OSError, ValueError) as error:
-            self.show_message(f"The list could not be read ({getattr(error, 'strerror', None) or error})")
+            self.show_message(_('The list could not be read ({value})').format(value=getattr(error, 'strerror', None) or error))
             return
         files: list[Path] = []
         addresses: list[WebAddress] = []
@@ -659,9 +663,9 @@ class MainWindow(QMainWindow):
             elif Path(text).is_file():
                 files.append(Path(text))
             else:
-                problems.append(f"{shortened(text)}: not found")
+                problems.append(_('{shortened}: not found').format(shortened=shortened(text)))
         if not files and not addresses and not problems:
-            self.show_message(f"{name} holds no videos")
+            self.show_message(_('{name} holds no videos').format(name=name))
             return
         self.add_videos(files, [], problems, addresses)
 
@@ -714,7 +718,7 @@ class MainWindow(QMainWindow):
         for sort, button in ((SortBy.NAME, self.sort_name_button), (SortBy.DATE, self.sort_date_button)):
             in_use = self._sort is not None and self._sort[0] is sort
             arrow = ("↑" if self._sort is not None and self._sort[1] else "↓") if in_use else "↕"
-            button.setText(f"{sort.value} {arrow}")
+            button.setText(f"{_(sort.value)} {arrow}")
             button.setChecked(in_use)
             # the sort in use is drawn in the window's own selection colour, as the list draws a chosen row; the colours are read
             # again every time, so the buttons follow a change of light or dark windows at once (D-018 item 12)
@@ -740,8 +744,10 @@ class MainWindow(QMainWindow):
                 f"border-color: {off_face.darker(130).name()}; }}"
                 f"QPushButton:checked:disabled {{ background-color: {off_chosen.name()}; color: {readable_on(off_chosen).name()}; "
                 f"border-color: {off_chosen.darker(130).name()}; }}")
-            button.setToolTip(f"Sort the list of files by {'name' if sort is SortBy.NAME else 'the file\'s date and time'}; "
-                              f"press again to turn it around, and once more to use the order you added them in")
+            button.setToolTip(_("Sort the list of files by name; press again to turn it around, and once more to use the order you added "
+                                "them in") if sort is SortBy.NAME else
+                              _("Sort the list of files by the file's date and time; press again to turn it around, and once more to use "
+                                "the order you added them in"))
 
     @override
     def changeEvent(self, event: QEvent) -> None:
@@ -903,7 +909,7 @@ class MainWindow(QMainWindow):
         self.show_drop_mark(False)
         paths = self.dropped_paths(event)
         addresses = self.dropped_addresses(event)
-        foreign = [f"{address}: not a file or folder on this computer" for address in self.foreign_addresses(event)]
+        foreign: list[str] = [_('{address}: not a file or folder on this computer').format(address=address) for address in self.foreign_addresses(event)]
         if not paths and not addresses and not foreign:
             event.ignore()
             return
@@ -944,7 +950,7 @@ class MainWindow(QMainWindow):
                                (self.start_button, has_rows and not running), (self.stop_button, running)):
             button.setEnabled(usable)
         self.show_move_buttons()  # the signs are drawn again, so a button that just went off or on shows it (D-018 item 15)
-        self.items_label.setText(f"Items: {self.queue.topLevelItemCount()}")
+        self.items_label.setText(_('Items: {topLevelItemCount}').format(topLevelItemCount=self.queue.topLevelItemCount()))
 
     def show_message(self, text: str) -> None:
         self.message.setText(text)
@@ -956,8 +962,9 @@ class MainWindow(QMainWindow):
         program = ProgramSettings(dict(self.settings.program.values))  # a copy: the run keeps its settings while the window may change them
         later = not_yet_working(profile, program)
         if later:
-            QMessageBox.information(self, "Not available yet", "These settings take effect in a later version:\n\n" + "\n".join(later)
-                                    + "\n\nChoose other settings in Profiles or Settings to make sheets now.")
+            QMessageBox.information(self, _("Not available yet"),
+                                    _("These settings take effect in a later version:\n\n{settings}\n\nChoose other settings in Profiles or "
+                                      "Settings to make sheets now.").format(settings="\n".join(later)))
             return
         paths = self.queued_paths()  # every row, finished ones too: Clear Completed takes those out (D-018)
         self.show_message("\n".join(loaded.problems))
@@ -979,7 +986,7 @@ class MainWindow(QMainWindow):
         self._run = self.taken_over(BackgroundRun([folder], clean, 1))
         self._run.finished.connect(self.orphans_cleaned)
         self._run.all_done.connect(lambda: self.orphans_done(profile, program, paths))
-        self.done_label.setText("Progress: looking for sheets whose video is gone…")
+        self.done_label.setText(_("Progress: looking for sheets whose video is gone…"))
         self.update_buttons()
         self._run.start()
         return True
@@ -988,18 +995,19 @@ class MainWindow(QMainWindow):
         """What the clean-up found, under the list; it never stops the run (OR-4)."""
         said = [line for line in self.message.text().splitlines() if line]
         if error:
-            self.show_message("\n".join([*said, f"The output folder could not be gone through ({error})"]))
+            self.show_message("\n".join([*said, _('The output folder could not be gone through ({error})').format(error=error)]))
             return
         if isinstance(value, tuple) and len(value) == 2:
             deleted, problems = value
-            lines = [f"Deleted {len(deleted)} sheet{'' if len(deleted) == 1 else 's'} whose video is gone"] if deleted else []
+            lines = [ngettext("Deleted {count} sheet whose video is gone", "Deleted {count} sheets whose video is gone",
+                              len(deleted)).format(count=len(deleted))] if deleted else []
             if lines or problems:
                 self.show_message("\n".join([*said, *lines, *problems]))
 
     def orphans_done(self, profile: Profile, program: ProgramSettings, paths: list[Video]) -> None:
         """The clean-up is over: the videos start, unless the person cancelled while it ran."""
         run, self._run = self._run, None
-        self.done_label.setText("Progress")
+        self.done_label.setText(_("Progress"))
         if run is not None and run.cancelled.is_set():  # the rows were never made ready, so they are as they were (D-018)
             self.update_buttons()
             return
@@ -1012,7 +1020,7 @@ class MainWindow(QMainWindow):
             item = self._items[str(path)]
             item.setText(MARK, "")
             item.setToolTip(MARK, "")
-            self.show_in_size_cell(item, READY)
+            self.show_in_size_cell(item, _(READY))
         self._finished = 0
         self.progress.setRange(0, len(paths))
         self.progress.setValue(0)
@@ -1050,7 +1058,7 @@ class MainWindow(QMainWindow):
         if item is not None:
             bar = QProgressBar()
             bar.setRange(0, 0)  # busy until the number of frames is known
-            bar.setFormat(FRAMES_FORMAT)
+            bar.setFormat(_(FRAMES_FORMAT))
             centred_bar(bar)
             item.setText(SIZE, "")
             self.queue.setItemWidget(item, SIZE, bar)
@@ -1071,17 +1079,19 @@ class MainWindow(QMainWindow):
                 item.setText(MARK, DONE_MARK)
                 item.setToolTip(MARK, "\n".join(value.notes))  # a problem that did not stop the video (D-026 item 9)
                 if value.notes:  # one line per video under the list; every note in the mark's hover text
-                    more = f" (and {len(value.notes) - 1} more)" if len(value.notes) > 1 else ""
-                    self.show_message("\n".join(line for line in [self.message.text(), value.notes[0] + more] if line))
-                self.show_in_size_cell(item, "Skipped: sheet exists" if value.skipped else str(item.data(SIZE, SIZE_ROLE)),
-                                       f"{value.output} already existed" if value.skipped
+                    more = len(value.notes) - 1
+                    first = ngettext("{note} (and {count} more)", "{note} (and {count} more)", more).format(note=value.notes[0], count=more) \
+                        if more else value.notes[0]
+                    self.show_message("\n".join(line for line in [self.message.text(), first] if line))
+                self.show_in_size_cell(item, _("Skipped: sheet exists") if value.skipped else str(item.data(SIZE, SIZE_ROLE)),
+                                       _('{output} already existed').format(output=value.output) if value.skipped
                                        else "\n".join(str(output) for output in value.outputs or (value.output,)))
             elif error == "cancelled":
-                self.show_in_size_cell(item, "Cancelled")
+                self.show_in_size_cell(item, _("Cancelled"))
             else:
                 item.setText(MARK, FAILED_MARK)
                 item.setToolTip(MARK, error)
-                self.show_in_size_cell(item, f"Failed: {error}", error)
+                self.show_in_size_cell(item, _('Failed: {error}').format(error=error), error)
         self._finished += 1
         self.progress.setValue(self._finished)
         self.update_buttons()
@@ -1110,7 +1120,7 @@ class MainWindow(QMainWindow):
         self._run = self.taken_over(BackgroundRun([sheets[0].parent], combined, 1))
         self._run.finished.connect(self.combine_finished)
         self._run.all_done.connect(self.run_finished)
-        self.done_label.setText("Progress: combining the sheets into one picture…")
+        self.done_label.setText(_("Progress: combining the sheets into one picture…"))
         self._run.start()
         return True
 
@@ -1118,15 +1128,15 @@ class MainWindow(QMainWindow):
         """Where the combined picture went, or why it could not be made, under the list (D-014 item 6, D-027)."""
         lines = [line for line in self.message.text().splitlines() if line]
         if isinstance(value, list):
-            lines.append("Combined picture: " + ", ".join(map(str, value)))
+            lines.append(_("Combined picture: {files}").format(files=", ".join(map(str, value))))
         elif error != "cancelled":
-            lines.append(f"Combine all files into one picture: {error}")
+            lines.append(_('Combine all files into one picture: {error}').format(error=error))
         self.show_message("\n".join(lines))
 
     def run_finished(self) -> None:
         if self.combine_after_run():
             return
-        self.done_label.setText("Progress")
+        self.done_label.setText(_("Progress"))
         self._run = None
         self.queue.setSelectionMode(QAbstractItemView.SelectionMode.ExtendedSelection)
         self.queue.setFocusPolicy(self._list_focus)
@@ -1136,7 +1146,7 @@ class MainWindow(QMainWindow):
     def show_sizes_again(self) -> None:
         """A video a cancel kept from starting is back as before the Start: its size in the Size cell (D-018)."""
         for item in self.queue_items():
-            if item.text(SIZE) == READY or self.queue.itemWidget(item, SIZE) is not None:
+            if item.text(SIZE) == _(READY) or self.queue.itemWidget(item, SIZE) is not None:
                 self.show_in_size_cell(item, str(item.data(SIZE, SIZE_ROLE)))
 
     def taken_over(self, run: BackgroundRun) -> BackgroundRun:
@@ -1150,9 +1160,9 @@ class MainWindow(QMainWindow):
         """Holds the run and asks whether to throw it away; True when the person answered Yes, abort. Stop asks this, and so
         does the window's own cross while a run is going, so the two can never drift apart (D-018 item 15)."""
         run.hold()  # no new frame and no new video starts while the question stands
-        question = QMessageBox(QMessageBox.Icon.Question, "Stop", "Are you sure you want to abort the running process?", parent=self)
-        abort = question.addButton("Yes, abort", QMessageBox.ButtonRole.DestructiveRole)
-        go_on = question.addButton("Continue processing", QMessageBox.ButtonRole.RejectRole)
+        question = QMessageBox(QMessageBox.Icon.Question, _("Stop"), _("Are you sure you want to abort the running process?"), parent=self)
+        abort = question.addButton(_("Yes, abort"), QMessageBox.ButtonRole.DestructiveRole)
+        go_on = question.addButton(_("Continue processing"), QMessageBox.ButtonRole.RejectRole)
         question.setDefaultButton(go_on)  # Esc and the question's own cross answer with this one, so a stray key throws nothing away
         question.setEscapeButton(go_on)
         self._asking = True  # a run that takes over while the question stands starts held as well

@@ -1,0 +1,146 @@
+"""Settings > General > Language, step 4 (D-033): a language picked shows at once in every window, Cancel puts the one before back, a
+name the person typed never changes, the list names every language in its own words, and Japanese has a font on every computer."""
+from collections.abc import Iterator
+from pathlib import Path
+
+import pytest
+from PySide6.QtGui import QFontDatabase
+from PySide6.QtWidgets import QApplication, QComboBox
+from pytestqt.qtbot import QtBot
+
+from chrono_thumbnails.config.applies import DENSE
+from chrono_thumbnails.config.fields import GENERAL
+from chrono_thumbnails.config.profile import Profile, save_profile
+from chrono_thumbnails.config.settings import load_settings
+from chrono_thumbnails.core import language
+from chrono_thumbnails.ui import languageswitch
+from chrono_thumbnails.ui.app import start_language
+from chrono_thumbnails.ui.bundledfonts import FONT_FOLDER, JAPANESE_FONT_FILES, japanese_font_when_missing
+from chrono_thumbnails.ui.mainwindow import MainWindow
+from chrono_thumbnails.ui.settingswindow import SettingsWindow
+
+from tests.test_language import write_mo
+
+# --- Version ------------------------------------------------------------
+__version__ = "test_ui_language.py 2.0.121"
+
+# --- Version history ----------------------------------------------------
+# v2.0.121: Initial release (D-033)
+
+DUTCH: dict[str, str | tuple[str, ...]] = {"Settings": "Instellingen", "Start": "Beginnen", "Language": "Taal", "General": "Algemeen"}
+
+
+def application() -> QApplication:
+    found = QApplication.instance()
+    assert isinstance(found, QApplication)
+    return found
+
+
+@pytest.fixture(autouse=True)
+def dutch_at_hand(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Iterator[Path]:
+    """A Dutch translation of a few texts, made for the test; afterwards US English again, as for every other test."""
+    folder = tmp_path / "translations"
+    folder.mkdir()
+    write_mo(folder / "nl.mo", DUTCH)
+    monkeypatch.setattr(language, "TRANSLATIONS_FOLDER", folder)
+    languageswitch.install()
+    yield folder
+    languageswitch.switch(application(), language.DEFAULT_LANGUAGE)
+    language.start(language.DEFAULT_LANGUAGE)
+
+
+def windows(qtbot: QtBot) -> tuple[MainWindow, SettingsWindow]:
+    save_profile(Profile("Start"))  # a name the person typed that is also a text of the program
+    main = MainWindow()
+    qtbot.addWidget(main)
+    settings = SettingsWindow("Start", load_settings(), main, GENERAL)
+    qtbot.addWidget(settings)
+    return main, settings
+
+
+def pick(settings: SettingsWindow, code: str) -> None:
+    box = settings.editors["language"].widget
+    assert isinstance(box, QComboBox)
+    box.setCurrentIndex(box.findData(code))
+
+
+def test_a_language_picked_shows_at_once_in_every_window_and_cancel_puts_the_one_before_back(qtbot: QtBot) -> None:
+    main, settings = windows(qtbot)
+    assert (main.start_button.text(), settings.windowTitle()) == ("Start", "Settings")
+    pick(settings, "nl")
+    assert language.in_use() == "nl"
+    assert (main.start_button.text(), main.settings_button.text()) == ("Beginnen", "Instellingen")  # the main window, at once
+    assert settings.windowTitle() == "Instellingen" and settings.items[GENERAL].text(0) == "Algemeen"  # and Settings itself
+    settings.reject()
+    assert language.in_use() == language.DEFAULT_LANGUAGE
+    assert (main.start_button.text(), settings.items[GENERAL].text(0)) == ("Start", "General")
+
+
+def test_ok_keeps_the_language_picked(qtbot: QtBot) -> None:
+    _main, settings = windows(qtbot)
+    pick(settings, "nl")
+    settings.ok_button.click()
+    assert load_settings().program.values.get("language") == "nl" and language.in_use() == "nl"
+
+
+def test_a_name_the_person_typed_never_changes_with_the_language(qtbot: QtBot) -> None:
+    _main, settings = windows(qtbot)
+    pick(settings, "nl")
+    assert settings.names.currentText() == "Start"  # the profile's name, though "Start" is also a text of the program
+
+
+def test_the_list_names_every_language_in_its_own_words_in_any_language(qtbot: QtBot) -> None:
+    _main, settings = windows(qtbot)
+    box = settings.editors["language"].widget
+    assert isinstance(box, QComboBox)
+    names = [box.itemText(index) for index in range(box.count())]
+    assert names == [name for _code, name in language.LANGUAGES]
+    pick(settings, "nl")
+    assert [box.itemText(index) for index in range(box.count())] == names
+
+
+def test_a_language_value_that_cannot_be_used_starts_us_english() -> None:
+    # OR-4: a value from a damaged settings file, or a language whose file is gone, never stops the start
+    assert start_language(application(), "../../somewhere") == language.DEFAULT_LANGUAGE
+    assert start_language(application(), 12) == language.DEFAULT_LANGUAGE
+    assert start_language(application(), "de") == language.DEFAULT_LANGUAGE  # no file for it in this test's folder
+    assert start_language(application(), "nl") == "nl"
+
+
+def test_japanese_has_a_font_on_every_computer() -> None:
+    # D-033: Noto Sans JP comes with the program and is used only where the computer has no Japanese font
+    for name in JAPANESE_FONT_FILES:
+        font_id = QFontDatabase.addApplicationFont(str(FONT_FOLDER / name))
+        assert font_id >= 0 and "Noto Sans JP" in QFontDatabase.applicationFontFamilies(font_id)
+    assert japanese_font_when_missing() in (None, "Noto Sans JP")
+    assert QFontDatabase.families(QFontDatabase.WritingSystem.Japanese)  # after it, there is always one
+
+
+def test_the_sort_buttons_of_the_main_window_change_with_the_language(qtbot: QtBot, dutch_at_hand: Path) -> None:
+    write_mo(dutch_at_hand / "nl.mo", {**DUTCH, "Name": "Naam", "Date": "Datum"})
+    main, settings = windows(qtbot)
+    assert (main.sort_name_button.text().split()[0], main.sort_date_button.text().split()[0]) == ("Name", "Date")
+    pick(settings, "nl")
+    assert (main.sort_name_button.text().split()[0], main.sort_date_button.text().split()[0]) == ("Naam", "Datum")
+
+
+def test_the_headers_of_the_file_list_and_the_cogwheel_follow_every_change_of_language(qtbot: QtBot, dutch_at_hand: Path) -> None:
+    write_mo(dutch_at_hand / "nl.mo", {**DUTCH, "Length": "Lengte", "The profiles, where the sheets go, and the program's own settings": "Profielen"})
+    write_mo(dutch_at_hand / "de.mo", {"Length": "Länge"})
+    main, settings = windows(qtbot)
+    header = main.queue.headerItem()
+    assert header is not None
+    column = [header.text(index) for index in range(header.columnCount())].index("Length")
+    for code, words in (("nl", "Lengte"), ("de", "Länge"), (language.DEFAULT_LANGUAGE, "Length"), ("nl", "Lengte")):
+        pick(settings, code)
+        assert header.text(column) == words
+    assert main.cogwheel_button.toolTip() == "Profielen" == main.settings_button.toolTip()
+
+
+def test_the_hover_text_of_a_greyed_answer_comes_in_the_chosen_language(qtbot: QtBot, dutch_at_hand: Path) -> None:
+    write_mo(dutch_at_hand / "nl.mo", {**DUTCH, DENSE: "Alleen met één frame per zoveel seconden"})
+    _main, settings = windows(qtbot)
+    answer = settings.editors["intro_density"].options["oftener"]
+    assert not answer.isEnabled() and answer.toolTip() == DENSE  # spread evenly, the default: a denser intro does nothing
+    pick(settings, "nl")
+    assert answer.toolTip() == "Alleen met één frame per zoveel seconden"

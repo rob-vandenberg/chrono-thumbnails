@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # --- Version ------------------------------------------------------------
-# build_in_container.sh 2.0.120
+# build_in_container.sh 2.0.121
 # --- Version history ----------------------------------------------------
+# v2.0.121: Qt's own translations go into the program folder, so its own buttons come in the chosen language too (D-033)
 # v2.0.120: jeepney in the program, which installs an update (D-032)
 # v0.0.51: Initial: runs inside the builder image started by build_linux.sh (D-021)
 #
@@ -35,6 +36,7 @@ cd /work
     --include-package=chrono_thumbnails \
     --include-package-data=chrono_thumbnails \
     --include-package=jeepney \
+    --include-data-files="/work/venv/lib/python3.14/site-packages/PySide6/Qt/translations/qtbase_*.qm=PySide6/Qt/translations/" \
     --include-distribution-metadata=chrono-thumbnails \
     --output-dir=/out \
     --output-filename=chrono-thumbnails \

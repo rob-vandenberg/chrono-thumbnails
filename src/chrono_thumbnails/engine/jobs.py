@@ -9,11 +9,13 @@ from dataclasses import dataclass
 from typing import Protocol, override, runtime_checkable
 
 from chrono_thumbnails.core.webaddress import Video
+from chrono_thumbnails.core.language import _
 
 # --- Version ------------------------------------------------------------
-__version__ = "jobs.py 1.0.73"
+__version__ = "jobs.py 2.0.121"
 
 # --- Version history ----------------------------------------------------
+# v2.0.121: Every text in the chosen language (D-033)
 # v1.0.73: The run signal can hold the workers between their steps and let them go on again, and tells what watches it
 #          (the clock of one sheet), so no time limit counts the held time (D-018 item 15)
 # v0.0.61: A job is a video file or a video by web address (D-027)
@@ -119,7 +121,7 @@ def run_jobs[K: Video, T](paths: Sequence[K], work: Callable[[K, threading.Event
     """A result per started video, in the order they finish. `work` gets the cancel signal so it can stop between its steps by raising
     Cancelled. After a cancel no new video starts; videos never started give no result."""
     if parallel < 1:
-        raise ValueError(f"at least 1 video at the same time, not {parallel}")
+        raise ValueError(_('at least 1 video at the same time, not {parallel}').format(parallel=parallel))
 
     def one(path: K) -> JobResult[T]:
         try:

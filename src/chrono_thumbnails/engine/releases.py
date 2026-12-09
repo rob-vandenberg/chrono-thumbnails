@@ -12,12 +12,14 @@ import urllib.parse
 from collections.abc import Callable
 from dataclasses import dataclass
 from typing import BinaryIO, cast
+from chrono_thumbnails.core.language import _
 
 
 # --- Version ------------------------------------------------------------
-__version__ = "releases.py 2.0.120"
+__version__ = "releases.py 2.0.121"
 
 # --- Version history ----------------------------------------------------
+# v2.0.121: Every text in the chosen language (D-033)
 # v2.0.120: Initial release, taken from Chrono FTP 1.0.71 (Q220, D-032)
 
 RELEASES_ADDRESS: str = "https://api.github.com/repos/rob-vandenberg/chrono-thumbnails/releases?per_page=30"
@@ -115,9 +117,9 @@ def parse_releases(body: bytes) -> tuple[Release, ...]:
     try:
         data: object = json.loads(body.decode("utf-8"))
     except (ValueError, UnicodeDecodeError):
-        raise UpdateFailed("GitHub's list of releases could not be read") from None
+        raise UpdateFailed(_("GitHub's list of releases could not be read")) from None
     if not isinstance(data, list):
-        raise UpdateFailed("GitHub's list of releases could not be read")
+        raise UpdateFailed(_("GitHub's list of releases could not be read"))
     releases: list[Release] = []
     for item in cast(list[object], data)[:MAXIMUM_RELEASES]:
         if not isinstance(item, dict):
@@ -141,7 +143,7 @@ def _allowed(address: str) -> urllib.parse.SplitResult:
     host = parts.hostname or ""
     if (parts.scheme == "https" and host in GITHUB_HOSTS) or (parts.scheme == "http" and host in LOCAL_HOSTS):
         return parts
-    raise GitHubUnreachable("An update is only taken from GitHub")  # passed on elsewhere (a network's own sign-in page): GitHub was not reached
+    raise GitHubUnreachable(_("An update is only taken from GitHub"))  # passed on elsewhere (a network's own sign-in page): GitHub was not reached
 
 
 def _response(
@@ -159,12 +161,12 @@ def _response(
         target = (parts.path or "/") + (f"?{parts.query}" if parts.query else "")
         try:
             if stopped is not None and stopped():
-                raise DownloadStopped("The download was stopped")
+                raise DownloadStopped(_("The download was stopped"))
             connection.connect()
             if connected is not None:
                 connected(connection.sock)
             if stopped is not None and stopped():
-                raise DownloadStopped("The download was stopped")
+                raise DownloadStopped(_("The download was stopped"))
             connection.request("GET", target, headers={"Accept": accept, "User-Agent": user_agent})
             response = connection.getresponse()
         except BaseException:
@@ -174,11 +176,11 @@ def _response(
             location = response.getheader("Location") or ""
             connection.close()
             if not location:
-                raise GitHubBusy("GitHub passed the request on without saying where")
+                raise GitHubBusy(_("GitHub passed the request on without saying where"))
             address = urllib.parse.urljoin(address, location)
             continue
         return connection, response
-    raise GitHubUnreachable("GitHub passed the request on too often")
+    raise GitHubUnreachable(_("GitHub passed the request on too often"))
 
 
 def fetch_releases(
@@ -190,7 +192,7 @@ def fetch_releases(
         connection, response = _response(address, "application/vnd.github+json", user_agent, timeout, connected, stopped)
         try:
             if response.status != 200:
-                raise GitHubBusy(f"GitHub answered {response.status}")
+                raise GitHubBusy(_('GitHub answered {status}').format(status=response.status))
             body = response.read(MAXIMUM_LIST_BYTES + 1)
         finally:
             connection.close()
@@ -198,12 +200,12 @@ def fetch_releases(
         raise
     except (OSError, http.client.HTTPException, ValueError) as error:
         if stopped is not None and stopped():
-            raise DownloadStopped("The download was stopped") from None
-        raise GitHubUnreachable(f"GitHub could not be reached: {error}") from None
+            raise DownloadStopped(_("The download was stopped")) from None
+        raise GitHubUnreachable(_('GitHub could not be reached: {error}').format(error=error)) from None
     if stopped is not None and stopped():
-        raise DownloadStopped("The download was stopped")  # a shut connection reads as a short list
+        raise DownloadStopped(_("The download was stopped"))  # a shut connection reads as a short list
     if len(body) > MAXIMUM_LIST_BYTES:
-        raise UpdateFailed("GitHub's list of releases is too large")
+        raise UpdateFailed(_("GitHub's list of releases is too large"))
     return parse_releases(body)
 
 
@@ -236,16 +238,16 @@ def download(
         connection, response = _response(file.address, "application/octet-stream", user_agent, timeout, connected, stopped)
         try:
             if response.status != 200:
-                raise GitHubBusy(f"GitHub answered {response.status}")
+                raise GitHubBusy(_('GitHub answered {status}').format(status=response.status))
             while True:
                 if stopped():
-                    raise DownloadStopped("The download was stopped")
+                    raise DownloadStopped(_("The download was stopped"))
                 piece = response.read1(CHUNK_BYTES)  # what has arrived, never waiting for a whole piece
                 if not piece:
                     break
                 received += len(piece)
                 if received > file.size:
-                    raise UpdateFailed("The download is larger than GitHub said")
+                    raise UpdateFailed(_("The download is larger than GitHub said"))
                 hasher.update(piece)
                 try:
                     sink.write(piece)
@@ -258,14 +260,14 @@ def download(
         raise
     except _WriteFailed as failed:
         if stopped():
-            raise DownloadStopped("The download was stopped") from None
+            raise DownloadStopped(_("The download was stopped")) from None
         raise failed.error from None  # the disk: the caller says where it could not be saved
     except (OSError, http.client.HTTPException, ValueError) as error:
         if stopped():
-            raise DownloadStopped("The download was stopped") from None  # interrupted: its connection was shut
-        raise DownloadInterrupted(f"The download was interrupted: {error}") from None
+            raise DownloadStopped(_("The download was stopped")) from None  # interrupted: its connection was shut
+        raise DownloadInterrupted(_('The download was interrupted: {error}').format(error=error)) from None
     if stopped():
-        raise DownloadStopped("The download was stopped")  # the shut connection read as its end
+        raise DownloadStopped(_("The download was stopped"))  # the shut connection read as its end
     if received != file.size:
-        raise DownloadInterrupted("The download was interrupted before it was complete")
+        raise DownloadInterrupted(_("The download was interrupted before it was complete"))
     return hasher.hexdigest()

@@ -747,3 +747,18 @@ The first reviewer round found an offer from Check now that could not be clicked
 window left without buttons by an unexpected error in the download or the install (any error now shows Close), a window that could
 be closed while the system's installer asked for the password, which lost the restart (it now stays until the install is done), and
 a Check now during the automatic check that said nothing (it now says Checking and checks once that one is done).
+
+## 2.0.121 (2026-12-09): Language on Settings > General in thirteen languages
+
+Step 4 of the General section (D-033). Chrono FTP 1.0.71's language engine (`core/language.py`) and its switch while the program
+runs (`ui/languageswitch.py`) are taken over (Q220). Every text the program shows, the 127 profile fields included, goes through `_()`;
+glued sentences became whole ones with named fields, and counts take their plural form. Language stands first on General with the
+owner's thirteen languages (Q230), each in its own words; a pick shows at once, Cancel puts it back. The header text of a sheet stays
+as typed (Q229). The template `chrono-thumbnails.pot` (664 texts) is made by `packaging/update_translations.sh`; twelve translator
+agents made the `.po` files. Qt's own words come from Qt's translations, and for pt_PT and nb from Chrono IP Scanner's; Noto Sans JP
+is used where Japanese has no font. The packages carry all of it and the package check looks for it.
+The translations were checked by two checkers per round for eleven rounds, until every language came back clean; along the way the
+template lost xgettext's false python-format mark, so "% empty" could be translated naturally. Four code reviewer rounds found the
+translations missing from the package data (so from every build), the sort buttons, the file list's headers after a second change,
+the cogwheel's hover text and the greyed answers' hover text not following the language; each is fixed with a test.
+

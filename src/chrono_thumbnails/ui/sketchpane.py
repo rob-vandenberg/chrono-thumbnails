@@ -19,11 +19,13 @@ from chrono_thumbnails.ui.programscale import scaled_size, when_scaled
 from chrono_thumbnails.ui.scaledsizes import set_scaled_fixed_width, set_scaled_spacing
 from chrono_thumbnails.ui.sheet import grid_top_of, header_font
 from chrono_thumbnails.ui.sheetjob import SheetPlan, plan_for_info
+from chrono_thumbnails.core.language import _, ngettext
 
 # --- Version ------------------------------------------------------------
-__version__ = "sketchpane.py 2.0.118"
+__version__ = "sketchpane.py 2.0.121"
 
 # --- Version history ----------------------------------------------------
+# v2.0.121: Every text in the chosen language (D-033)
 # v2.0.118: Its spacing, handle, strip and round buttons follow the UI scaling; the widths here are at 100 % (D-031)
 # v2.0.109: The splitter says when its handle is let go, so a pane dragged shut can be dragged open again before that
 # v2.0.103: The preview says how far it is, and why it failed, right of its button (the owner)
@@ -57,14 +59,19 @@ def plan_summary(plan: SheetPlan) -> str:
     sheet = plan.sheets[0]
     grid = sheet.layout.grid
     width, height = sheet_size(grid, sheet.layout.rules)
-    tiles = f"{len(sheet.layout.places())} tiles" if sheet.layout.special is not None else f"{grid.columns} x {grid.rows}"
-    parts = [tiles, f"{width} x {height} px"]
+    count = len(sheet.layout.places())
+    tiles = ngettext("{count} tile", "{count} tiles", count).format(count=count) if sheet.layout.special is not None \
+        else f"{grid.columns} x {grid.rows}"
+    parts: list[str] = [tiles, _("{width} x {height} px").format(width=width, height=height)]
     positions = sheet.positions
     if len(positions) > 1:
-        parts.append(f"a frame every {clock_text((positions[-1] - positions[0]) / (len(positions) - 1))}")
+        parts.append(_("a frame every {time}").format(time=clock_text((positions[-1] - positions[0]) / (len(positions) - 1))))
     several = [planned for planned in plan.sheets if planned.part > 0]
     if several:
-        parts.append(f"{len(several)} sheets" + (" plus one with all" if len(plan.sheets) > len(several) else ""))
+        if len(plan.sheets) > len(several):
+            parts.append(ngettext("{count} sheet plus one with all", "{count} sheets plus one with all", len(several)).format(count=len(several)))
+        else:
+            parts.append(ngettext("{count} sheet", "{count} sheets", len(several)).format(count=len(several)))
     return ", ".join(parts)
 
 
@@ -185,22 +192,22 @@ class SketchPane(QWidget):
         self.length = QTimeEdit()
         self.length.setDisplayFormat("H:mm:ss")
         self.length.setTime(QTime(0, 0).addSecs(max(1, min(seconds, 86_399))))
-        self.length.setToolTip("The length of the video the drawing is made for")
+        self.length.setToolTip(_("The length of the video the drawing is made for"))
         self.shape = DropsDown()
         self.shape.addItems(list(SHAPES))
         self.shape.setCurrentText(shape if shape in SHAPES else "16:9")
-        self.shape.setToolTip("The shape of the video the drawing is made for")
+        self.shape.setToolTip(_("The shape of the video the drawing is made for"))
         sample = QHBoxLayout()
         set_scaled_spacing(sample, 6)
-        sample.addWidget(QLabel("A video of"))
+        sample.addWidget(QLabel(_("A video of")))
         sample.addWidget(self.length)
         sample.addWidget(self.shape)
         sample.addStretch()
         self.sketch = SheetSketch()
         self.summary = QLabel()
         self.summary.setWordWrap(True)
-        self.preview_button = QPushButton("Preview")
-        self.preview_button.setToolTip("Choose a video and make its real sheet with these settings, saved or not")
+        self.preview_button = QPushButton(_("Preview"))
+        self.preview_button.setToolTip(_("Choose a video and make its real sheet with these settings, saved or not"))
         self.progress = QLabel()  # how far the preview is, or why it could not be made (2.0.103, the owner)
         self.progress.setWordWrap(True)
         previewing = QHBoxLayout()
@@ -235,7 +242,7 @@ class SketchPane(QWidget):
             plan = plan_for_info(SAMPLE, sample_info(self.seconds(), self.shape.currentText()), profile)
         except (GridError, ValueError, ArithmeticError) as error:
             self.sketch.show_plan(None, None, times)
-            self.summary.setText(f"No sheet: {error}")
+            self.summary.setText(_('No sheet: {error}').format(error=error))
             return
         self.sketch.show_plan(plan, profile, times)
         self.summary.setText(plan_summary(plan))
@@ -291,7 +298,7 @@ class ClosedPaneStrip(QWidget):
         set_scaled_fixed_width(self, STRIP_WIDTH)
         self.setMouseTracking(True)
         self.setCursor(Qt.CursorShape.SplitHCursor)
-        self.setToolTip("Drawing")
+        self.setToolTip(_("Drawing"))
         self._press: QPoint | None = None
         self._dragging = False
 

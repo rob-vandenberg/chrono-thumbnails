@@ -24,9 +24,10 @@ from tests.ui.test_ui_sheet import fast_profile
 from tests.ui.test_ui_windows import Answers
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_settingswindow.py 2.0.120"
+__version__ = "test_ui_settingswindow.py 2.0.121"
 
 # --- Version history ----------------------------------------------------
+# v2.0.121: Language stands first on General (D-033)
 # v2.0.120: General also holds Check for updates and Factory reset (D-032)
 # v2.0.117: Up from Layout reaches General; Apply is grey while nothing is pending
 # v2.0.116: General first with Theme as round buttons; Settings opens on General, the cogwheel on Layout; the own button icons
@@ -772,6 +773,7 @@ def test_settings_and_ctrl_s_open_on_general_and_the_cogwheel_on_layout(qtbot: Q
 
 
 def test_general_shows_theme_as_three_round_buttons_with_the_choice_kept(qtbot: QtBot) -> None:
+    # D-033: Language stands first on General, above Theme
     # D-030: Theme, the field that was Colours on Program, keeps its key and values, so a choice made before stays
     assert BY_KEY["colour_scheme"].tab == GENERAL and BY_KEY["colour_scheme"].program
     settings = load_settings()
@@ -780,7 +782,7 @@ def test_general_shows_theme_as_three_round_buttons_with_the_choice_kept(qtbot: 
     window = settings_window(qtbot, settings=load_settings(), shown=True)
     window.sidebar.setCurrentItem(window.items[GENERAL])
     page = window.pages[GENERAL]
-    assert [box.title() for box in page.findChildren(QGroupBox)] == ["Theme", "UI Scaling", "Check for updates", "Factory reset"]
+    assert [box.title() for box in page.findChildren(QGroupBox)] == ["Language", "Theme", "UI Scaling", "Check for updates", "Factory reset"]
     buttons = page.findChildren(QRadioButton)
     assert [button.text() for button in buttons] == ["Light", "Dark", "Follow the system"]
     assert [button.isChecked() for button in buttons] == [False, True, False]

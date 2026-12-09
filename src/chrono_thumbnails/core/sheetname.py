@@ -8,11 +8,13 @@ from pathlib import Path
 
 from chrono_thumbnails.core.headertext import clock
 from chrono_thumbnails.core.webaddress import Video
+from chrono_thumbnails.core.language import _
 
 # --- Version ------------------------------------------------------------
-__version__ = "sheetname.py 0.0.71"
+__version__ = "sheetname.py 2.0.121"
 
 # --- Version history ----------------------------------------------------
+# v2.0.121: Every message in the chosen language, each a whole sentence (D-033)
 # v0.0.71: What source_kept means with Prevent collisions on and off, said in full (D-026 item 5)
 # v0.0.68: One Level Up and One Level Up Folder are gone; Preserve folders structure makes the video\'s own folders again
 #          inside Your folder (D-026 item 1)
@@ -57,28 +59,29 @@ JOB_FOLDER_MARK: str = "_folder"  # "clip.mp4_folder", the folder of a job when 
 
 
 def name_problem(name: str, windows: bool) -> str | None:
-    """Why `name` cannot be one file or folder name on this system, or None when it can. On Windows also its forbidden characters,
+    """Why `name` cannot be one file or folder name on this system, as a whole sentence with the fields {what} and {name}, or None
+    when it can. On Windows also its forbidden characters,
     a dot or space at the end, and the reserved device names such as CON."""
     if not name.strip():
-        return "is empty"
+        return _('{what} "{name}" is empty')
     if name in (".", ".."):
-        return "is no name"
+        return _('{what} "{name}" is no name')
     if "/" in name or "\0" in name:
-        return "holds a slash"
+        return _('{what} "{name}" holds a slash')
     if windows:
         if any(character in WINDOWS_FORBIDDEN or ord(character) < 32 for character in name):
-            return f"holds a character Windows does not allow ({WINDOWS_FORBIDDEN})"
+            return _('{what} "{name}" holds a character Windows does not allow ({characters})').format(what="{what}", name="{name}", characters=WINDOWS_FORBIDDEN)
         if name[-1] in ". ":
-            return "ends with a dot or a space, which Windows does not allow"
+            return _('{what} "{name}" ends with a dot or a space, which Windows does not allow')
         if name.split(".")[0].rstrip(" ").upper() in WINDOWS_RESERVED:
-            return "is a name Windows keeps for a device"
+            return _('{what} "{name}" is a name Windows keeps for a device')
     return None
 
 
 def _checked(name: str, what: str, windows: bool) -> str:
     problem = name_problem(name, windows)
     if problem is not None:
-        raise SheetNameError(f"{what} \"{name}\" {problem}")
+        raise SheetNameError(problem.format(what=what, name=name))
     return name
 
 
@@ -142,14 +145,14 @@ def base_folder(video: Path, rules: NamingRules, mount: Path | None = None) -> P
     if rules.own_folder is None:
         return video.parent
     if not rules.own_folder.strip():
-        raise SheetNameError("Output folder is on, but no folder is chosen in Your folder (Environment)")
+        raise SheetNameError(_("Output folder is on, but no folder is chosen in Your folder (Environment)"))
     folder = Path(rules.own_folder)
     if not folder.is_absolute():
-        raise SheetNameError(f"Your folder \"{rules.own_folder}\" is no full path")
+        raise SheetNameError(_('Your folder "{own_folder}" is no full path').format(own_folder=rules.own_folder))
     if rules.preserve_folders and not _inside(video.parent, folder):  # a video already in Your folder is not rebuilt there
         inside = preserved_folders(video, mount if mount is not None else Path(video.anchor or "/"))
         for part in inside.parts:
-            _checked(part, "Preserve folders structure: the folder", rules.windows)
+            _checked(part, _("Preserve folders structure: the folder"), rules.windows)
         folder = folder / inside
     return folder
 
@@ -159,9 +162,9 @@ def sheet_folder(base_of_sheets: Path, run_folder: str | None, job_folder: str |
     is on; engine/sheetfiles.py works out both names, since they count up and dodge files that exist (D-026 items 2 and 3)."""
     folder = base_of_sheets
     if run_folder is not None:
-        folder = folder / _checked(run_folder, "the run's folder", windows)
+        folder = folder / _checked(run_folder, _("the run's folder"), windows)
     if job_folder is not None:
-        folder = folder / _checked(job_folder, "the job's folder", windows)
+        folder = folder / _checked(job_folder, _("the job's folder"), windows)
     return folder
 
 
@@ -215,7 +218,7 @@ def next_number(number: int | None) -> int:
 
 def sheet_file_name(base: str, number: int | None, rules: NamingRules) -> str:
     """The full name of the sheet, checked against the rules of the system."""
-    return _checked(f"{numbered(base, number)}.{rules.extension}", "the sheet's name", rules.windows)
+    return _checked(f"{numbered(base, number)}.{rules.extension}", _("the sheet's name"), rules.windows)
 
 
 def stand_in_path(video: Video, rules: NamingRules, internet_folder: str) -> Path:
@@ -227,8 +230,8 @@ def stand_in_path(video: Video, rules: NamingRules, internet_folder: str) -> Pat
     if rules.own_folder is not None:
         return Path(rules.own_folder) / video.name  # base_folder checks Your folder itself
     if not internet_folder.strip():
-        raise SheetNameError("a video by web address is saved in Your folder (Output folder, Settings) or in the \"Internet\" "
-                             "folder of the settings folder, and neither is set")
+        raise SheetNameError(_("a video by web address is saved in Your folder (Output folder, Settings) or in the \"Internet\" "
+                             "folder of the settings folder, and neither is set"))
     return Path(internet_folder) / video.name
 
 

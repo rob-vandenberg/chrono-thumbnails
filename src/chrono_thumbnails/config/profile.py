@@ -14,11 +14,13 @@ from pathlib import Path
 
 from chrono_thumbnails.config.choices import profile_choices
 from chrono_thumbnails.config.fields import BY_KEY, PROFILE_FIELDS, Field, FieldValue, Kind
+from chrono_thumbnails.core.language import _
 
 # --- Version ------------------------------------------------------------
-__version__ = "profile.py 2.0.100"
+__version__ = "profile.py 2.0.121"
 
 # --- Version history ----------------------------------------------------
+# v2.0.121: Every text in the chosen language (D-033)
 # v2.0.100: An older profile gets the tile height, the frames that do not fit and Multi-Files as one choice each, by the old rule (D-029); a rename may change
 #           the case of the name alone, also on Windows
 # v0.0.61: Import and Export: a profile read from and written to a file the person chooses; a file that is no profile is refused (D-027)
@@ -87,10 +89,10 @@ class FieldValues:
 
     def set(self, key: str, value: FieldValue) -> None:
         if key not in self.values:
-            raise KeyError(f"{key} is no field here")
+            raise KeyError(_('{key} is no field here').format(key=key))
         good = checked(BY_KEY[key], value)
         if good is None:
-            raise ValueError(f"{value!r} does not fit the field {key}")
+            raise ValueError(_('{value!r} does not fit the field {key}').format(value=value, key=key))
         self.values[key] = good
 
     def flag(self, key: str) -> bool:
@@ -134,10 +136,10 @@ def profile_from_json(name: str, text: str) -> LoadedProfile:
     try:
         data = json.loads(text)
     except (ValueError, RecursionError):  # ValueError also covers a number too long to read
-        return LoadedProfile(profile, [f"{name}: the profile file is damaged; every value is back at its default"])
+        return LoadedProfile(profile, [_('{name}: the profile file is damaged; every value is back at its default').format(name=name)])
     stored = data.get("values") if isinstance(data, dict) else None
     if not isinstance(stored, dict):
-        return LoadedProfile(profile, [f"{name}: the profile file holds no values; every value is back at its default"])
+        return LoadedProfile(profile, [_('{name}: the profile file holds no values; every value is back at its default').format(name=name)])
     problems: list[str] = []
     old_multi_files = _old_multi_files() if "overflow" not in stored and stored.get("specific_step_extend") is True else False
     stored = {**profile_choices(stored, old_multi_files), **stored}  # the old fields themselves are kept, unread (D-029)
@@ -149,7 +151,7 @@ def profile_from_json(name: str, text: str) -> LoadedProfile:
             continue
         good = checked(spec, value)
         if good is None:
-            problems.append(f"{name}: {spec.name} had an unusable value; it is back at its default")
+            problems.append(_('{profile}: {field} had an unusable value; it is back at its default').format(profile=name, field=_(spec.name)))
         else:
             profile.values[key] = good
     return LoadedProfile(profile, problems)
@@ -185,9 +187,9 @@ def import_profile(text: str, file_name: str) -> LoadedProfile:
     try:
         data = json.loads(text)
     except (ValueError, RecursionError):
-        raise ProfileFileError("the file is no profile: it is not a JSON file") from None
+        raise ProfileFileError(_("the file is no profile: it is not a JSON file")) from None
     if not isinstance(data, dict) or not isinstance(data.get("values"), dict):
-        raise ProfileFileError("the file is no profile: it holds no profile values")
+        raise ProfileFileError(_("the file is no profile: it holds no profile values"))
     stored = data.get("name")
     stem = Path(file_name).stem if Path(file_name).suffix == SUFFIX else Path(file_name).name
     name = next((candidate for candidate in (stored, stem) if isinstance(candidate, str) and valid_name(candidate)), IMPORTED_NAME)
@@ -221,14 +223,14 @@ def load_profile(name: str) -> LoadedProfile:
     try:
         text = file_of(name).read_text(encoding="utf-8")
     except (OSError, UnicodeDecodeError) as error:
-        return LoadedProfile(Profile(name), [f"{name}: the profile could not be read ({type(error).__name__}); every value is at its default"])
+        return LoadedProfile(Profile(name), [_('{name}: the profile could not be read ({name__}); every value is at its default').format(name=name, name__=type(error).__name__)])
     return profile_from_json(name, text)
 
 
 def save_profile(profile: Profile) -> None:
     """Written to a temporary file first and then put in place, so a crash never leaves half a profile. Raises OSError."""
     if not valid_name(profile.name):
-        raise ValueError(f"{profile.name!r} cannot be a profile name")
+        raise ValueError(_('{name!r} cannot be a profile name').format(name=profile.name))
     folder = profile_folder()
     folder.mkdir(parents=True, exist_ok=True)
     handle, temporary = tempfile.mkstemp(dir=folder, prefix=".saving-", suffix=SUFFIX)
@@ -247,7 +249,7 @@ def delete_profile(name: str) -> None:
 
 def rename_profile(old: str, new: str) -> None:
     if not valid_name(new):
-        raise ValueError(f"{new!r} cannot be a profile name")
+        raise ValueError(_('{new!r} cannot be a profile name').format(new=new))
     if file_of(new).exists() and not (new.casefold() == old.casefold() and file_of(new).samefile(file_of(old))):
-        raise FileExistsError(f"a profile named {new} already exists")  # a change of case alone is a rename, also on Windows
+        raise FileExistsError(_('a profile named {new} already exists').format(new=new))  # a change of case alone is a rename, also on Windows
     os.rename(file_of(old), file_of(new))

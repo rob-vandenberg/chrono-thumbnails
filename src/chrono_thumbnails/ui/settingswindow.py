@@ -9,15 +9,17 @@ from typing import Protocol, override, runtime_checkable
 
 from PySide6.QtCore import QByteArray, QEvent, QMargins, QObject, QPoint, QSize, QSizeF, Qt, QTimer
 from PySide6.QtGui import QAction, QGuiApplication, QKeyEvent, QPalette, QPixmap, QResizeEvent, QScreen, QShowEvent
-from PySide6.QtWidgets import (QDialog, QFrame, QGridLayout, QGroupBox, QHBoxLayout, QLabel, QMenu, QMessageBox, QPushButton, QScrollArea, QSizePolicy, QStackedWidget,
+from PySide6.QtWidgets import (QApplication, QDialog, QFrame, QGridLayout, QGroupBox, QHBoxLayout, QLabel, QMenu, QMessageBox, QPushButton, QScrollArea, QSizePolicy, QStackedWidget,
                                QStyle, QToolButton, QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget)
 
 from chrono_thumbnails.config.fields import BY_KEY, FIELDS, GENERAL, MATRIX_GROUPS, MOMENTS, PROFILE_PAGES, SHARED_PAGES, FieldValue
 from chrono_thumbnails.config.profile import (SUFFIX, Profile, ProfileFileError, delete_profile, export_profile, file_of, import_profile,
                                                list_profiles, load_profile, rename_profile, save_profile, valid_name)
 from chrono_thumbnails.config.settings import Settings, save_settings
+from chrono_thumbnails.core.language import N_, _
 from chrono_thumbnails.core.videonames import KNOWN_EXTENSIONS
 from chrono_thumbnails.core.webaddress import Video
+from chrono_thumbnails.ui import languageswitch
 from chrono_thumbnails.ui.colours import apply_colours, button_icon
 from chrono_thumbnails.ui.leaving import leave
 from chrono_thumbnails.ui.programscale import program_scale, scaled_size, set_program_scale, usable_scale, when_scaled
@@ -33,9 +35,10 @@ from chrono_thumbnails.ui.sketchpane import (HANDLE_WIDTH, LEAST_WIDTH, OWN_WIDT
                                              draw_dots, draw_info)
 
 # --- Version ------------------------------------------------------------
-__version__ = "settingswindow.py 2.0.120"
+__version__ = "settingswindow.py 2.0.121"
 
 # --- Version history ----------------------------------------------------
+# v2.0.121: Language first on General, shown at once and put back by Cancel; every text in the chosen language (D-033)
 # v2.0.120: Check now beside Check for updates, and Factory reset, on General (D-032)
 # v2.0.119: The least height gives way to the screen, and a window grown past the screen's bottom moves up onto it (Q227)
 # v2.0.118: UI Scaling on General, shown at once and put back by Cancel as Theme is; the window scales with it (D-031)
@@ -56,8 +59,8 @@ __version__ = "settingswindow.py 2.0.120"
 #           sidebar is 160 pixels wide and ends level with the pages, above the buttons; the header text box keeps its height
 # v2.0.100: Initial: the one Settings window in the place of the Profiles, Environment and Settings windows (D-029)
 
-TITLE = "Settings"
-PROFILES = "Profiles"  # the sidebar item above the five parts of a profile; a click on it shows the first part (D-029)
+TITLE = N_("Settings")
+PROFILES = N_("Profiles")  # the sidebar item above the five parts of a profile; a click on it shows the first part (D-029)
 EDGE = 12  # between the window's edge and what is in it (APPLICATION-REQUIREMENTS 2.5)
 BESIDE_SIDEBAR = 18  # between the sidebar and the page
 ABOVE_BUTTONS = 24  # above the row of buttons at the bottom
@@ -69,15 +72,15 @@ LEAST_HEIGHT = 580  # the window with its title bar and frame (the owner, 2.0.10
 # as wide as the page place, the sidebar and the open pane need (2.0.105)
 
 
-UPDATES_GROUP = "Check for updates"  # its group on General (D-032)
-CHECK_NOW_TEXT = "Check now"
-FACTORY_RESET = "Factory reset"
-FACTORY_RESET_BUTTON = "Delete all settings"
-FACTORY_RESET_HOVER = "Deletes every profile, every setting and every window size and position, and starts the program again"
-FACTORY_RESET_TEXT = ("Every profile, every setting and every window size and position of Chrono Thumbnails will be deleted. This "
-                      "cannot be undone. Chrono Thumbnails then starts again as it was when it was first installed.")
-FACTORY_RESET_BUSY = "\n\nThumbnails are being made: this run will be stopped."
-FACTORY_RESET_DELETE = "Delete"
+UPDATES_GROUP = N_("Check for updates")  # its group on General (D-032)
+CHECK_NOW_TEXT = N_("Check now")
+FACTORY_RESET = N_("Factory reset")
+FACTORY_RESET_BUTTON = N_("Delete all settings")
+FACTORY_RESET_HOVER = N_("Deletes every profile, every setting and every window size and position, and starts the program again")
+FACTORY_RESET_TEXT = (N_("Every profile, every setting and every window size and position of Chrono Thumbnails will be deleted. This "
+                      "cannot be undone. Chrono Thumbnails then starts again as it was when it was first installed."))
+FACTORY_RESET_BUSY = N_("\n\nThumbnails are being made: this run will be stopped.")
+FACTORY_RESET_DELETE = N_("Delete")
 
 
 @runtime_checkable
@@ -89,12 +92,17 @@ class LeavesWhileRunning(Protocol):
     def stop_for_leaving(self) -> None: ...
 
 
-AT_ONCE: tuple[str, ...] = ("colour_scheme", "ui_scale")  # the settings every window shows the moment they change (D-030, D-031)
+AT_ONCE: tuple[str, ...] = ("language", "colour_scheme", "ui_scale")  # the settings every window shows the moment they change (D-030,
+# D-031, D-033)
 
 
 def show_at_once(key: str, value: FieldValue) -> None:
-    """Theme and UI Scaling show in every window the moment they change; Cancel puts back the ones in use before."""
-    if key == "colour_scheme":
+    """Language, Theme and UI Scaling show in every window the moment they change; Cancel puts back the ones in use before."""
+    if key == "language":
+        application = QApplication.instance()
+        if isinstance(application, QApplication):
+            languageswitch.switch(application, str(value))
+    elif key == "colour_scheme":
         apply_colours(str(value))
     elif key == "ui_scale":
         set_program_scale(usable_scale(value))
@@ -105,15 +113,14 @@ class PreviewDialog(QDialog):
 
     def __init__(self, sheet: Sheet, title: str, parent: QWidget) -> None:
         super().__init__(parent)
-        self.setWindowTitle(f"Preview: {title}")
+        self.setWindowTitle(_('Preview: {title}').format(title=title))
         grid = sheet.layout.grid
         label = QLabel()
         label.setPixmap(QPixmap.fromImage(sheet.image))
         scroll = QScrollArea()
         scroll.setWidget(label)
-        details = QLabel(f"Grid {grid.columns} x {grid.rows}, thumbnails {grid.thumbnail_width} x {grid.thumbnail_height}, "
-                         f"sheet {sheet.image.width()} x {sheet.image.height()} pixels")
-        close = QPushButton("Close")
+        details = QLabel(_('Grid {columns} x {rows}, thumbnails {thumbnail_width} x {thumbnail_height}, sheet {width} x {height} pixels').format(columns=grid.columns, rows=grid.rows, thumbnail_width=grid.thumbnail_width, thumbnail_height=grid.thumbnail_height, width=sheet.image.width(), height=sheet.image.height()))
+        close = QPushButton(_("Close"))
         button_icon(close, QStyle.StandardPixmap.SP_DialogCloseButton)  # on Linux the program's own icon, on Windows none (D-030)
         close.clicked.connect(self.accept)
         layout = QVBoxLayout(self)
@@ -135,7 +142,7 @@ class SettingsWindow(QDialog):
     def __init__(self, chosen: str, settings: Settings, parent: QWidget | None = None, opening: str = PROFILE_PAGES[0]) -> None:
         """Opens on the page named by opening: the Settings button opens General, the cogwheel Layout (D-030)."""
         super().__init__(parent)
-        self.setWindowTitle(TITLE)
+        self.setWindowTitle(_(TITLE))
         self.settings = settings
         # Check now asks the main window's checks, so an update found offers itself once; alone (as in a test) it has its own (D-032)
         updates = getattr(parent, "updates", None)
@@ -152,6 +159,7 @@ class SettingsWindow(QDialog):
         self.last_preview: PreviewDialog | None = None
         self._placed = False
         self.editors: dict[str, FieldEditor] = {}
+        languageswitch.notifier().changed.connect(self.refresh)  # the hover texts it puts together itself, in the new language (D-033)
 
         # the sidebar: ten fixed items, always open, one click each (D-029); General first, above Profiles (D-030)
         self.sidebar = QTreeWidget()
@@ -159,16 +167,16 @@ class SettingsWindow(QDialog):
         self.sidebar.setRootIsDecorated(False)
         self.sidebar.setItemsExpandable(False)
         self.sidebar.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Expanding)
-        self.items: dict[str, QTreeWidgetItem] = {GENERAL: QTreeWidgetItem([GENERAL])}
+        self.items: dict[str, QTreeWidgetItem] = {GENERAL: QTreeWidgetItem([_(GENERAL)])}
         self.sidebar.addTopLevelItem(self.items[GENERAL])
-        top = QTreeWidgetItem([PROFILES])
+        top = QTreeWidgetItem([_(PROFILES)])
         self.sidebar.addTopLevelItem(top)
         self.items[PROFILES] = top
         for page in PROFILE_PAGES:
-            self.items[page] = QTreeWidgetItem(top, [page])
+            self.items[page] = QTreeWidgetItem(top, [_(page)])
         for page in SHARED_PAGES:
             if page != GENERAL:
-                self.items[page] = QTreeWidgetItem([page])
+                self.items[page] = QTreeWidgetItem([_(page)])
                 self.sidebar.addTopLevelItem(self.items[page])
         self.sidebar.expandAll()
 
@@ -199,24 +207,24 @@ class SettingsWindow(QDialog):
         # the profile row (D-029)
         self.names = DropsDown()
         set_scaled_minimum_width(self.names, 200)
-        self.names.setToolTip("The profile the pages under Profiles show and change")
-        self.new_button = _tool("+", "New profile, with the defaults")
-        self.rename_button = _tool("✎", "Rename the profile")
-        self.delete_button = _tool("✕", "Delete the profile")
+        self.names.setToolTip(_("The profile the pages under Profiles show and change"))
+        self.new_button = _tool("+", _("New profile, with the defaults"))
+        self.rename_button = _tool("✎", _("Rename the profile"))
+        self.delete_button = _tool("✕", _("Delete the profile"))
         self.delete_button.setStyleSheet("QToolButton { color: #d9302c; } QToolButton:disabled { color: palette(placeholder-text); }")
-        self.info_button = RoundButton(draw_info, "Show or hide the drawing of the sheet")
+        self.info_button = RoundButton(draw_info, _("Show or hide the drawing of the sheet"))
         self.info_button.setCheckable(True)
-        self.more_button = RoundButton(draw_dots, "More")
+        self.more_button = RoundButton(draw_dots, _("More"))
         self.more_menu = QMenu(self)
-        self.save_as_action = QAction("Save as…", self)
-        self.import_action = QAction("Import…", self)
-        self.export_action = QAction("Export…", self)
+        self.save_as_action = QAction(_("Save as…"), self)
+        self.import_action = QAction(_("Import…"), self)
+        self.export_action = QAction(_("Export…"), self)
         for action in (self.save_as_action, self.import_action, self.export_action):
             self.more_menu.addAction(action)
         row = QHBoxLayout()
         set_scaled_margins(row, QMargins(0, 0, EDGE, 0))
         set_scaled_spacing(row, BETWEEN_BUTTONS)
-        row.addWidget(QLabel("Profile:"))
+        row.addWidget(QLabel(_("Profile:")))
         row.addWidget(self.names)
         for button in (self.new_button, self.rename_button, self.delete_button):
             row.addWidget(button)
@@ -255,14 +263,14 @@ class SettingsWindow(QDialog):
         self.area.addWidget(self.shared_stack)
 
         # the bottom row (APPLICATION-REQUIREMENTS 2.5)
-        self.defaults_button = QPushButton("Restore Defaults")
+        self.defaults_button = QPushButton(_("Restore Defaults"))
         self.message = QLabel()
         self.message.setWordWrap(True)
         when_scaled(self.message, lambda: self.message.setFixedHeight(MESSAGE_LINES * self.message.fontMetrics().lineSpacing()))
         self.message.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Fixed)
-        self.ok_button = QPushButton("OK")
-        self.apply_button = QPushButton("Apply")
-        self.cancel_button = QPushButton("Cancel")
+        self.ok_button = QPushButton(_("OK"))
+        self.apply_button = QPushButton(_("Apply"))
+        self.cancel_button = QPushButton(_("Cancel"))
         self.ok_button.setDefault(True)
         self.show_button_icons()
         bottom = QHBoxLayout()
@@ -415,7 +423,7 @@ class SettingsWindow(QDialog):
             item = lines.itemAt(index)
             line = item.layout() if item is not None else None
             if isinstance(line, QHBoxLayout) and line.indexOf(editor.widget) >= 0:
-                self.check_now_button = QPushButton(CHECK_NOW_TEXT)
+                self.check_now_button = QPushButton(_(CHECK_NOW_TEXT))
                 self.check_now_button.setAutoDefault(False)
                 self.check_now_button.clicked.connect(self.updates.check_now)
                 self.check_answer = QLabel("")
@@ -429,12 +437,12 @@ class SettingsWindow(QDialog):
 
     def _factory_reset_box(self) -> QWidget:
         """Factory reset under its own heading, as on Chrono IP Scanner's General page (D-032)."""
-        box = QGroupBox(FACTORY_RESET)
+        box = QGroupBox(_(FACTORY_RESET))
         line = QHBoxLayout(box)
         set_scaled_margins(line, QMargins(12, 6, 12, 12))
-        self.factory_reset_button = QPushButton(FACTORY_RESET_BUTTON)
+        self.factory_reset_button = QPushButton(_(FACTORY_RESET_BUTTON))
         self.factory_reset_button.setAutoDefault(False)
-        self.factory_reset_button.setToolTip(FACTORY_RESET_HOVER)
+        self.factory_reset_button.setToolTip(_(FACTORY_RESET_HOVER))
         self.factory_reset_button.clicked.connect(self.factory_reset)
         line.addWidget(self.factory_reset_button)
         line.addStretch(1)
@@ -444,9 +452,9 @@ class SettingsWindow(QDialog):
         """A warning first, with Cancel as the default; Delete deletes every setting and starts the program again (the owner, Q223)."""
         main_window = self.parentWidget()
         busy = isinstance(main_window, LeavesWhileRunning) and main_window.running()
-        warning = QMessageBox(QMessageBox.Icon.Warning, FACTORY_RESET, FACTORY_RESET_TEXT + (FACTORY_RESET_BUSY if busy else ""),
+        warning = QMessageBox(QMessageBox.Icon.Warning, _(FACTORY_RESET), _(FACTORY_RESET_TEXT) + (_(FACTORY_RESET_BUSY) if busy else ""),
                               QMessageBox.StandardButton.NoButton, self)
-        delete = warning.addButton(FACTORY_RESET_DELETE, QMessageBox.ButtonRole.DestructiveRole)
+        delete = warning.addButton(_(FACTORY_RESET_DELETE), QMessageBox.ButtonRole.DestructiveRole)
         cancel = warning.addButton(QMessageBox.StandardButton.Cancel)
         warning.setDefaultButton(cancel)
         warning.setEscapeButton(cancel)
@@ -468,7 +476,7 @@ class SettingsWindow(QDialog):
             try:
                 self.settings.program.set(key, value)
             except ValueError:
-                self.say("This value cannot be used; the setting keeps its previous value.")
+                self.say(_("This value cannot be used; the setting keeps its previous value."))
                 return
             show_at_once(key, value)  # Cancel puts it back
         elif self.profile is not None:
@@ -551,19 +559,19 @@ class SettingsWindow(QDialog):
         if name and (self.profile is None or name != self.profile.name):
             self.show_profile(name)
 
-    def ask_name(self, title: str, start: str, label: str = "Profile name:", own: str = "") -> str | None:
+    def ask_name(self, title: str, start: str, label: str | None = None, own: str = "") -> str | None:
         """A name for a profile, asked until it can be used; `own` is the name of the profile being renamed, which may stay or
         change only its case."""
         while True:
-            name, accepted = ask_text(self, title, label, start)
+            name, accepted = ask_text(self, title, _("Profile name:") if label is None else label, start)
             if not accepted:
                 return None
             if own and name.casefold() == own.casefold():
                 return name
             if not valid_name(name):
-                QMessageBox.information(self, title, "A profile name cannot be empty, start or end with a space, start with a dot, or hold a slash.")
+                QMessageBox.information(self, title, _("A profile name cannot be empty, start or end with a space, start with a dot, or hold a slash."))
             elif file_of(name).exists():
-                QMessageBox.information(self, title, f"A profile named {name} already exists.")
+                QMessageBox.information(self, title, _('A profile named {name} already exists.').format(name=name))
             else:
                 return name
             start = name
@@ -572,7 +580,7 @@ class SettingsWindow(QDialog):
         try:
             save_profile(profile)
         except (OSError, ValueError) as error:
-            QMessageBox.information(self, title, f"The profile could not be saved ({_reason(error)}).")
+            QMessageBox.information(self, title, _('The profile could not be saved ({reason}).').format(reason=_reason(error)))
             return False
         self.working[profile.name] = profile
         self.kept_values[profile.name] = dict(profile.values)
@@ -580,17 +588,17 @@ class SettingsWindow(QDialog):
         return True
 
     def new_profile(self) -> None:
-        name = self.ask_name("New profile", "")
+        name = self.ask_name(_("New profile"), "")
         if name is not None:
-            self._create(Profile(name), "New profile")
+            self._create(Profile(name), _("New profile"))
 
     def save_as(self) -> None:
         """A copy of the profile as shown, under a new name, written at once; the profile it came from is as it was saved."""
         if self.profile is None:
             return
         original = self.profile.name
-        name = self.ask_name("Save the profile as", f"{original} copy")
-        if name is not None and self._create(self.profile.copy(name), "Save the profile as"):
+        name = self.ask_name(_("Save the profile as"), _('{original} copy').format(original=original))
+        if name is not None and self._create(self.profile.copy(name), _("Save the profile as")):
             self.working.pop(original, None)
             self.kept_values.pop(original, None)
             self.changed.discard(original)
@@ -600,13 +608,13 @@ class SettingsWindow(QDialog):
         if self.profile is None:
             return
         old = self.profile.name
-        name = self.ask_name("Rename profile", old, own=old)
+        name = self.ask_name(_("Rename profile"), old, own=old)
         if name is None or name == old:
             return
         try:
             rename_profile(old, name)
         except (OSError, ValueError) as error:
-            QMessageBox.information(self, "Rename profile", f"The profile could not be renamed ({_reason(error)}).")
+            QMessageBox.information(self, _("Rename profile"), _('The profile could not be renamed ({reason}).').format(reason=_reason(error)))
             return
         profile = self.working.pop(old)
         profile.name = name
@@ -625,13 +633,13 @@ class SettingsWindow(QDialog):
         if self.profile is None or self.names.count() < 2:
             return
         name = self.profile.name
-        answer = QMessageBox.question(self, "Delete profile", f"Delete the profile {name}?")
+        answer = QMessageBox.question(self, _("Delete profile"), _('Delete the profile {name}?').format(name=name))
         if answer != QMessageBox.StandardButton.Yes:
             return
         try:
             delete_profile(name)
         except OSError as error:
-            QMessageBox.information(self, "Delete profile", f"The profile could not be deleted ({_reason(error)}).")
+            QMessageBox.information(self, _("Delete profile"), _('The profile could not be deleted ({reason}).').format(reason=_reason(error)))
             return
         self.working.pop(name, None)
         self.kept_values.pop(name, None)
@@ -643,24 +651,24 @@ class SettingsWindow(QDialog):
 
     def import_file(self) -> None:
         """A profile file the person chooses, checked as a loaded profile; a name that exists is asked again (D-027)."""
-        chosen = ask_open_file(self, "Import a profile", self.settings.last_folder, f"Profiles (*{SUFFIX});;All files (*)")
+        chosen = ask_open_file(self, _("Import a profile"), self.settings.last_folder, _('Profiles (*{SUFFIX});;All files (*)').format(SUFFIX=SUFFIX))
         if not chosen:
             return
         try:
             loaded = import_profile(Path(chosen).read_text(encoding="utf-8"), Path(chosen).name)
         except ProfileFileError as error:
-            QMessageBox.information(self, "Import profile", f"{chosen} could not be imported: {error}.")
+            QMessageBox.information(self, _("Import profile"), _('{chosen} could not be imported: {error}.').format(chosen=chosen, error=error))
             return
         except (OSError, UnicodeDecodeError) as error:
-            QMessageBox.information(self, "Import profile", f"{chosen} could not be read ({_reason(error)}).")
+            QMessageBox.information(self, _("Import profile"), _('{chosen} could not be read ({reason}).').format(chosen=chosen, reason=_reason(error)))
             return
         profile = loaded.profile
         if file_of(profile.name).exists():
-            name = self.ask_name("Import profile", profile.name, f"A profile named {profile.name} already exists. Name of the imported profile:")
+            name = self.ask_name(_("Import profile"), profile.name, _('A profile named {name} already exists. Name of the imported profile:').format(name=profile.name))
             if name is None:
                 return
             profile = profile.copy(name)
-        if self._create(profile, "Import profile"):
+        if self._create(profile, _("Import profile")):
             self.say("\n".join(problem.replace(loaded.profile.name, profile.name, 1) for problem in loaded.problems))
 
     def export_file(self) -> None:
@@ -668,14 +676,14 @@ class SettingsWindow(QDialog):
         if self.profile is None:
             return
         start = str(Path(self.settings.last_folder) / (self.profile.name + SUFFIX)) if self.settings.last_folder else self.profile.name + SUFFIX
-        chosen = ask_save_file(self, "Export the profile", start, f"Profiles (*{SUFFIX})", SUFFIX.removeprefix("."))
+        chosen = ask_save_file(self, _("Export the profile"), start, _('Profiles (*{SUFFIX})').format(SUFFIX=SUFFIX), SUFFIX.removeprefix("."))
         if not chosen:
             return
         path = Path(chosen) if Path(chosen).suffix else Path(chosen + SUFFIX)
         try:
             export_profile(self.profile, path)
         except OSError as error:
-            QMessageBox.information(self, "Export profile", f"The profile could not be written to {path} ({_reason(error)}).")
+            QMessageBox.information(self, _("Export profile"), _('The profile could not be written to {path} ({reason}).').format(path=path, reason=_reason(error)))
 
     def show_more(self) -> None:
         self.more_menu.popup(self.more_button.mapToGlobal(QPoint(0, self.more_button.height())))
@@ -685,7 +693,7 @@ class SettingsWindow(QDialog):
         for widget in (self.rename_button, self.save_as_action, self.export_action, self.pane, *(self.pages[page] for page in PROFILE_PAGES)):
             widget.setEnabled(has)
         self.delete_button.setEnabled(has and self.names.count() > 1)
-        self.delete_button.setToolTip("Delete the profile" if self.names.count() > 1 else "The last profile cannot be deleted")
+        self.delete_button.setToolTip(_("Delete the profile") if self.names.count() > 1 else _("The last profile cannot be deleted"))
         self.pane.preview_button.setEnabled(has and self._preview is None)
         self.apply_button.setEnabled(self.pending())
 
@@ -804,7 +812,7 @@ class SettingsWindow(QDialog):
 
     def ask_preview(self) -> None:
         patterns = " ".join(f"*{suffix}" for suffix in sorted(KNOWN_EXTENSIONS))
-        name = ask_open_file(self, "Preview a video", self.settings.last_folder, f"Videos ({patterns});;All files (*)")
+        name = ask_open_file(self, _("Preview a video"), self.settings.last_folder, _('Videos ({patterns});;All files (*)').format(patterns=patterns))
         if name:
             self.preview(Path(name))
 
@@ -813,7 +821,8 @@ class SettingsWindow(QDialog):
             return
         later = not_yet_working(self.profile, self.settings.program)
         if later:
-            QMessageBox.information(self, "Not available yet", "These settings take effect in a later version:\n\n" + "\n".join(later))
+            QMessageBox.information(self, _("Not available yet"),
+                                    _("These settings take effect in a later version:\n\n{settings}").format(settings="\n".join(later)))
             return
         profile = self.profile.copy(self.profile.name)
 
@@ -825,12 +834,12 @@ class SettingsWindow(QDialog):
         self._preview.finished.connect(self.preview_ready)
         self._preview.all_done.connect(self.preview_done)
         self.say("")
-        self.pane.progress.setText("Reading the video…")
+        self.pane.progress.setText(_("Reading the video…"))
         self.update_buttons()
         self._preview.start()
 
     def preview_progress(self, path: str, done: int, total: int) -> None:
-        self.pane.progress.setText(f"Frame {done} of {total}…")
+        self.pane.progress.setText(_('Frame {done} of {total}…').format(done=done, total=total))
 
     def preview_ready(self, path: str, value: object, error: str) -> None:
         if not self.isVisible():
@@ -840,7 +849,7 @@ class SettingsWindow(QDialog):
             self.last_preview = PreviewDialog(value, Path(path).name, self)
             self.last_preview.show()
         else:
-            self.pane.progress.setText(f"The preview could not be made: {error}")
+            self.pane.progress.setText(_('The preview could not be made: {error}').format(error=error))
 
     def preview_done(self) -> None:
         self._preview = None
@@ -854,8 +863,11 @@ class SettingsWindow(QDialog):
         shared = page in SHARED_PAGES
         if not shared and self.profile is None:
             return
-        whose = "" if shared else f" of the profile {self.profile.name}" if self.profile is not None else ""
-        answer = QMessageBox.question(self, "Restore Defaults", f"Put every setting of {page}{whose} back to its default?",
+        if shared or self.profile is None:
+            asked = _("Put every setting of {page} back to its default?").format(page=_(page))
+        else:
+            asked = _("Put every setting of {page} of the profile {name} back to its default?").format(page=_(page), name=self.profile.name)
+        answer = QMessageBox.question(self, _("Restore Defaults"), asked,
                                       QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No)
         if answer != QMessageBox.StandardButton.Yes:
             return
@@ -883,7 +895,7 @@ class SettingsWindow(QDialog):
             try:
                 save_profile(profile)
             except (OSError, ValueError) as error:
-                failed.append(f"The profile {name} could not be saved ({_reason(error)}).")
+                failed.append(_('The profile {name} could not be saved ({reason}).').format(name=name, reason=_reason(error)))
                 continue
             self.changed.discard(name)
             self.kept_values[name] = dict(profile.values)
@@ -891,14 +903,14 @@ class SettingsWindow(QDialog):
         try:
             save_settings(self.settings)
         except OSError as error:
-            failed.append(f"The settings could not be saved ({_reason(error)}); they apply until the program closes.")
+            failed.append(_('The settings could not be saved ({reason}); they apply until the program closes.').format(reason=_reason(error)))
         else:
             self.settings.problems.clear()  # the whole file was written with usable values: the load problems are over
             self.kept_program = dict(self.settings.program.values)
         self.say("\n".join(failed))
         self.update_buttons()
         if failed:
-            QMessageBox.information(self, TITLE, "\n".join(failed))
+            QMessageBox.information(self, _(TITLE), "\n".join(failed))
         return not failed
 
     def ok(self) -> None:

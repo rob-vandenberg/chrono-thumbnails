@@ -8,11 +8,13 @@ from pathlib import Path
 
 from chrono_thumbnails.core.webaddress import web_address
 from chrono_thumbnails.engine.jobs import wait_while_held
+from chrono_thumbnails.core.language import _
 
 # --- Version ------------------------------------------------------------
-__version__ = "orphans.py 0.0.70"
+__version__ = "orphans.py 2.0.121"
 
 # --- Version history ----------------------------------------------------
+# v2.0.121: Every text in the chosen language (D-033)
 # v0.0.70: BMP and TIFF count as pictures of ours too (D-017)
 # v0.0.69: A cancel stops the walk and the deleting at once (D-026 item 10)
 # v0.0.68: Initial: the pictures in Your folder whose video has gone (D-026 item 10)
@@ -75,5 +77,5 @@ def delete_orphans(folder: Path, read_source: SourceReader, cancelled: threading
             path.unlink()
             deleted.append(path)
         except OSError as error:
-            problems.append(f"{path}: could not be deleted ({error.strerror or error})")
+            problems.append(_('{path}: could not be deleted ({value})').format(path=path, value=error.strerror or error))
     return deleted, problems

@@ -1,7 +1,10 @@
 # Status
 
 ## Now
-Version 2.0.120 is step 3 of Settings > General: Check for updates (Daily, Weekly, Monthly or Off, and Check now) with an update
+Version 2.0.121 is step 4 of Settings > General: Language, first on General, in thirteen languages (US and UK English, Danish,
+German, Spanish, French, Italian, Dutch, Norwegian Bokmål, Portuguese of Portugal, Finnish, Swedish and Japanese). A language picked
+shows at once in every window, Cancel puts the one before back, and Qt's own words follow; the translations are PoEdit files, made
+from a US English template, and Japanese has a font on every computer. Version 2.0.120 is step 3 of Settings > General: Check for updates (Daily, Weekly, Monthly or Off, and Check now) with an update
 that downloads, installs and starts the new version by itself, and Factory reset, which deletes every setting and starts the program
 again. Version 2.0.119 fixes what the owner found in 2.0.118: at scales like 135 and 170 % every line falls on a whole pixel again, and the
 Settings window never grows taller than its screen, so its buttons stay on it. Version 2.0.118 is step 2 of Settings > General: UI Scaling, a slider from 50 to 200 % under Theme. The whole program scales,
@@ -42,8 +45,7 @@ the program uses the Fusion style, and ffmpeg opens no console windows. Installe
 `.exe` for Windows (D-021). The delivery uses the owner's scripts `commit.sh`, `push.sh`, `build.sh` and `release.sh`.
 
 ## Next
-The owner tests the Settings window of 2.0.114 on Linux and Windows. A General page with the language, the theme and the
-scaling of the windows is a later task in another session (D-029 item 10). Still to be tested by the owner: 0.0.65 to 1.2.87,
+The owner tests Language, step 4 of Settings > General, in 2.0.121; then the four steps are released together. Still to be tested by the owner: 0.0.65 to 1.2.87,
 drag and drop from Explorer and the single-copy check on Windows, and whether a viewer of the reference program plays from our
 sheets (D-028). Left out by the owner himself: animation, separate VTX files, Choose shots manually, Hardcode Times, Set1 to
 Set5, the engines, XML, TXT, CSV and WebVTT output, MD5 in the header, and One Level Up and Down.

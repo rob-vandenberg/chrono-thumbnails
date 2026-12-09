@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # --- Version ------------------------------------------------------------
-# package-check.sh 2.0.120
+# package-check.sh 2.0.121
 
 # --- Version history ----------------------------------------------------
+# v2.0.121: The 12 translations, Qt's own translations and Noto Sans JP with its licence are in the program (D-033)
 # v2.0.120: jeepney, which installs an update, is in the program (D-032)
 # v2.0.116: The program's own OK, Cancel and Close icons, light and dark, are in the installed package
 # v2.0.115: The cogwheel beside the profile is in the installed package
@@ -21,3 +22,18 @@ done
 echo "package-check: Noto Sans Mono, regular and bold, its licence, the cogwheel and the button icons are in the program folder."
 grep -q -a "jeepney.io.blocking" /opt/chrono-thumbnails/chrono-thumbnails || { echo "package-check: jeepney, which installs an update, is not in the program."; exit 1; }
 echo "package-check: jeepney, which installs an update, is in the program."
+PROGRAM=/opt/chrono-thumbnails
+TRANSLATIONS=$PROGRAM/chrono_thumbnails/translations
+for code in da de en_GB es fr it nl nb pt_PT fi sv ja; do
+    [[ -s "$TRANSLATIONS/$code.mo" ]] || { echo "package-check: $TRANSLATIONS/$code.mo is missing."; exit 1; }
+done
+for file in qt/qtbase_nb.qm qt/qtbase_pt_PT.qm; do
+    [[ -s "$TRANSLATIONS/$file" ]] || { echo "package-check: $TRANSLATIONS/$file is missing."; exit 1; }
+done
+for code in da de es fr it nl fi sv ja; do
+    [[ -s "$PROGRAM/PySide6/Qt/translations/qtbase_$code.qm" ]] || { echo "package-check: Qt's own qtbase_$code.qm is missing."; exit 1; }
+done
+for file in NotoSansJP-Regular.otf NotoSansJP-Bold.otf NotoSansCJK-OFL.txt; do
+    [[ -s "$FONTS/$file" ]] || { echo "package-check: $FONTS/$file is missing."; exit 1; }
+done
+echo "package-check: the 12 translations, Qt's own translations and Noto Sans JP with its licence are in the program folder."

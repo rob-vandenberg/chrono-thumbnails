@@ -3,7 +3,9 @@ import sys
 
 from PySide6.QtWidgets import QApplication
 
-from chrono_thumbnails.ui.bundledfonts import register_bundled_fonts
+from chrono_thumbnails.core import language
+from chrono_thumbnails.ui import languageswitch
+from chrono_thumbnails.ui.bundledfonts import japanese_font_when_missing, register_bundled_fonts
 from chrono_thumbnails.config.settings import load_settings
 from chrono_thumbnails.ui.programscale import set_program_scale, usable_scale
 from chrono_thumbnails.ui.scaledstyle import use_fusion
@@ -12,9 +14,10 @@ from chrono_thumbnails.ui.mainwindow import MainWindow
 from chrono_thumbnails.ui.singlecopy import SingleCopy, socket_name, tell_running_copy
 
 # --- Version ------------------------------------------------------------
-__version__ = "app.py 2.0.120"
+__version__ = "app.py 2.0.121"
 
 # --- Version history ----------------------------------------------------
+# v2.0.121: The chosen language, with Qt's own words, before the first window; Noto Sans JP where Japanese has no font (D-033)
 # v2.0.120: After an update or a factory reset the program starts again and its process ends at once (D-032)
 # v2.0.118: The scaled style, and the stored UI scaling in use before the first window (D-031)
 # v2.0.116: Fusion on Linux too, as on Windows (D-030)
@@ -35,6 +38,15 @@ def name_the_application(application: QApplication) -> None:
     application.setDesktopFileName("chrono-thumbnails")
 
 
+def start_language(application: QApplication, code: object) -> str:
+    """The chosen language in use, with Qt's own words in it, and every part of a window ready to change along (D-033). A value that
+    is no language code gives US English. Returns the code in use."""
+    languageswitch.install()
+    language.start(code if isinstance(code, str) and language.valid_code(code) else language.DEFAULT_LANGUAGE)
+    languageswitch.install_qt_translation(application, language.in_use())
+    return language.in_use()
+
+
 def main() -> int:
     application = QApplication(sys.argv)
     name_the_application(application)
@@ -42,7 +54,14 @@ def main() -> int:
     if tell_running_copy(socket_name()):
         return 0  # the running Chrono Thumbnails comes to the front instead
     register_bundled_fonts()
-    set_program_scale(usable_scale(load_settings().program.values.get("ui_scale")))  # before the first window (D-031)
+    japanese = japanese_font_when_missing()
+    if japanese is not None:  # the windows fall back on it for Japanese characters only (D-033)
+        font = application.font()
+        font.setFamilies([*(font.families() or [font.family()]), japanese])
+        application.setFont(font)
+    program = load_settings().program.values
+    start_language(application, program.get("language"))  # before the first window, so every text comes in it (D-033)
+    set_program_scale(usable_scale(program.get("ui_scale")))  # before the first window (D-031)
     window = MainWindow()
     single_copy = SingleCopy(socket_name(), window.come_forward, application)
     window.show()

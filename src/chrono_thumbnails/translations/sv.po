@@ -1,0 +1,3342 @@
+# Chrono Thumbnails: every text of the program in US English, the base of every translation.
+# Copyright (C) 2026 Chrono Thumbnails
+# This file is distributed under the same license as the Chrono Thumbnails package.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Chrono Thumbnails\n"
+"Report-Msgid-Bugs-To: https://github.com/rob-vandenberg/chrono-thumbnails/"
+"issues\n"
+"POT-Creation-Date: 2026-12-09 10:46+0100\n"
+"PO-Revision-Date: 2026-12-09 12:00+0100\n"
+"Last-Translator: Chrono Thumbnails\n"
+"Language-Team: Chrono Thumbnails\n"
+"Language: sv\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: chrono_thumbnails/config/applies.py:41
+msgid "Only with one frame every so many seconds"
+msgstr "Bara med en bildruta var så många sekunder"
+
+#: chrono_thumbnails/config/applies.py:43
+msgid "The video's own size sets the width too"
+msgstr "Videons egen storlek bestämmer också bredden"
+
+#: chrono_thumbnails/config/applies.py:44
+msgid "Only with a fixed tile height"
+msgstr "Bara med fast ruthöjd"
+
+#: chrono_thumbnails/config/applies.py:45
+msgid "Only with a tile height of 16:9"
+msgstr "Bara med ruthöjd 16:9"
+
+#: chrono_thumbnails/config/applies.py:46
+msgid "Only with a tile height from the video's shape"
+msgstr "Bara med ruthöjd efter videons form"
+
+#: chrono_thumbnails/config/applies.py:47
+msgid "Only when Use is Preset"
+msgstr "Bara när Använd är Förinställning"
+
+#: chrono_thumbnails/config/applies.py:48
+msgid "Only when Use is Construction Set"
+msgstr "Bara när Använd är Byggsats"
+
+#: chrono_thumbnails/config/applies.py:49
+msgid "Only when Use is Slot 1"
+msgstr "Bara när Använd är Plats 1"
+
+#: chrono_thumbnails/config/applies.py:50
+msgid "Only when Use is Slot 2"
+msgstr "Bara när Använd är Plats 2"
+
+#: chrono_thumbnails/config/applies.py:51
+msgid "Only when Use is Slot 3"
+msgstr "Bara när Använd är Plats 3"
+
+#: chrono_thumbnails/config/applies.py:55
+msgid ""
+"Does nothing with one frame every so many seconds: the steps decide where "
+"the last frame falls"
+msgstr ""
+"Gör ingenting med en bildruta var så många sekunder: stegen avgör var den "
+"sista bildrutan hamnar"
+
+#: chrono_thumbnails/config/applies.py:56
+msgid "Only with Skip the first on"
+msgstr "Bara med Hoppa över de första på"
+
+#: chrono_thumbnails/config/applies.py:57
+msgid "Only with Skip the last on"
+msgstr "Bara med Hoppa över de sista på"
+
+#: chrono_thumbnails/config/applies.py:58
+msgid "Only with Move each frame by chance on"
+msgstr "Bara med Flytta varje bildruta slumpmässigt på"
+
+#: chrono_thumbnails/config/applies.py:60
+msgid "Only with Count the first on"
+msgstr "Bara med Räkna de första på"
+
+#: chrono_thumbnails/config/applies.py:62
+msgid "Only with Count the last on"
+msgstr "Bara med Räkna de sista på"
+
+#: chrono_thumbnails/config/applies.py:63
+msgid "Only with White border on"
+msgstr "Bara med Vit ram på"
+
+#: chrono_thumbnails/config/applies.py:64
+msgid "Only with Outline on"
+msgstr "Bara med Kantlinje på"
+
+#: chrono_thumbnails/config/applies.py:65
+msgid "Only with Drop shadow on"
+msgstr "Bara med Slagskugga på"
+
+#: chrono_thumbnails/config/applies.py:66
+msgid "Only with Cut corners on"
+msgstr "Bara med Avskurna hörn på"
+
+#: chrono_thumbnails/config/applies.py:68
+msgid "Only with Show the time on"
+msgstr "Bara med Visa tiden på"
+
+#: chrono_thumbnails/config/applies.py:69
+msgid "Only with Show the time and Contour on"
+msgstr "Bara med Visa tiden och Kontur på"
+
+#: chrono_thumbnails/config/applies.py:70
+msgid "Only with Your background on"
+msgstr "Bara med Din bakgrund på"
+
+#: chrono_thumbnails/config/applies.py:72
+msgid "Only with Watermark on"
+msgstr "Bara med Vattenstämpel på"
+
+#: chrono_thumbnails/config/applies.py:74
+msgid "Only with Your background or Watermark on"
+msgstr "Bara med Din bakgrund eller Vattenstämpel på"
+
+#: chrono_thumbnails/config/applies.py:75
+msgid "Only with A line around the whole sheet on"
+msgstr "Bara med En linje runt hela arket på"
+
+#: chrono_thumbnails/config/applies.py:76
+msgid "Only when the sheets are saved in this folder"
+msgstr "Bara när arken sparas i den här mappen"
+
+#: chrono_thumbnails/config/applies.py:77
+msgid "Only with Add a suffix on"
+msgstr "Bara med Lägg till ett suffix på"
+
+#: chrono_thumbnails/config/applies.py:78
+msgid "Only with the file type JPG"
+msgstr "Bara med filtypen JPG"
+
+#: chrono_thumbnails/config/applies.py:80
+msgid "Only with Also save each frame as a picture on"
+msgstr "Bara med Spara också varje bildruta som en bild på"
+
+#: chrono_thumbnails/config/applies.py:81
+msgid "Only with Also put all sheets of a run in one picture on"
+msgstr "Bara med Lägg också alla ark i en körning i en bild på"
+
+#: chrono_thumbnails/config/applies.py:90
+msgid ""
+"Only with one frame every so many seconds, and for a Mosaic only when the "
+"frames that do not fit make the grid larger or more sheets"
+msgstr ""
+"Bara med en bildruta var så många sekunder, och för en Mosaik bara när de "
+"bildrutor som inte ryms gör rutnätet större eller ger fler ark"
+
+#: chrono_thumbnails/config/applies.py:97
+msgid "Does nothing while the videos whose sheets exist are skipped"
+msgstr "Gör ingenting medan videor vars ark finns hoppas över"
+
+#: chrono_thumbnails/config/fields.py:102
+#: chrono_thumbnails/config/fields.py:106
+msgid "Bottom Left"
+msgstr "Nere till vänster"
+
+#: chrono_thumbnails/config/fields.py:102
+#: chrono_thumbnails/config/fields.py:105
+msgid "Bottom Right"
+msgstr "Nere till höger"
+
+#: chrono_thumbnails/config/fields.py:102
+#: chrono_thumbnails/config/fields.py:105
+msgid "Top Left"
+msgstr "Uppe till vänster"
+
+#: chrono_thumbnails/config/fields.py:102
+#: chrono_thumbnails/config/fields.py:105
+msgid "Top Right"
+msgstr "Uppe till höger"
+
+#: chrono_thumbnails/config/fields.py:103
+#: chrono_thumbnails/config/fields.py:104
+#: chrono_thumbnails/config/fields.py:300
+msgid "%"
+msgstr "%"
+
+#: chrono_thumbnails/config/fields.py:103
+msgid "sec"
+msgstr "sek"
+
+#: chrono_thumbnails/config/fields.py:104
+#: chrono_thumbnails/config/fields.py:208
+msgid "seconds"
+msgstr "sekunder"
+
+#: chrono_thumbnails/config/fields.py:106
+msgid "TL + BR"
+msgstr "UV + NH"
+
+#: chrono_thumbnails/config/fields.py:106
+msgid "TR + BL"
+msgstr "UH + NV"
+
+#: chrono_thumbnails/config/fields.py:108
+msgid "1 min"
+msgstr "1 min"
+
+#: chrono_thumbnails/config/fields.py:108
+msgid "1.5 min"
+msgstr "1,5 min"
+
+#: chrono_thumbnails/config/fields.py:108
+msgid "15 sec"
+msgstr "15 sek"
+
+#: chrono_thumbnails/config/fields.py:108
+msgid "2 min"
+msgstr "2 min"
+
+#: chrono_thumbnails/config/fields.py:108
+msgid "30 sec"
+msgstr "30 sek"
+
+#: chrono_thumbnails/config/fields.py:108
+msgid "45 sec"
+msgstr "45 sek"
+
+#: chrono_thumbnails/config/fields.py:109
+msgid "10 min"
+msgstr "10 min"
+
+#: chrono_thumbnails/config/fields.py:109
+msgid "3 min"
+msgstr "3 min"
+
+#: chrono_thumbnails/config/fields.py:109
+msgid "4 min"
+msgstr "4 min"
+
+#: chrono_thumbnails/config/fields.py:109
+msgid "5 min"
+msgstr "5 min"
+
+#: chrono_thumbnails/config/fields.py:109
+msgid "7 min"
+msgstr "7 min"
+
+#: chrono_thumbnails/config/fields.py:109
+msgid "9 min"
+msgstr "9 min"
+
+#: chrono_thumbnails/config/fields.py:110
+msgid "12 min"
+msgstr "12 min"
+
+#: chrono_thumbnails/config/fields.py:110
+msgid "15 min"
+msgstr "15 min"
+
+#: chrono_thumbnails/config/fields.py:110
+msgid "20 min"
+msgstr "20 min"
+
+#: chrono_thumbnails/config/fields.py:111
+msgid "denser"
+msgstr "tätare"
+
+#: chrono_thumbnails/config/fields.py:111
+msgid "every"
+msgstr "var"
+
+#: chrono_thumbnails/config/fields.py:111
+msgid "rarer"
+msgstr "glesare"
+
+#: chrono_thumbnails/config/fields.py:126
+msgid "Background"
+msgstr "Bakgrund"
+
+#: chrono_thumbnails/config/fields.py:126
+msgid "Header"
+msgstr "Sidhuvud"
+
+#: chrono_thumbnails/config/fields.py:126
+msgid "Layout"
+msgstr "Layout"
+
+#: chrono_thumbnails/config/fields.py:126
+msgid "Moments"
+msgstr "Tidpunkter"
+
+#: chrono_thumbnails/config/fields.py:126
+msgid "Tiles"
+msgstr "Rutor"
+
+#: chrono_thumbnails/config/fields.py:127
+msgid "Extra files"
+msgstr "Extra filer"
+
+#: chrono_thumbnails/config/fields.py:127
+msgid "Files"
+msgstr "Filer"
+
+#: chrono_thumbnails/config/fields.py:127
+msgid "General"
+msgstr "Allmänt"
+
+#: chrono_thumbnails/config/fields.py:127
+msgid "Program"
+msgstr "Program"
+
+#: chrono_thumbnails/config/fields.py:130
+msgid "Type"
+msgstr "Typ"
+
+#: chrono_thumbnails/config/fields.py:131
+msgid "Sheet"
+msgstr "Ark"
+
+#: chrono_thumbnails/config/fields.py:132
+#: chrono_thumbnails/config/fields.py:151
+msgid "Automatic"
+msgstr "Automatisk"
+
+#: chrono_thumbnails/config/fields.py:132
+#: chrono_thumbnails/config/fields.py:151
+msgid "Fixed"
+msgstr "Fast"
+
+#: chrono_thumbnails/config/fields.py:132
+#: chrono_thumbnails/config/fields.py:151
+msgid "Mosaic"
+msgstr "Mosaik"
+
+#: chrono_thumbnails/config/fields.py:134
+#: chrono_thumbnails/config/fields.py:306
+msgid "Header font"
+msgstr "Sidhuvudets teckensnitt"
+
+#: chrono_thumbnails/config/fields.py:134
+#: chrono_thumbnails/config/fields.py:303
+msgid "Header text"
+msgstr "Sidhuvudets text"
+
+#: chrono_thumbnails/config/fields.py:135
+msgid "Look"
+msgstr "Utseende"
+
+#: chrono_thumbnails/config/fields.py:135
+msgid "Time on each tile"
+msgstr "Tid på varje ruta"
+
+#: chrono_thumbnails/config/fields.py:145
+msgid "Frames"
+msgstr "Bildrutor"
+
+#: chrono_thumbnails/config/fields.py:145
+msgid "Intro and outro"
+msgstr "Intro och outro"
+
+#: chrono_thumbnails/config/fields.py:145
+msgid "Order and choice"
+msgstr "Ordning och val"
+
+#: chrono_thumbnails/config/fields.py:145
+msgid "Start and end"
+msgstr "Start och slut"
+
+#: chrono_thumbnails/config/fields.py:146
+msgid "Background and watermark"
+msgstr "Bakgrund och vattenstämpel"
+
+#: chrono_thumbnails/config/fields.py:146
+msgid "Sheet border"
+msgstr "Arkets ram"
+
+#: chrono_thumbnails/config/fields.py:147
+#: chrono_thumbnails/ui/mainwindow.py:298
+msgid "File"
+msgstr "Fil"
+
+#: chrono_thumbnails/config/fields.py:147
+#: chrono_thumbnails/config/fields.py:351
+#: chrono_thumbnails/ui/mainwindow.py:254
+msgid "Name"
+msgstr "Namn"
+
+#: chrono_thumbnails/config/fields.py:147
+msgid "Sheets that are already there"
+msgstr "Ark som redan finns"
+
+#: chrono_thumbnails/config/fields.py:147
+msgid "Where"
+msgstr "Var"
+
+#: chrono_thumbnails/config/fields.py:148
+msgid "Each frame as a picture"
+msgstr "Varje bildruta som bild"
+
+#: chrono_thumbnails/config/fields.py:148
+msgid "One picture"
+msgstr "En bild"
+
+#: chrono_thumbnails/config/fields.py:150
+msgid "Type:"
+msgstr "Typ:"
+
+#: chrono_thumbnails/config/fields.py:152
+msgid ""
+"Automatic works out the grid per video from its length and shape; Fixed uses "
+"the columns and rows below; Mosaic uses a preset or a layout of your own. "
+"The group under the sheet size holds the settings of the type you choose"
+msgstr ""
+"Automatisk räknar ut rutnätet per video efter dess längd och form; Fast "
+"använder kolumnerna och raderna nedan; Mosaik använder en förinställning "
+"eller en egen layout. Gruppen under arkstorleken innehåller inställningarna "
+"för den typ du väljer"
+
+#: chrono_thumbnails/config/fields.py:154
+msgid "Layout type"
+msgstr "Layouttyp"
+
+#: chrono_thumbnails/config/fields.py:155
+msgid "Sheet size, at most"
+msgstr "Arkstorlek, högst"
+
+#: chrono_thumbnails/config/fields.py:156
+msgid ""
+"The largest width and height of the sheet in pixels; Automatic takes their "
+"shape as the shape to aim for"
+msgstr ""
+"Arkets största bredd och höjd i pixlar; Automatisk tar deras form som den "
+"form att sikta på"
+
+#: chrono_thumbnails/config/fields.py:157
+msgid "Largest sheet width"
+msgstr "Största arkbredd"
+
+#: chrono_thumbnails/config/fields.py:158
+msgid "Largest sheet height"
+msgstr "Största arkhöjd"
+
+#: chrono_thumbnails/config/fields.py:158
+msgid "x"
+msgstr "x"
+
+#: chrono_thumbnails/config/fields.py:159
+msgid "Gap across"
+msgstr "Mellanrum i sidled"
+
+#: chrono_thumbnails/config/fields.py:159
+msgid "Gaps"
+msgstr "Mellanrum"
+
+#: chrono_thumbnails/config/fields.py:159
+msgid "across"
+msgstr "i sidled"
+
+#: chrono_thumbnails/config/fields.py:160
+msgid "Gap down"
+msgstr "Mellanrum i höjdled"
+
+#: chrono_thumbnails/config/fields.py:160
+msgid "down"
+msgstr "i höjdled"
+
+#: chrono_thumbnails/config/fields.py:161
+msgid "Around the whole sheet"
+msgstr "Runt hela arket"
+
+#: chrono_thumbnails/config/fields.py:161
+msgid "Margin"
+msgstr "Marginal"
+
+#: chrono_thumbnails/config/fields.py:163
+msgid "Longest time between frames"
+msgstr "Längsta tid mellan bildrutor"
+
+#: chrono_thumbnails/config/fields.py:163
+msgid "s"
+msgstr "s"
+
+#: chrono_thumbnails/config/fields.py:164
+msgid "Fewest rows for a square video"
+msgstr "Minst antal rader för en kvadratisk video"
+
+#: chrono_thumbnails/config/fields.py:164
+msgid "Rows for a square video:"
+msgstr "Rader för en kvadratisk video:"
+
+#: chrono_thumbnails/config/fields.py:165
+msgid ""
+"The rows of the smallest grid for a square video; other shapes get this "
+"times the square root of their shape: 3 gives 5x4 for 16:9 and 8x2 for 9:16"
+msgstr ""
+"Raderna i det minsta rutnätet för en kvadratisk video; andra former får "
+"detta gånger kvadratroten ur sin form: 3 ger 5x4 för 16:9 och 8x2 för 9:16"
+
+#: chrono_thumbnails/config/fields.py:167
+msgid "Most rows for a square video"
+msgstr "Flest rader för en kvadratisk video"
+
+#: chrono_thumbnails/config/fields.py:167
+msgid "to"
+msgstr "till"
+
+#: chrono_thumbnails/config/fields.py:168
+msgid ""
+"The rows of the largest grid for a square video, the same way: 9 gives 15x12 "
+"for 16:9; a longer video gets its frames further apart"
+msgstr ""
+"Raderna i det största rutnätet för en kvadratisk video, på samma sätt: 9 ger "
+"15x12 för 16:9; en längre video får sina bildrutor längre ifrån varandra"
+
+#: chrono_thumbnails/config/fields.py:170
+msgid "% empty"
+msgstr "% tom"
+
+#: chrono_thumbnails/config/fields.py:170
+msgid "Add a column when a tile would stay at least"
+msgstr "Lägg till en kolumn när en ruta skulle förbli minst"
+
+#: chrono_thumbnails/config/fields.py:171
+msgid ""
+"When at least this share of a tile's width would stay empty, a column more "
+"is taken and the tiles get a bit smaller"
+msgstr ""
+"När minst så stor del av en rutas bredd skulle förbli tom används en kolumn "
+"till och rutorna blir lite mindre"
+
+#: chrono_thumbnails/config/fields.py:173
+msgid "Columns"
+msgstr "Kolumner"
+
+#: chrono_thumbnails/config/fields.py:174
+msgid "Rows"
+msgstr "Rader"
+
+#: chrono_thumbnails/config/fields.py:175
+msgid "Tile width"
+msgstr "Rutbredd"
+
+#: chrono_thumbnails/config/fields.py:176
+msgid "Tile height:"
+msgstr "Ruthöjd:"
+
+#: chrono_thumbnails/config/fields.py:177
+msgid "as large as fits the sheet"
+msgstr "så stor som ryms på arket"
+
+#: chrono_thumbnails/config/fields.py:177
+msgid "from the video's shape"
+msgstr "efter videons form"
+
+#: chrono_thumbnails/config/fields.py:177
+msgid "the video's own size"
+msgstr "videons egen storlek"
+
+#: chrono_thumbnails/config/fields.py:178
+msgid "16:9 with bars in"
+msgstr "16:9 med fält i"
+
+#: chrono_thumbnails/config/fields.py:178
+msgid "fixed"
+msgstr "fast"
+
+#: chrono_thumbnails/config/fields.py:179
+msgid ""
+"From the video's shape: the height follows the tile width. The video's own "
+"size: the tiles at the video's size, the width too. As large as fits the "
+"sheet: the tiles as large as fits the sheet size, at the video's shape; with "
+"one frame every so many seconds only the width is filled. 16:9: the tile is "
+"the width by 9 / 16 of it, the frame keeps its shape inside it with bars "
+"around it. Fixed: the frame is stretched to this height"
+msgstr ""
+"Efter videons form: höjden följer rutbredden. Videons egen storlek: rutorna "
+"i videons storlek, bredden också. Så stor som ryms på arket: rutorna så "
+"stora som ryms på arkstorleken, i videons form; med en bildruta var så många "
+"sekunder fylls bara bredden. 16:9: rutans höjd är 9 / 16 av dess bredd, och "
+"bildrutan behåller sin form inuti med fält runt om. Fast: bildrutan sträcks "
+"till den här höjden"
+
+#: chrono_thumbnails/config/fields.py:182
+msgid "Tile height"
+msgstr "Ruthöjd"
+
+#: chrono_thumbnails/config/fields.py:183
+msgid "black"
+msgstr "svart"
+
+#: chrono_thumbnails/config/fields.py:183
+msgid "the background colour"
+msgstr "bakgrundsfärgen"
+
+#: chrono_thumbnails/config/fields.py:184
+msgid "Bars in"
+msgstr "Fält i"
+
+#: chrono_thumbnails/config/fields.py:184
+msgid ""
+"The bars around the frame: black, or the background colour of the Background "
+"page"
+msgstr "Fälten runt bildrutan: svarta, eller bakgrundsfärgen på sidan Bakgrund"
+
+#: chrono_thumbnails/config/fields.py:185
+msgid "Fixed tile height"
+msgstr "Fast ruthöjd"
+
+#: chrono_thumbnails/config/fields.py:185
+#: chrono_thumbnails/config/fields.py:269
+msgid "px"
+msgstr "px"
+
+#: chrono_thumbnails/config/fields.py:186
+msgid "Swap width and height for vertical videos"
+msgstr "Byt bredd och höjd för stående videor"
+
+#: chrono_thumbnails/config/fields.py:187
+msgid "Tile width 400 gives 224x400 instead of 400x224 for a vertical video"
+msgstr "Rutbredd 400 ger 224x400 i stället för 400x224 för en stående video"
+
+#: chrono_thumbnails/config/fields.py:188
+msgid "Fit the columns and rows to the sheet's shape"
+msgstr "Anpassa kolumnerna och raderna till arkets form"
+
+#: chrono_thumbnails/config/fields.py:189
+msgid ""
+"For videos that are not 16:9: the columns x rows tiles are laid out in the "
+"columns and rows whose sheet comes closest to the shape of the sheet size"
+msgstr ""
+"För videor som inte är 16:9: rutorna för kolumner x rader läggs ut i de "
+"kolumner och rader vars ark kommer närmast arkstorlekens form"
+
+#: chrono_thumbnails/config/fields.py:192
+msgid "Use"
+msgstr "Använd"
+
+#: chrono_thumbnails/config/fields.py:193
+#: chrono_thumbnails/config/fields.py:198
+msgid "Construction Set"
+msgstr "Byggsats"
+
+#: chrono_thumbnails/config/fields.py:193
+#: chrono_thumbnails/config/fields.py:196
+msgid "Preset"
+msgstr "Förinställning"
+
+#: chrono_thumbnails/config/fields.py:193
+#: chrono_thumbnails/config/fields.py:199
+msgid "Slot 1"
+msgstr "Plats 1"
+
+#: chrono_thumbnails/config/fields.py:193
+#: chrono_thumbnails/config/fields.py:200
+msgid "Slot 2"
+msgstr "Plats 2"
+
+#: chrono_thumbnails/config/fields.py:194
+#: chrono_thumbnails/config/fields.py:201
+msgid "Slot 3"
+msgstr "Plats 3"
+
+#: chrono_thumbnails/config/fields.py:194
+msgid "The layout of the Mosaic: the preset below, or one of your own layouts"
+msgstr ""
+"Mosaikens layout: förinställningen nedan, eller en av dina egna layouter"
+
+#: chrono_thumbnails/config/fields.py:195
+msgid "Mosaic, use"
+msgstr "Mosaik, använd"
+
+#: chrono_thumbnails/config/fields.py:197
+msgid "The presets 1 to 30; # is a small tile, a letter a larger one"
+msgstr "Förinställningarna 1 till 30; # är en liten ruta, en bokstav en större"
+
+#: chrono_thumbnails/config/fields.py:203
+msgid "Frames:"
+msgstr "Bildrutor:"
+
+#: chrono_thumbnails/config/fields.py:203
+msgid "one every"
+msgstr "en var"
+
+#: chrono_thumbnails/config/fields.py:203
+msgid "spread evenly"
+msgstr "jämnt fördelade"
+
+#: chrono_thumbnails/config/fields.py:204
+msgid "One frame every so many seconds"
+msgstr "En bildruta var så många sekunder"
+
+#: chrono_thumbnails/config/fields.py:205
+msgid ""
+"Spread evenly: the grid decides how many frames, spread over the video. One "
+"every so many seconds: the first frame at the end of Skip the first with "
+"Take the very first frame, else one step in; steps past the end of the video "
+"are not taken, so places may stay empty"
+msgstr ""
+"Jämnt fördelade: rutnätet avgör hur många bildrutor, fördelade över videon. "
+"En var så många sekunder: den första bildrutan vid slutet av Hoppa över de "
+"första med Ta allra första bildrutan, annars ett steg in; steg bortom "
+"videons slut tas inte, så platser kan förbli tomma"
+
+#: chrono_thumbnails/config/fields.py:208
+msgid "Seconds between frames"
+msgstr "Sekunder mellan bildrutor"
+
+#: chrono_thumbnails/config/fields.py:209
+msgid "When they do not fit:"
+msgstr "När de inte ryms:"
+
+#: chrono_thumbnails/config/fields.py:210
+msgid "leave out what does not fit"
+msgstr "lämna bort det som inte ryms"
+
+#: chrono_thumbnails/config/fields.py:210
+msgid "make the grid larger"
+msgstr "gör rutnätet större"
+
+#: chrono_thumbnails/config/fields.py:210
+msgid "several sheets"
+msgstr "flera ark"
+
+#: chrono_thumbnails/config/fields.py:211
+msgid "several sheets plus one with all frames"
+msgstr "flera ark plus ett med alla bildrutor"
+
+#: chrono_thumbnails/config/fields.py:212
+msgid ""
+"Leave out: the frames that do not fit are not taken; a Fixed grid loses rows "
+"when the frames do not fill them. Larger: Automatic picks a larger grid, "
+"Fixed adds rows; a Mosaic cannot grow, its tiles take the first frames. "
+"Several sheets: sheets of the profile's grid (clip.mp4_multi.0001.jpg), each "
+"with its stamp [001 / 003] in a corner; plus one with all frames: also the "
+"one sheet that holds every frame, under the plain name"
+msgstr ""
+"Lämna bort: de bildrutor som inte ryms tas inte; ett Fast rutnät förlorar "
+"rader när bildrutorna inte fyller dem. Större: Automatisk väljer ett större "
+"rutnät, Fast lägger till rader; en Mosaik kan inte växa, dess rutor tar de "
+"första bildrutorna. Flera ark: ark med profilens rutnät "
+"(clip.mp4_multi.0001.jpg), vart och ett med sin stämpel [001 / 003] i ett "
+"hörn; plus ett med alla bildrutor: också det ena arket som rymmer varje "
+"bildruta, under det vanliga namnet"
+
+#: chrono_thumbnails/config/fields.py:216
+msgid "When they do not fit"
+msgstr "När de inte ryms"
+
+#: chrono_thumbnails/config/fields.py:217
+msgid "Skip the first"
+msgstr "Hoppa över de första"
+
+#: chrono_thumbnails/config/fields.py:218
+msgid "Skip the first, %"
+msgstr "Hoppa över de första, %"
+
+#: chrono_thumbnails/config/fields.py:219
+msgid "Skip the first, seconds"
+msgstr "Hoppa över de första, sekunder"
+
+#: chrono_thumbnails/config/fields.py:220
+msgid "Skip the first, the unit"
+msgstr "Hoppa över de första, enheten"
+
+#: chrono_thumbnails/config/fields.py:221
+msgid "Skip the last"
+msgstr "Hoppa över de sista"
+
+#: chrono_thumbnails/config/fields.py:222
+msgid "Skip the last, %"
+msgstr "Hoppa över de sista, %"
+
+#: chrono_thumbnails/config/fields.py:223
+msgid "Skip the last, seconds"
+msgstr "Hoppa över de sista, sekunder"
+
+#: chrono_thumbnails/config/fields.py:224
+msgid "Skip the last, the unit"
+msgstr "Hoppa över de sista, enheten"
+
+#: chrono_thumbnails/config/fields.py:225
+msgid "Take the very first frame"
+msgstr "Ta allra första bildrutan"
+
+#: chrono_thumbnails/config/fields.py:226
+msgid ""
+"The first frame sits at the start of the video, or at the end of Skip the "
+"first when that is on; off, the first frame sits one step in. The step "
+"itself follows from this box and Take the very last frame: with both on the "
+"part between the skips is divided by the frames less one, with one of them "
+"by the frames, with neither by one more"
+msgstr ""
+"Den första bildrutan sitter vid videons början, eller vid slutet av Hoppa "
+"över de första när det är på; av, sitter den första bildrutan ett steg in. "
+"Själva steget följer av den här kryssrutan och Ta allra sista bildrutan: med "
+"båda på delas delen mellan överhoppen med antalet bildrutor minus ett, med "
+"en av dem med antalet bildrutor, med ingen med ett mer"
+
+#: chrono_thumbnails/config/fields.py:229
+msgid "Take the very last frame"
+msgstr "Ta allra sista bildrutan"
+
+#: chrono_thumbnails/config/fields.py:230
+msgid ""
+"The last frame sits at the end of the video, or at the start of Skip the "
+"last when that is on"
+msgstr ""
+"Den sista bildrutan sitter vid videons slut, eller vid början av Hoppa över "
+"de sista när det är på"
+
+#: chrono_thumbnails/config/fields.py:231
+msgid "Order:"
+msgstr "Ordning:"
+
+#: chrono_thumbnails/config/fields.py:232
+msgid "column by column"
+msgstr "kolumn för kolumn"
+
+#: chrono_thumbnails/config/fields.py:232
+msgid "row by row"
+msgstr "rad för rad"
+
+#: chrono_thumbnails/config/fields.py:232
+msgid "shuffled"
+msgstr "blandad"
+
+#: chrono_thumbnails/config/fields.py:233
+msgid "Order"
+msgstr "Ordning"
+
+#: chrono_thumbnails/config/fields.py:234
+msgid ""
+"The order in which the frames fill the tiles, for every layout type: column "
+"by column goes by the left edges of the tiles, then their tops; shuffled "
+"gives the same video the same order every time"
+msgstr ""
+"Den ordning i vilken bildrutorna fyller rutorna, för varje layouttyp: kolumn "
+"för kolumn går efter rutornas vänsterkanter, sedan deras överkanter; blandad "
+"ger samma video samma ordning varje gång"
+
+#: chrono_thumbnails/config/fields.py:236
+msgid "Move each frame by chance, at most"
+msgstr "Flytta varje bildruta slumpmässigt, högst"
+
+#: chrono_thumbnails/config/fields.py:237
+msgid ""
+"Each step between two frames is stretched or shortened by chance, by up to "
+"half this share of the step, so the frames shift along the video; every run "
+"draws again"
+msgstr ""
+"Varje steg mellan två bildrutor förlängs eller förkortas slumpmässigt, med "
+"upp till hälften av den här andelen av steget, så att bildrutorna förskjuts "
+"längs videon; varje körning lottar på nytt"
+
+#: chrono_thumbnails/config/fields.py:238
+msgid "Move each frame by chance"
+msgstr "Flytta varje bildruta slumpmässigt"
+
+#: chrono_thumbnails/config/fields.py:239
+msgid "% of the step"
+msgstr "% av steget"
+
+#: chrono_thumbnails/config/fields.py:239
+msgid "Move each frame, %"
+msgstr "Flytta varje bildruta, %"
+
+#: chrono_thumbnails/config/fields.py:240
+msgid "Try another frame when a frame is of one colour"
+msgstr "Pröva en annan bildruta när en bildruta har en enda färg"
+
+#: chrono_thumbnails/config/fields.py:241
+msgid ""
+"A frame of one colour (black, white or any other) is replaced by the frame "
+"from the middle of the step to the next frame; when that one is of one "
+"colour too, the frame stays"
+msgstr ""
+"En bildruta med en enda färg (svart, vit eller någon annan) ersätts av "
+"bildrutan från mitten av steget till nästa bildruta; när den också har en "
+"enda färg blir bildrutan kvar"
+
+#: chrono_thumbnails/config/fields.py:243
+msgid "Count the first"
+msgstr "Räkna de första"
+
+#: chrono_thumbnails/config/fields.py:244
+msgid ""
+"The first part of the video gets its own step between the frames. \"rarer\" "
+"always counts, and the middle then takes the frames the intro no longer "
+"uses; \"denser\" and \"every\" count only with one frame every so many "
+"seconds, and for a Mosaic only when the frames that do not fit make the grid "
+"larger or more sheets"
+msgstr ""
+"Videons första del får ett eget steg mellan bildrutorna. \"glesare\" räknas "
+"alltid, och mitten tar då de bildrutor som introt inte längre använder; "
+"\"tätare\" och \"var\" räknas bara med en bildruta var så många sekunder, "
+"och för en Mosaik bara när de bildrutor som inte ryms gör rutnätet större "
+"eller ger fler ark"
+
+#: chrono_thumbnails/config/fields.py:247
+msgid "Intro, %"
+msgstr "Intro, %"
+
+#: chrono_thumbnails/config/fields.py:248
+msgid "Intro, seconds"
+msgstr "Intro, sekunder"
+
+#: chrono_thumbnails/config/fields.py:249
+msgid "Intro, the unit"
+msgstr "Intro, enheten"
+
+#: chrono_thumbnails/config/fields.py:249
+msgid "as intro"
+msgstr "som intro"
+
+#: chrono_thumbnails/config/fields.py:250
+msgid "Intro, the answer"
+msgstr "Intro, svaret"
+
+#: chrono_thumbnails/config/fields.py:250
+#: chrono_thumbnails/config/fields.py:262
+msgid "and take frames"
+msgstr "och ta bildrutor"
+
+#: chrono_thumbnails/config/fields.py:251
+msgid "Intro, denser"
+msgstr "Intro, tätare"
+
+#: chrono_thumbnails/config/fields.py:252
+msgid "Intro, rarer"
+msgstr "Intro, glesare"
+
+#: chrono_thumbnails/config/fields.py:253
+msgid "Intro, every"
+msgstr "Intro, var"
+
+#: chrono_thumbnails/config/fields.py:254
+msgid "Count the last"
+msgstr "Räkna de sista"
+
+#: chrono_thumbnails/config/fields.py:255
+msgid ""
+"The last part of the video gets its own step between the frames, from the "
+"frame whose next one would fall in it. \"rarer\" always counts, and the "
+"middle then takes the frames the outro no longer uses; \"denser\" and "
+"\"every\" count only with one frame every so many seconds, and for a Mosaic "
+"only when the frames that do not fit make the grid larger or more sheets"
+msgstr ""
+"Videons sista del får ett eget steg mellan bildrutorna, från den bildruta "
+"vars nästa skulle hamna i den. \"glesare\" räknas alltid, och mitten tar då "
+"de bildrutor som outrot inte längre använder; \"tätare\" och \"var\" räknas "
+"bara med en bildruta var så många sekunder, och för en Mosaik bara när de "
+"bildrutor som inte ryms gör rutnätet större eller ger fler ark"
+
+#: chrono_thumbnails/config/fields.py:259
+msgid "Outro, %"
+msgstr "Outro, %"
+
+#: chrono_thumbnails/config/fields.py:260
+msgid "Outro, seconds"
+msgstr "Outro, sekunder"
+
+#: chrono_thumbnails/config/fields.py:261
+msgid "Outro, the unit"
+msgstr "Outro, enheten"
+
+#: chrono_thumbnails/config/fields.py:261
+msgid "as outro"
+msgstr "som outro"
+
+#: chrono_thumbnails/config/fields.py:262
+msgid "Outro, the answer"
+msgstr "Outro, svaret"
+
+#: chrono_thumbnails/config/fields.py:263
+msgid "Outro, denser"
+msgstr "Outro, tätare"
+
+#: chrono_thumbnails/config/fields.py:264
+msgid "Outro, rarer"
+msgstr "Outro, glesare"
+
+#: chrono_thumbnails/config/fields.py:265
+msgid "Outro, every"
+msgstr "Outro, var"
+
+#: chrono_thumbnails/config/fields.py:267
+msgid "White border"
+msgstr "Vit ram"
+
+#: chrono_thumbnails/config/fields.py:268
+msgid ""
+"A white band of this many pixels around the frame of each tile: the frame is "
+"that much smaller than its tile"
+msgstr ""
+"Ett vitt band av så här många pixlar runt bildrutan i varje ruta: bildrutan "
+"är så mycket mindre än sin ruta"
+
+#: chrono_thumbnails/config/fields.py:269
+msgid "White border width"
+msgstr "Vit rams bredd"
+
+#: chrono_thumbnails/config/fields.py:270
+msgid "Outline"
+msgstr "Kantlinje"
+
+#: chrono_thumbnails/config/fields.py:271
+msgid ""
+"A line of the outline width in pixels at the very edge of each tile, inside "
+"the tile"
+msgstr ""
+"En linje med kantlinjens bredd i pixlar längst ut i kanten av varje ruta, "
+"inuti rutan"
+
+#: chrono_thumbnails/config/fields.py:272
+#: chrono_thumbnails/config/fields.py:276
+#: chrono_thumbnails/config/fields.py:293
+#: chrono_thumbnails/config/fields.py:296
+#: chrono_thumbnails/config/fields.py:309
+#: chrono_thumbnails/config/fields.py:331
+#: chrono_thumbnails/ui/optionwindows.py:95
+#: chrono_thumbnails/ui/ownwindows.py:42
+msgid "Colour"
+msgstr "Färg"
+
+#: chrono_thumbnails/config/fields.py:272
+msgid "Outline colour"
+msgstr "Kantlinjens färg"
+
+#: chrono_thumbnails/config/fields.py:273
+msgid "Outline width"
+msgstr "Kantlinjens bredd"
+
+#: chrono_thumbnails/config/fields.py:273
+#: chrono_thumbnails/config/fields.py:297
+msgid "Width"
+msgstr "Bredd"
+
+#: chrono_thumbnails/config/fields.py:274
+msgid "Drop shadow"
+msgstr "Slagskugga"
+
+#: chrono_thumbnails/config/fields.py:275
+msgid ""
+"The tile's shape in the shadow colour behind each tile, moved the offset in "
+"pixels to the bottom right"
+msgstr ""
+"Rutans form i skuggans färg bakom varje ruta, förskjuten så många pixlar som "
+"förskjutningen anger, nedåt till höger"
+
+#: chrono_thumbnails/config/fields.py:276
+msgid "Shadow colour"
+msgstr "Skuggans färg"
+
+#: chrono_thumbnails/config/fields.py:277
+msgid "All around"
+msgstr "Hela vägen runt"
+
+#: chrono_thumbnails/config/fields.py:278
+msgid ""
+"The shadow lies around the whole tile, the offset wide on every side, "
+"instead of to the bottom right"
+msgstr ""
+"Skuggan ligger runt hela rutan, lika bred som förskjutningen på varje sida, "
+"i stället för nere till höger"
+
+#: chrono_thumbnails/config/fields.py:279
+#: chrono_thumbnails/config/fields.py:325
+msgid "0 is invisible, 100 is solid"
+msgstr "0 är osynlig, 100 är heltäckande"
+
+#: chrono_thumbnails/config/fields.py:279
+#: chrono_thumbnails/config/fields.py:299
+#: chrono_thumbnails/config/fields.py:325
+msgid "Opacity"
+msgstr "Opacitet"
+
+#: chrono_thumbnails/config/fields.py:279
+msgid "Shadow opacity"
+msgstr "Skuggans opacitet"
+
+#: chrono_thumbnails/config/fields.py:280
+msgid "Offset"
+msgstr "Förskjutning"
+
+#: chrono_thumbnails/config/fields.py:280
+msgid "Shadow offset"
+msgstr "Skuggans förskjutning"
+
+#: chrono_thumbnails/config/fields.py:281
+msgid "Cut corners"
+msgstr "Avskurna hörn"
+
+#: chrono_thumbnails/config/fields.py:282
+msgid ""
+"A corner of each tile is cut off straight, like the folded corner of a page, "
+"as big as a fifth of the tile's height; the background shows in the cut"
+msgstr ""
+"Ett hörn av varje ruta skärs av rakt, som det vikta hörnet på en sida, så "
+"stort som en femtedel av rutans höjd; bakgrunden syns i snittet"
+
+#: chrono_thumbnails/config/fields.py:284
+msgid "Which corners"
+msgstr "Vilka hörn"
+
+#: chrono_thumbnails/config/fields.py:285
+msgid "Which corners are cut: one of the four, or two opposite ones"
+msgstr "Vilka hörn som skärs av: ett av de fyra, eller två motstående"
+
+#: chrono_thumbnails/config/fields.py:286
+msgid "Grey scale"
+msgstr "Gråskala"
+
+#: chrono_thumbnails/config/fields.py:286
+msgid "The frames in grey; the time keeps its colour"
+msgstr "Bildrutorna i grått; tiden behåller sin färg"
+
+#: chrono_thumbnails/config/fields.py:288
+msgid "Show the time (00:00:00)"
+msgstr "Visa tiden (00:00:00)"
+
+#: chrono_thumbnails/config/fields.py:289
+#: chrono_thumbnails/config/fields.py:305
+#: chrono_thumbnails/ui/optionwindows.py:335
+#: chrono_thumbnails/ui/ownwindows.py:53
+msgid "Choose font"
+msgstr "Välj teckensnitt"
+
+#: chrono_thumbnails/config/fields.py:290
+msgid "The largest font size; a wider time gets a smaller font"
+msgstr "Största teckenstorleken; en bredare tid får ett mindre teckensnitt"
+
+#: chrono_thumbnails/config/fields.py:290
+msgid "Time font"
+msgstr "Tidens teckensnitt"
+
+#: chrono_thumbnails/config/fields.py:291
+#: chrono_thumbnails/config/fields.py:307
+msgid "Font size"
+msgstr "Teckenstorlek"
+
+#: chrono_thumbnails/config/fields.py:291
+msgid "Time font size"
+msgstr "Tidens teckenstorlek"
+
+#: chrono_thumbnails/config/fields.py:292
+#: chrono_thumbnails/config/fields.py:308
+msgid "Bold"
+msgstr "Fetstil"
+
+#: chrono_thumbnails/config/fields.py:292
+msgid "Time bold"
+msgstr "Tid i fetstil"
+
+#: chrono_thumbnails/config/fields.py:293
+msgid "Time colour"
+msgstr "Tidens färg"
+
+#: chrono_thumbnails/config/fields.py:294
+#: chrono_thumbnails/config/fields.py:326
+msgid "Corner"
+msgstr "Hörn"
+
+#: chrono_thumbnails/config/fields.py:294
+msgid "Time corner"
+msgstr "Tidens hörn"
+
+#: chrono_thumbnails/config/fields.py:295
+msgid "Contour"
+msgstr "Kontur"
+
+#: chrono_thumbnails/config/fields.py:296
+msgid "Contour colour"
+msgstr "Konturens färg"
+
+#: chrono_thumbnails/config/fields.py:298
+msgid "Contour 1"
+msgstr "Kontur 1"
+
+#: chrono_thumbnails/config/fields.py:298
+msgid "Contour 2"
+msgstr "Kontur 2"
+
+#: chrono_thumbnails/config/fields.py:298
+msgid "Contour 3"
+msgstr "Kontur 3"
+
+#: chrono_thumbnails/config/fields.py:298
+msgid "Contour width"
+msgstr "Konturens bredd"
+
+#: chrono_thumbnails/config/fields.py:299
+msgid "Time opacity"
+msgstr "Tidens opacitet"
+
+#: chrono_thumbnails/config/fields.py:300
+msgid "Widest share of the tile"
+msgstr "Bredaste andel av rutan"
+
+#: chrono_thumbnails/config/fields.py:301
+msgid "A wider time gets a smaller font"
+msgstr "En bredare tid får ett mindre teckensnitt"
+
+#: chrono_thumbnails/config/fields.py:304
+msgid ""
+"Each line is a line of the header; a click on a variable in the list puts it "
+"where the cursor is. Empty: no header"
+msgstr ""
+"Varje rad är en rad i sidhuvudet; ett klick på en variabel i listan sätter "
+"in den där markören står. Tomt: inget sidhuvud"
+
+#: chrono_thumbnails/config/fields.py:307
+msgid "Header font size"
+msgstr "Sidhuvudets teckenstorlek"
+
+#: chrono_thumbnails/config/fields.py:308
+msgid "Header bold"
+msgstr "Sidhuvud i fetstil"
+
+#: chrono_thumbnails/config/fields.py:309
+msgid "Header colour"
+msgstr "Sidhuvudets färg"
+
+#: chrono_thumbnails/config/fields.py:310
+msgid "Header position"
+msgstr "Sidhuvudets placering"
+
+#: chrono_thumbnails/config/fields.py:310
+msgid "Position"
+msgstr "Placering"
+
+#: chrono_thumbnails/config/fields.py:311
+msgid "Separate thousands by spaces (2 324 MB)"
+msgstr "Skilj tusental med mellanslag (2 324 MB)"
+
+#: chrono_thumbnails/config/fields.py:312
+msgid "The file size in the header in bytes, MB and GB"
+msgstr "Filstorleken i sidhuvudet i byte, MB och GB"
+
+#: chrono_thumbnails/config/fields.py:314
+msgid "Background colour"
+msgstr "Bakgrundsfärg"
+
+#: chrono_thumbnails/config/fields.py:315
+msgid "Your background"
+msgstr "Din bakgrund"
+
+#: chrono_thumbnails/config/fields.py:316
+msgid ""
+"The picture behind the tiles and the header, centred: a larger picture is "
+"scaled down to cover the sheet, a smaller one keeps its size unless Zoom in "
+"pictures smaller than their room is on"
+msgstr ""
+"Bilden bakom rutorna och sidhuvudet, centrerad: en större bild skalas ned "
+"för att täcka arket, en mindre behåller sin storlek om inte Zooma in bilder "
+"som är mindre än sitt utrymme är på"
+
+#: chrono_thumbnails/config/fields.py:318
+msgid "Background picture"
+msgstr "Bakgrundsbild"
+
+#: chrono_thumbnails/config/fields.py:319
+msgid "Watermark"
+msgstr "Vattenstämpel"
+
+#: chrono_thumbnails/config/fields.py:320
+msgid ""
+"The picture over the whole sheet in the chosen corner, inside the margin: a "
+"larger picture is scaled down to fit, a smaller one keeps its size unless "
+"Zoom in pictures smaller than their room is on"
+msgstr ""
+"Bilden över hela arket i det valda hörnet, innanför marginalen: en större "
+"bild skalas ned för att få plats, en mindre behåller sin storlek om inte "
+"Zooma in bilder som är mindre än sitt utrymme är på"
+
+#: chrono_thumbnails/config/fields.py:322
+msgid "Watermark picture"
+msgstr "Vattenstämpelbild"
+
+#: chrono_thumbnails/config/fields.py:323
+msgid "Transparent colour"
+msgstr "Genomskinlig färg"
+
+#: chrono_thumbnails/config/fields.py:324
+msgid ""
+"Pixels of exactly this colour become transparent; the picture's own "
+"transparency is kept too"
+msgstr ""
+"Pixlar av exakt den här färgen blir genomskinliga; bildens egen "
+"genomskinlighet behålls också"
+
+#: chrono_thumbnails/config/fields.py:325
+msgid "Watermark opacity"
+msgstr "Vattenstämpelns opacitet"
+
+#: chrono_thumbnails/config/fields.py:326
+msgid "Watermark corner"
+msgstr "Vattenstämpelns hörn"
+
+#: chrono_thumbnails/config/fields.py:327
+msgid "Zoom in pictures smaller than their room"
+msgstr "Zooma in bilder som är mindre än sitt utrymme"
+
+#: chrono_thumbnails/config/fields.py:328
+msgid ""
+"Your background and the watermark: a picture smaller than its room is scaled "
+"up to fill it"
+msgstr ""
+"Din bakgrund och vattenstämpeln: en bild som är mindre än sitt utrymme "
+"skalas upp för att fylla det"
+
+#: chrono_thumbnails/config/fields.py:329
+msgid "A line around the whole sheet"
+msgstr "En linje runt hela arket"
+
+#: chrono_thumbnails/config/fields.py:330
+msgid ""
+"A line of one pixel in this colour around the whole sheet, at its very edge"
+msgstr ""
+"En linje på en pixel i den här färgen runt hela arket, längst ut i kanten"
+
+#: chrono_thumbnails/config/fields.py:331
+msgid "Sheet border colour"
+msgstr "Arkramens färg"
+
+#: chrono_thumbnails/config/fields.py:333
+msgid "Save sheets:"
+msgstr "Spara ark:"
+
+#: chrono_thumbnails/config/fields.py:333
+msgid "in this folder"
+msgstr "i den här mappen"
+
+#: chrono_thumbnails/config/fields.py:333
+msgid "next to each video"
+msgstr "bredvid varje video"
+
+#: chrono_thumbnails/config/fields.py:334
+msgid "Save sheets in this folder"
+msgstr "Spara ark i den här mappen"
+
+#: chrono_thumbnails/config/fields.py:335
+msgid ""
+"Next to each video, or every sheet in one folder; the folder is made when it "
+"is missing"
+msgstr ""
+"Bredvid varje video, eller alla ark i en mapp; mappen skapas om den saknas"
+
+#: chrono_thumbnails/config/fields.py:336
+msgid "The folder for the sheets"
+msgstr "Mappen för arken"
+
+#: chrono_thumbnails/config/fields.py:337
+msgid "Keep the folder structure"
+msgstr "Behåll mappstrukturen"
+
+#: chrono_thumbnails/config/fields.py:338
+msgid ""
+"The video's own folders are made again inside the folder, from the disk or "
+"share the video sits on, so videos of the same name from different folders "
+"keep their sheets apart"
+msgstr ""
+"Videons egna mappar skapas på nytt inuti mappen, från den disk eller delning "
+"videon ligger på, så att videor med samma namn från olika mappar behåller "
+"sina ark åtskilda"
+
+#: chrono_thumbnails/config/fields.py:340
+msgid "Delete sheets whose video is gone"
+msgstr "Ta bort ark vars video är borta"
+
+#: chrono_thumbnails/config/fields.py:341
+msgid ""
+"At Start every picture in the folder whose video has gone is deleted; a "
+"picture is kept while its video's folder cannot be reached, and one that "
+"holds no video is never touched"
+msgstr ""
+"Vid Start tas varje bild i mappen vars video har försvunnit bort; en bild "
+"behålls medan dess videos mapp inte kan nås, och en som inte hör till någon "
+"video rörs aldrig"
+
+#: chrono_thumbnails/config/fields.py:343
+msgid "A folder for each video"
+msgstr "En mapp för varje video"
+
+#: chrono_thumbnails/config/fields.py:344
+msgid ""
+"Each video's sheets go to a folder of their own, named after the sheet "
+"(clip.mp4); when a file of that name is there already, after the video "
+"without its extension, and otherwise clip.mp4_folder"
+msgstr ""
+"Varje videos ark hamnar i en egen mapp, uppkallad efter arket (clip.mp4); "
+"när en fil med det namnet redan finns, efter videon utan filändelse, och "
+"annars clip.mp4_folder"
+
+#: chrono_thumbnails/config/fields.py:346
+msgid "A new folder for each run"
+msgstr "En ny mapp för varje körning"
+
+#: chrono_thumbnails/config/fields.py:347
+msgid ""
+"Each Start puts its sheets in a new folder Run_000001, counting up from the "
+"numbers already in that folder"
+msgstr ""
+"Varje Start lägger sina ark i en ny mapp Run_000001, räknat uppåt från de "
+"nummer som redan finns i mappen"
+
+#: chrono_thumbnails/config/fields.py:348
+msgid "Name:"
+msgstr "Namn:"
+
+#: chrono_thumbnails/config/fields.py:349
+msgid "both"
+msgstr "båda"
+
+#: chrono_thumbnails/config/fields.py:349
+msgid "the folder's name with a number"
+msgstr "mappens namn med ett nummer"
+
+#: chrono_thumbnails/config/fields.py:349
+msgid "the video's name"
+msgstr "videons namn"
+
+#: chrono_thumbnails/config/fields.py:350
+msgid ""
+"The video's name: clip.mp4.jpg; the folder's name with a number: the name of "
+"the video's folder with a number per sheet in that folder "
+"(Holiday_0001.jpg); both: Holiday_clip.mp4.jpg"
+msgstr ""
+"Videons namn: clip.mp4.jpg; mappens namn med ett nummer: namnet på videons "
+"mapp med ett nummer per ark i den mappen (Holiday_0001.jpg); båda: "
+"Holiday_clip.mp4.jpg"
+
+#: chrono_thumbnails/config/fields.py:352
+msgid "Remove the video extension"
+msgstr "Ta bort videons filändelse"
+
+#: chrono_thumbnails/config/fields.py:353
+msgid "Add a suffix"
+msgstr "Lägg till ett suffix"
+
+#: chrono_thumbnails/config/fields.py:354
+msgid ""
+"The text is added to the name just before the extension, exactly as typed "
+"(clip.mp4_sheet.jpg)"
+msgstr ""
+"Texten läggs till namnet strax före filändelsen, precis som den skrivits "
+"(clip.mp4_sheet.jpg)"
+
+#: chrono_thumbnails/config/fields.py:355
+msgid "Suffix"
+msgstr "Suffix"
+
+#: chrono_thumbnails/config/fields.py:356
+msgid "Videos whose sheets exist:"
+msgstr "Videor vars ark finns:"
+
+#: chrono_thumbnails/config/fields.py:356
+msgid "make them again"
+msgstr "gör dem på nytt"
+
+#: chrono_thumbnails/config/fields.py:356
+msgid "skip them"
+msgstr "hoppa över dem"
+
+#: chrono_thumbnails/config/fields.py:357
+msgid ""
+"Skip them: a video is skipped when every file it would make is there "
+"already; only the names are looked at, not what is in the files"
+msgstr ""
+"Hoppa över dem: en video hoppas över när varje fil den skulle skapa redan "
+"finns; bara namnen kontrolleras, inte vad som finns i filerna"
+
+#: chrono_thumbnails/config/fields.py:358
+msgid "Videos whose sheets exist"
+msgstr "Videor vars ark finns"
+
+#: chrono_thumbnails/config/fields.py:359
+msgid "When the name is taken:"
+msgstr "När namnet är upptaget:"
+
+#: chrono_thumbnails/config/fields.py:360
+msgid "add a number if it is another video's sheet"
+msgstr "lägg till ett nummer om det är en annan videos ark"
+
+#: chrono_thumbnails/config/fields.py:360
+msgid "write over it"
+msgstr "skriv över den"
+
+#: chrono_thumbnails/config/fields.py:361
+msgid "always add a number"
+msgstr "lägg alltid till ett nummer"
+
+#: chrono_thumbnails/config/fields.py:362
+msgid ""
+"Write over it: the file is replaced. Another video's sheet: the first free "
+"number is added (clip.mp4_(COPY_0001).jpg), a sheet of this video itself is "
+"made again. Always: a sheet never replaces a file, the next run gets the "
+"next number"
+msgstr ""
+"Skriv över den: filen ersätts. En annan videos ark: det första lediga numret "
+"läggs till (clip.mp4_(COPY_0001).jpg), ett ark av den här videon görs på "
+"nytt. Alltid: ett ark ersätter aldrig en fil, nästa körning får nästa nummer"
+
+#: chrono_thumbnails/config/fields.py:364
+msgid "When the name is taken"
+msgstr "När namnet är upptaget"
+
+#: chrono_thumbnails/config/fields.py:365
+msgid "File type"
+msgstr "Filtyp"
+
+#: chrono_thumbnails/config/fields.py:366
+msgid "BMP"
+msgstr "BMP"
+
+#: chrono_thumbnails/config/fields.py:366
+msgid "JPG"
+msgstr "JPG"
+
+#: chrono_thumbnails/config/fields.py:366
+msgid "PNG"
+msgstr "PNG"
+
+#: chrono_thumbnails/config/fields.py:366
+msgid "TIFF"
+msgstr "TIFF"
+
+#: chrono_thumbnails/config/fields.py:367
+msgid ""
+"The file type of the sheets, the frame files and the combined picture; BMP "
+"and TIFF files are many times larger than JPG"
+msgstr ""
+"Filtypen för arken, bildrutefilerna och den sammanslagna bilden; BMP- och "
+"TIFF-filer är många gånger större än JPG"
+
+#: chrono_thumbnails/config/fields.py:369
+msgid "JPEG quality"
+msgstr "JPEG-kvalitet"
+
+#: chrono_thumbnails/config/fields.py:369
+msgid "Quality"
+msgstr "Kvalitet"
+
+#: chrono_thumbnails/config/fields.py:370
+msgid "Give the files the video's date and time"
+msgstr "Ge filerna videons datum och tid"
+
+#: chrono_thumbnails/config/fields.py:371
+msgid "The sheet gets the date and time of the video's last change"
+msgstr "Arket får datum och tid för videons senaste ändring"
+
+#: chrono_thumbnails/config/fields.py:373
+msgid "Also save each frame as a picture"
+msgstr "Spara också varje bildruta som en bild"
+
+#: chrono_thumbnails/config/fields.py:374
+msgid ""
+"Each frame of a sheet is also saved as a picture of its own next to the "
+"sheet, named after it with the frame's number from 0000: clip.mp4.0002.jpg"
+msgstr ""
+"Varje bildruta på ett ark sparas också som en egen bild bredvid arket, "
+"uppkallad efter det med bildrutans nummer från 0000: clip.mp4.0002.jpg"
+
+#: chrono_thumbnails/config/fields.py:376
+msgid "With the tile effects"
+msgstr "Med rutornas effekter"
+
+#: chrono_thumbnails/config/fields.py:377
+msgid ""
+"Each frame file gets the tile effects and the time of the profile, as its "
+"tile on the sheet; the shadow lies outside the tile and is left out"
+msgstr ""
+"Varje bildrutefil får profilens ruteffekter och tid, som sin ruta på arket; "
+"skuggan ligger utanför rutan och utelämnas"
+
+#: chrono_thumbnails/config/fields.py:379
+msgid "With the watermark"
+msgstr "Med vattenstämpeln"
+
+#: chrono_thumbnails/config/fields.py:380
+msgid ""
+"Each frame file gets the profile's watermark, when it is on, in its corner"
+msgstr ""
+"Varje bildrutefil får profilens vattenstämpel, när den är på, i dess hörn"
+
+#: chrono_thumbnails/config/fields.py:381
+msgid "At the video's own size"
+msgstr "I videons egen storlek"
+
+#: chrono_thumbnails/config/fields.py:382
+msgid "Each frame file at the video's own size instead of the size of its tile"
+msgstr "Varje bildrutefil i videons egen storlek i stället för rutans storlek"
+
+#: chrono_thumbnails/config/fields.py:383
+msgid "The time in the name"
+msgstr "Tiden i namnet"
+
+#: chrono_thumbnails/config/fields.py:384
+msgid ""
+"The frame's time is added to the name of each frame file: clip.mp4.0002 - "
+"00-01-05.jpg"
+msgstr ""
+"Bildrutans tid läggs till i namnet på varje bildrutefil: clip.mp4.0002 - "
+"00-01-05.jpg"
+
+#: chrono_thumbnails/config/fields.py:385
+msgid "Also put all sheets of a run in one picture"
+msgstr "Lägg också alla ark i en körning i en bild"
+
+#: chrono_thumbnails/config/fields.py:386
+msgid ""
+"After a run, the sheets it made are put in one picture, named after the "
+"folder the first video is in (_Holiday.all.jpg), in the folder of the first "
+"sheet"
+msgstr ""
+"Efter en körning läggs de ark den skapade i en bild, uppkallad efter mappen "
+"som den första videon ligger i (_Holiday.all.jpg), i det första arkets mapp"
+
+#: chrono_thumbnails/config/fields.py:388
+msgid "Side by side"
+msgstr "Bredvid varandra"
+
+#: chrono_thumbnails/config/fields.py:389
+msgid "The sheets side by side in one row; otherwise one under the other"
+msgstr "Arken bredvid varandra på en rad; annars ett under det andra"
+
+#: chrono_thumbnails/config/fields.py:390
+msgid "Sheets per picture"
+msgstr "Ark per bild"
+
+#: chrono_thumbnails/config/fields.py:391
+msgid ""
+"All: every sheet of the run in one picture; a number: a picture per so many "
+"sheets, numbered (_Holiday.all_pack.0001.jpg)"
+msgstr ""
+"Alla: varje ark i körningen i en bild; ett tal: en bild per så många ark, "
+"numrerade (_Holiday.all_pack.0001.jpg)"
+
+#: chrono_thumbnails/config/fields.py:394
+msgid "Language"
+msgstr "Språk"
+
+#: chrono_thumbnails/config/fields.py:395
+msgid "The language of every window of the program"
+msgstr "Språket i varje fönster i programmet"
+
+#: chrono_thumbnails/config/fields.py:396
+#: chrono_thumbnails/config/fields.py:397
+msgid "Theme"
+msgstr "Tema"
+
+#: chrono_thumbnails/config/fields.py:397
+msgid "Dark"
+msgstr "Mörkt"
+
+#: chrono_thumbnails/config/fields.py:397
+msgid "Follow the system"
+msgstr "Följ systemet"
+
+#: chrono_thumbnails/config/fields.py:397
+msgid "Light"
+msgstr "Ljust"
+
+#: chrono_thumbnails/config/fields.py:398
+msgid "Light or dark windows; Follow the system switches along with the system"
+msgstr ""
+"Ljusa eller mörka fönster; Följ systemet växlar tillsammans med systemet"
+
+#: chrono_thumbnails/config/fields.py:399
+msgid "UI Scaling"
+msgstr "Skalning av gränssnitt"
+
+#: chrono_thumbnails/config/fields.py:400
+msgid ""
+"How large every window of the program is drawn: its text, buttons, boxes and "
+"spacing"
+msgstr ""
+"Hur stort varje fönster i programmet ritas: dess text, knappar, fält och "
+"avstånd"
+
+#: chrono_thumbnails/config/fields.py:401
+#: chrono_thumbnails/config/fields.py:403
+#: chrono_thumbnails/ui/settingswindow.py:75
+msgid "Check for updates"
+msgstr "Sök efter uppdateringar"
+
+#: chrono_thumbnails/config/fields.py:402
+msgid "Daily"
+msgstr "Dagligen"
+
+#: chrono_thumbnails/config/fields.py:402
+msgid "Monthly"
+msgstr "Varje månad"
+
+#: chrono_thumbnails/config/fields.py:402
+msgid "Off"
+msgstr "Av"
+
+#: chrono_thumbnails/config/fields.py:402
+msgid "Weekly"
+msgstr "Varje vecka"
+
+#: chrono_thumbnails/config/fields.py:403
+msgid ""
+"How often the program asks GitHub for a newer version; Check now asks at once"
+msgstr ""
+"Hur ofta programmet frågar GitHub efter en nyare version; Sök nu frågar "
+"direkt"
+
+#: chrono_thumbnails/config/fields.py:404
+#: chrono_thumbnails/ui/optionwindows.py:726
+msgid "Video Extensions"
+msgstr "Videofiländelser"
+
+#: chrono_thumbnails/config/fields.py:404
+msgid "Videos"
+msgstr "Videor"
+
+#: chrono_thumbnails/config/fields.py:405
+msgid ""
+"The extensions a file must have to count as a video, for Add Folders, Add "
+"Files and a drop on the window; the button opens the list to tick them"
+msgstr ""
+"De filändelser en fil måste ha för att räknas som video, för Lägg till "
+"mappar, Lägg till filer och en släpp på fönstret; knappen öppnar listan där "
+"du bockar för dem"
+
+#: chrono_thumbnails/config/fields.py:407
+msgid "Longest time for one sheet"
+msgstr "Längsta tid för ett ark"
+
+#: chrono_thumbnails/config/fields.py:407
+msgid "Timeouts"
+msgstr "Tidsgränser"
+
+#: chrono_thumbnails/config/fields.py:408
+msgid ""
+"A video whose sheet takes longer than this is stopped and fails with a "
+"message; the run goes on with the next video. One call to ffprobe or ffmpeg "
+"keeps its own limit of 60 seconds"
+msgstr ""
+"En video vars ark tar längre tid än så stoppas och misslyckas med ett "
+"meddelande; körningen fortsätter med nästa video. Ett anrop till ffprobe "
+"eller ffmpeg har sin egen gräns på 60 sekunder"
+
+#: chrono_thumbnails/config/profile.py:92
+#, python-brace-format
+msgid "{key} is no field here"
+msgstr "{key} är inget fält här"
+
+#: chrono_thumbnails/config/profile.py:95
+msgid "{value!r} does not fit the field {key}"
+msgstr "{value!r} passar inte fältet {key}"
+
+#: chrono_thumbnails/config/profile.py:139
+#, python-brace-format
+msgid "{name}: the profile file is damaged; every value is back at its default"
+msgstr ""
+"{name}: profilfilen är skadad; varje värde är tillbaka på sitt standardvärde"
+
+#: chrono_thumbnails/config/profile.py:142
+#, python-brace-format
+msgid ""
+"{name}: the profile file holds no values; every value is back at its default"
+msgstr ""
+"{name}: profilfilen innehåller inga värden; varje värde är tillbaka på sitt "
+"standardvärde"
+
+#: chrono_thumbnails/config/profile.py:154
+#, python-brace-format
+msgid "{profile}: {field} had an unusable value; it is back at its default"
+msgstr ""
+"{profile}: {field} hade ett oanvändbart värde; det är tillbaka på sitt "
+"standardvärde"
+
+#: chrono_thumbnails/config/profile.py:190
+msgid "the file is no profile: it is not a JSON file"
+msgstr "filen är ingen profil: den är ingen JSON-fil"
+
+#: chrono_thumbnails/config/profile.py:192
+msgid "the file is no profile: it holds no profile values"
+msgstr "filen är ingen profil: den innehåller inga profilvärden"
+
+#: chrono_thumbnails/config/profile.py:226
+#, python-brace-format
+msgid ""
+"{name}: the profile could not be read ({name__}); every value is at its "
+"default"
+msgstr ""
+"{name}: profilen kunde inte läsas ({name__}); varje värde är på sitt "
+"standardvärde"
+
+#: chrono_thumbnails/config/profile.py:233
+msgid "{name!r} cannot be a profile name"
+msgstr "{name!r} kan inte vara ett profilnamn"
+
+#: chrono_thumbnails/config/profile.py:252
+msgid "{new!r} cannot be a profile name"
+msgstr "{new!r} kan inte vara ett profilnamn"
+
+#: chrono_thumbnails/config/profile.py:254
+#, python-brace-format
+msgid "a profile named {new} already exists"
+msgstr "en profil med namnet {new} finns redan"
+
+#: chrono_thumbnails/config/settings.py:112
+#, python-brace-format
+msgid "{tab}: {name} had an unusable value; it is back at its default"
+msgstr ""
+"{tab}: {name} hade ett oanvändbart värde; det är tillbaka på sitt "
+"standardvärde"
+
+#: chrono_thumbnails/core/autogrid.py:60
+msgid ""
+"the margin and the header leave no room for thumbnails on a sheet of this "
+"size"
+msgstr ""
+"marginalen och sidhuvudet lämnar inget utrymme för miniatyrer på ett ark av "
+"den här storleken"
+
+#: chrono_thumbnails/core/autogrid.py:107
+msgid "the longest time between frames must be above zero"
+msgstr "den längsta tiden mellan bildrutor måste vara över noll"
+
+#: chrono_thumbnails/core/autogrid.py:140
+msgid "the shape of the video is unknown"
+msgstr "videons form är okänd"
+
+#: chrono_thumbnails/core/autogrid.py:142
+#: chrono_thumbnails/core/simplegrid.py:131
+#: chrono_thumbnails/core/specialgrid.py:224
+msgid "a gap, the margin or the header is below zero"
+msgstr "ett mellanrum, marginalen eller sidhuvudet är under noll"
+
+#: chrono_thumbnails/core/autogrid.py:144
+msgid "the fewest rows must be at least 1"
+msgstr "minsta antalet rader måste vara minst 1"
+
+#: chrono_thumbnails/core/autogrid.py:146
+msgid "the most rows must be at least the fewest rows"
+msgstr "största antalet rader måste vara minst lika många som minsta antalet"
+
+#: chrono_thumbnails/core/autogrid.py:159
+msgid "not even one thumbnail fits on a sheet of this size"
+msgstr "inte ens en miniatyr ryms på ett ark av den här storleken"
+
+#: chrono_thumbnails/core/combine.py:30
+#, python-brace-format
+msgid ""
+"Combine in pack must be {ALL} or a whole number of sheets of 1 or more, not "
+"\"{text}\""
+msgstr ""
+"Ark per bild måste vara {ALL} eller ett helt antal ark på 1 eller fler, inte "
+"\"{text}\""
+
+#: chrono_thumbnails/core/headertext.py:23
+msgid "Folder"
+msgstr "Mapp"
+
+#: chrono_thumbnails/core/headertext.py:24
+msgid "File name"
+msgstr "Filnamn"
+
+#: chrono_thumbnails/core/headertext.py:25
+msgid "File size in GB"
+msgstr "Filstorlek i GB"
+
+#: chrono_thumbnails/core/headertext.py:26
+msgid "File size in MB"
+msgstr "Filstorlek i MB"
+
+#: chrono_thumbnails/core/headertext.py:27
+msgid "File size in bytes"
+msgstr "Filstorlek i byte"
+
+#: chrono_thumbnails/core/headertext.py:28
+msgid "Resolution"
+msgstr "Upplösning"
+
+#: chrono_thumbnails/core/headertext.py:29
+msgid "FPS"
+msgstr "FPS"
+
+#: chrono_thumbnails/core/headertext.py:30
+msgid "Duration"
+msgstr "Längd"
+
+#: chrono_thumbnails/core/headertext.py:31
+msgid "Bitrate"
+msgstr "Bithastighet"
+
+#: chrono_thumbnails/core/headertext.py:32
+msgid "Video tech"
+msgstr "Videoteknik"
+
+#: chrono_thumbnails/core/headertext.py:33
+msgid "Audio tech"
+msgstr "Ljudteknik"
+
+#: chrono_thumbnails/core/headertext.py:34
+msgid "Subtitles"
+msgstr "Undertexter"
+
+#: chrono_thumbnails/core/headertext.py:35
+msgid "Audio languages"
+msgstr "Ljudspråk"
+
+#: chrono_thumbnails/core/headertext.py:36
+msgid "Full path"
+msgstr "Fullständig sökväg"
+
+#: chrono_thumbnails/core/headertext.py:38
+msgid "File date"
+msgstr "Fildatum"
+
+#: chrono_thumbnails/core/positions.py:38
+msgid "the length of the video and of one frame must be above zero"
+msgstr "videons längd och längden på en bildruta måste vara över noll"
+
+#: chrono_thumbnails/core/positions.py:40
+msgid "a cut"
+msgstr "ett snitt"
+
+#: chrono_thumbnails/core/positions.py:52
+#, python-brace-format
+msgid ""
+"{name} must be from 0 seconds, or from 0 to 100 percent, not {amount} {value}"
+msgstr ""
+"{name} måste vara från 0 sekunder, eller från 0 till 100 procent, inte "
+"{amount} {value}"
+
+#: chrono_thumbnails/core/positions.py:70 chrono_thumbnails/core/timeline.py:89
+#: chrono_thumbnails/core/timeline.py:229
+#, python-brace-format
+msgid "the number of frames must be at least 1, not {count}"
+msgstr "antalet bildrutor måste vara minst 1, inte {count}"
+
+#: chrono_thumbnails/core/sheetname.py:66
+#, python-brace-format
+msgid "{what} \"{name}\" is empty"
+msgstr "{what} \"{name}\" är tomt"
+
+#: chrono_thumbnails/core/sheetname.py:68
+#, python-brace-format
+msgid "{what} \"{name}\" is no name"
+msgstr "{what} \"{name}\" är inget namn"
+
+#: chrono_thumbnails/core/sheetname.py:70
+#, python-brace-format
+msgid "{what} \"{name}\" holds a slash"
+msgstr "{what} \"{name}\" innehåller ett snedstreck"
+
+#: chrono_thumbnails/core/sheetname.py:73
+#, python-brace-format
+msgid ""
+"{what} \"{name}\" holds a character Windows does not allow ({characters})"
+msgstr ""
+"{what} \"{name}\" innehåller ett tecken som Windows inte tillåter "
+"({characters})"
+
+#: chrono_thumbnails/core/sheetname.py:75
+#, python-brace-format
+msgid ""
+"{what} \"{name}\" ends with a dot or a space, which Windows does not allow"
+msgstr ""
+"{what} \"{name}\" slutar med en punkt eller ett mellanslag, vilket Windows "
+"inte tillåter"
+
+#: chrono_thumbnails/core/sheetname.py:77
+#, python-brace-format
+msgid "{what} \"{name}\" is a name Windows keeps for a device"
+msgstr "{what} \"{name}\" är ett namn som Windows reserverar för en enhet"
+
+#: chrono_thumbnails/core/sheetname.py:148
+msgid ""
+"Output folder is on, but no folder is chosen in Your folder (Environment)"
+msgstr ""
+"Spara ark i den här mappen är på, men ingen mapp är vald i Mappen för arken "
+"(Filer)"
+
+#: chrono_thumbnails/core/sheetname.py:151
+#, python-brace-format
+msgid "Your folder \"{own_folder}\" is no full path"
+msgstr "Mappen för arken \"{own_folder}\" är ingen fullständig sökväg"
+
+#: chrono_thumbnails/core/sheetname.py:155
+msgid "Preserve folders structure: the folder"
+msgstr "Behåll mappstrukturen: mappen"
+
+#: chrono_thumbnails/core/sheetname.py:165
+msgid "the run's folder"
+msgstr "körningens mapp"
+
+#: chrono_thumbnails/core/sheetname.py:167
+msgid "the job's folder"
+msgstr "jobbets mapp"
+
+#: chrono_thumbnails/core/sheetname.py:221
+msgid "the sheet's name"
+msgstr "arkets namn"
+
+#: chrono_thumbnails/core/sheetname.py:233
+msgid ""
+"a video by web address is saved in Your folder (Output folder, Settings) or "
+"in the \"Internet\" folder of the settings folder, and neither is set"
+msgstr ""
+"en video från en webbadress sparas i Mappen för arken (Filer, Inställningar) "
+"eller i mappen \"Internet\" i inställningsmappen, och ingen av dem är angiven"
+
+#: chrono_thumbnails/core/simplegrid.py:72
+#: chrono_thumbnails/core/specialgrid.py:229
+msgid ""
+"the margin and the header leave no room for thumbnails on a sheet of the "
+"largest size"
+msgstr ""
+"marginalen och sidhuvudet lämnar inget utrymme för miniatyrer på ett ark av "
+"största storleken"
+
+#: chrono_thumbnails/core/simplegrid.py:85
+#, python-brace-format
+msgid "{columns} x {rows} tiles do not fit on a sheet of the largest size"
+msgstr "{columns} x {rows} rutor ryms inte på ett ark av största storleken"
+
+#: chrono_thumbnails/core/simplegrid.py:107
+msgid ""
+"the largest sheet width and height must be above zero to fit the screen's "
+"shape"
+msgstr ""
+"största arkbredd och arkhöjd måste vara över noll för att passa skärmens form"
+
+#: chrono_thumbnails/core/simplegrid.py:129
+#: chrono_thumbnails/core/specialgrid.py:222
+msgid "the size of the video is unknown"
+msgstr "videons storlek är okänd"
+
+#: chrono_thumbnails/core/simplegrid.py:133
+msgid "X Tiles and Y Tiles must be at least 1"
+msgstr "Kolumner och Rader måste vara minst 1"
+
+#: chrono_thumbnails/core/simplegrid.py:141
+msgid "the Tile Width must be at least 1"
+msgstr "Rutbredd måste vara minst 1"
+
+#: chrono_thumbnails/core/simplegrid.py:150
+#, python-brace-format
+msgid ""
+"a Tile Width of {tile_width} leaves a tile of less than 1 pixel for this "
+"video"
+msgstr ""
+"en Rutbredd på {tile_width} ger en ruta på mindre än 1 pixel för den här "
+"videon"
+
+#: chrono_thumbnails/core/specialgrid.py:25
+msgid ""
+"One line per row of cells: # is a small tile, . an empty cell, and a letter "
+"or digit filling a rectangle of cells is one larger tile (AA over AA is a "
+"tile of 2 x 2 cells). / also ends a row; spaces are left out. The frames "
+"fill the tiles in the order of the Timeline Flow"
+msgstr ""
+"En rad per cellrad: # är en liten ruta, . en tom cell, och en bokstav eller "
+"siffra som fyller en rektangel av celler är en större ruta (AA över AA är en "
+"ruta på 2 x 2 celler). / avslutar också en rad; mellanslag utelämnas. "
+"Bildrutorna fyller rutorna i den ordning som Ordning anger"
+
+#: chrono_thumbnails/core/specialgrid.py:138
+msgid "the layout's grid has no cells"
+msgstr "layoutens rutnät har inga celler"
+
+#: chrono_thumbnails/core/specialgrid.py:140
+msgid "the layout has no tiles"
+msgstr "layouten har inga rutor"
+
+#: chrono_thumbnails/core/specialgrid.py:143
+#, python-brace-format
+msgid "tile {number} (column {column}, row {row}, {width} x {height} cells)"
+msgstr "ruta {number} (kolumn {column}, rad {row}, {width} x {height} celler)"
+
+#: chrono_thumbnails/core/specialgrid.py:145
+#, python-brace-format
+msgid "{name} has no cells"
+msgstr "{name} har inga celler"
+
+#: chrono_thumbnails/core/specialgrid.py:147
+#, python-brace-format
+msgid "{name} lies outside the grid of {columns} x {rows} cells"
+msgstr "{name} ligger utanför rutnätet på {columns} x {rows} celler"
+
+#: chrono_thumbnails/core/specialgrid.py:152
+#, python-brace-format
+msgid "{name} overlaps tile {other}"
+msgstr "{name} överlappar ruta {other}"
+
+#: chrono_thumbnails/core/specialgrid.py:162
+#, python-brace-format
+msgid ""
+"the layout has no tiles: use {SMALL_TILE} for a small tile and letters for a "
+"larger one"
+msgstr ""
+"layouten har inga rutor: använd {SMALL_TILE} för en liten ruta och bokstäver "
+"för en större"
+
+#: chrono_thumbnails/core/specialgrid.py:181
+#, python-brace-format
+msgid ""
+"the cells of \"{mark}\" from column {column}, row {row} do not fill a "
+"rectangle"
+msgstr ""
+"cellerna för \"{mark}\" från kolumn {column}, rad {row} fyller inte en "
+"rektangel"
+
+#: chrono_thumbnails/core/specialgrid.py:236
+#, python-brace-format
+msgid ""
+"a layout of {columns} x {rows} cells does not fit on a sheet of the largest "
+"size"
+msgstr ""
+"en layout på {columns} x {rows} celler ryms inte på ett ark av största "
+"storleken"
+
+#: chrono_thumbnails/core/timeline.py:69
+#, python-brace-format
+msgid "the specific timestep must be above 0 seconds, not {step_seconds}"
+msgstr ""
+"vid Bildrutor: en var måste antalet sekunder vara över 0, inte {step_seconds}"
+
+#: chrono_thumbnails/core/timeline.py:71
+#, python-brace-format
+msgid "Randomize must be from 0 percent, not {randomize_percent}"
+msgstr ""
+"Flytta varje bildruta slumpmässigt måste vara från 0 procent, inte "
+"{randomize_percent}"
+
+#: chrono_thumbnails/core/timeline.py:78
+#, python-brace-format
+msgid "the {value} value of {name} must be above 0, not {factor}"
+msgstr "{value}-värdet för {name} måste vara över 0, inte {factor}"
+
+#: chrono_thumbnails/core/timeline.py:207
+msgid "only the specific timestep asks for a number of places"
+msgstr "bara Bildrutor: en var frågar efter ett antal platser"
+
+#: chrono_thumbnails/core/timeline.py:213
+#, python-brace-format
+msgid "a specific timestep of {step_seconds} seconds gives too many frames"
+msgstr ""
+"vid Bildrutor: en var {step_seconds} sekunder blir det för många bildrutor"
+
+#: chrono_thumbnails/core/timeline.py:232
+msgid "only a specific timestep gives the positions without a number of places"
+msgstr "bara Bildrutor: en var ger positionerna utan ett antal platser"
+
+#: chrono_thumbnails/core/videoinfo.py:155
+msgid "the file's properties could not be read"
+msgstr "filens egenskaper kunde inte läsas"
+
+#: chrono_thumbnails/core/videoinfo.py:160
+msgid "the file holds no video"
+msgstr "filen innehåller ingen video"
+
+#: chrono_thumbnails/core/videoinfo.py:163
+msgid "the size of the video could not be read"
+msgstr "videons storlek kunde inte läsas"
+
+#: chrono_thumbnails/core/videoinfo.py:168
+msgid "the length of the video could not be read"
+msgstr "videons längd kunde inte läsas"
+
+#: chrono_thumbnails/engine/factoryreset.py:33
+msgid "not the settings folder of Chrono Thumbnails"
+msgstr "inte inställningsmappen för Chrono Thumbnails"
+
+#: chrono_thumbnails/engine/filelist.py:43
+#, python-brace-format
+msgid "{file}: not found"
+msgstr "{file}: hittades inte"
+
+#: chrono_thumbnails/engine/filelist.py:46
+#, python-brace-format
+msgid "{folder}: not a folder"
+msgstr "{folder}: inte en mapp"
+
+#: chrono_thumbnails/engine/filelist.py:48
+#, python-brace-format
+msgid "{filename}: cannot be read"
+msgstr "{filename}: kan inte läsas"
+
+#: chrono_thumbnails/engine/grab.py:89
+#, python-brace-format
+msgid "a frame must be at least 1 x 1 pixels, not {width} x {height}"
+msgstr "en bildruta måste vara minst 1 x 1 pixlar, inte {width} x {height}"
+
+#: chrono_thumbnails/engine/grab.py:100
+#, python-brace-format
+msgid "ffmpeg gave no frame at {position_seconds:.1f} seconds"
+msgstr "ffmpeg gav ingen bildruta vid {position_seconds:.1f} sekunder"
+
+#: chrono_thumbnails/engine/jobs.py:124
+#, python-brace-format
+msgid "at least 1 video at the same time, not {parallel}"
+msgstr "minst 1 video åt gången, inte {parallel}"
+
+#: chrono_thumbnails/engine/orphans.py:80
+#, python-brace-format
+msgid "{path}: could not be deleted ({value})"
+msgstr "{path}: kunde inte tas bort ({value})"
+
+#: chrono_thumbnails/engine/releases.py:120
+#: chrono_thumbnails/engine/releases.py:122
+msgid "GitHub's list of releases could not be read"
+msgstr "GitHubs lista över utgåvor kunde inte läsas"
+
+#: chrono_thumbnails/engine/releases.py:146
+msgid "An update is only taken from GitHub"
+msgstr "En uppdatering hämtas bara från GitHub"
+
+#: chrono_thumbnails/engine/releases.py:164
+#: chrono_thumbnails/engine/releases.py:169
+#: chrono_thumbnails/engine/releases.py:203
+#: chrono_thumbnails/engine/releases.py:206
+#: chrono_thumbnails/engine/releases.py:244
+#: chrono_thumbnails/engine/releases.py:263
+#: chrono_thumbnails/engine/releases.py:267
+#: chrono_thumbnails/engine/releases.py:270
+msgid "The download was stopped"
+msgstr "Nedladdningen stoppades"
+
+#: chrono_thumbnails/engine/releases.py:179
+msgid "GitHub passed the request on without saying where"
+msgstr "GitHub vidarebefordrade begäran utan att säga vart"
+
+#: chrono_thumbnails/engine/releases.py:183
+msgid "GitHub passed the request on too often"
+msgstr "GitHub vidarebefordrade begäran för många gånger"
+
+#: chrono_thumbnails/engine/releases.py:195
+#: chrono_thumbnails/engine/releases.py:241
+#, python-brace-format
+msgid "GitHub answered {status}"
+msgstr "GitHub svarade {status}"
+
+#: chrono_thumbnails/engine/releases.py:204
+#, python-brace-format
+msgid "GitHub could not be reached: {error}"
+msgstr "GitHub kunde inte nås: {error}"
+
+#: chrono_thumbnails/engine/releases.py:208
+msgid "GitHub's list of releases is too large"
+msgstr "GitHubs lista över utgåvor är för stor"
+
+#: chrono_thumbnails/engine/releases.py:250
+msgid "The download is larger than GitHub said"
+msgstr "Nedladdningen är större än GitHub angav"
+
+#: chrono_thumbnails/engine/releases.py:268
+#, python-brace-format
+msgid "The download was interrupted: {error}"
+msgstr "Nedladdningen avbröts: {error}"
+
+#: chrono_thumbnails/engine/releases.py:272
+msgid "The download was interrupted before it was complete"
+msgstr "Nedladdningen avbröts innan den var klar"
+
+#: chrono_thumbnails/engine/sheetfiles.py:101
+#, python-brace-format
+msgid "{parent} holds a folder of every run number up to {LAST_RUN}"
+msgstr ""
+"{parent} innehåller en mapp för varje körningsnummer upp till {LAST_RUN}"
+
+#: chrono_thumbnails/engine/sheetfiles.py:205
+#, python-brace-format
+msgid "the sheet could not be saved in {parent} ({value})"
+msgstr "arket kunde inte sparas i {parent} ({value})"
+
+#: chrono_thumbnails/engine/sheetfiles.py:252
+#, python-brace-format
+msgid "the folder {folder} could not be made ({value})"
+msgstr "mappen {folder} kunde inte skapas ({value})"
+
+#: chrono_thumbnails/engine/sheetfiles.py:263
+#, python-brace-format
+msgid "the sheet could not be saved in {folder} ({value})"
+msgstr "arket kunde inte sparas i {folder} ({value})"
+
+#: chrono_thumbnails/engine/sheetfiles.py:292
+#, python-brace-format
+msgid ""
+"{folder} holds a sheet of every number up to {LAST_COPY} of the naming scheme"
+msgstr ""
+"{folder} innehåller ett ark för varje nummer upp till {LAST_COPY} i "
+"namnschemat"
+
+#: chrono_thumbnails/engine/sheetfiles.py:302
+#, python-brace-format
+msgid "{folder} holds a sheet of every number up to {LAST_COPY} of \"{base}\""
+msgstr ""
+"{folder} innehåller ett ark för varje nummer upp till {LAST_COPY} av \"{base}"
+"\""
+
+#: chrono_thumbnails/engine/sheetfiles.py:318
+#, python-brace-format
+msgid ""
+"{folder} holds a sheet of another video under every number up to {LAST_COPY} "
+"of \"{base}\""
+msgstr ""
+"{folder} innehåller ett ark av en annan video under varje nummer upp till "
+"{LAST_COPY} av \"{base}\""
+
+#: chrono_thumbnails/engine/sheetfiles.py:320
+#, python-brace-format
+msgid ""
+"{folder} holds a picture under every number up to {LAST_COPY} of \"{base}\""
+msgstr ""
+"{folder} innehåller en bild under varje nummer upp till {LAST_COPY} av "
+"\"{base}\""
+
+#: chrono_thumbnails/engine/sheetfiles.py:332
+#, python-brace-format
+msgid "the video's date and time could not be set on {sheet} ({value})"
+msgstr "videons datum och tid kunde inte sättas på {sheet} ({value})"
+
+#: chrono_thumbnails/engine/tools.py:48
+#, python-brace-format
+msgid "{name} is not installed; Chrono Thumbnails needs it to read videos"
+msgstr ""
+"{name} är inte installerat; Chrono Thumbnails behöver det för att läsa videor"
+
+#: chrono_thumbnails/engine/tools.py:63
+#, python-brace-format
+msgid "{name} could not be started ({value})"
+msgstr "{name} kunde inte startas ({value})"
+
+#: chrono_thumbnails/engine/tools.py:79
+#, python-brace-format
+msgid "{name} did not finish within {time_limit_seconds:g} seconds"
+msgstr "{name} blev inte klart inom {time_limit_seconds:g} sekunder"
+
+#: chrono_thumbnails/engine/tools.py:83
+#, python-brace-format
+msgid "{name} could not read the file: {reason}"
+msgstr "{name} kunde inte läsa filen: {reason}"
+
+#: chrono_thumbnails/engine/tools.py:84
+#, python-brace-format
+msgid "{name} could not read the file"
+msgstr "{name} kunde inte läsa filen"
+
+#: chrono_thumbnails/engine/updates.py:54
+#: chrono_thumbnails/ui/updatewindows.py:39
+msgid ""
+"This copy was not installed with an installer, so it can't be updated here."
+msgstr ""
+"Den här kopian installerades inte med ett installationsprogram, så den kan "
+"inte uppdateras här."
+
+#: chrono_thumbnails/engine/updates.py:55
+msgid ""
+"The update was damaged on the way, so it was removed. Please try again later."
+msgstr ""
+"Uppdateringen skadades på vägen och togs därför bort. Försök igen senare."
+
+#: chrono_thumbnails/engine/updates.py:56
+#, python-brace-format
+msgid "The update could not be saved in {folder}: {reason}"
+msgstr "Uppdateringen kunde inte sparas i {folder}: {reason}"
+
+#: chrono_thumbnails/engine/updates.py:57
+#, python-brace-format
+msgid "Chrono Thumbnails {version} is no longer on GitHub."
+msgstr "Chrono Thumbnails {version} finns inte längre på GitHub."
+
+#: chrono_thumbnails/engine/updates.py:58
+msgid "The update has changed since it was checked, so it was not installed."
+msgstr ""
+"Uppdateringen har ändrats sedan den kontrollerades och installerades därför "
+"inte."
+
+#: chrono_thumbnails/engine/updates.py:59
+#, python-brace-format
+msgid "The update could not be read: {reason}"
+msgstr "Uppdateringen kunde inte läsas: {reason}"
+
+#: chrono_thumbnails/engine/updates.py:60
+msgid "This is not an update of Chrono Thumbnails for this computer."
+msgstr "Det här är ingen uppdatering av Chrono Thumbnails för den här datorn."
+
+#: chrono_thumbnails/engine/updates.py:61
+msgid "The system's software installer could not install the update."
+msgstr "Systemets programinstallerare kunde inte installera uppdateringen."
+
+#: chrono_thumbnails/engine/updates.py:62
+#, python-brace-format
+msgid "The system's software installer could not install the update: {reason}"
+msgstr ""
+"Systemets programinstallerare kunde inte installera uppdateringen: {reason}"
+
+#: chrono_thumbnails/ui/combine.py:33
+#, python-brace-format
+msgid "the sheet {path} could not be read ({errorString})"
+msgstr "arket {path} kunde inte läsas ({errorString})"
+
+#: chrono_thumbnails/ui/combine.py:39
+#, python-brace-format
+msgid ""
+"the combined picture of {width} x {height} pixels is too large for a JPEG "
+"file, which holds at most {JPEG_LARGEST_SIDE} pixels a side; choose PNG "
+"(Environment) or fewer sheets in pack"
+msgstr ""
+"den sammanslagna bilden på {width} x {height} pixlar är för stor för en JPEG-"
+"fil, som rymmer högst {JPEG_LARGEST_SIDE} pixlar per sida; välj PNG (Filtyp, "
+"Filer) eller färre Ark per bild"
+
+#: chrono_thumbnails/ui/combine.py:41 chrono_thumbnails/ui/combine.py:66
+#, python-brace-format
+msgid ""
+"the combined picture of {width} x {height} pixels is too large to make on "
+"this computer"
+msgstr ""
+"den sammanslagna bilden på {width} x {height} pixlar är för stor för att "
+"skapas på den här datorn"
+
+#: chrono_thumbnails/ui/leaving.py:23 chrono_thumbnails/ui/settingswindow.py:77
+msgid "Factory reset"
+msgstr "Fabriksåterställning"
+
+#: chrono_thumbnails/ui/leaving.py:24
+#, python-brace-format
+msgid ""
+"Not every setting could be deleted, so Chrono Thumbnails did not start "
+"again.\n"
+"\n"
+"{path}\n"
+"{reason}"
+msgstr ""
+"Inte alla inställningar kunde tas bort, så Chrono Thumbnails startade inte "
+"om.\n"
+"\n"
+"{path}\n"
+"{reason}"
+
+#: chrono_thumbnails/ui/leaving.py:25
+#, python-brace-format
+msgid "The update could not be started: {reason}"
+msgstr "Uppdateringen kunde inte startas: {reason}"
+
+#: chrono_thumbnails/ui/leaving.py:75 chrono_thumbnails/ui/updatewindows.py:45
+msgid "Update"
+msgstr "Uppdatera"
+
+#: chrono_thumbnails/ui/mainwindow.py:115
+msgid "Ready for processing"
+msgstr "Klar för bearbetning"
+
+#: chrono_thumbnails/ui/mainwindow.py:116
+msgid "Lists of videos (*.txt *.lst);;All files (*)"
+msgstr "Videolistor (*.txt *.lst);;Alla filer (*)"
+
+#: chrono_thumbnails/ui/mainwindow.py:117
+msgid "%v of %m frames, %p%"
+msgstr "%v av %m bildrutor, %p%"
+
+#: chrono_thumbnails/ui/mainwindow.py:255
+msgid "Date"
+msgstr "Datum"
+
+#: chrono_thumbnails/ui/mainwindow.py:275
+msgid "Add Folders"
+msgstr "Lägg till mappar"
+
+#: chrono_thumbnails/ui/mainwindow.py:276
+msgid "Add Files"
+msgstr "Lägg till filer"
+
+#: chrono_thumbnails/ui/mainwindow.py:277
+#: chrono_thumbnails/ui/mainwindow.py:508
+msgid "Add URL"
+msgstr "Lägg till URL"
+
+#: chrono_thumbnails/ui/mainwindow.py:278
+msgid "Add videos by web address (http, https, ftp, …), one per line"
+msgstr "Lägg till videor via webbadress (http, https, ftp, …), en per rad"
+
+#: chrono_thumbnails/ui/mainwindow.py:284
+#: chrono_thumbnails/ui/mainwindow.py:1010
+#: chrono_thumbnails/ui/mainwindow.py:1139
+msgid "Progress"
+msgstr "Förlopp"
+
+#: chrono_thumbnails/ui/mainwindow.py:285
+msgid "Items: 0"
+msgstr "Objekt: 0"
+
+#: chrono_thumbnails/ui/mainwindow.py:298
+msgid "Length"
+msgstr "Längd"
+
+#: chrono_thumbnails/ui/mainwindow.py:298
+msgid "Size"
+msgstr "Storlek"
+
+#: chrono_thumbnails/ui/mainwindow.py:324
+msgid "Move the chosen videos to the top of the list"
+msgstr "Flytta de valda videorna överst i listan"
+
+#: chrono_thumbnails/ui/mainwindow.py:326
+msgid "Move the chosen videos one place up"
+msgstr "Flytta de valda videorna ett steg upp"
+
+#: chrono_thumbnails/ui/mainwindow.py:328
+msgid "Move the chosen videos one place down"
+msgstr "Flytta de valda videorna ett steg ned"
+
+#: chrono_thumbnails/ui/mainwindow.py:330
+msgid "Move the chosen videos to the bottom of the list"
+msgstr "Flytta de valda videorna längst ned i listan"
+
+#: chrono_thumbnails/ui/mainwindow.py:333
+#: chrono_thumbnails/ui/mainwindow.py:1163
+#: chrono_thumbnails/ui/updatewindows.py:48
+msgid "Stop"
+msgstr "Stoppa"
+
+#: chrono_thumbnails/ui/mainwindow.py:334
+msgid "Stop making sheets; the work waits while you are asked"
+msgstr "Sluta göra ark; arbetet väntar medan du tillfrågas"
+
+#: chrono_thumbnails/ui/mainwindow.py:335
+msgid "Remove"
+msgstr "Ta bort"
+
+#: chrono_thumbnails/ui/mainwindow.py:336
+msgid "Clear All"
+msgstr "Rensa alla"
+
+#: chrono_thumbnails/ui/mainwindow.py:337
+msgid "Remove every video from the list"
+msgstr "Ta bort alla videor från listan"
+
+#: chrono_thumbnails/ui/mainwindow.py:338
+msgid "Clear Completed"
+msgstr "Rensa slutförda"
+
+#: chrono_thumbnails/ui/mainwindow.py:339
+#, python-brace-format
+msgid "Remove the videos marked {mark}"
+msgstr "Ta bort de videor som är markerade {mark}"
+
+#: chrono_thumbnails/ui/mainwindow.py:340
+msgid "Import List"
+msgstr "Importera lista"
+
+#: chrono_thumbnails/ui/mainwindow.py:341
+msgid "Add the videos of a list file to this list"
+msgstr "Lägg till videorna i en listfil i den här listan"
+
+#: chrono_thumbnails/ui/mainwindow.py:342
+msgid "Export List"
+msgstr "Exportera lista"
+
+#: chrono_thumbnails/ui/mainwindow.py:343
+msgid "Write this list of videos to a file"
+msgstr "Skriv den här videolistan till en fil"
+
+#: chrono_thumbnails/ui/mainwindow.py:346
+msgid "Start"
+msgstr "Starta"
+
+#: chrono_thumbnails/ui/mainwindow.py:347
+#: chrono_thumbnails/ui/settingswindow.py:62
+msgid "Settings"
+msgstr "Inställningar"
+
+#: chrono_thumbnails/ui/mainwindow.py:348
+#: chrono_thumbnails/ui/mainwindow.py:351
+msgid "The profiles, where the sheets go, and the program's own settings"
+msgstr "Profilerna, var arken hamnar och programmets egna inställningar"
+
+#: chrono_thumbnails/ui/mainwindow.py:382
+msgid "The profile used for every video in the run"
+msgstr "Profilen som används för varje video i körningen"
+
+#: chrono_thumbnails/ui/mainwindow.py:386
+#: chrono_thumbnails/ui/settingswindow.py:227
+msgid "Profile:"
+msgstr "Profil:"
+
+#: chrono_thumbnails/ui/mainwindow.py:400
+msgid "Sort:"
+msgstr "Sortera:"
+
+#: chrono_thumbnails/ui/mainwindow.py:413
+msgid "How many videos are worked on at the same time"
+msgstr "Hur många videor som bearbetas samtidigt"
+
+#: chrono_thumbnails/ui/mainwindow.py:420
+msgid "Videos at the same time:"
+msgstr "Videor samtidigt:"
+
+#: chrono_thumbnails/ui/mainwindow.py:470
+#, python-brace-format
+msgid "The default profile could not be saved ({value})."
+msgstr "Standardprofilen kunde inte sparas ({value})."
+
+#: chrono_thumbnails/ui/mainwindow.py:488
+msgid "Add a folder"
+msgstr "Lägg till en mapp"
+
+#: chrono_thumbnails/ui/mainwindow.py:501
+msgid "Add videos"
+msgstr "Lägg till videor"
+
+#: chrono_thumbnails/ui/mainwindow.py:501
+#: chrono_thumbnails/ui/settingswindow.py:815
+#, python-brace-format
+msgid "Videos ({patterns});;All files (*)"
+msgstr "Videor ({patterns});;Alla filer (*)"
+
+#: chrono_thumbnails/ui/mainwindow.py:508
+msgid "Web addresses of videos, one per line (http, https, ftp, …):"
+msgstr "Webbadresser till videor, en per rad (http, https, ftp, …):"
+
+#: chrono_thumbnails/ui/mainwindow.py:513
+#, python-brace-format
+msgid "{address}: not a web address of a video"
+msgstr "{address}: inte en webbadress till en video"
+
+#: chrono_thumbnails/ui/mainwindow.py:549
+msgid "Remove this video from the list"
+msgstr "Ta bort den här videon från listan"
+
+#: chrono_thumbnails/ui/mainwindow.py:631
+msgid "Export the list of videos"
+msgstr "Exportera videolistan"
+
+#: chrono_thumbnails/ui/mainwindow.py:638
+#, python-brace-format
+msgid "The list could not be written ({value})"
+msgstr "Listan kunde inte skrivas ({value})"
+
+#: chrono_thumbnails/ui/mainwindow.py:640
+#, python-brace-format
+msgid "List written: {name}"
+msgstr "Lista skriven: {name}"
+
+#: chrono_thumbnails/ui/mainwindow.py:645
+msgid "Import a list of videos"
+msgstr "Importera en videolista"
+
+#: chrono_thumbnails/ui/mainwindow.py:651
+#, python-brace-format
+msgid "The list could not be read ({value})"
+msgstr "Listan kunde inte läsas ({value})"
+
+#: chrono_thumbnails/ui/mainwindow.py:666
+#, python-brace-format
+msgid "{shortened}: not found"
+msgstr "{shortened}: hittades inte"
+
+#: chrono_thumbnails/ui/mainwindow.py:668
+#, python-brace-format
+msgid "{name} holds no videos"
+msgstr "{name} innehåller inga videor"
+
+#: chrono_thumbnails/ui/mainwindow.py:747
+msgid ""
+"Sort the list of files by name; press again to turn it around, and once more "
+"to use the order you added them in"
+msgstr ""
+"Sortera fillistan efter namn; tryck igen för att vända på den, och en gång "
+"till för att använda den ordning du lade till dem i"
+
+#: chrono_thumbnails/ui/mainwindow.py:749
+msgid ""
+"Sort the list of files by the file's date and time; press again to turn it "
+"around, and once more to use the order you added them in"
+msgstr ""
+"Sortera fillistan efter filens datum och tid; tryck igen för att vända på "
+"den, och en gång till för att använda den ordning du lade till dem i"
+
+#: chrono_thumbnails/ui/mainwindow.py:912
+#, python-brace-format
+msgid "{address}: not a file or folder on this computer"
+msgstr "{address}: inte en fil eller mapp på den här datorn"
+
+#: chrono_thumbnails/ui/mainwindow.py:953
+#, python-brace-format
+msgid "Items: {topLevelItemCount}"
+msgstr "Objekt: {topLevelItemCount}"
+
+#: chrono_thumbnails/ui/mainwindow.py:965
+#: chrono_thumbnails/ui/settingswindow.py:824
+msgid "Not available yet"
+msgstr "Inte tillgängligt ännu"
+
+#: chrono_thumbnails/ui/mainwindow.py:966
+#, python-brace-format
+msgid ""
+"These settings take effect in a later version:\n"
+"\n"
+"{settings}\n"
+"\n"
+"Choose other settings in Profiles or Settings to make sheets now."
+msgstr ""
+"De här inställningarna träder i kraft i en senare version:\n"
+"\n"
+"{settings}\n"
+"\n"
+"Välj andra inställningar i Profiler eller Inställningar för att göra ark nu."
+
+#: chrono_thumbnails/ui/mainwindow.py:989
+msgid "Progress: looking for sheets whose video is gone…"
+msgstr "Förlopp: letar efter ark vars video är borta…"
+
+#: chrono_thumbnails/ui/mainwindow.py:998
+#, python-brace-format
+msgid "The output folder could not be gone through ({error})"
+msgstr "Utdatamappen kunde inte gås igenom ({error})"
+
+#: chrono_thumbnails/ui/mainwindow.py:1002
+#, python-brace-format
+msgid "Deleted {count} sheet whose video is gone"
+msgid_plural "Deleted {count} sheets whose video is gone"
+msgstr[0] "Tog bort {count} ark vars video är borta"
+msgstr[1] "Tog bort {count} ark vars video är borta"
+
+#: chrono_thumbnails/ui/mainwindow.py:1083
+#, python-brace-format
+msgid "{note} (and {count} more)"
+msgid_plural "{note} (and {count} more)"
+msgstr[0] "{note} (och {count} till)"
+msgstr[1] "{note} (och {count} till)"
+
+#: chrono_thumbnails/ui/mainwindow.py:1086
+msgid "Skipped: sheet exists"
+msgstr "Överhoppad: arket finns"
+
+#: chrono_thumbnails/ui/mainwindow.py:1087
+#, python-brace-format
+msgid "{output} already existed"
+msgstr "{output} fanns redan"
+
+#: chrono_thumbnails/ui/mainwindow.py:1090
+msgid "Cancelled"
+msgstr "Avbruten"
+
+#: chrono_thumbnails/ui/mainwindow.py:1094
+#, python-brace-format
+msgid "Failed: {error}"
+msgstr "Misslyckades: {error}"
+
+#: chrono_thumbnails/ui/mainwindow.py:1123
+msgid "Progress: combining the sheets into one picture…"
+msgstr "Förlopp: slår ihop arken till en bild…"
+
+#: chrono_thumbnails/ui/mainwindow.py:1131
+#, python-brace-format
+msgid "Combined picture: {files}"
+msgstr "Sammanslagen bild: {files}"
+
+#: chrono_thumbnails/ui/mainwindow.py:1133
+#, python-brace-format
+msgid "Combine all files into one picture: {error}"
+msgstr "Slå ihop alla filer till en bild: {error}"
+
+#: chrono_thumbnails/ui/mainwindow.py:1163
+msgid "Are you sure you want to abort the running process?"
+msgstr "Vill du verkligen avbryta pågående process?"
+
+#: chrono_thumbnails/ui/mainwindow.py:1164
+msgid "Yes, abort"
+msgstr "Ja, avbryt"
+
+#: chrono_thumbnails/ui/mainwindow.py:1165
+msgid "Continue processing"
+msgstr "Fortsätt bearbetningen"
+
+#: chrono_thumbnails/ui/optionwindows.py:62
+msgid "Takes effect in a later version."
+msgstr "Träder i kraft i en senare version."
+
+#: chrono_thumbnails/ui/optionwindows.py:70
+#, python-brace-format
+msgid "{family}, Bold, {size}"
+msgstr "{family}, fetstil, {size}"
+
+#: chrono_thumbnails/ui/optionwindows.py:70
+#, python-brace-format
+msgid "{family}, {size}"
+msgstr "{family}, {size}"
+
+#: chrono_thumbnails/ui/optionwindows.py:78
+msgid "Color"
+msgstr "Färg"
+
+#: chrono_thumbnails/ui/optionwindows.py:221
+msgid "Choose…"
+msgstr "Välj…"
+
+#: chrono_thumbnails/ui/optionwindows.py:315
+#, python-brace-format
+msgid "Change ({choice})"
+msgstr "Ändra ({choice})"
+
+#: chrono_thumbnails/ui/optionwindows.py:383
+#, python-brace-format
+msgid "No preset {number}"
+msgstr "Ingen förinställning {number}"
+
+#: chrono_thumbnails/ui/optionwindows.py:416
+msgid "Video Extensions…"
+msgstr "Videofiländelser…"
+
+#: chrono_thumbnails/ui/optionwindows.py:422
+#, python-brace-format
+msgid "Video Extensions… ({picked} of {known})"
+msgstr "Videofiländelser… ({picked} av {known})"
+
+#: chrono_thumbnails/ui/optionwindows.py:465
+msgid "Variables:"
+msgstr "Variabler:"
+
+#: chrono_thumbnails/ui/optionwindows.py:483
+#, python-brace-format
+msgid "{meaning}: click to put it where the cursor is"
+msgstr "{meaning}: klicka för att sätta in den där markören står"
+
+#: chrono_thumbnails/ui/optionwindows.py:494
+msgid "Choose image"
+msgstr "Välj bild"
+
+#: chrono_thumbnails/ui/optionwindows.py:565
+#, python-brace-format
+msgid "{reason}. {hover}"
+msgstr "{reason}. {hover}"
+
+#: chrono_thumbnails/ui/optionwindows.py:729
+msgid "Add files with the following extensions"
+msgstr "Lägg till filer med följande filändelser"
+
+#: chrono_thumbnails/ui/ownwindows.py:22
+msgid "Pictures (*.png *.jpg *.jpeg *.bmp *.webp);;All files (*)"
+msgstr "Bilder (*.png *.jpg *.jpeg *.bmp *.webp);;Alla filer (*)"
+
+#: chrono_thumbnails/ui/ownwindows.py:110
+msgid "Include subfolders"
+msgstr "Inkludera undermappar"
+
+#: chrono_thumbnails/ui/ownwindows.py:112
+msgid "Also the videos in the folders inside the folder you pick"
+msgstr "Även videorna i mapparna inuti den mapp du väljer"
+
+#: chrono_thumbnails/ui/settingswindow.py:63
+msgid "Profiles"
+msgstr "Profiler"
+
+#: chrono_thumbnails/ui/settingswindow.py:76
+msgid "Check now"
+msgstr "Sök nu"
+
+#: chrono_thumbnails/ui/settingswindow.py:78
+msgid "Delete all settings"
+msgstr "Ta bort alla inställningar"
+
+#: chrono_thumbnails/ui/settingswindow.py:79
+msgid ""
+"Deletes every profile, every setting and every window size and position, and "
+"starts the program again"
+msgstr ""
+"Tar bort varje profil, varje inställning och varje fönsterstorlek och "
+"fönsterposition, och startar programmet igen"
+
+#: chrono_thumbnails/ui/settingswindow.py:80
+msgid ""
+"Every profile, every setting and every window size and position of Chrono "
+"Thumbnails will be deleted. This cannot be undone. Chrono Thumbnails then "
+"starts again as it was when it was first installed."
+msgstr ""
+"Varje profil, varje inställning och varje fönsterstorlek och fönsterposition "
+"i Chrono Thumbnails kommer att tas bort. Detta kan inte ångras. Chrono "
+"Thumbnails startar sedan om som när det först installerades."
+
+#: chrono_thumbnails/ui/settingswindow.py:82
+msgid ""
+"\n"
+"\n"
+"Thumbnails are being made: this run will be stopped."
+msgstr ""
+"\n"
+"\n"
+"Miniatyrer håller på att skapas: den här körningen kommer att stoppas."
+
+#: chrono_thumbnails/ui/settingswindow.py:83
+msgid "Delete"
+msgstr "Ta bort"
+
+#: chrono_thumbnails/ui/settingswindow.py:116
+#, python-brace-format
+msgid "Preview: {title}"
+msgstr "Förhandsvisning: {title}"
+
+#: chrono_thumbnails/ui/settingswindow.py:122
+#, python-brace-format
+msgid ""
+"Grid {columns} x {rows}, thumbnails {thumbnail_width} x {thumbnail_height}, "
+"sheet {width} x {height} pixels"
+msgstr ""
+"Rutnät {columns} x {rows}, miniatyrer {thumbnail_width} x "
+"{thumbnail_height}, ark {width} x {height} pixlar"
+
+#: chrono_thumbnails/ui/settingswindow.py:123
+#: chrono_thumbnails/ui/updatewindows.py:49
+msgid "Close"
+msgstr "Stäng"
+
+#: chrono_thumbnails/ui/settingswindow.py:210
+msgid "The profile the pages under Profiles show and change"
+msgstr "Profilen som sidorna under Profiler visar och ändrar"
+
+#: chrono_thumbnails/ui/settingswindow.py:211
+msgid "New profile, with the defaults"
+msgstr "Ny profil, med standardvärdena"
+
+#: chrono_thumbnails/ui/settingswindow.py:212
+msgid "Rename the profile"
+msgstr "Byt namn på profilen"
+
+#: chrono_thumbnails/ui/settingswindow.py:213
+#: chrono_thumbnails/ui/settingswindow.py:696
+msgid "Delete the profile"
+msgstr "Ta bort profilen"
+
+#: chrono_thumbnails/ui/settingswindow.py:215
+msgid "Show or hide the drawing of the sheet"
+msgstr "Visa eller dölj ritningen av arket"
+
+#: chrono_thumbnails/ui/settingswindow.py:217
+msgid "More"
+msgstr "Mer"
+
+#: chrono_thumbnails/ui/settingswindow.py:219
+msgid "Save as…"
+msgstr "Spara som…"
+
+#: chrono_thumbnails/ui/settingswindow.py:220
+msgid "Import…"
+msgstr "Importera…"
+
+#: chrono_thumbnails/ui/settingswindow.py:221
+msgid "Export…"
+msgstr "Exportera…"
+
+#: chrono_thumbnails/ui/settingswindow.py:266
+#: chrono_thumbnails/ui/settingswindow.py:870
+msgid "Restore Defaults"
+msgstr "Återställ standardvärden"
+
+#: chrono_thumbnails/ui/settingswindow.py:271
+msgid "OK"
+msgstr "OK"
+
+#: chrono_thumbnails/ui/settingswindow.py:272
+msgid "Apply"
+msgstr "Verkställ"
+
+#: chrono_thumbnails/ui/settingswindow.py:273
+msgid "Cancel"
+msgstr "Avbryt"
+
+#: chrono_thumbnails/ui/settingswindow.py:479
+msgid "This value cannot be used; the setting keeps its previous value."
+msgstr ""
+"Det här värdet kan inte användas; inställningen behåller sitt tidigare värde."
+
+#: chrono_thumbnails/ui/settingswindow.py:566
+msgid "Profile name:"
+msgstr "Profilnamn:"
+
+#: chrono_thumbnails/ui/settingswindow.py:572
+msgid ""
+"A profile name cannot be empty, start or end with a space, start with a dot, "
+"or hold a slash."
+msgstr ""
+"Ett profilnamn kan inte vara tomt, börja eller sluta med ett mellanslag, "
+"börja med en punkt eller innehålla ett snedstreck."
+
+#: chrono_thumbnails/ui/settingswindow.py:574
+#, python-brace-format
+msgid "A profile named {name} already exists."
+msgstr "En profil med namnet {name} finns redan."
+
+#: chrono_thumbnails/ui/settingswindow.py:583
+#, python-brace-format
+msgid "The profile could not be saved ({reason})."
+msgstr "Profilen kunde inte sparas ({reason})."
+
+#: chrono_thumbnails/ui/settingswindow.py:591
+#: chrono_thumbnails/ui/settingswindow.py:593
+msgid "New profile"
+msgstr "Ny profil"
+
+#: chrono_thumbnails/ui/settingswindow.py:600
+#: chrono_thumbnails/ui/settingswindow.py:601
+msgid "Save the profile as"
+msgstr "Spara profilen som"
+
+#: chrono_thumbnails/ui/settingswindow.py:600
+#, python-brace-format
+msgid "{original} copy"
+msgstr "{original} kopia"
+
+#: chrono_thumbnails/ui/settingswindow.py:611
+#: chrono_thumbnails/ui/settingswindow.py:617
+msgid "Rename profile"
+msgstr "Byt namn på profil"
+
+#: chrono_thumbnails/ui/settingswindow.py:617
+#, python-brace-format
+msgid "The profile could not be renamed ({reason})."
+msgstr "Profilen kunde inte döpas om ({reason})."
+
+#: chrono_thumbnails/ui/settingswindow.py:636
+#: chrono_thumbnails/ui/settingswindow.py:642
+msgid "Delete profile"
+msgstr "Ta bort profil"
+
+#: chrono_thumbnails/ui/settingswindow.py:636
+#, python-brace-format
+msgid "Delete the profile {name}?"
+msgstr "Ta bort profilen {name}?"
+
+#: chrono_thumbnails/ui/settingswindow.py:642
+#, python-brace-format
+msgid "The profile could not be deleted ({reason})."
+msgstr "Profilen kunde inte tas bort ({reason})."
+
+#: chrono_thumbnails/ui/settingswindow.py:654
+msgid "Import a profile"
+msgstr "Importera en profil"
+
+#: chrono_thumbnails/ui/settingswindow.py:654
+#, python-brace-format
+msgid "Profiles (*{SUFFIX});;All files (*)"
+msgstr "Profiler (*{SUFFIX});;Alla filer (*)"
+
+#: chrono_thumbnails/ui/settingswindow.py:660
+#: chrono_thumbnails/ui/settingswindow.py:663
+#: chrono_thumbnails/ui/settingswindow.py:667
+#: chrono_thumbnails/ui/settingswindow.py:671
+msgid "Import profile"
+msgstr "Importera profil"
+
+#: chrono_thumbnails/ui/settingswindow.py:660
+#, python-brace-format
+msgid "{chosen} could not be imported: {error}."
+msgstr "{chosen} kunde inte importeras: {error}."
+
+#: chrono_thumbnails/ui/settingswindow.py:663
+#, python-brace-format
+msgid "{chosen} could not be read ({reason})."
+msgstr "{chosen} kunde inte läsas ({reason})."
+
+#: chrono_thumbnails/ui/settingswindow.py:667
+#, python-brace-format
+msgid "A profile named {name} already exists. Name of the imported profile:"
+msgstr ""
+"En profil med namnet {name} finns redan. Namn på den importerade profilen:"
+
+#: chrono_thumbnails/ui/settingswindow.py:679
+msgid "Export the profile"
+msgstr "Exportera profilen"
+
+#: chrono_thumbnails/ui/settingswindow.py:679
+#, python-brace-format
+msgid "Profiles (*{SUFFIX})"
+msgstr "Profiler (*{SUFFIX})"
+
+#: chrono_thumbnails/ui/settingswindow.py:686
+msgid "Export profile"
+msgstr "Exportera profil"
+
+#: chrono_thumbnails/ui/settingswindow.py:686
+#, python-brace-format
+msgid "The profile could not be written to {path} ({reason})."
+msgstr "Profilen kunde inte skrivas till {path} ({reason})."
+
+#: chrono_thumbnails/ui/settingswindow.py:696
+msgid "The last profile cannot be deleted"
+msgstr "Den sista profilen kan inte tas bort"
+
+#: chrono_thumbnails/ui/settingswindow.py:815
+msgid "Preview a video"
+msgstr "Förhandsgranska en video"
+
+#: chrono_thumbnails/ui/settingswindow.py:825
+#, python-brace-format
+msgid ""
+"These settings take effect in a later version:\n"
+"\n"
+"{settings}"
+msgstr ""
+"De här inställningarna träder i kraft i en senare version:\n"
+"\n"
+"{settings}"
+
+#: chrono_thumbnails/ui/settingswindow.py:837
+msgid "Reading the video…"
+msgstr "Läser videon…"
+
+#: chrono_thumbnails/ui/settingswindow.py:842
+#, python-brace-format
+msgid "Frame {done} of {total}…"
+msgstr "Bildruta {done} av {total}…"
+
+#: chrono_thumbnails/ui/settingswindow.py:852
+#, python-brace-format
+msgid "The preview could not be made: {error}"
+msgstr "Förhandsvisningen kunde inte skapas: {error}"
+
+#: chrono_thumbnails/ui/settingswindow.py:867
+#, python-brace-format
+msgid "Put every setting of {page} back to its default?"
+msgstr "Återställa varje inställning på {page} till standardvärdet?"
+
+#: chrono_thumbnails/ui/settingswindow.py:869
+#, python-brace-format
+msgid "Put every setting of {page} of the profile {name} back to its default?"
+msgstr ""
+"Återställa varje inställning på {page} i profilen {name} till standardvärdet?"
+
+#: chrono_thumbnails/ui/settingswindow.py:898
+#, python-brace-format
+msgid "The profile {name} could not be saved ({reason})."
+msgstr "Profilen {name} kunde inte sparas ({reason})."
+
+#: chrono_thumbnails/ui/settingswindow.py:906
+#, python-brace-format
+msgid ""
+"The settings could not be saved ({reason}); they apply until the program "
+"closes."
+msgstr ""
+"Inställningarna kunde inte sparas ({reason}); de gäller tills programmet "
+"stängs."
+
+#: chrono_thumbnails/ui/sheet.py:167 chrono_thumbnails/ui/sheetjob.py:201
+#, python-brace-format
+msgid ""
+"a sheet of {width} x {height} pixels is too large to make on this computer"
+msgstr ""
+"ett ark på {width} x {height} pixlar är för stort för att skapas på den här "
+"datorn"
+
+#: chrono_thumbnails/ui/sheeteffects.py:71
+#, python-brace-format
+msgid "{label} must be 0 or more, not {value}"
+msgstr "{label} måste vara 0 eller mer, inte {value}"
+
+#: chrono_thumbnails/ui/sheeteffects.py:78
+#, python-brace-format
+msgid "{label} must be from 0 to 100, not {value}"
+msgstr "{label} måste vara från 0 till 100, inte {value}"
+
+#: chrono_thumbnails/ui/sheeteffects.py:86
+#, python-brace-format
+msgid "{label}: no picture is chosen"
+msgstr "{label}: ingen bild är vald"
+
+#: chrono_thumbnails/ui/sheeteffects.py:92
+#, python-brace-format
+msgid "{label}: the picture {text} cannot be read ({errorString})"
+msgstr "{label}: bilden {text} kan inte läsas ({errorString})"
+
+#: chrono_thumbnails/ui/sheetjob.py:104
+#, python-brace-format
+msgid "{field}: \"{choice}\" takes effect in a later version"
+msgstr "{field}: \"{choice}\" träder i kraft i en senare version"
+
+#: chrono_thumbnails/ui/sheetjob.py:107
+#, python-brace-format
+msgid "{field}: takes effect in a later version"
+msgstr "{field}: träder i kraft i en senare version"
+
+#: chrono_thumbnails/ui/sheetjob.py:178
+#, python-brace-format
+msgid "there is no preset {number}: the presets are 1 to {len}"
+msgstr ""
+"det finns ingen förinställning {number}: förinställningarna är 1 till {len}"
+
+#: chrono_thumbnails/ui/sheetjob.py:286
+#, python-brace-format
+msgid ""
+"a specific timestep of {step_seconds} seconds gives too many frames for "
+"Extend the matrix"
+msgstr ""
+"vid Bildrutor: en var {step_seconds} sekunder blir det för många bildrutor "
+"för När de inte ryms: gör rutnätet större"
+
+#: chrono_thumbnails/ui/sheetjob.py:438 chrono_thumbnails/ui/sheetjob.py:450
+#: chrono_thumbnails/ui/sheetjob.py:452
+#, python-brace-format
+msgid "the sheet could not be saved in {parent} ({errorString})"
+msgstr "arket kunde inte sparas i {parent} ({errorString})"
+
+#: chrono_thumbnails/ui/sheetjob.py:629
+#, python-brace-format
+msgid ""
+"the sheet took longer than the Longest time for one sheet ({text} seconds, "
+"Environment), so this video was stopped"
+msgstr ""
+"arket tog längre tid än Längsta tid för ett ark ({text} sekunder, Program), "
+"så den här videon stoppades"
+
+#: chrono_thumbnails/ui/sketchpane.py:63
+#, python-brace-format
+msgid "{count} tile"
+msgid_plural "{count} tiles"
+msgstr[0] "{count} ruta"
+msgstr[1] "{count} rutor"
+
+#: chrono_thumbnails/ui/sketchpane.py:65
+#, python-brace-format
+msgid "{width} x {height} px"
+msgstr "{width} x {height} px"
+
+#: chrono_thumbnails/ui/sketchpane.py:68
+#, python-brace-format
+msgid "a frame every {time}"
+msgstr "en bildruta var {time}"
+
+#: chrono_thumbnails/ui/sketchpane.py:72
+#, python-brace-format
+msgid "{count} sheet plus one with all"
+msgid_plural "{count} sheets plus one with all"
+msgstr[0] "{count} ark plus ett med alla"
+msgstr[1] "{count} ark plus ett med alla"
+
+#: chrono_thumbnails/ui/sketchpane.py:74
+#, python-brace-format
+msgid "{count} sheet"
+msgid_plural "{count} sheets"
+msgstr[0] "{count} ark"
+msgstr[1] "{count} ark"
+
+#: chrono_thumbnails/ui/sketchpane.py:195
+msgid "The length of the video the drawing is made for"
+msgstr "Längden på den video som ritningen görs för"
+
+#: chrono_thumbnails/ui/sketchpane.py:199
+msgid "The shape of the video the drawing is made for"
+msgstr "Formen på den video som ritningen görs för"
+
+#: chrono_thumbnails/ui/sketchpane.py:202
+msgid "A video of"
+msgstr "En video på"
+
+#: chrono_thumbnails/ui/sketchpane.py:209
+msgid "Preview"
+msgstr "Förhandsvisning"
+
+#: chrono_thumbnails/ui/sketchpane.py:210
+msgid ""
+"Choose a video and make its real sheet with these settings, saved or not"
+msgstr ""
+"Välj en video och gör dess verkliga ark med de här inställningarna, sparade "
+"eller inte"
+
+#: chrono_thumbnails/ui/sketchpane.py:245
+#, python-brace-format
+msgid "No sheet: {error}"
+msgstr "Inget ark: {error}"
+
+#: chrono_thumbnails/ui/sketchpane.py:301
+msgid "Drawing"
+msgstr "Ritning"
+
+#: chrono_thumbnails/ui/updatewindows.py:36
+msgid "Checking…"
+msgstr "Kontrollerar…"
+
+#: chrono_thumbnails/ui/updatewindows.py:37
+#, python-brace-format
+msgid "You have the newest version, {running}."
+msgstr "Du har den senaste versionen, {running}."
+
+#: chrono_thumbnails/ui/updatewindows.py:38
+#, python-brace-format
+msgid "Chrono Thumbnails {version} is available."
+msgstr "Chrono Thumbnails {version} finns tillgängligt."
+
+#: chrono_thumbnails/ui/updatewindows.py:40
+msgid "GitHub could not be reached. Try again later."
+msgstr "GitHub kunde inte nås. Försök igen senare."
+
+#: chrono_thumbnails/ui/updatewindows.py:41
+msgid "GitHub did not answer the question. Try again later."
+msgstr "GitHub svarade inte på frågan. Försök igen senare."
+
+#: chrono_thumbnails/ui/updatewindows.py:42
+msgid "Update available"
+msgstr "Uppdatering tillgänglig"
+
+#: chrono_thumbnails/ui/updatewindows.py:43
+#, python-brace-format
+msgid "Chrono Thumbnails {version} is available. You have {running}."
+msgstr "Chrono Thumbnails {version} finns tillgängligt. Du har {running}."
+
+#: chrono_thumbnails/ui/updatewindows.py:44
+#, python-brace-format
+msgid "What is new in Chrono Thumbnails {version} (on GitHub)"
+msgstr "Vad som är nytt i Chrono Thumbnails {version} (på GitHub)"
+
+#: chrono_thumbnails/ui/updatewindows.py:46
+msgid "Skip this update"
+msgstr "Hoppa över den här uppdateringen"
+
+#: chrono_thumbnails/ui/updatewindows.py:47
+msgid "Later"
+msgstr "Senare"
+
+#: chrono_thumbnails/ui/updatewindows.py:50
+msgid ""
+"Thumbnails are being made. The update stops this run and starts Chrono "
+"Thumbnails again. Go on?"
+msgstr ""
+"Miniatyrer håller på att skapas. Uppdateringen stoppar den här körningen och "
+"startar Chrono Thumbnails igen. Fortsätta?"
+
+#: chrono_thumbnails/ui/updatewindows.py:51
+msgid "Downloading the update…"
+msgstr "Laddar ned uppdateringen…"
+
+#: chrono_thumbnails/ui/updatewindows.py:52
+msgid "Downloading the update… {done:,} of {total:,} MB"
+msgstr "Laddar ned uppdateringen… {done:,} av {total:,} MB"
+
+#: chrono_thumbnails/ui/updatewindows.py:53
+msgid "Installing the update… your system may ask for its password."
+msgstr "Installerar uppdateringen… ditt system kan be om sitt lösenord."
+
+#: chrono_thumbnails/ui/updatewindows.py:54
+msgid "The download was interrupted. Try again later."
+msgstr "Nedladdningen avbröts. Försök igen senare."
+
+#: chrono_thumbnails/ui/updatewindows.py:55
+msgid "The update could not be downloaded. Try again later."
+msgstr "Uppdateringen kunde inte laddas ned. Försök igen senare."

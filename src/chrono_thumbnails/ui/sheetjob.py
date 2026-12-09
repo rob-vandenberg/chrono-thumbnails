@@ -38,11 +38,13 @@ from chrono_thumbnails.engine.blockvalues import program_values, sheet_values
 from chrono_thumbnails.ui.sheet import (SheetLayout, draw_sheet, draw_shot, frame_marks, header_height, header_lines,
                                         stamp_band)
 from chrono_thumbnails.ui.sheeteffects import effects_of
+from chrono_thumbnails.core.language import _
 
 # --- Version ------------------------------------------------------------
-__version__ = "sheetjob.py 2.0.100"
+__version__ = "sheetjob.py 2.0.121"
 
 # --- Version history ----------------------------------------------------
+# v2.0.121: Every text in the chosen language (D-033)
 # v2.0.100: The tile height, the frames that do not fit and the sheets that exist are read from their one choice; Multi-Files
 #           belongs to the profile; a plan can be made from a video's details alone, for the drawing pane (D-029)
 # v1.1.78: The sheet carries the video, the moments and the places of its frames behind its picture (D-028)
@@ -99,10 +101,10 @@ def not_yet_working(profile: Profile, program: ProgramSettings) -> list[str]:
             value = values.text(key)
             if value not in working:
                 text = dict(BY_KEY[key].choices).get(value, value)
-                found.append(f"{BY_KEY[key].name}: \"{text}\" takes effect in a later version")
+                found.append(_('{field}: "{choice}" takes effect in a later version').format(field=_(BY_KEY[key].name), choice=_(text)))
     for key in LATER_FLAGS:
         if program.flag(key):
-            found.append(f"{BY_KEY[key].name}: takes effect in a later version")
+            found.append(_("{field}: takes effect in a later version").format(field=_(BY_KEY[key].name)))
     return found
 
 
@@ -173,7 +175,7 @@ def special_layout(profile: Profile) -> SpecialLayout:
     if use not in OWN_SETS:
         number = profile.whole("special_preset")
         if not 1 <= number <= len(PRESETS):
-            raise GridError(f"there is no preset {number}: the presets are 1 to {len(PRESETS)}")
+            raise GridError(_('there is no preset {number}: the presets are 1 to {len}').format(number=number, len=len(PRESETS)))
         return PRESETS[number - 1]
     key = OWN_SETS[use]
     try:
@@ -196,7 +198,7 @@ def _check_sheet_size(layout: SheetLayout) -> None:
     (D-007), so X Tiles of a million would otherwise take a million frames first."""
     width, height = sheet_size(layout.grid, layout.rules)
     if width > QT_LARGEST_SIZE or height > QT_LARGEST_SIZE or QImage(width, height, QImage.Format.Format_RGB32).isNull():
-        raise GridError(f"a sheet of {width} x {height} pixels is too large to make on this computer")
+        raise GridError(_('a sheet of {width} x {height} pixels is too large to make on this computer').format(width=width, height=height))
 
 
 def _substitute(video: Video, stream_index: int, odd_rotation_clockwise: float | None, frame: Frame, positions: list[float], number: int,
@@ -281,7 +283,7 @@ def plan_for_info(video: Video, info: VideoInfo, profile: Profile) -> SheetPlan:
     stepped_positions = timeline_positions(info.duration_seconds, info.frame_seconds, None, timeline) if timeline.step_seconds is not None else None
     needed = len(stepped_positions) if stepped_positions is not None else None
     if extend and needed is not None and needed >= MOST_STEPS:
-        raise ValueError(f"a specific timestep of {timeline.step_seconds} seconds gives too many frames for Extend the matrix")
+        raise ValueError(_('a specific timestep of {step_seconds} seconds gives too many frames for Extend the matrix').format(step_seconds=timeline.step_seconds))
     effects = effects_of(profile)  # a bad value or picture fails the video before any frame is taken (D-025)
     border = effects.white_border_px  # the white border lies around the frame, so the frame is smaller than its tile (D-025)
     keep_shape = False
@@ -433,7 +435,7 @@ def save_image(image: QImage, path: Path, program: ProgramSettings, source: str 
     file = QFile(str(temporary))
     try:
         if not file.open(QIODevice.OpenModeFlag.WriteOnly):
-            raise OSError(f"the sheet could not be saved in {path.parent} ({file.errorString()})")
+            raise OSError(_('the sheet could not be saved in {parent} ({errorString})').format(parent=path.parent, errorString=file.errorString()))
         writer = QImageWriter(file, QByteArray(file_format.encode()))
         if file_format == "jpg":
             writer.setQuality(program.whole("jpeg_quality"))
@@ -445,9 +447,9 @@ def save_image(image: QImage, path: Path, program: ProgramSettings, source: str 
             file.write(block)
         file.close()  # closed before it is renamed: Windows cannot rename a file that is still open
         if not written:
-            raise OSError(f"the sheet could not be saved in {path.parent} ({writer.errorString()})")
+            raise OSError(_('the sheet could not be saved in {parent} ({errorString})').format(parent=path.parent, errorString=writer.errorString()))
         if file.error() != QFileDevice.FileError.NoError:  # the last part is written at the close: a full disk shows here
-            raise OSError(f"the sheet could not be saved in {path.parent} ({file.errorString()})")
+            raise OSError(_('the sheet could not be saved in {parent} ({errorString})').format(parent=path.parent, errorString=file.errorString()))
         os.replace(temporary, path)
     finally:
         file.close()
@@ -624,8 +626,7 @@ def make_sheet(video: Video, profile: Profile, program: ProgramSettings, cancell
         return _make_sheet(video, profile, program, deadline, progress, run_started, internet_folder)
     except Cancelled:
         if deadline.timed_out:
-            raise ValueError(f"the sheet took longer than the Longest time for one sheet ({program.text('sheet_timeout')} seconds, "
-                             f"Environment), so this video was stopped") from None
+            raise ValueError(_('the sheet took longer than the Longest time for one sheet ({text} seconds, Environment), so this video was stopped').format(text=program.text('sheet_timeout'))) from None
         raise
     finally:
         clock.stop()

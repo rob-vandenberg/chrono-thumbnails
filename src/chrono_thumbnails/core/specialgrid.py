@@ -7,11 +7,13 @@ import math
 from dataclasses import dataclass
 
 from chrono_thumbnails.core.autogrid import AutoGridRules, Grid, GridError
+from chrono_thumbnails.core.language import N_, _
 
 # --- Version ------------------------------------------------------------
-__version__ = "specialgrid.py 0.0.58"
+__version__ = "specialgrid.py 2.0.121"
 
 # --- Version history ----------------------------------------------------
+# v2.0.121: Every text in the chosen language (D-033)
 # v0.0.58: The hover text of a set says the frames fill the tiles in the order of the Timeline Flow (D-024)
 # v0.0.57: Initial: the 30 presets, the picture text of the Construction Set and the slots, the places of the tiles (D-023)
 
@@ -20,9 +22,9 @@ SMALL_TILE: str = "#"  # a tile of one cell; every # is a tile of its own
 ROW_BREAK: str = "/"  # ends a row, as a new line does, so a layout fits on one line too
 PICTURE_LETTERS: str = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"  # the larger tiles when a layout is shown as a picture
 
-LAYOUT_HELP: str = (f"One line per row of cells: {SMALL_TILE} is a small tile, {EMPTY_CELL} an empty cell, and a letter or digit "
-                    f"filling a rectangle of cells is one larger tile (AA over AA is a tile of 2 x 2 cells). {ROW_BREAK} also ends a row; "
-                    "spaces are left out. The frames fill the tiles in the order of the Timeline Flow")
+LAYOUT_HELP: str = N_("One line per row of cells: # is a small tile, . an empty cell, and a letter or digit "  # SMALL_TILE, EMPTY_CELL
+                      "filling a rectangle of cells is one larger tile (AA over AA is a tile of 2 x 2 cells). / also ends a row; "  # ROW_BREAK
+                      "spaces are left out. The frames fill the tiles in the order of the Timeline Flow")
 
 
 @dataclass(frozen=True)
@@ -133,21 +135,21 @@ def check_layout(layout: SpecialLayout) -> None:
     """Raises GridError, with the tile in the message, when the layout has no tiles, a tile lies outside the grid or two tiles
     overlap (OR-4)."""
     if layout.columns < 1 or layout.rows < 1:
-        raise GridError("the layout's grid has no cells")
+        raise GridError(_("the layout's grid has no cells"))
     if not layout.tiles:
-        raise GridError("the layout has no tiles")
+        raise GridError(_("the layout has no tiles"))
     taken: dict[tuple[int, int], int] = {}
     for number, tile in enumerate(layout.tiles, 1):
-        name = f"tile {number} (column {tile.column + 1}, row {tile.row + 1}, {tile.width} x {tile.height} cells)"
+        name = _('tile {number} (column {column}, row {row}, {width} x {height} cells)').format(number=number, column=tile.column + 1, row=tile.row + 1, width=tile.width, height=tile.height)
         if tile.width < 1 or tile.height < 1:
-            raise GridError(f"{name} has no cells")
+            raise GridError(_('{name} has no cells').format(name=name))
         if tile.column < 0 or tile.row < 0 or tile.column + tile.width > layout.columns or tile.row + tile.height > layout.rows:
-            raise GridError(f"{name} lies outside the grid of {layout.columns} x {layout.rows} cells")
+            raise GridError(_('{name} lies outside the grid of {columns} x {rows} cells').format(name=name, columns=layout.columns, rows=layout.rows))
         for column in range(tile.column, tile.column + tile.width):
             for row in range(tile.row, tile.row + tile.height):
                 other = taken.setdefault((column, row), number)
                 if other != number:
-                    raise GridError(f"{name} overlaps tile {other}")
+                    raise GridError(_('{name} overlaps tile {other}').format(name=name, other=other))
 
 
 def parse_layout(text: str) -> SpecialLayout:
@@ -157,7 +159,7 @@ def parse_layout(text: str) -> SpecialLayout:
     cells: dict[tuple[int, int], str] = {(column, row): mark for row, line in enumerate(lines) for column, mark in enumerate(line)
                                          if mark != EMPTY_CELL}
     if not cells:
-        raise GridError(f"the layout has no tiles: use {SMALL_TILE} for a small tile and letters for a larger one")
+        raise GridError(_('the layout has no tiles: use {SMALL_TILE} for a small tile and letters for a larger one').format(SMALL_TILE=SMALL_TILE))
     first_column = min(column for column, _ in cells)
     first_row = min(row for _, row in cells)
     seen: set[tuple[int, int]] = set()
@@ -176,7 +178,7 @@ def parse_layout(text: str) -> SpecialLayout:
             width = max(c for c, _ in region) - column + 1  # the top left cell comes first in reading order
             height = max(r for _, r in region) - row + 1
             if len(region) != width * height or min(c for c, _ in region) != column:
-                raise GridError(f"the cells of \"{mark}\" from column {column + 1}, row {row + 1} do not fill a rectangle")
+                raise GridError(_('the cells of "{mark}" from column {column}, row {row} do not fill a rectangle').format(mark=mark, column=column + 1, row=row + 1))
             tiles.append(Tile(column - first_column, row - first_row, width, height))
     columns = max(column for column, _ in cells) - first_column + 1
     rows = max(row for _, row in cells) - first_row + 1
@@ -217,21 +219,21 @@ def special_grid(video_width: int, video_height: int, layout: SpecialLayout, she
     """The grid of cells of the Special matrix for a video whose upright size is `video_width` x `video_height` (D-023): the largest
     cell at the video's shape whose sheet fits the largest sheet width and height with the margin, header and gaps."""
     if video_width < 1 or video_height < 1:
-        raise GridError("the size of the video is unknown")
+        raise GridError(_("the size of the video is unknown"))
     if sheet.gap_width < 0 or sheet.gap_height < 0 or sheet.margin < 0 or sheet.header_height < 0:
-        raise GridError("a gap, the margin or the header is below zero")
+        raise GridError(_("a gap, the margin or the header is below zero"))
     check_layout(layout)
     space_width = sheet.sheet_max_width - 2 * sheet.margin
     space_height = sheet.sheet_max_height - 2 * sheet.margin - sheet.header_height
     if space_width < 1 or space_height < 1:
-        raise GridError("the margin and the header leave no room for thumbnails on a sheet of the largest size")
+        raise GridError(_("the margin and the header leave no room for thumbnails on a sheet of the largest size"))
     aspect = video_width / video_height
     width_by_columns = (space_width - (layout.columns - 1) * sheet.gap_width) / layout.columns
     height_by_rows = (space_height - (layout.rows - 1) * sheet.gap_height) / layout.rows
     width = math.floor(min(width_by_columns, height_by_rows * aspect))
     height = math.floor(width / aspect) if width >= 1 else 0
     if width < 1 or height < 1:
-        raise GridError(f"a layout of {layout.columns} x {layout.rows} cells does not fit on a sheet of the largest size")
+        raise GridError(_('a layout of {columns} x {rows} cells does not fit on a sheet of the largest size').format(columns=layout.columns, rows=layout.rows))
     return Grid(layout.columns, layout.rows, width, height)
 
 

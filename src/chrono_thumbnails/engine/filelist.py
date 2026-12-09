@@ -8,11 +8,13 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from chrono_thumbnails.core.videonames import KNOWN_EXTENSIONS, extension_of
+from chrono_thumbnails.core.language import _
 
 # --- Version ------------------------------------------------------------
-__version__ = "filelist.py 0.0.68"
+__version__ = "filelist.py 2.0.121"
 
 # --- Version history ----------------------------------------------------
+# v2.0.121: Every text in the chosen language (D-033)
 # v0.0.68: The extensions come from the Video Extensions window instead of a fixed list (D-017)
 # v0.0.2: A file given in two spellings or through a link is listed once
 # v0.0.1: Initial
@@ -38,12 +40,12 @@ def collect_videos(files: list[Path], folders: list[Path], include_subfolders: b
         if file.is_file():
             found.add(file.resolve())
         else:
-            problems.append(f"{file}: not found")
+            problems.append(_('{file}: not found').format(file=file))
     for folder in folders:
         if not folder.is_dir():
-            problems.append(f"{folder}: not a folder")
+            problems.append(_('{folder}: not a folder').format(folder=folder))
             continue
-        for current, subfolders, names in os.walk(folder, onerror=lambda error: problems.append(f"{error.filename}: cannot be read")):
+        for current, subfolders, names in os.walk(folder, onerror=lambda error: problems.append(_('{filename}: cannot be read').format(filename=error.filename))):
             if not include_subfolders:
                 subfolders.clear()
             else:

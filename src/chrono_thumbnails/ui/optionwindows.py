@@ -15,6 +15,7 @@ from chrono_thumbnails.config.applies import idle_fields, idle_options
 from chrono_thumbnails.config.fields import (EXTENSIONS, HEADER_FONT, MENU, PICTURE, PRESET, RADIO, RADIO_DOWN, SLIDER, TEMPLATE, TYPE, Field,
                                              FieldValue, Kind)
 from chrono_thumbnails.core.headertext import VARIABLES
+from chrono_thumbnails.core.language import N_, _
 from chrono_thumbnails.ui.programscale import LARGEST_SCALE, SCALE_STEP, SMALLEST_SCALE, scaled_size, usable_scale, when_scaled
 from chrono_thumbnails.ui.scaledsizes import (add_scaled_spacing, set_scaled_fixed_width, set_scaled_margins, set_scaled_maximum_width,
                                               set_scaled_minimum_width, set_scaled_spacing)
@@ -23,9 +24,10 @@ from chrono_thumbnails.core.videonames import DEFAULT_EXTENSIONS, KNOWN_EXTENSIO
 from chrono_thumbnails.ui.ownwindows import PICTURES, DropsDown, ask_colour, ask_open_file, own_font_window
 
 # --- Version ------------------------------------------------------------
-__version__ = "optionwindows.py 2.0.118"
+__version__ = "optionwindows.py 2.0.121"
 
 # --- Version history ----------------------------------------------------
+# v2.0.121: Every field's words and hover text in the chosen language (D-033)
 # v2.0.118: A number on a slider with its percentage beside it, kept when the slider is let go (D-031)
 # v2.0.111: Every list is as wide as the choice it shows, not its longest entry, also a choice the program shows; opened, it
 #           shows every entry in full (the owner)
@@ -57,7 +59,7 @@ __version__ = "optionwindows.py 2.0.118"
 # v0.0.2: The project is called Chrono Thumbnails
 # v0.0.1: Initial: the field widgets, moved from the profile editor, with radio buttons, Change menus and Choose font; the smaller windows
 
-LATER_HOVER = "Takes effect in a later version."
+LATER_HOVER = N_("Takes effect in a later version.")
 WIDE = 1_000_000_000  # the spin boxes' range: the program sets no limits of its own (D-007)
 
 type Changed = Callable[[str, FieldValue], None]  # (key, new value)
@@ -65,7 +67,7 @@ type Current = Callable[[str], FieldValue]  # the value of a key in the profile 
 
 
 def font_text(family: str, size: int, bold: bool) -> str:
-    return f"{family}, {'Bold, ' if bold else ''}{size}"
+    return _("{family}, Bold, {size}").format(family=family, size=size) if bold else _("{family}, {size}").format(family=family, size=size)
 
 
 COLOUR_WIDTH = 60  # pixels, every [Color] button (the owner, 2.0.109)
@@ -73,7 +75,7 @@ COLOUR_WIDTH = 60  # pixels, every [Color] button (the owner, 2.0.109)
 
 class ColourButton(QPushButton):
     def __init__(self, on_change: Callable[[str], None]) -> None:
-        super().__init__("Color")
+        super().__init__(_("Color"))
         set_scaled_fixed_width(self, COLOUR_WIDTH)
         self._colour = "#000000"
         self._on_change = on_change
@@ -90,7 +92,7 @@ class ColourButton(QPushButton):
         return self._colour
 
     def choose(self) -> None:
-        chosen = ask_colour(self, QColor(self._colour), "Colour")
+        chosen = ask_colour(self, QColor(self._colour), _("Colour"))
         if chosen.isValid():
             self.set_colour(chosen.name())
             self._on_change(self._colour)
@@ -143,7 +145,7 @@ class FieldEditor:
 
                 self._show = show_on_off
             case Kind.BOOL:
-                box = QCheckBox(spec.label)
+                box = QCheckBox(_(spec.label))
                 box.toggled.connect(changed)
 
                 def show_bool(value: FieldValue) -> None:
@@ -180,7 +182,7 @@ class FieldEditor:
             case Kind.CHOICE:
                 combo = DropsDown()  # it opens under its box unless the screen has no room (D-017)
                 for value, text in spec.choices:
-                    combo.addItem(text, value)
+                    combo.addItem(_(text), value)
 
                 def chosen(index: int) -> None:
                     changed(str(combo.itemData(index)))
@@ -216,7 +218,7 @@ class FieldEditor:
                 if spec.kind is Kind.TEXT:
                     self.widget = line
                 else:
-                    browse = QPushButton("Choose…")
+                    browse = QPushButton(_("Choose…"))
                     browse.clicked.connect(lambda: self._browse(line))
                     row = QWidget()
                     layout = QHBoxLayout(row)
@@ -224,7 +226,6 @@ class FieldEditor:
                     layout.addWidget(line)
                     layout.addWidget(browse)
                     self.widget = row
-        self.hover = " ".join(part for part in (spec.hover, "" if spec.takes_effect else LATER_HOVER) if part)
         self.widget.setToolTip(self.hover)
 
     def _radio(self, spec: Field, changed: Callable[[FieldValue], None]) -> tuple[QWidget, Callable[[FieldValue], None]]:
@@ -237,7 +238,7 @@ class FieldEditor:
         group = QButtonGroup(row)
         buttons = self.options
         for value, text in spec.choices:
-            radio = QRadioButton(text)
+            radio = QRadioButton(_(text))
             group.addButton(radio)
             line = QHBoxLayout()
             set_scaled_spacing(line, 6)
@@ -261,6 +262,12 @@ class FieldEditor:
 
         return row, show_radio
 
+
+    @property
+    def hover(self) -> str:
+        """The field's hover text in the language in use, with the note of a later version (D-033)."""
+        parts = (_(self.spec.hover) if self.spec.hover else "", "" if self.spec.takes_effect else _(LATER_HOVER))
+        return " ".join(part for part in parts if part)
     @staticmethod
     def _slider(changed: Callable[[FieldValue], None]) -> tuple[QWidget, Callable[[FieldValue], None]]:
         """The UI scaling as Chrono IP Scanner shows it: a slider from 50 to 200 % with a mark at every 25 %, in steps of 5, and the
@@ -305,10 +312,10 @@ class FieldEditor:
         menu = QMenu(button)
 
         def show_menu(value: FieldValue) -> None:
-            button.setText(f"Change ({texts.get(str(value), spec.choices[0][1])})")
+            button.setText(_("Change ({choice})").format(choice=_(texts.get(str(value), spec.choices[0][1]))))
 
         for value, text in spec.choices:
-            action = QAction(text, menu)
+            action = QAction(_(text), menu)
 
             def picked(checked: bool = False, value: str = value) -> None:
                 show_menu(value)
@@ -325,7 +332,7 @@ class FieldEditor:
         row = QWidget()
         layout = QHBoxLayout(row)
         layout.setContentsMargins(0, 0, 0, 0)
-        button = QPushButton("Choose font")
+        button = QPushButton(_("Choose font"))
         shown = QLabel()
         layout.addWidget(button)
         layout.addWidget(shown)
@@ -373,7 +380,7 @@ class FieldEditor:
         layout.addWidget(picture, 0, Qt.AlignmentFlag.AlignTop)
 
         def draw(number: int) -> None:
-            picture.setText(layout_picture(PRESETS[number - 1]) if 1 <= number <= len(PRESETS) else f"No preset {number}")
+            picture.setText(layout_picture(PRESETS[number - 1]) if 1 <= number <= len(PRESETS) else _('No preset {number}').format(number=number))
 
         def picked(number: int) -> None:
             draw(number)
@@ -406,13 +413,13 @@ class FieldEditor:
     @staticmethod
     def _extensions(changed: Callable[[FieldValue], None]) -> tuple[QWidget, Callable[[FieldValue], None]]:
         """Video Extensions: a button that opens the window of tick boxes, one per extension the program knows (D-017)."""
-        button = QPushButton("Video Extensions…")
+        button = QPushButton(_("Video Extensions…"))
         held = {"text": DEFAULT_EXTENSIONS}
 
         def show_extensions(value: FieldValue) -> None:
             held["text"] = str(value)
             picked = chosen_extensions(held["text"])
-            button.setText(f"Video Extensions… ({len(picked)} of {len(KNOWN_EXTENSIONS)})")
+            button.setText(_('Video Extensions… ({picked} of {known})').format(picked=len(picked), known=len(KNOWN_EXTENSIONS)))
 
         def open_window() -> None:
             window = ExtensionsWindow(held["text"], button.window())  # from the window, never from the button (D-017)
@@ -447,15 +454,15 @@ class FieldEditor:
             text.updateGeometry()
 
         when_scaled(text, fit_the_text)
-        links = [f'<a href="{number}" style="text-decoration:none">{variable}</a>' for number, (variable, _) in enumerate(VARIABLES)]
+        links = [f'<a href="{number}" style="text-decoration:none">{variable}</a>' for number, (variable, _meaning) in enumerate(VARIABLES)]
         variables = WrappingLabel(" ".join(links))  # they wrap with the width, so they never set the page's width (the owner, 2.0.108)
-        when_scaled(variables, lambda: variables.setMinimumWidth(max(variables.fontMetrics().horizontalAdvance(variable) for variable, _ in VARIABLES)))  # Qt's
+        when_scaled(variables, lambda: variables.setMinimumWidth(max(variables.fontMetrics().horizontalAdvance(variable) for variable, _meaning in VARIABLES)))  # Qt's
         # own guess for a wrapping text is far wider: as narrow as its longest variable, the rest goes onto more lines
         variables.setTextFormat(Qt.TextFormat.RichText)
         variables.setTextInteractionFlags(Qt.TextInteractionFlag.LinksAccessibleByMouse)
         legend = QHBoxLayout()
         set_scaled_spacing(legend, 6)
-        legend.addWidget(QLabel("Variables:"), 0, Qt.AlignmentFlag.AlignTop)
+        legend.addWidget(QLabel(_("Variables:")), 0, Qt.AlignmentFlag.AlignTop)
         legend.addWidget(variables, 1)
         layout.addWidget(text)
         layout.addLayout(legend)
@@ -473,7 +480,7 @@ class FieldEditor:
 
         def hovered(link: str) -> None:
             variable = chosen(link)
-            variables.setToolTip(f"{variable[1]}: click to put it where the cursor is" if variable is not None else "")
+            variables.setToolTip(_("{meaning}: click to put it where the cursor is").format(meaning=_(variable[1])) if variable is not None else "")
 
         variables.linkActivated.connect(insert)
         variables.linkHovered.connect(hovered)
@@ -484,7 +491,7 @@ class FieldEditor:
         return field, show_template
 
     def _browse(self, line: QLineEdit) -> None:
-        name = ask_open_file(self.widget, "Choose image", line.text(), PICTURES)
+        name = ask_open_file(self.widget, _("Choose image"), line.text(), _(PICTURES))
         if name:
             line.setText(name)
 
@@ -555,7 +562,7 @@ def show_idle(editors: dict[str, "FieldEditor"], current: Current) -> None:
         reason = idle.get(key)
         usable = reason is None and editor.spec.takes_effect
         editor.widget.setEnabled(usable)
-        tip = editor.hover if reason is None else f"{reason}. {editor.hover}".strip()
+        tip = editor.hover if reason is None else _("{reason}. {hover}").format(reason=_(reason), hover=editor.hover).strip()
         editor.widget.setToolTip(tip)
         for words in (editor.label, editor.after):
             if words is not None:
@@ -566,7 +573,7 @@ def show_idle(editors: dict[str, "FieldEditor"], current: Current) -> None:
         for value, button in editor.options.items():
             reason = idle_answers.get((key, value))
             button.setEnabled(reason is None)
-            button.setToolTip("" if reason is None else reason)
+            button.setToolTip("" if reason is None else _(reason))
 
 
 NUMBER_WIDTH = 80  # pixels: a number box is as wide as its number, not as its column
@@ -629,7 +636,7 @@ def group_box(title: str, specs: list[Field], editors: dict[str, FieldEditor], o
     """One group of fields in compact lines: a checkbox carries its own label, every other field follows its label and is followed
     by its words after the box, a field of BESIDE shares the line of the field before it, and a field of AFTER_OPTION joins the line
     of its answer (D-029). A field of a later version is greyed out and says so in its hover text."""
-    box = QGroupBox("" if title in UNTITLED else title)
+    box = QGroupBox("" if title in UNTITLED else _(title))
     lines = QVBoxLayout(box)
     set_scaled_spacing(lines, 6)
     set_scaled_margins(lines, QMargins(12, 6, 12, 12))
@@ -665,7 +672,7 @@ def group_box(title: str, specs: list[Field], editors: dict[str, FieldEditor], o
             continue
         words: list[QWidget] = []
         if spec.label and (spec.kind is not Kind.BOOL or spec.style in (RADIO, RADIO_DOWN)) and spec.kind is not Kind.FONT:
-            label = QLabel(spec.label)
+            label = QLabel(_(spec.label))
             label.setToolTip(editor.hover)
             editor.label = label  # kept, so a field that does not apply can take its own words off the line with it
             if spec.style == RADIO_DOWN:
@@ -673,7 +680,7 @@ def group_box(title: str, specs: list[Field], editors: dict[str, FieldEditor], o
             words.append(label)
         words.append(editor.widget)
         if spec.after:
-            after = QLabel(spec.after)
+            after = QLabel(_(spec.after))
             after.setToolTip(editor.hover)
             editor.after = after
             words.append(after)
@@ -716,10 +723,10 @@ class ExtensionsWindow(QDialog):
 
     def __init__(self, text: str, parent: QWidget) -> None:
         super().__init__(parent)
-        self.setWindowTitle("Video Extensions")
+        self.setWindowTitle(_("Video Extensions"))
         picked = chosen_extensions(text)
         layout = QVBoxLayout(self)
-        label = QLabel("Add files with the following extensions")
+        label = QLabel(_("Add files with the following extensions"))
         layout.addWidget(label)
         grid = QGridLayout()
         self.boxes: dict[str, QCheckBox] = {}

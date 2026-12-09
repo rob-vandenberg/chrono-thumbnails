@@ -10,11 +10,13 @@ from PySide6.QtGui import QColor, QImage, QImageReader, QPainter, QPainterPath, 
 from chrono_thumbnails.config.fields import BY_KEY
 from chrono_thumbnails.config.profile import Profile
 from chrono_thumbnails.core.sheetshape import Corners, tile_corners
+from chrono_thumbnails.core.language import _
 
 # --- Version ------------------------------------------------------------
-__version__ = "sheeteffects.py 2.0.100"
+__version__ = "sheeteffects.py 2.0.121"
 
 # --- Version history ----------------------------------------------------
+# v2.0.121: Every text in the chosen language (D-033)
 # v2.0.100: A message names the field by its full name, as the labels of the Settings window are shorter (D-029)
 # v0.0.70: Cut Corners cuts a corner off straight, by the template chosen, instead of rounding every corner (D-025)
 # v0.0.67: The Outside border is a line of one pixel at the very edge of the sheet, as in the reference program (D-025)
@@ -60,20 +62,20 @@ class Effects:
 
 
 def _label(key: str) -> str:
-    return BY_KEY[key].name
+    return _(BY_KEY[key].name)
 
 
 def _not_below_zero(profile: Profile, key: str) -> int:
     value = profile.whole(key)
     if value < 0:
-        raise ValueError(f"{_label(key)} must be 0 or more, not {value}")
+        raise ValueError(_('{label} must be 0 or more, not {value}').format(label=_label(key), value=value))
     return value
 
 
 def _share(profile: Profile, key: str) -> float:
     value = profile.whole(key)
     if not 0 <= value <= 100:
-        raise ValueError(f"{_label(key)} must be from 0 to 100, not {value}")
+        raise ValueError(_('{label} must be from 0 to 100, not {value}').format(label=_label(key), value=value))
     return value / 100
 
 
@@ -81,13 +83,13 @@ def _picture(profile: Profile, on_key: str, path_key: str) -> QImage:
     """The picture of a path field; raises ValueError naming the option when none is chosen or it cannot be read."""
     text = profile.text(path_key).strip()
     if not text:
-        raise ValueError(f"{_label(on_key)}: no picture is chosen")
+        raise ValueError(_('{label}: no picture is chosen').format(label=_label(on_key)))
     reader = QImageReader(str(Path(text)))
     reader.setAutoTransform(True)
     QImageReader.setAllocationLimit(0)  # Qt refuses pictures over 256 MB decoded (a large panorama); the program sets no limit (OR-2)
     image = reader.read()
     if image.isNull():
-        raise ValueError(f"{_label(on_key)}: the picture {text} cannot be read ({reader.errorString()})")
+        raise ValueError(_('{label}: the picture {text} cannot be read ({errorString})').format(label=_label(on_key), text=text, errorString=reader.errorString()))
     return image
 
 

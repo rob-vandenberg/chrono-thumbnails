@@ -1,6 +1,7 @@
 # --- Version ------------------------------------------------------------
-# build_windows.ps1 1.2.87
+# build_windows.ps1 2.0.121
 # --- Version history ----------------------------------------------------
+# v2.0.121: Qt's own translations go into the program folder, so its own buttons come in the chosen language too (D-033)
 # v1.2.87: The file names use hyphens: chrono-thumbnails-<version>-amd64.deb, -x86_64.rpm and -x64-setup.exe (the master scripts)
 # v1.2.86: The application icon is art/chrono-thumbnails.svg (G-51): the packages install it and the Windows icon is made from it at every build
 # v0.0.51: Initial: the Windows program folder and setup.exe (D-021)
@@ -53,6 +54,7 @@ if ($LASTEXITCODE -ne 0 -or -not (Test-Path $Icon)) { throw "the Windows icon co
     --include-qt-plugins=sensible `
     --include-package=chrono_thumbnails `
     --include-package-data=chrono_thumbnails `
+    --include-data-files="$Venv\Lib\site-packages\PySide6\translations\qtbase_*.qm=PySide6\translations\" `
     --include-distribution-metadata=chrono-thumbnails `
     --windows-console-mode=disable `
     --windows-icon-from-ico="$Icon" `

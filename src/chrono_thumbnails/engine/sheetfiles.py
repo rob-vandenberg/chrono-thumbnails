@@ -17,11 +17,13 @@ from chrono_thumbnails.core.sheetname import (LAST_COPY, LAST_RUN, Naming, Namin
                                               sheet_base, sheet_file_name, sheet_folder)
 from chrono_thumbnails.core.videonames import FORMATS_WITH_SOURCE
 from chrono_thumbnails.core.webaddress import Video
+from chrono_thumbnails.core.language import _
 
 # --- Version ------------------------------------------------------------
-__version__ = "sheetfiles.py 2.0.100"
+__version__ = "sheetfiles.py 2.0.121"
 
 # --- Version history ----------------------------------------------------
+# v2.0.121: Every text in the chosen language (D-033)
 # v2.0.100: The sheets that exist are read from their choices (D-029)
 # v0.0.71: A format that keeps no video in the file (BMP, TIFF): with Prevent collisions the name alone decides, so a file that
 #          is already there is never written over and the sheet takes the next number (D-026 item 5)
@@ -96,7 +98,7 @@ def run_folder_for(parent: Path, started: datetime) -> str:
         while number <= LAST_RUN and (parent / run_folder_name(number)).exists():
             number += 1
         if number > LAST_RUN:
-            raise SheetNameError(f"{parent} holds a folder of every run number up to {LAST_RUN}")
+            raise SheetNameError(_('{parent} holds a folder of every run number up to {LAST_RUN}').format(parent=parent, LAST_RUN=LAST_RUN))
         name = run_folder_name(number)
         for old in [key_of for key_of in _run_folders if key_of[1] != started]:  # the folders of earlier runs are not needed again
             del _run_folders[old]
@@ -200,7 +202,7 @@ def _hold(path: Path, source: str, read_source: SourceReader | None, mode: str, 
             pass
         except OSError as error:
             if not path.exists():  # Windows says "permission denied", not "exists", for a folder of that name: taken too
-                raise OSError(f"the sheet could not be saved in {path.parent} ({error.strerror or error})") from error
+                raise OSError(_('the sheet could not be saved in {parent} ({value})').format(parent=path.parent, value=error.strerror or error)) from error
         else:
             return hold(MADE)
         if _is_empty(path):  # no sheet: only one copy of the program runs at a time (D-019), so it is from a run that was killed
@@ -247,7 +249,7 @@ def make_folder(folder: Path) -> None:
     try:
         folder.mkdir(parents=True, exist_ok=True)
     except OSError as error:
-        raise OSError(f"the folder {folder} could not be made ({error.strerror or error})") from error
+        raise OSError(_('the folder {folder} could not be made ({value})').format(folder=folder, value=error.strerror or error)) from error
 
 
 def check_writable(folder: Path) -> None:
@@ -258,7 +260,7 @@ def check_writable(folder: Path) -> None:
         os.close(handle)
         os.remove(name)
     except OSError as error:
-        raise OSError(f"the sheet could not be saved in {folder} ({error.strerror or error})") from error
+        raise OSError(_('the sheet could not be saved in {folder} ({value})').format(folder=folder, value=error.strerror or error)) from error
 
 
 def take_name(folder: Path, base: str, rules: NamingRules, source: str = "", read_source: SourceReader | None = None,
@@ -287,7 +289,7 @@ def take_name(folder: Path, base: str, rules: NamingRules, source: str = "", rea
             path = folder / sheet_file_name(scheme_numbered(base, number), None, rules)
             if hold(path, FREE) in (MADE, STALE):
                 return path, True
-        raise SheetNameError(f"{folder} holds a sheet of every number up to {LAST_COPY} of the naming scheme")
+        raise SheetNameError(_('{folder} holds a sheet of every number up to {LAST_COPY} of the naming scheme').format(folder=folder, LAST_COPY=LAST_COPY))
     plain = folder / sheet_file_name(base, first_number(rules), rules)
     if rules.numbered:  # Incremental filenames: the first name nothing is using, never written over
         if hold(plain, FREE) in (MADE, STALE):
@@ -297,7 +299,7 @@ def take_name(folder: Path, base: str, rules: NamingRules, source: str = "", rea
             if hold(numbered_path(number), FREE) in (MADE, STALE):
                 return numbered_path(number), True
             number = next_number(number)
-        raise SheetNameError(f"{folder} holds a sheet of every number up to {LAST_COPY} of \"{base}\"")
+        raise SheetNameError(_('{folder} holds a sheet of every number up to {LAST_COPY} of "{base}"').format(folder=folder, LAST_COPY=LAST_COPY, base=base))
     if rules.prevent_collisions:
         state = hold(plain, COLLISIONS)
         if state in (MADE, STALE):
@@ -312,8 +314,11 @@ def take_name(folder: Path, base: str, rules: NamingRules, source: str = "", rea
             if state is MINE:
                 return numbered_path(number), False
             number = next_number(number)
-        kind = "a sheet of another video" if rules.source_kept else "a picture"  # BMP and TIFF go by the name alone
-        raise SheetNameError(f"{folder} holds {kind} under every number up to {LAST_COPY} of \"{base}\"")
+        if rules.source_kept:
+            raise SheetNameError(_('{folder} holds a sheet of another video under every number up to {LAST_COPY} of "{base}"')
+                                 .format(folder=folder, LAST_COPY=LAST_COPY, base=base))
+        raise SheetNameError(_('{folder} holds a picture under every number up to {LAST_COPY} of "{base}"')  # BMP and TIFF go by the name alone
+                             .format(folder=folder, LAST_COPY=LAST_COPY, base=base))
     return plain, hold(plain, OVERWRITE) in (MADE, STALE)  # the file is written over, whatever is in it
 
 
@@ -324,4 +329,4 @@ def copy_date(video: Path, sheet: Path) -> None:
         times = os.stat(video)
         os.utime(sheet, ns=(times.st_atime_ns, times.st_mtime_ns))
     except OSError as error:
-        raise OSError(f"the video's date and time could not be set on {sheet} ({error.strerror or error})") from error
+        raise OSError(_("the video's date and time could not be set on {sheet} ({value})").format(sheet=sheet, value=error.strerror or error)) from error

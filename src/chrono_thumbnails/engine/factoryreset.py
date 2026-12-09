@@ -4,11 +4,13 @@ import shutil
 from pathlib import Path
 
 from chrono_thumbnails.config.profile import config_folder
+from chrono_thumbnails.core.language import _
 
 # --- Version ------------------------------------------------------------
-__version__ = "factoryreset.py 2.0.120"
+__version__ = "factoryreset.py 2.0.121"
 
 # --- Version history ----------------------------------------------------
+# v2.0.121: Every text in the chosen language (D-033)
 # v2.0.120: Initial release (D-032)
 
 FOLDER_NAME: str = "chrono-thumbnails"
@@ -28,7 +30,7 @@ def delete_all_settings(folder: Path | None = None) -> None:
     of the system can never make this delete anything else. A folder that is not there is already reset."""
     target = config_folder() if folder is None else folder
     if target.name != FOLDER_NAME:
-        raise FactoryResetFailed(target, "not the settings folder of Chrono Thumbnails")
+        raise FactoryResetFailed(target, _("not the settings folder of Chrono Thumbnails"))
     if not target.exists():
         return
     failures: list[FactoryResetFailed] = []

@@ -9,11 +9,13 @@ from pathlib import Path
 from chrono_thumbnails.config.choices import program_choices
 from chrono_thumbnails.config.fields import BY_KEY, PROGRAM_FIELDS, FieldValue
 from chrono_thumbnails.config.profile import FieldValues, checked, config_folder
+from chrono_thumbnails.core.language import _
 
 # --- Version ------------------------------------------------------------
-__version__ = "settings.py 2.0.100"
+__version__ = "settings.py 2.0.121"
 
 # --- Version history ----------------------------------------------------
+# v2.0.121: Every text in the chosen language (D-033)
 # v2.0.100: Every setting of the program under "program"; the old "environment" part is still read; the sheets that exist as
 #           two choices, by the old rule; the drawing pane of the Settings window keeps its state (D-029)
 # v1.0.75: Every window's place and size are kept, so each one opens again where it was left (D-017)
@@ -107,7 +109,7 @@ def load_settings() -> Settings:
                 continue
             good = checked(spec, value)
             if good is None:
-                settings.problems.append(f"{spec.tab}: {spec.name} had an unusable value; it is back at its default")
+                settings.problems.append(_('{tab}: {name} had an unusable value; it is back at its default').format(tab=_(spec.tab), name=_(spec.name)))
             else:
                 settings.program.values[spec.key] = good
     return settings

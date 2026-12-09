@@ -17,11 +17,13 @@ from chrono_thumbnails.core.webaddress import Video
 from chrono_thumbnails.engine.grab import Frame
 from chrono_thumbnails.ui.sheeteffects import (Effects, draw_background, draw_outside_border, draw_shadow, draw_tile_edges,
                                                 draw_watermark, effects_of, tile_path)
+from chrono_thumbnails.core.language import _
 
 # --- Version ------------------------------------------------------------
-__version__ = "sheet.py 1.1.78"
+__version__ = "sheet.py 2.0.121"
 
 # --- Version history ----------------------------------------------------
+# v2.0.121: Every text in the chosen language (D-033)
 # v1.1.78: The sheet carries the video, the moments and the places of its frames behind its picture (D-028)
 # v0.0.70: The tile's shape follows the Cut Corners template (D-025)
 # v0.0.67: Force 16:9 draws bars around the frame instead of stretching it (D-022, D-025)
@@ -162,7 +164,7 @@ def draw_sheet(layout: SheetLayout, frames: Sequence[Frame | None], profile: Pro
     width, height = sheet_size(layout.grid, layout.rules)
     image = QImage(width, height, QImage.Format.Format_RGB32)
     if image.isNull():
-        raise GridError(f"a sheet of {width} x {height} pixels is too large to make on this computer")
+        raise GridError(_('a sheet of {width} x {height} pixels is too large to make on this computer').format(width=width, height=height))
     image.fill(QColor(profile.text("background_colour")))
     painter = QPainter(image)
     try:
@@ -190,7 +192,7 @@ def draw_sheet(layout: SheetLayout, frames: Sequence[Frame | None], profile: Pro
             painter.drawText(margin, margin, width - 2 * margin, band,
                              int(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter), stamp)
         filled = [(place, frame) for place, frame in zip(layout.places(), frames) if frame is not None]
-        for place, _ in filled:  # every shadow before every tile, so a shadow never covers a neighbouring tile
+        for place, _frame in filled:  # every shadow before every tile, so a shadow never covers a neighbouring tile
             draw_shadow(painter, effects, margin + place.left, grid_top + place.top, place.width, place.height)
         for place, frame in filled:
             left, top = margin + place.left, grid_top + place.top
