@@ -874,3 +874,8 @@ Changelist 3.0.137 of the owner, from a mock-up he approved (D-029). On Files, N
 one under the other, as Save sheets and When the name is taken already did; the answers of one group start at the same place, also
 after a change of language; A new folder for each run has its own line. The other pages are unchanged. No reviewers: the change only
 alters how the page looks. Tests: three new, each failing on 3.0.136, and a guard that another page stays side by side.
+
+## 3.0.138 (2026-12-09): Noto Sans 10 pt in every window
+The owner: Noto Sans at 10 points is the font of the windows on Linux and Windows. The four Noto Sans files and their licence come with
+the program (Windows has no Noto Sans); the window tests use the same font. Built at the owner's word with 15 window tests failing in
+Dutch: the main window is wider than the 800-pixel test screen, and Files (670) and Moments (515) need more than their place in Dutch.

@@ -5,7 +5,7 @@ from PySide6.QtWidgets import QApplication
 
 from chrono_thumbnails.core import language
 from chrono_thumbnails.ui import languageswitch
-from chrono_thumbnails.ui.bundledfonts import japanese_font_when_missing, register_bundled_fonts
+from chrono_thumbnails.ui.bundledfonts import japanese_font_when_missing, register_bundled_fonts, window_font
 from chrono_thumbnails.config.settings import load_settings
 from chrono_thumbnails.ui.programscale import set_program_scale, usable_scale
 from chrono_thumbnails.ui.scaledstyle import use_fusion
@@ -15,9 +15,10 @@ from chrono_thumbnails.ui.popupplace import keep_popups_inside
 from chrono_thumbnails.ui.singlecopy import SingleCopy, socket_name, tell_running_copy
 
 # --- Version ------------------------------------------------------------
-__version__ = "app.py 3.0.134"
+__version__ = "app.py 3.0.138"
 
 # --- Version history ----------------------------------------------------
+# v3.0.138: Noto Sans at 10 points is the font of every window, on Linux and Windows (the owner)
 # v3.0.134: Every dropdown list and menu opens inside its own window (the owner)
 # v2.0.123: Qt gets -nograb at every start, so no open dropdown or menu takes the keyboard of the desktop (L-10)
 # v2.0.121: The chosen language, with Qt's own words, before the first window; Noto Sans JP where Japanese has no font (D-033)
@@ -64,11 +65,9 @@ def main() -> int:
     if tell_running_copy(socket_name()):
         return 0  # the running Chrono Thumbnails comes to the front instead
     register_bundled_fonts()
-    japanese = japanese_font_when_missing()
-    if japanese is not None:  # the windows fall back on it for Japanese characters only (D-033)
-        font = application.font()
-        font.setFamilies([*(font.families() or [font.family()]), japanese])
-        application.setFont(font)
+    # Noto Sans at 10 points on every computer, the 100 % of the UI scaling; Japanese falls back on Noto Sans JP where the computer
+    # has no font for it (the owner, 3.0.138; D-033)
+    application.setFont(window_font(japanese_font_when_missing()))
     program = load_settings().program.values
     start_language(application, program.get("language"))  # before the first window, so every text comes in it (D-033)
     set_program_scale(usable_scale(program.get("ui_scale")))  # before the first window (D-031)

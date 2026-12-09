@@ -21,9 +21,10 @@ if sys.platform == "win32":  # Qt without a screen looks for fonts only in its o
     os.environ.setdefault("QT_QPA_FONTDIR", os.path.join(os.environ.get("WINDIR", r"C:\Windows"), "Fonts"))
 
 # --- Version ------------------------------------------------------------
-__version__ = "conftest.py 3.0.134"
+__version__ = "conftest.py 3.0.138"
 
 # --- Version history ----------------------------------------------------
+# v3.0.138: The window tests use the program's own font, Noto Sans at 10 points (the owner)
 # v3.0.134: The window tests keep every list and menu inside its window, as the program does from its start (the owner)
 # v3.0.133: --language runs the window tests with the program in that language; english_words marks a test of the US English words (D-034)
 # v0.0.61: The test videos served over http on 127.0.0.1, for videos by web address; no test reaches the network (D-027)
@@ -192,16 +193,21 @@ def language_of_the_run(request: pytest.FixtureRequest) -> Generator[None]:
 @pytest.fixture(autouse=True)
 def popups_inside(request: pytest.FixtureRequest) -> None:
     """Every window test runs with the filter the program installs at its start, so a list or a menu opens inside its window
-    there as it does in the program (the owner, 3.0.134)."""
+    there as it does in the program (the owner, 3.0.134), and with the program's own font, Noto Sans at 10 points, so every width
+    a test measures is the width a person sees (the owner, 3.0.138)."""
     if "ui" not in Path(str(request.node.path)).parts:
         return
     from PySide6.QtWidgets import QApplication
 
+    from chrono_thumbnails.ui.bundledfonts import WINDOW_FAMILY, register_bundled_fonts, window_font
     from chrono_thumbnails.ui.popupplace import keep_popups_inside
 
     application = QApplication.instance() or QApplication([])
     assert isinstance(application, QApplication)
     keep_popups_inside(application)
+    if application.font().family() != WINDOW_FAMILY:  # once, before a test takes the font as the 100 % of the UI scaling
+        register_bundled_fonts()
+        application.setFont(window_font(None))
 
 
 def pytest_configure(config: pytest.Config) -> None:

@@ -1,6 +1,7 @@
 # Status
 
 ## Now
+Version 3.0.138 uses Noto Sans at 10 points in every window, on Linux and Windows. In Dutch the Files and Moments pages need more room than the 720 by 550 window gives them; the owner checks it.
 Version 3.0.137 lays out Settings > Files with one rule: radio buttons one under the other, the first on its label's line, and every checkbox on its own line. The other pages follow when the owner says so. Next: the owner tests 3.0.130 to 3.0.137.
 Version 3.0.136 sizes the Settings window by its inside: it first opens at 720 x 550 pixels and is never smaller, whatever title bar the desktop draws, and the space above its buttons is exactly 24 pixels. Next: the owner tests 3.0.130 to 3.0.136.
 Version 3.0.135 makes the Settings window follow one rule: the drawing pane on screen makes it wider by the pane's width, and the pane gone makes it narrower again, also when you go to General, Files, Extra files or Program, where the pane is not shown. The window opens at the right width on every page. Next: the owner tests 3.0.130 to 3.0.135.
