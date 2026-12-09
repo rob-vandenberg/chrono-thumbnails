@@ -1,6 +1,7 @@
 # Status
 
 ## Now
+Version 3.0.136 sizes the Settings window by its inside: it first opens at 720 x 550 pixels and is never smaller, whatever title bar the desktop draws, and the space above its buttons is exactly 24 pixels. Next: the owner tests 3.0.130 to 3.0.136.
 Version 3.0.135 makes the Settings window follow one rule: the drawing pane on screen makes it wider by the pane's width, and the pane gone makes it narrower again, also when you go to General, Files, Extra files or Program, where the pane is not shown. The window opens at the right width on every page. Next: the owner tests 3.0.130 to 3.0.135.
 Version 3.0.134 keeps every dropdown list and menu inside the window it opens from (the ⋮ menu opens to the left of its button), widens the Settings window by the drawing pane's width when the pane opens and narrows it by that width when it closes, says Never instead of Off in Check for updates, makes that list 100 pixels wide, and shows 20 rows in the language list. Next: the owner tests 3.0.130 to 3.0.134.
 Version 3.0.133 finishes changelist 3.0.130: the window tests also run with the program in Dutch, and a project test refuses code that decides by a text a person sees. The Dutch run found one fault, fixed: Cancel after a smaller UI scaling kept the Settings window wider in a language with longer words. Next: the owner tests 3.0.130 to 3.0.133.
@@ -65,5 +66,5 @@ Set5, the engines, XML, TXT, CSV and WebVTT output, MD5 in the header, and One L
    style's title bar height instead, so the window may come out a few pixels off 1080 x 580 (unchecked).
 2. A profile with both Incremental filenames and Prevent collisions on now says 0 for preventCollisions in the block behind its
    sheets (D-028); the names of the sheets are the same.
-3. At the least size, 780 x 580, the Layout page of Fixed and of Mosaic is taller than the room and scrolls; Automatic fits.
+3. At the least size, an inside of 720 x 550 (3.0.136), the Layout page of Fixed and of Mosaic is taller than the room and scrolls; Automatic fits.
 4. P8: the "Choose font" dialog counts sizes in points, the sheet draws the same number in pixels (a quarter smaller).

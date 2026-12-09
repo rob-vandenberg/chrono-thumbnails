@@ -10,7 +10,7 @@ from pathlib import Path
 from typing import Protocol, override, runtime_checkable
 
 from PySide6.QtCore import QByteArray, QEvent, QMargins, QObject, QPoint, QSize, QSizeF, Qt, QTimer
-from PySide6.QtGui import QAction, QGuiApplication, QKeyEvent, QPalette, QPixmap, QResizeEvent, QScreen, QShowEvent
+from PySide6.QtGui import QAction, QGuiApplication, QKeyEvent, QPainter, QPaintEvent, QPalette, QPixmap, QResizeEvent, QScreen, QShowEvent
 from PySide6.QtWidgets import (QApplication, QDialog, QFrame, QGridLayout, QGroupBox, QHBoxLayout, QLabel, QMenu, QMessageBox, QPushButton, QScrollArea, QSizePolicy, QStackedWidget,
                                QStyle, QToolButton, QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget)
 
@@ -39,9 +39,11 @@ from chrono_thumbnails.ui.sketchpane import (HANDLE_WIDTH, LEAST_WIDTH, OWN_WIDT
                                              draw_dots, draw_info)
 
 # --- Version ------------------------------------------------------------
-__version__ = "settingswindow.py 3.0.135"
+__version__ = "settingswindow.py 3.0.136"
 
 # --- Version history ----------------------------------------------------
+# v3.0.136: The window's least and first size is its inside, 720 x 550, the title bar and frame on top; exactly 24 above the buttons,
+#           the message beside them one line; a frame without side borders counts as known (the owner)
 # v3.0.135: One rule: the pane on screen widens the window by its width, the pane gone narrows it again, for whatever reason, a
 #           switch of page and a drag on the strip included; the window's size is kept without the pane (the owner)
 # v3.0.134: Opening the pane widens the window by the pane's width and closing it narrows the window by that width again, on its
@@ -86,12 +88,15 @@ EDGE = 12  # between the window's edge and what is in it (APPLICATION-REQUIREMEN
 BESIDE_SIDEBAR = 18  # between the sidebar and the page
 ABOVE_BUTTONS = 24  # above the row of buttons at the bottom
 BETWEEN_BUTTONS = 6
-MESSAGE_LINES = 2  # the message beside the buttons always keeps room for this many lines, so nothing moves when one comes
+MESSAGE_LINES = 1  # the message beside the buttons keeps room for one line, no higher than the buttons, so the space above them
+# stays exactly ABOVE_BUTTONS; a longer message shows in full in its hover (the owner, 3.0.136)
 SIDEBAR_WIDTH = 160  # pixels at 100 % scaling (the owner, 2.0.101); wider only when a page's name needs it (D-034)
 SIDEBAR_AIR = 12  # pixels at 100 %: room after the longest name, so it never touches the edge
 PAGE_WIDTH = 515  # the place of a page is never narrower, at 100 % scaling; the window's least width follows (the owner, 2.0.113)
-LEAST_HEIGHT = 580  # the window with its title bar and frame (the owner, 2.0.101); the first time it opens this high, and
-# as wide as the page place, the sidebar and the open pane need (2.0.105)
+# The inside of the window, without the title bar and frame the desktop draws around it: the part the program controls (the owner,
+# 3.0.136). The window first opens this large and is never smaller; wider where its parts need it, the open pane on a profile page.
+LEAST_INSIDE_WIDTH = 720
+LEAST_INSIDE_HEIGHT = 550
 
 
 UPDATES_GROUP = N_("Check for updates")  # its group on General (D-032)
@@ -310,8 +315,7 @@ class SettingsWindow(QDialog):
 
         # the bottom row (APPLICATION-REQUIREMENTS 2.5)
         self.defaults_button = QPushButton(_("Restore Defaults"))
-        self.message = QLabel()
-        self.message.setWordWrap(True)
+        self.message = OneLine()
         when_scaled(self.message, lambda: self.message.setFixedHeight(MESSAGE_LINES * self.message.fontMetrics().lineSpacing()))
         self.message.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Fixed)
         self.ok_button = QPushButton(_("OK"))
@@ -566,7 +570,7 @@ class SettingsWindow(QDialog):
             self.pane.draw(self.profile, self.page() == MOMENTS)
 
     def say(self, message: str) -> None:
-        """A message beside the buttons; what does not fit its two lines is on hover."""
+        """A message beside the buttons, on one line; what does not fit ends in "…" and is in full on hover."""
         self.message.setText(message)
         self.message.setToolTip(message)
 
@@ -874,6 +878,7 @@ class SettingsWindow(QDialog):
         """The owner's width, and wider when a page's name in the language in use needs more, so no name is cut (D-034)."""
         needed = self.sidebar.sizeHintForColumn(0) + 2 * self.sidebar.frameWidth() + scaled_size(SIDEBAR_AIR)
         self.sidebar.setFixedWidth(max(scaled_size(SIDEBAR_WIDTH), needed))
+        self._fit_the_screen()  # the pages' least width follows the sidebar's, so the inside stays LEAST_INSIDE_WIDTH wide
 
     def _fit_the_screen(self) -> None:
         """The page place at least PAGE_WIDTH pixels wide; on a screen too narrow for the window that needs, it gives up exactly what is
@@ -885,6 +890,10 @@ class SettingsWindow(QDialog):
         least = max(0, min(scaled_size(PAGE_WIDTH), room - rest))
         for place in self.page_places:
             place.setMinimumWidth(least)
+        grid = self.layout()
+        if isinstance(grid, QGridLayout):  # the inside at least LEAST_INSIDE_WIDTH wide, as far as the screen has room (3.0.136)
+            beside = scaled_size(EDGE + BESIDE_SIDEBAR) + self.sidebar.maximumWidth()
+            grid.setColumnMinimumWidth(1, max(0, min(scaled_size(LEAST_INSIDE_WIDTH), room) - beside))
         self._laid_out_now()  # the window's least width follows at once, so it can be made as narrow as the screen below
         if self.width() > room:  # grown past the screen before the page place gave way
             self.resize(room, self.height())
@@ -1118,19 +1127,20 @@ class SettingsWindow(QDialog):
         """The title bar and the frame the system puts around the window; when it does not know them yet, the title bar the
         style would draw."""
         frame = self.frameGeometry().size() - self.geometry().size()
-        if frame.isEmpty() and QGuiApplication.platformName() != "offscreen":
+        # known once it has a height: a frame without side borders, as on KDE, is 0 wide (3.0.136)
+        if frame.height() <= 0 and QGuiApplication.platformName() != "offscreen":
             frame = QSize(0, self.style().pixelMetric(QStyle.PixelMetric.PM_TitleBarHeight))
         return frame.expandedTo(QSize(0, 0))
 
     def _sizes(self, first: bool) -> None:
-        """The least height with the title bar and the frame (2.0.101); the least width is what the page place of PAGE_WIDTH pixels, the
-        sidebar and the open pane need (2.0.105). The first time it opens at its least width with the pane open and its least
-        height. A page that does not fit scrolls in its own place."""
+        """The least size of the inside, LEAST_INSIDE_WIDTH by LEAST_INSIDE_HEIGHT, wider where the page place of PAGE_WIDTH pixels,
+        the sidebar and the open pane need it (2.0.105, the owner, 3.0.136). The first time it opens at that least size. A page that
+        does not fit scrolls in its own place."""
         frame = self.frame_size()
         self._fit_the_screen()
-        # The window's contents scale, its frame is the system's (D-031); on a screen not as high as that, the least height gives way
-        # to the screen, so the buttons stay on it and a page that does not fit scrolls in its own place (the owner, Q227).
-        least = min(scaled_size(LEAST_HEIGHT), available_height(self)) - frame.height()
+        # The window's inside scales, its frame is the system's (D-031); on a screen not as high as the inside and the frame, the least
+        # height gives way to the screen, so the buttons stay on it and a page that does not fit scrolls in its own place (Q227).
+        least = min(scaled_size(LEAST_INSIDE_HEIGHT), available_height(self) - frame.height())  # its title bar stays on the screen
         self.setMinimumHeight(least)
         if first:
             self.resize(1, least)  # Qt keeps it at its least width
@@ -1166,6 +1176,20 @@ class SettingsWindow(QDialog):
             self._preview.cancel()
             self._preview.wait(10)
         super().done(result)
+
+
+class OneLine(QLabel):
+    """A message on one line: what does not fit the width ends in "…", so it shows that it goes on; its hover holds it in full
+    (the owner, 3.0.136)."""
+
+    @override
+    def paintEvent(self, event: QPaintEvent) -> None:
+        place = self.contentsRect()
+        shown = self.fontMetrics().elidedText(" ".join(self.text().split()), Qt.TextElideMode.ElideRight, place.width())
+        painter = QPainter(self)
+        painter.setPen(self.palette().color(self.foregroundRole()))
+        painter.drawText(place, int(self.alignment()), shown)
+        painter.end()
 
 
 class ChosenStack(QStackedWidget):

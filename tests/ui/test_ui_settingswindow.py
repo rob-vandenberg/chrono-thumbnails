@@ -3,7 +3,7 @@ from collections.abc import Callable
 from pathlib import Path
 
 import pytest
-from PySide6.QtCore import QByteArray, QPoint, QSize, Qt
+from PySide6.QtCore import QByteArray, QPoint, QRect, QSize, Qt
 from PySide6.QtGui import QFontMetrics, QImage, QShortcut
 from PySide6.QtWidgets import (
     QApplication, QComboBox, QGroupBox, QLabel, QMessageBox, QPlainTextEdit, QProgressBar, QPushButton, QRadioButton, QSpinBox,
@@ -27,9 +27,10 @@ from tests.ui.test_ui_sheet import fast_profile
 from tests.ui.test_ui_windows import Answers
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_settingswindow.py 3.0.135"
+__version__ = "test_ui_settingswindow.py 3.0.136"
 
 # --- Version history ----------------------------------------------------
+# v3.0.136: The inside first opens and is at least 720 x 550, scaled; exactly 24 above the buttons; a frame of width 0 is known (the owner)
 # v3.0.135: The pane on screen widens the window and the pane gone narrows it, a switch of page and a drag included; the size is kept without the pane (the owner)
 # v3.0.134: The pane widens the window by its width and narrows it by that again, on its screen (the owner)
 # v3.0.133: Tests run in Dutch too: a sidebar row is known by its page, a group by a field it holds, a list entry by its key; a test of the US English words is marked english_words (D-034)
@@ -133,7 +134,59 @@ def test_the_spacing_follows_the_application_requirements(qtbot: QtBot) -> None:
     assert window.pages[PROFILE_PAGES[0]].mapTo(window, QPoint(0, 0)).x() - (window.sidebar.x() + window.sidebar.width()) == 18
     assert window.cancel_button.x() - (window.apply_button.x() + window.apply_button.width()) == 6
     assert window.width() - (window.cancel_button.x() + window.cancel_button.width()) == 12
-    assert window.ok_button.y() - (window.area.y() + window.area.height()) >= 24
+    assert window.ok_button.mapTo(window, QPoint(0, 0)).y() - (window.sidebar.y() + window.sidebar.height()) == 24  # exactly (3.0.136)
+    assert window.height() - (window.ok_button.mapTo(window, QPoint(0, 0)).y() + window.ok_button.height()) == 12
+
+
+def test_the_inside_first_opens_and_is_at_least_720_by_550_scaled(qtbot: QtBot) -> None:
+    # 3.0.136, the owner: the size of the inside, the part the program controls; on General as small as that, at 100 % and 110 %
+    from chrono_thumbnails.ui.programscale import program_scale, set_program_scale
+
+    was = program_scale()
+    try:
+        for scale, size in ((100, QSize(720, 550)), (110, QSize(792, 605))):  # a larger scale would not fit the 800 pixel test screen
+            set_program_scale(scale)
+            save_profile(Profile("A"))
+            window = SettingsWindow("A", load_settings(), None, GENERAL)
+            qtbot.addWidget(window)
+            window.show()
+            qtbot.waitExposed(window)
+            qtbot.waitUntil(lambda: window.size() == size)
+            assert window.minimumSize() == size
+            window.reject()
+    finally:
+        set_program_scale(was)
+
+
+def test_a_frame_without_side_borders_is_known_by_its_height(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch) -> None:
+    # 3.0.136: KDE draws a 42 pixel title bar and no side borders; that frame was taken for unknown and a 24 pixel title bar guessed
+    window = settings_window(qtbot)
+    inside = QRect(100, 142, 720, 550)
+
+    def geometry() -> QRect:
+        return inside
+
+    def frame() -> QRect:
+        return QRect(100, 100, 720, 592)
+
+    monkeypatch.setattr(window, "geometry", geometry)
+    monkeypatch.setattr(window, "frameGeometry", frame)
+    monkeypatch.setattr(settingswindow.QGuiApplication, "platformName", lambda: "xcb")
+    assert window.frame_size() == QSize(0, 42)
+
+
+def test_a_long_message_beside_the_buttons_ends_in_an_ellipsis_on_its_one_line(qtbot: QtBot) -> None:
+    # 3.0.136, reviewer: on one line, a longer message showed half a second line with nothing to say it went on
+    window = settings_window(qtbot, shown=True)
+    long = " ".join(["a message far longer than the room beside the buttons"] * 6)
+    window.say(long)
+    assert window.message.height() <= window.ok_button.height() and window.message.toolTip() == long
+    picture = window.message.grab().toImage()
+    window.message.setText(long[:20])
+    short = window.message.grab().toImage()
+    assert picture != short  # drawn, and differently from a text that fits
+    shown = window.message.fontMetrics().elidedText(long, Qt.TextElideMode.ElideRight, window.message.contentsRect().width())
+    assert shown.endswith("…")
 
 
 def wide_screen(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -145,11 +198,12 @@ def wide_screen(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(settingswindow, "available_width", wide)
 
 
-def test_the_window_opens_at_its_least_width_with_the_pane_open_and_580_high(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch) -> None:
-    # 2.0.101 and 2.0.105, the owner: 580 high with the title bar and the frame; the page place never narrower than PAGE_WIDTH (560 since 2.0.107)
+def test_the_window_opens_at_its_least_width_with_the_pane_open_and_550_high_inside(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch) -> None:
+    # 2.0.105, the owner: the page place never narrower than PAGE_WIDTH (515 since 2.0.113); 3.0.136: the inside 550 high, the
+    # title bar and frame on top
     wide_screen(monkeypatch)
     window = settings_window(qtbot, shown=True)
-    assert window.frameGeometry().height() == 580 and window.minimumHeight() == 580 - window.frame_size().height()
+    assert window.height() == window.minimumHeight() == 550
     assert window.pane.isVisible() and window.width() == window.minimumWidth()
     assert (window.profile_stack.width(), window.pane.width()) == (515, LEAST_WIDTH)  # the owner, 2.0.113
     window.resize(window.minimumSize())
@@ -882,12 +936,23 @@ def test_a_page_scrolls_sideways_only_when_its_widest_visible_line_does_not_fit(
 # --- 2.0.105 ----------------------------------------------------------------------------------------------------------------------
 
 
+def wider_than_the_least_inside(qtbot: QtBot, window: SettingsWindow) -> None:
+    """The page 100 wider than its least, so the window without the pane stays above the least width of the inside (3.0.136) and
+    the pane alone decides how far it narrows."""
+    qtbot.waitUntil(lambda: window.pane.isVisible())
+    window.info_button.click()
+    qtbot.waitUntil(lambda: window.width() == window.minimumWidth())
+    window.resize(window.width() + 100, window.height())
+    window.info_button.click()
+    qtbot.waitUntil(lambda: window.pane.isVisible() and window.width() > window.minimumWidth() + 90)
+
+
 def test_opening_the_pane_widens_the_window_by_its_width_and_closing_narrows_it_by_that_again(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch) -> None:
     # 3.0.134, the owner: opening the pane widens the window by the width the pane takes, closing it narrows the window by that
     # width; the page keeps its width either way, also after the window or the pane was made wider while it was open
     wide_screen(monkeypatch)
     window = settings_window(qtbot, shown=True)
-    qtbot.waitUntil(lambda: window.pane.isVisible())
+    wider_than_the_least_inside(qtbot, window)
     page, wide = window.profile_stack.width(), window.width()
     taken = window.splitter.handleWidth() + window.pane.width()
     window.info_button.click()
@@ -951,7 +1016,7 @@ def test_a_page_without_the_pane_narrows_the_window_by_it_and_a_profile_page_wid
     # the window by the width it took; back on a profile page it widens the window by it again, the page keeping its width
     wide_screen(monkeypatch)
     window = settings_window(qtbot, shown=True)
-    qtbot.waitUntil(lambda: window.pane.isVisible())
+    wider_than_the_least_inside(qtbot, window)
     page, wide = window.profile_stack.width(), window.width()
     taken = window.splitter.handleWidth() + window.pane.width()
     for shared in SHARED_PAGES:

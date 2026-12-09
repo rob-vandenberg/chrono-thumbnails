@@ -13,12 +13,13 @@ from chrono_thumbnails.config.settings import load_settings, save_settings
 from chrono_thumbnails.ui import scaledstyle
 from chrono_thumbnails.ui.mainwindow import MainWindow
 from chrono_thumbnails.ui.programscale import program_scale, scaled_size, set_program_scale, usable_scale
-from chrono_thumbnails.ui.settingswindow import LEAST_HEIGHT, SettingsWindow
+from chrono_thumbnails.ui.settingswindow import LEAST_INSIDE_HEIGHT, SettingsWindow
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_scaling.py 2.0.119"
+__version__ = "test_ui_scaling.py 3.0.136"
 
 # --- Version history ----------------------------------------------------
+# v3.0.136: The least height is the inside's, 550 (the owner)
 # v2.0.119: Lines on whole pixels, and the Settings window on its screen at a large scale (the owner's test of 2.0.118)
 # v2.0.118: Initial release (D-031)
 
@@ -228,13 +229,14 @@ def test_at_200_on_a_low_screen_the_settings_window_and_its_buttons_stay_on_it(q
     window.reject()
 
 
-def test_at_100_the_least_height_is_still_580_on_a_screen_high_enough(qtbot: QtBot) -> None:
+def test_at_100_the_least_height_of_the_inside_is_550_on_a_screen_high_enough(qtbot: QtBot) -> None:
+    # 3.0.136, the owner: the inside, without the title bar and frame the desktop draws
     window = general_window(qtbot)
     window.show()
     qtbot.waitExposed(window)
     qtbot.wait(20)
-    assert window.screen().availableGeometry().height() >= LEAST_HEIGHT
-    assert window.minimumHeight() + window.frame_size().height() == LEAST_HEIGHT
+    assert window.screen().availableGeometry().height() >= LEAST_INSIDE_HEIGHT + window.frame_size().height()
+    assert window.minimumHeight() == LEAST_INSIDE_HEIGHT == 550
     window.reject()
 
 

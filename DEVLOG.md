@@ -858,3 +858,12 @@ it gave the pane under settings_window_pane; an older kept size is read once as 
 a switch of page hides the pane before the new page shows. Reviewers found three faults of this work, fixed: a maximized window kept a pane width its normal size never had, so it came back
 narrower; a window restored on a smaller screen gave back more than it grew; a window kept maximized had the pane taken off its size.
 Tests: seven new, each failing on 3.0.134; the 3.0.134 pane tests follow the one rule. Round 3 of the reviewers found nothing.
+
+
+## 3.0.136 (2026-12-09): The Settings window sized by its inside, 24 pixels above the buttons
+Changelist 3.0.136 of the owner (D-029). Measured on the owner's KDE desktop: the window came out 598 high, not 580, because the frame
+was measured before KDE reported it and a frame without side borders was taken for unknown, so a 24 pixel title bar was guessed where
+KDE draws 42. The least and first size are now the inside, 720 x 550 at 100 %, scaled; the title bar is the desktop's. The space
+above the buttons was 33, not 24: the message beside them kept room for two lines; it now has one. frame_size counts a frame of
+width 0 as known. Reviewer round 1: a long message wrapped to a second line that was cut off; it now ends in "…" on its one line.
+Round 2 found nothing. Tests: six new or changed, each failing on 3.0.135.
