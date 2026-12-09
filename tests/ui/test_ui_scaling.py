@@ -4,7 +4,7 @@ from collections.abc import Iterator
 import pytest
 from PySide6.QtCore import QPoint, QPointF, Qt
 from PySide6.QtGui import QWheelEvent
-from PySide6.QtWidgets import QApplication, QPushButton, QSlider
+from PySide6.QtWidgets import QApplication, QGroupBox, QPushButton, QSlider, QSpinBox, QWidget
 from pytestqt.qtbot import QtBot
 
 from chrono_thumbnails.config.fields import GENERAL
@@ -13,12 +13,13 @@ from chrono_thumbnails.config.settings import load_settings, save_settings
 from chrono_thumbnails.ui import scaledstyle
 from chrono_thumbnails.ui.mainwindow import MainWindow
 from chrono_thumbnails.ui.programscale import program_scale, scaled_size, set_program_scale, usable_scale
-from chrono_thumbnails.ui.settingswindow import SettingsWindow
+from chrono_thumbnails.ui.settingswindow import LEAST_HEIGHT, SettingsWindow
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_scaling.py 2.0.118"
+__version__ = "test_ui_scaling.py 2.0.119"
 
 # --- Version history ----------------------------------------------------
+# v2.0.119: Lines on whole pixels, and the Settings window on its screen at a large scale (the owner's test of 2.0.118)
 # v2.0.118: Initial release (D-031)
 
 
@@ -173,4 +174,82 @@ def test_the_wheel_over_the_slider_scrolls_the_page_until_the_slider_is_chosen(q
     QApplication.sendEvent(slider, QWheelEvent(middle, slider.mapToGlobal(middle), QPoint(0, 0), QPoint(0, 120), Qt.MouseButton.NoButton,
                                                Qt.KeyboardModifier.NoModifier, Qt.ScrollPhase.NoScrollPhase, False))
     assert slider.value() != 100
+    window.reject()
+
+
+def edge_pixels(qtbot: QtBot, widget: QWidget) -> list[int]:
+    """The lightness of the first pixels from the left and from the right edge, at half the widget's height."""
+    qtbot.addWidget(widget)
+    widget.resize(widget.sizeHint().expandedTo(widget.minimumSize()))
+    widget.show()
+    QApplication.processEvents()
+    image = widget.grab().toImage()
+    middle = image.height() // 2
+    return ([image.pixelColor(x, middle).lightness() for x in range(4)]
+            + [image.pixelColor(image.width() - 1 - x, middle).lightness() for x in range(4)])
+
+
+def new_parts() -> list[QWidget]:
+    slider = QSlider(Qt.Orientation.Horizontal)
+    slider.setTickPosition(QSlider.TickPosition.TicksAbove)
+    group = QGroupBox("Group")
+    group.setMinimumSize(200, 200)  # high enough that half its height is far from the rounded corners at every scale
+    return [group, slider, QPushButton("Button"), QSpinBox()]
+
+
+@pytest.mark.parametrize("scale", [135, 170])
+def test_every_line_falls_on_a_whole_pixel(qtbot: QtBot, scale: int) -> None:
+    # the owner's test of 2.0.118: drawn at 100 % and enlarged, a line of one pixel became 1.35 or 1.7 pixels, a faint or double
+    # line; a reviewer of 2.0.119: the group frame's right line fell a pixel outside the box at 170 %
+    at_100 = [edge_pixels(qtbot, part) for part in new_parts()]
+    set_program_scale(scale)
+    at_scale = [edge_pixels(qtbot, part) for part in new_parts()]
+    for part_at_100, part_at_scale in zip(at_100, at_scale, strict=True):
+        # the same pixels within 3 steps of lightness, for the gradients of Fusion; a faint second line differed by 20 and more
+        assert all(abs(one - other) <= 3 for one, other in zip(part_at_100, part_at_scale, strict=True)), (part_at_100, part_at_scale)
+
+
+def test_at_200_on_a_low_screen_the_settings_window_and_its_buttons_stay_on_it(qtbot: QtBot) -> None:
+    # the owner, Q227: the least height gives way to the screen, so the buttons stay on it; the test screen is 800 pixels high
+    window = general_window(qtbot)
+    window.show()
+    qtbot.waitExposed(window)
+    qtbot.wait(20)  # the window takes its first size one turn after it shows
+    screen = window.screen().availableGeometry()
+    slider = window.pages[GENERAL].findChild(QSlider)
+    assert isinstance(slider, QSlider)
+    slider.setValue(200)
+    qtbot.waitUntil(lambda: window.height() >= screen.height() - window.frame_size().height(), timeout=3000)
+    qtbot.wait(20)  # the turn after it grew, when it moves onto its screen
+    assert window.frameGeometry().height() <= screen.height() and window.frameGeometry().bottom() <= screen.bottom()
+    assert window.y() >= screen.top()
+    for button in (window.ok_button, window.apply_button):
+        assert button.mapTo(window, button.rect().bottomLeft()).y() < window.height()
+    window.reject()
+
+
+def test_at_100_the_least_height_is_still_580_on_a_screen_high_enough(qtbot: QtBot) -> None:
+    window = general_window(qtbot)
+    window.show()
+    qtbot.waitExposed(window)
+    qtbot.wait(20)
+    assert window.screen().availableGeometry().height() >= LEAST_HEIGHT
+    assert window.minimumHeight() + window.frame_size().height() == LEAST_HEIGHT
+    window.reject()
+
+
+
+def test_moved_to_a_lower_screen_the_settings_window_fits_that_screen(qtbot: QtBot) -> None:
+    # a reviewer of 2.0.119: the least height of a taller screen stayed after a move to a lower one, so the buttons fell off it
+    window = general_window(qtbot)
+    window.show()
+    qtbot.waitExposed(window)
+    qtbot.wait(20)
+    screen = window.screen().availableGeometry()
+    window.setMinimumHeight(screen.height() + 400)  # as set on a taller screen
+    handle = window.windowHandle()
+    assert handle is not None
+    handle.screenChanged.emit(window.screen())
+    qtbot.waitUntil(lambda: window.frameGeometry().height() <= screen.height(), timeout=3000)
+    assert window.frameGeometry().bottom() <= screen.bottom()
     window.reject()

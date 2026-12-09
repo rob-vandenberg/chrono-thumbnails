@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import override
 
 from PySide6.QtCore import QByteArray, QEvent, QMargins, QObject, QPoint, QSize, QSizeF, Qt, QTimer
-from PySide6.QtGui import QAction, QGuiApplication, QKeyEvent, QPalette, QPixmap, QResizeEvent, QShowEvent
+from PySide6.QtGui import QAction, QGuiApplication, QKeyEvent, QPalette, QPixmap, QResizeEvent, QScreen, QShowEvent
 from PySide6.QtWidgets import (QDialog, QFrame, QGridLayout, QHBoxLayout, QLabel, QMenu, QMessageBox, QPushButton, QScrollArea, QSizePolicy, QStackedWidget,
                                QStyle, QToolButton, QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget)
 
@@ -31,9 +31,10 @@ from chrono_thumbnails.ui.sketchpane import (HANDLE_WIDTH, LEAST_WIDTH, OWN_WIDT
                                              draw_dots, draw_info)
 
 # --- Version ------------------------------------------------------------
-__version__ = "settingswindow.py 2.0.118"
+__version__ = "settingswindow.py 2.0.119"
 
 # --- Version history ----------------------------------------------------
+# v2.0.119: The least height gives way to the screen, and a window grown past the screen's bottom moves up onto it (Q227)
 # v2.0.118: UI Scaling on General, shown at once and put back by Cancel as Theme is; the window scales with it (D-031)
 # v2.0.117: Up from Layout reaches General; Apply is grey while nothing differs from what was last kept (the owner)
 # v2.0.116: General first in the sidebar, above Profiles, with Theme; the window opens on the page it is asked for (D-030)
@@ -641,9 +642,14 @@ class SettingsWindow(QDialog):
             return
         self._fit_the_screen()
         screen = self.screen().availableGeometry()
+        if self.frameGeometry().height() > screen.height():  # grown past the screen's height: as high as the screen (Q227)
+            self.resize(self.width(), screen.height() - self.frame_size().height())
         place = self.frameGeometry()
         if place.right() > screen.right():
             self.move(max(screen.left(), self.x() - (place.right() - screen.right())), self.y())
+        place = self.frameGeometry()
+        if place.bottom() > screen.bottom():  # grown downwards past the screen with a larger scale: moved up onto it (D-031)
+            self.move(self.x(), max(screen.top(), self.y() - (place.bottom() - screen.bottom())))
 
     def _fit_the_screen(self) -> None:
         """The page place at least PAGE_WIDTH pixels wide; on a screen too narrow for the window that needs, it gives up exactly what is
@@ -837,10 +843,12 @@ class SettingsWindow(QDialog):
 
     @override
     def resizeEvent(self, event: QResizeEvent) -> None:
-        """Qt may widen the window to a least width after the page place gave way to a narrow screen, or after a larger UI
-        scaling: then it fits the screen again and stands on it, one turn later, when Qt is done (D-031)."""
+        """Qt may make the window wider or higher than its screen after the page place gave way to a narrow screen, or after a larger
+        UI scaling: then it fits the screen again and stands on it, one turn later, when Qt is done (D-031, Q227)."""
         super().resizeEvent(event)
-        if self.isVisible() and not self.isMaximized() and self.frameGeometry().width() > self.screen().availableGeometry().width():
+        screen = self.screen().availableGeometry()
+        place = self.frameGeometry()
+        if self.isVisible() and not self.isMaximized() and (place.width() > screen.width() or place.height() > screen.height()):
             QTimer.singleShot(0, self, self._wide_enough)
 
     @override
@@ -849,12 +857,23 @@ class SettingsWindow(QDialog):
         if self._placed:
             return
         self._placed = True
+        handle = self.windowHandle()
+        if handle is not None:  # moved to another screen: its least height and width fit that screen (Q227, a reviewer of 2.0.119)
+            handle.screenChanged.connect(self._screen_changed)
         kept = self.settings.window_places.get(TITLE, "")
         if kept:
             self.restoreGeometry(QByteArray.fromBase64(kept.encode()))
         QTimer.singleShot(0, self, lambda: self._sizes(not kept))  # one turn later, when the frame around it is known
         if self.settings.sketch_open:
             QTimer.singleShot(0, self, lambda: self.open_pane(self.pane_width()))
+
+    def _screen_changed(self, _screen: QScreen) -> None:
+        QTimer.singleShot(0, self, self._on_another_screen)  # one turn later, when the window has its place on the new screen
+
+    def _on_another_screen(self) -> None:
+        if self.isVisible():
+            self._sizes(False)
+            self._wide_enough()
 
     def frame_size(self) -> QSize:
         """The title bar and the frame the system puts around the window; when it does not know them yet, the title bar the
@@ -870,9 +889,12 @@ class SettingsWindow(QDialog):
         height. A page that does not fit scrolls in its own place."""
         frame = self.frame_size()
         self._fit_the_screen()
-        self.setMinimumHeight(scaled_size(LEAST_HEIGHT) - frame.height())  # the window's contents scale, its frame is the system's (D-031)
+        # The window's contents scale, its frame is the system's (D-031); on a screen not as high as that, the least height gives way
+        # to the screen, so the buttons stay on it and a page that does not fit scrolls in its own place (the owner, Q227).
+        least = min(scaled_size(LEAST_HEIGHT), available_height(self)) - frame.height()
+        self.setMinimumHeight(least)
         if first:
-            self.resize(1, scaled_size(LEAST_HEIGHT) - frame.height())  # Qt keeps it at its least width
+            self.resize(1, least)  # Qt keeps it at its least width
 
     def keep_place(self) -> None:
         """Where the window stood and the state of the drawing pane are kept (D-017); a settings file that held values this
@@ -921,6 +943,11 @@ class ChosenStack(QStackedWidget):
 def available_width(window: QWidget) -> int:
     """The width of the screen the window stands on, without the task bar."""
     return window.screen().availableGeometry().width()
+
+
+def available_height(window: QWidget) -> int:
+    """The height of the screen the window stands on, without the task bar."""
+    return window.screen().availableGeometry().height()
 
 
 def _scrolling(page: QWidget) -> QScrollArea:

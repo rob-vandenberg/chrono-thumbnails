@@ -8,7 +8,7 @@ import sys
 from typing import cast, override
 
 from PySide6.QtCore import QPoint, QPointF, QRect, QRectF, QSize, QSizeF
-from PySide6.QtGui import QColor, QFont, QFontMetrics, QIcon, QPainter, QPalette, QTransform
+from PySide6.QtGui import QFont, QFontInfo, QFontMetrics, QIcon, QImage, QPainter
 from PySide6.QtWidgets import (QApplication, QProxyStyle, QSizePolicy, QStyle, QStyleFactory, QStyleHintReturn, QStyleOption,
                                QStyleOptionButton, QStyleOptionComboBox, QStyleOptionComplex, QStyleOptionTab,
                                QStyleOptionTabWidgetFrame, QStyleOptionToolButton, QToolBar, QToolButton, QWidget)
@@ -19,9 +19,10 @@ from chrono_thumbnails.ui.exactfont import exact_font, exact_pixel_size
 from chrono_thumbnails.ui.programscale import is_measuring_at_full_size, program_scale, scaled_size, set_measuring_at_full_size
 
 # --- Version ------------------------------------------------------------
-__version__ = "scaledstyle.py 2.0.118"
+__version__ = "scaledstyle.py 2.0.119"
 
 # --- Version history ----------------------------------------------------
+# v2.0.119: Every part drawn at its real size, with Fusion's own sizes scaled through the dots per inch, so lines fall on whole pixels
 # v2.0.118: Initial release, translated from Chrono IP Scanner's scaled_style.cpp, with the own outlines and icons of D-030 (D-031)
 
 LEAST_LINE_HEIGHT: int = 14  # the least height Qt gives the line of words in a dropdown or a field
@@ -29,13 +30,10 @@ ROUNDED_PARTS: int = 3  # how many parts of a tab are rounded: its ends, its ico
 ICON_GAP: int = 4  # Qt's own gap between the icon and the word of a tool button, in real pixels at every scale
 
 
-class _Drawn:
-    """While a control is drawn scaled: the scale of the painter, and the font the words are really drawn in, which the control
-    measured itself with."""
+class _ScaledScreen:
+    """A drawing surface of 96 dots per inch times the scale, one per scale in use: font metrics measured on it tell Fusion the scale."""
 
-    factor: float = 1.0
-    words: QFont | None = None
-    mapping: QTransform = QTransform()
+    devices: dict[float, QImage] = {}
 
 
 def _field[T](option: QStyleOption, name: str, kind: type[T]) -> T:
@@ -51,11 +49,6 @@ def _part(widget: QWidget | None) -> QWidget:
 
 def scale_factor() -> float:
     return program_scale() / 100.0
-
-
-def drawn_scale() -> float:
-    """How much larger than it says a control is drawn at this moment; 1 when it is drawn as it is."""
-    return 1.0 if _Drawn.words is None else _Drawn.factor
 
 
 def _scaled_rect(rect: QRect, factor: float) -> QRect:
@@ -125,72 +118,50 @@ class AsAtFullSize:
             setattr(option, name, was)
 
 
-class DrawnScaled:
-    """The style draws the control at its 100 % size into a painter enlarged or reduced by the scale, so every line, arrow, circle and
-    gap of it is as large as the program draws itself, and keeps its shape. The words in it are drawn at their 100 % size into that
-    painter, so they come out at the size of the words around them."""
+class DrawnAtRealSize:
+    """The style draws the control at its real size, so every line of one pixel falls on one whole pixel at every scale: drawn at 100 %
+    into an enlarged painter, a line of one pixel became 1.35 or 1.7 pixels wide and showed as a faint or double line (the owner's
+    test of 2.0.118). Fusion works out its own fixed sizes, such as its arrows, from the dots per inch of the option's font metrics;
+    those metrics are measured on a surface of 96 dots per inch times the scale, so those sizes follow the scale too. The words keep
+    their size: the program's fonts are set in pixels, which no number of dots per inch changes."""
 
-    def __init__(self, option: QStyleOption | None, painter: QPainter | None, factor: float, widget: QWidget | None) -> None:
-        self.asked = AsAtFullSize(option, factor, widget)
-        self.painter = painter
+    def __init__(self, option: QStyleOption, factor: float, widget: QWidget | None) -> None:
+        self.option = option
         self.factor = factor
-        self.words = QFont()
-        self.words_were: QFont | None = None
-        self.factor_was = 1.0
-        self.mapping_was = QTransform()
+        self.widget = widget
+        self.metrics: QFontMetrics | None = None
 
-    def __enter__(self) -> "DrawnScaled":
-        self.asked.__enter__()
-        painter = self.painter
-        if painter is None:
-            return self
-        self.words = QFont(painter.font())
-        self.words_were, self.factor_was, self.mapping_was = _Drawn.words, _Drawn.factor, _Drawn.mapping
-        # The 100 % rectangle is laid onto the real one, across and down each by its own measure: by the bare percentage, the rounding
-        # of the 100 % rectangle drew a control a pixel or more larger than its place, and its right and bottom edge were cut off. The
-        # middle of its first and last pixel lands on the middle of the real first and last pixel, so a frame line on its edge is drawn
-        # on a whole pixel inside the control: stretched edge to edge, it fell between two pixels at a screen ratio of 1, blended or
-        # cut off.
-        mapping = QTransform.fromScale(self.factor, self.factor)
-        real, full = self.asked.real, self.asked.at_full_size
-        if full.width() > 1 and full.height() > 1 and real.width() > 1 and real.height() > 1:
-            across = (real.width() - 1.0) / (full.width() - 1.0)
-            down = (real.height() - 1.0) / (full.height() - 1.0)
-            mapping = QTransform(across, 0, 0, down, real.x() + 0.5 - (full.x() + 0.5) * across, real.y() + 0.5 - (full.y() + 0.5) * down)
-        _Drawn.words, _Drawn.factor, _Drawn.mapping = self.words, self.factor, mapping
-        painter.save()
-        painter.setTransform(mapping, True)
-        painter.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform)
-        painter.setFont(_at_full_size_font(self.words, self.factor))
+    def __enter__(self) -> "DrawnAtRealSize":
+        self.metrics = QFontMetrics(_field(self.option, "fontMetrics", QFontMetrics))
+        font = QFont(self.widget.font() if self.widget is not None else QApplication.font())
+        if font.pixelSize() <= 0:
+            font.setPixelSize(QFontInfo(font).pixelSize())  # in pixels, so the dots per inch leave its size alone
+        setattr(self.option, "fontMetrics", QFontMetrics(font, _scaled_screen(self.factor)))
         return self
 
     def __exit__(self, *_: object) -> None:
-        if self.painter is not None:
-            self.painter.restore()
-            _Drawn.words, _Drawn.factor, _Drawn.mapping = self.words_were, self.factor_was, self.mapping_was
-        self.asked.__exit__()
+        if self.metrics is not None:
+            setattr(self.option, "fontMetrics", self.metrics)
 
 
-# Rows of lists and menus are the exception: Qt works out and draws them from the words and the sizes of this style, which are already
-# as large as the program draws them, and they carry a font of their own that would be reduced a second time.
-_PRIMITIVES_DRAWN_DIRECTLY: frozenset[QStyle.PrimitiveElement] = frozenset({
-    # Tick boxes and round buttons are drawn at their scaled size directly: drawn at 100 % into a reduced painter their one-pixel
-    # outlines became half a pixel and faded out.
+def _scaled_screen(factor: float) -> QImage:
+    device = _ScaledScreen.devices.get(factor)
+    if device is None:
+        device = QImage(1, 1, QImage.Format.Format_ARGB32)
+        dots_per_metre = round(96 * factor / 0.0254)
+        device.setDotsPerMeterX(dots_per_metre)
+        device.setDotsPerMeterY(dots_per_metre)
+        _ScaledScreen.devices[factor] = device
+    return device
+
+
+# Tick boxes, round buttons and the focus frame are drawn without the scaled dots per inch, as in 2.0.118: Fusion draws their outline
+# for a screen of more dots per inch only in part, and the program draws its own outline over them (D-030).
+_INDICATORS: frozenset[QStyle.PrimitiveElement] = frozenset({
     QStyle.PrimitiveElement.PE_IndicatorCheckBox, QStyle.PrimitiveElement.PE_IndicatorRadioButton,
-    QStyle.PrimitiveElement.PE_IndicatorItemViewItemCheck, QStyle.PrimitiveElement.PE_FrameFocusRect,
-    # The frames of lists and text boxes too: drawn at 100 % into an enlarged painter, their right and bottom lines fell outside the
-    # box at most scales and were cut off.
-    QStyle.PrimitiveElement.PE_Frame,
-    # The tab pane's frame likewise: its one-pixel pen, reduced or enlarged with the painter, was drawn lighter below 100 % and two
-    # pixels wide above it, at a screen ratio of 1.
-    QStyle.PrimitiveElement.PE_FrameTabWidget, QStyle.PrimitiveElement.PE_PanelLineEdit, QStyle.PrimitiveElement.PE_FrameLineEdit,
-    QStyle.PrimitiveElement.PE_PanelItemViewItem, QStyle.PrimitiveElement.PE_PanelItemViewRow, QStyle.PrimitiveElement.PE_PanelMenu,
-    QStyle.PrimitiveElement.PE_FrameMenu, QStyle.PrimitiveElement.PE_PanelMenuBar})
-_CONTROLS_DRAWN_DIRECTLY: frozenset[QStyle.ControlElement] = frozenset({
-    QStyle.ControlElement.CE_ShapedFrame, QStyle.ControlElement.CE_CheckBox, QStyle.ControlElement.CE_CheckBoxLabel,
-    QStyle.ControlElement.CE_RadioButton, QStyle.ControlElement.CE_RadioButtonLabel, QStyle.ControlElement.CE_ItemViewItem,
-    QStyle.ControlElement.CE_MenuItem, QStyle.ControlElement.CE_MenuBarItem, QStyle.ControlElement.CE_MenuBarEmptyArea,
-    QStyle.ControlElement.CE_MenuEmptyArea, QStyle.ControlElement.CE_MenuScroller, QStyle.ControlElement.CE_MenuTearoff})
+    QStyle.PrimitiveElement.PE_IndicatorItemViewItemCheck, QStyle.PrimitiveElement.PE_FrameFocusRect})
+_INDICATOR_CONTROLS: frozenset[QStyle.ControlElement] = frozenset({  # they pass their option on to the indicator inside them
+    QStyle.ControlElement.CE_CheckBox, QStyle.ControlElement.CE_RadioButton, QStyle.ControlElement.CE_ItemViewItem})
 _MEASURED_DIRECTLY: frozenset[QStyle.ContentsType] = frozenset({
     QStyle.ContentsType.CT_ItemViewItem, QStyle.ContentsType.CT_Menu, QStyle.ContentsType.CT_MenuItem, QStyle.ContentsType.CT_MenuBar,
     QStyle.ContentsType.CT_MenuBarItem})
@@ -304,7 +275,12 @@ class ScaledStyle(QProxyStyle):
             return super().subControlRect(cc, opt, sc, _part(widget))
         with AsAtFullSize(opt, factor, widget):
             at_full_size = super().subControlRect(cc, opt, sc, _part(widget))
-        return _scaled_rect(at_full_size, factor)
+        place = _scaled_rect(at_full_size, factor)
+        if cc == QStyle.ComplexControl.CC_GroupBox:
+            # Scaled and rounded outward, the frame stood a pixel past the group box at scales like 170 %, and its right line was
+            # cut off now that it is drawn at its real size (2.0.119): every part of a group box stays inside it.
+            place = place.intersected(_field(opt, "rect", QRect))
+        return place
 
     @override
     def subElementRect(self, subElement: QStyle.SubElement, option: QStyleOption, widget: QWidget | None = None) -> QRect:
@@ -327,59 +303,36 @@ class ScaledStyle(QProxyStyle):
     @override
     def drawPrimitive(self, element: QStyle.PrimitiveElement, option: QStyleOption, painter: QPainter, widget: QWidget | None = None) -> None:
         factor = scale_factor()
-        if factor == 1.0 or is_measuring_at_full_size() or element in _PRIMITIVES_DRAWN_DIRECTLY:
+        if factor == 1.0 or is_measuring_at_full_size() or element in _INDICATORS:
             super().drawPrimitive(element, option, painter, widget)
-            outline_indicator(element, option, painter)
-            return
-        with DrawnScaled(option, painter, factor, widget):
-            super().drawPrimitive(element, option, painter, widget)
+        else:
+            with DrawnAtRealSize(option, factor, widget):
+                super().drawPrimitive(element, option, painter, widget)
+        outline_indicator(element, option, painter)
 
     @override
     def drawControl(self, element: QStyle.ControlElement, option: QStyleOption, painter: QPainter, widget: QWidget | None = None) -> None:
-        if (element == QStyle.ControlElement.CE_ToolButtonLabel and _Drawn.words is not None and _Drawn.factor != 1.0
-                and isinstance(option, QStyleOptionToolButton)):
-            real = QStyleOptionToolButton(option)
-            mapping = _Drawn.mapping
-            setattr(real, "rect", mapping.mapRect(QRect(_field(option, "rect", QRect))))
-            icon = _field(option, "iconSize", QSize)
-            setattr(real, "iconSize", widget.iconSize() if isinstance(widget, QToolButton)
-                    else QSize(round(icon.width() * _Drawn.factor), round(icon.height() * _Drawn.factor)))
-            words = _Drawn.words
-            setattr(real, "fontMetrics", QFontMetrics(words))
-            _centre_beside_icon(real)
-            measuring_was = is_measuring_at_full_size()
-            _Drawn.words = None
-            set_measuring_at_full_size(False)
-            painter.save()
-            painter.setTransform(mapping.inverted()[0] * painter.transform())
-            painter.setFont(words)
-            super().drawControl(element, real, painter, widget)
-            painter.restore()
-            set_measuring_at_full_size(measuring_was)
-            _Drawn.words = words
-            return
+        if element == QStyle.ControlElement.CE_ToolButtonLabel and isinstance(option, QStyleOptionToolButton) and not is_measuring_at_full_size():
+            centred = QStyleOptionToolButton(option)
+            _centre_beside_icon(centred)
+            option = centred
         factor = scale_factor()
-        if factor == 1.0 or is_measuring_at_full_size() or element in _CONTROLS_DRAWN_DIRECTLY:
-            if element == QStyle.ControlElement.CE_ToolButtonLabel and isinstance(option, QStyleOptionToolButton) and not is_measuring_at_full_size():
-                centred = QStyleOptionToolButton(option)
-                _centre_beside_icon(centred)
-                super().drawControl(element, centred, painter, widget)
-                return
+        if factor == 1.0 or is_measuring_at_full_size() or element in _INDICATOR_CONTROLS:
             super().drawControl(element, option, painter, widget)
             return
-        with DrawnScaled(option, painter, factor, widget):
+        with DrawnAtRealSize(option, factor, widget):
             super().drawControl(element, option, painter, widget)
 
     @override
     def drawComplexControl(self, control: QStyle.ComplexControl, option: QStyleOptionComplex, painter: QPainter,
                            widget: QWidget | None = None) -> None:
-        # A group box is drawn at its scaled parts directly: the tick box in its title would otherwise fade out like any one-pixel
-        # outline in a reduced painter. Its frame is a line, its title words, and both are as large as the program draws them already.
+        # A group box passes its option on to the tick box in its title, so it is drawn as the tick boxes are; its frame is a part of
+        # its own and comes through drawPrimitive at its real size.
         factor = scale_factor()
         if factor == 1.0 or is_measuring_at_full_size() or control == QStyle.ComplexControl.CC_GroupBox:
             super().drawComplexControl(control, option, painter, widget)
             return
-        with DrawnScaled(option, painter, factor, widget):
+        with DrawnAtRealSize(option, factor, widget):
             super().drawComplexControl(control, option, painter, widget)
 
     @override
@@ -389,26 +342,6 @@ class ScaledStyle(QProxyStyle):
         name = OWN_ICONS.get(standardIcon)
         return own_icon(name) if name is not None else super().standardIcon(standardIcon, option, widget)
 
-    @override
-    def drawItemText(self, painter: QPainter, rect: QRect, flags: int, pal: Qt.GlobalColor | QColor | QPalette, enabled: bool, text: str,
-                     /, textRole: QPalette.ColorRole = QPalette.ColorRole.NoRole) -> None:
-        # The words in a control drawn scaled are drawn in the font the control measured itself with, at their real size and not
-        # reduced: words drawn at 100 % and reduced came out a little wider than the same words in the smaller font, and the end of
-        # them was cut off.
-        if _Drawn.words is None or _Drawn.factor == 1.0:
-            super().drawItemText(painter, rect, flags, pal, enabled, text, textRole)
-            return
-        words = _Drawn.words
-        mapping = _Drawn.mapping
-        _Drawn.words = None
-        # The copier laid the painter over the control on top of what it was; that alone is taken off again, and the place of the
-        # words is laid over the control instead.
-        painter.save()
-        painter.setTransform(mapping.inverted()[0] * painter.transform())
-        painter.setFont(words)
-        super().drawItemText(painter, mapping.mapRect(rect), flags, pal, enabled, text, textRole)
-        painter.restore()
-        _Drawn.words = words
 
 
 def use_fusion(application: QApplication, platform: str = sys.platform) -> None:

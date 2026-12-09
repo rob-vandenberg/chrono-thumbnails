@@ -723,3 +723,14 @@ first. The Settings test that failed now and then (P1) failed every time after t
 its screen after it had been fitted. The window now fits its screen again whenever it grows past it.
 The second round found that the slider showed 200 % for a damaged stored 500 while the program ran at 100 %, and that the mouse
 wheel over the slider rescaled the program while the page was scrolled; both fixed.
+
+## 2.0.119 (2026-12-09): UI Scaling, lines on whole pixels and the Settings window on its screen
+
+The owner's test of 2.0.118 showed faint and double lines at 135 and 170 %, and the Settings window's buttons below the screen above
+160 %. Every part is now drawn at its real size, with Fusion's own sizes scaled through the dots per inch of the font metrics, so a
+line of one pixel stays one pixel; measured on the edges of every kind of control against 100 %. The least height gives way to the
+screen, and a window grown past the bottom moves up (Q227). The other Chrono programs with this scaled style draw the same way and
+show the same lines.
+The reviewers found the frame's right line of a group box a pixel outside the box at 170 % (it is now kept inside), a tick box in a
+group box's title drawn with the scaled dots per inch (the group box is drawn as before), and a window moved to a lower screen that
+kept the least height of the taller one (it now fits the new screen).
