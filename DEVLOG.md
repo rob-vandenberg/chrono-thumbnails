@@ -847,3 +847,14 @@ date. Tests: tests/ui/test_ui_inside.py (8) and two new pane tests, each failing
 the owner's new rules. Reviewer round 1 found that a pane dragged open from the strip, which takes its width from the page, still
 narrowed the window when it closed; closing now gives width back only when opening took it (a guard test; that fault never existed
 in 3.0.133).
+
+
+## 3.0.135 (2026-12-09): One rule for the pane and the window width
+Changelist 3.0.135 of the owner (D-035 item 3). 3.0.134 widened the Settings window only for the (i) button and the strip, so going to
+General, Files, Extra files or Program, where the pane is not shown, left the window as wide as before. Now the pane itself tells the
+window each time it appears or goes, whatever the reason, and the window widens or narrows by the pane's width; the special cases of
+3.0.134 are gone. A drag on the strip widens the window as the pane opens. The kept size is the size without the pane, with the width
+it gave the pane under settings_window_pane; an older kept size is read once as holding the open pane. Narrowing waits one turn, as
+a switch of page hides the pane before the new page shows. Reviewers found three faults of this work, fixed: a maximized window kept a pane width its normal size never had, so it came back
+narrower; a window restored on a smaller screen gave back more than it grew; a window kept maximized had the pane taken off its size.
+Tests: seven new, each failing on 3.0.134; the 3.0.134 pane tests follow the one rule. Round 3 of the reviewers found nothing.

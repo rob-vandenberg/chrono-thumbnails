@@ -27,9 +27,10 @@ from tests.ui.test_ui_sheet import fast_profile
 from tests.ui.test_ui_windows import Answers
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_settingswindow.py 3.0.134"
+__version__ = "test_ui_settingswindow.py 3.0.135"
 
 # --- Version history ----------------------------------------------------
+# v3.0.135: The pane on screen widens the window and the pane gone narrows it, a switch of page and a drag included; the size is kept without the pane (the owner)
 # v3.0.134: The pane widens the window by its width and narrows it by that again, on its screen (the owner)
 # v3.0.133: Tests run in Dutch too: a sidebar row is known by its page, a group by a field it holds, a list entry by its key; a test of the US English words is marked english_words (D-034)
 # v3.0.132: The info button is clicked as the person does (D-034)
@@ -890,8 +891,8 @@ def test_opening_the_pane_widens_the_window_by_its_width_and_closing_narrows_it_
     page, wide = window.profile_stack.width(), window.width()
     taken = window.splitter.handleWidth() + window.pane.width()
     window.info_button.click()
-    assert not window.pane.isVisible() and window.width() == wide - taken
-    qtbot.waitUntil(lambda: window.profile_stack.width() == page)
+    assert not window.pane.isVisible()
+    qtbot.waitUntil(lambda: window.width() == wide - taken and window.profile_stack.width() == page)
     narrow = window.width()
     window.info_button.click()
     assert window.pane.isVisible() and window.width() == narrow + window.splitter.handleWidth() + window.pane_width()
@@ -899,8 +900,7 @@ def test_opening_the_pane_widens_the_window_by_its_width_and_closing_narrows_it_
     window.resize(window.width() + 300, window.height())  # the extra width goes to the open pane
     qtbot.waitUntil(lambda: window.pane.width() == window.pane_width() + 300)
     window.info_button.click()
-    assert window.width() == narrow
-    qtbot.waitUntil(lambda: window.profile_stack.width() == page)
+    qtbot.waitUntil(lambda: window.width() == narrow and window.profile_stack.width() == page)
     window.strip.clicked.emit()  # the strip opens it as the button does
     assert window.width() == narrow + window.splitter.handleWidth() + window.pane_width()
 
@@ -916,31 +916,155 @@ def test_on_a_screen_without_room_the_window_grows_by_what_fits_and_gives_back_o
     window = settings_window(qtbot, shown=True)
     qtbot.waitUntil(lambda: window.pane.isVisible())
     window.info_button.click()
+    qtbot.waitUntil(lambda: window.width() < window.minimumWidth() + 1)  # narrowed by the pane
     window.resize(room - window.frame_size().width() - 100, window.height())  # 100 pixels from the edge of the screen
     qtbot.waitUntil(lambda: window.width() == room - window.frame_size().width() - 100)
     before, page = window.width(), window.profile_stack.width()
     window.info_button.click()
     assert window.width() == before + 100 < before + window.splitter.handleWidth() + window.pane_width()  # what fits
     window.info_button.click()
-    assert window.width() == before  # only what it grew
-    qtbot.waitUntil(lambda: window.profile_stack.width() == page)
+    qtbot.waitUntil(lambda: window.width() == before and window.profile_stack.width() == page)  # only what it grew
 
 
-def test_a_pane_dragged_open_from_the_strip_gives_no_width_back_when_it_closes(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch) -> None:
-    # 3.0.134, reviewer: dragged open, the pane takes its width from the page, so closing it leaves the window as wide as it was
+def test_a_pane_dragged_open_from_the_strip_widens_the_window_as_it_opens(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch) -> None:
+    # 3.0.135, the owner: the one rule holds for a drag too: the window widens by the pane as it opens under the mouse, and narrows
+    # by it again when it closes; the page keeps its width
     wide_screen(monkeypatch)
     window = settings_window(qtbot, shown=True)
     qtbot.waitUntil(lambda: window.pane.isVisible())
     window.info_button.click()
-    window.resize(window.width() + 400, window.height())
-    qtbot.waitUntil(lambda: window.splitter.width() > window.profile_stack.minimumSizeHint().width() + LEAST_WIDTH + 300)
-    wide = window.width()
+    qtbot.waitUntil(lambda: window.width() == window.minimumWidth())
+    narrow, page = window.width(), window.profile_stack.width()
     right = window.splitter.mapToGlobal(QPoint(window.splitter.width(), 0)).x()
-    window.strip.dragged.emit(right - LEAST_WIDTH - 60)
+    window.strip.dragged.emit(right - LEAST_WIDTH - 20)
+    assert window.pane.isVisible() and window.width() == narrow + window.splitter.handleWidth() + LEAST_WIDTH + 20
+    window.strip.dragged.emit(right - LEAST_WIDTH - 60)  # measured from where the drag started, though the window grew
+    assert window.width() == narrow + window.splitter.handleWidth() + LEAST_WIDTH + 60
     window.strip.drag_ended.emit()
-    assert window.pane.isVisible() and window.width() == wide
+    qtbot.waitUntil(lambda: (window.profile_stack.width(), window.pane.width()) == (page, LEAST_WIDTH + 60))
     window.info_button.click()
-    assert not window.pane.isVisible() and window.width() == wide
+    qtbot.waitUntil(lambda: window.width() == narrow and window.profile_stack.width() == page)
+
+
+def test_a_page_without_the_pane_narrows_the_window_by_it_and_a_profile_page_widens_it_again(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch) -> None:
+    # 3.0.135, the owner: the pane gone for whatever reason, a switch to General, Files, Extra files or Program included, narrows
+    # the window by the width it took; back on a profile page it widens the window by it again, the page keeping its width
+    wide_screen(monkeypatch)
+    window = settings_window(qtbot, shown=True)
+    qtbot.waitUntil(lambda: window.pane.isVisible())
+    page, wide = window.profile_stack.width(), window.width()
+    taken = window.splitter.handleWidth() + window.pane.width()
+    for shared in SHARED_PAGES:
+        window.sidebar.setCurrentItem(window.items[shared])
+        qtbot.waitUntil(lambda: window.width() == wide - taken)
+        window.sidebar.setCurrentItem(window.items[PROFILE_PAGES[0]])
+        qtbot.waitUntil(lambda: window.pane.isVisible() and window.profile_stack.width() == page)
+        wide = window.width()
+        taken = window.splitter.handleWidth() + window.pane.width()
+        assert wide == page + (wide - window.splitter.width()) + taken
+
+
+def test_the_window_keeps_its_size_without_the_pane_and_opens_right_on_every_page(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch) -> None:
+    # 3.0.135, the owner: kept on General with the pane open, it opens there as narrow as it was; on Layout the pane widens it
+    wide_screen(monkeypatch)
+    window = settings_window(qtbot, shown=True)
+    qtbot.waitUntil(lambda: window.pane.isVisible())
+    window.sidebar.setCurrentItem(window.items[GENERAL])
+    qtbot.waitUntil(lambda: not window.pane.isVisible() and window.width() == window.minimumWidth())
+    narrow = window.width()
+    window.ok_button.click()
+    assert load_settings().window_places[settingswindow.PANE_PLACE] == "0"
+    again = SettingsWindow("A", load_settings(), None, GENERAL)
+    qtbot.addWidget(again)
+    again.show()
+    qtbot.waitExposed(again)
+    qtbot.wait(20)
+    assert again.width() == narrow and again.settings.sketch_open
+    again.sidebar.setCurrentItem(again.items[PROFILE_PAGES[0]])
+    qtbot.waitUntil(lambda: again.pane.isVisible() and again.width() == narrow + again.splitter.handleWidth() + again.pane_width())
+
+
+def test_a_size_kept_by_an_earlier_version_is_read_once_as_holding_the_open_pane(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch) -> None:
+    # 3.0.135, the owner: up to 3.0.134 the kept size held the open pane on every page; read once by that rule, nobody's window
+    # jumps. (A reopened size itself cannot be measured here: Qt restores a window no wider than the 800 pixel test screen.)
+    wide_screen(monkeypatch)
+    window = settings_window(qtbot, shown=True)
+    qtbot.waitUntil(lambda: window.pane.isVisible())
+    window.resize(window.width() + 400, window.height())  # the pane takes the extra width
+    qtbot.waitUntil(lambda: window.pane.width() > window.pane_width() + 300)
+    taken = window.splitter.handleWidth() + window.pane.width()
+    window.ok_button.click()
+    settings = load_settings()
+    assert settings.window_places[settingswindow.PANE_PLACE] == str(taken)  # what this version keeps
+    again = SettingsWindow("A", settings, None, GENERAL)
+    qtbot.addWidget(again)
+    assert again._kept_pane_width() == taken
+    del settings.window_places[settingswindow.PANE_PLACE]  # as 3.0.134 left it: the open pane at its kept width
+    assert again._kept_pane_width() == again.splitter.handleWidth() + again.pane_width()
+    settings.sketch_open = False
+    assert again._kept_pane_width() == 0
+
+
+def test_a_maximized_window_keeps_the_pane_width_of_its_normal_size(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch) -> None:
+    # 3.0.135, reviewer: maximized, the pane does not change the normal size, so the width kept for the pane is the normal size's,
+    # or the window came back narrower by the pane at each start. (The test screen cannot maximize: the state stands in for it.)
+    wide_screen(monkeypatch)
+    window = settings_window(qtbot, shown=True)
+    qtbot.waitUntil(lambda: window.pane.isVisible())
+    window.resize(window.width() + 10, window.height())
+    qtbot.waitUntil(lambda: window._normal_given == window.splitter.handleWidth() + window.pane.width())
+    given = window._normal_given
+
+    def maximized() -> bool:
+        return True
+
+    monkeypatch.setattr(window, "isMaximized", maximized)
+    window.info_button.click()  # closed while maximized: the normal size still holds the pane
+    window.ok_button.click()
+    assert load_settings().window_places[settingswindow.PANE_PLACE] == str(given)
+
+
+def test_a_window_kept_maximized_opens_without_the_pane_taken_off_its_size(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch) -> None:
+    # 3.0.135, reviewer: maximized, the window keeps the size of its screen; the pane's width is never taken off it
+    window = settings_window(qtbot, shown=True)
+    qtbot.waitUntil(lambda: window.pane.isVisible())
+    window.ok_button.click()
+    settings = load_settings()
+    settings.window_places[settingswindow.PANE_PLACE] = "300"
+    again = SettingsWindow("A", settings, None, GENERAL)
+    qtbot.addWidget(again)
+
+    def maximized() -> bool:
+        return True
+
+    monkeypatch.setattr(again, "isMaximized", maximized)
+    sizes: list[tuple[object, ...]] = []
+
+    def resized(*size: object) -> None:
+        sizes.append(size)
+
+    monkeypatch.setattr(again, "resize", resized)
+    again.show()
+    qtbot.waitExposed(again)
+    assert sizes == []
+
+
+def test_opened_on_a_smaller_screen_the_pane_gives_back_only_what_the_window_grew(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch) -> None:
+    # 3.0.135, reviewer: restored with the pane on a screen too narrow for both, closing the pane gave back the whole pane
+    window = settings_window(qtbot, shown=True)
+    qtbot.waitUntil(lambda: window.pane.isVisible())
+    window.ok_button.click()
+    settings = load_settings()
+    settings.window_places[settingswindow.PANE_PLACE] = "0"  # kept without the pane: opening adds it, more than the screen has
+    again = settings_window(qtbot, settings=settings, shown=True)
+    qtbot.waitUntil(lambda: again.pane.isVisible())
+    short = again._pane_short
+    assert short > 0
+    taken = again.splitter.handleWidth() + again.pane.width()
+    wide = again.width()
+    again.info_button.click()
+    qtbot.wait(20)  # the narrowing comes one turn later
+    assert again.width() == wide - max(0, taken - short)  # on this screen it could grow by nothing, so it gives nothing back
 
 
 def test_extra_width_goes_to_the_open_pane_else_to_the_page(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch) -> None:

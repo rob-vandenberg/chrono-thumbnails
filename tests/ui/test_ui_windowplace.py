@@ -25,9 +25,10 @@ from tests.ui.test_ui_general import FOUND
 from tests.ui.test_ui_sheetfiles import fast_profile, video_in
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_windowplace.py 3.0.130"
+__version__ = "test_ui_windowplace.py 3.0.135"
 
 # --- Version history ----------------------------------------------------
+# v3.0.135: The Settings window also keeps the width it gives the pane, under its own fixed key (the owner)
 # v3.0.130: Initial (D-034)
 
 MAIN_PLACE = QPoint(0, 0)  # the test screen is 800 x 800 pixels, about as wide as the main window
@@ -257,7 +258,7 @@ def test_the_settings_window_keeps_its_place_under_a_fixed_key(qtbot: QtBot) -> 
     qtbot.wait(20)
     assert again.size() == size  # the old key's place, read
     again.cancel_button.click()
-    assert set(main.settings.window_places) == {settingswindow.PLACE}  # from now on under the fixed key alone
+    assert set(main.settings.window_places) == {settingswindow.PLACE, settingswindow.PANE_PLACE}  # from now on under the fixed keys alone
 
 
 def assert_dialog_box(dialog: QDialog, main: QWidget) -> None:
