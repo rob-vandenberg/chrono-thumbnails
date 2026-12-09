@@ -762,3 +762,9 @@ template lost xgettext's false python-format mark, so "% empty" could be transla
 translations missing from the package data (so from every build), the sort buttons, the file list's headers after a second change,
 the cogwheel's hover text and the greyed answers' hover text not following the language; each is fixed with a test.
 
+## 2.0.122 (2026-12-09): Chrono Thumbnails starts again on Windows after Factory reset
+The owner found that on Windows the program closed after Factory reset and never came back. The waiter that starts it again, a
+hidden PowerShell, was started with DETACHED_PROCESS; on the Windows machine such a PowerShell ends at once without running its
+command. Started with CREATE_NO_WINDOW and its own process group it runs, and starts the program after the old copy has ended
+(tried on the desktop). The test now checks the flags. The update path (the setup starts the program) worked on the Windows machine.
+

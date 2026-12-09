@@ -1,6 +1,7 @@
 # Status
 
 ## Now
+Version 2.0.122 makes Chrono Thumbnails start again on Windows after Factory reset; before, it closed and did not come back.
 Version 2.0.121 is step 4 of Settings > General: Language, first on General, in thirteen languages (US and UK English, Danish,
 German, Spanish, French, Italian, Dutch, Norwegian Bokmål, Portuguese of Portugal, Finnish, Swedish and Japanese). A language picked
 shows at once in every window, Cancel puts the one before back, and Qt's own words follow; the translations are PoEdit files, made
@@ -45,7 +46,7 @@ the program uses the Fusion style, and ffmpeg opens no console windows. Installe
 `.exe` for Windows (D-021). The delivery uses the owner's scripts `commit.sh`, `push.sh`, `build.sh` and `release.sh`.
 
 ## Next
-The owner tests Language, step 4 of Settings > General, in 2.0.121; then the four steps are released together. Still to be tested by the owner: 0.0.65 to 1.2.87,
+The owner tests Language, step 4 of Settings > General, in 2.0.121, and the restart on Windows in 2.0.122; then the four steps are released together. Still to be tested by the owner: 0.0.65 to 1.2.87,
 drag and drop from Explorer and the single-copy check on Windows, and whether a viewer of the reference program plays from our
 sheets (D-028). Left out by the owner himself: animation, separate VTX files, Choose shots manually, Hardcode Times, Set1 to
 Set5, the engines, XML, TXT, CSV and WebVTT output, MD5 in the header, and One Level Up and Down.

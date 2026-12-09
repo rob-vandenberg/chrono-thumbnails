@@ -251,12 +251,16 @@ def test_restart_waits_until_this_program_has_ended_and_then_starts_it(monkeypat
 
 def test_restart_on_windows_waits_through_powershell_with_the_path_quoted(monkeypatch: pytest.MonkeyPatch) -> None:
     started: list[list[str]] = []
+    flags: list[object] = []
 
-    def popen(arguments: list[str], **_options: object) -> None:
+    def popen(arguments: list[str], **options: object) -> None:
         started.append(arguments)
+        flags.append(options.get("creationflags"))
 
     monkeypatch.setattr(updates.subprocess, "Popen", popen)
     updates.restart([r"C:\Program Files\Rob's\chrono-thumbnails.exe"], platform="win32")
     script = started[0][-1]
     assert started[0][0] == "powershell" and f"Wait-Process -Id {os.getpid()} -Timeout 30" in script
     assert r"-FilePath 'C:\Program Files\Rob''s\chrono-thumbnails.exe'" in script  # a quote in the path is doubled, never ends it
+    # without a window and in its own group, never DETACHED_PROCESS (0x8): a detached PowerShell never runs its command (OR-4)
+    assert flags == [0x08000000 | 0x00000200]

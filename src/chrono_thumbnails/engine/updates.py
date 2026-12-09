@@ -26,9 +26,10 @@ from chrono_thumbnails.core.programversion import program_version
 from chrono_thumbnails.core.language import N_, _
 
 # --- Version ------------------------------------------------------------
-__version__ = "updates.py 2.0.121"
+__version__ = "updates.py 2.0.122"
 
 # --- Version history ----------------------------------------------------
+# v2.0.122: The Windows waiter starts without a window instead of detached: detached, PowerShell never ran it, so Factory reset did not start the program again
 # v2.0.121: Every text in the chosen language (D-033)
 # v2.0.120: Initial release, taken from Chrono FTP 1.0.71 (Q220, D-032), with a restart that waits at most 30 seconds
 
@@ -50,7 +51,8 @@ PACKAGEKIT_SUCCESS: int = 1  # PackageKit's exit code of a transaction that ende
 PACKAGEKIT_WAIT_SECONDS: float = 900.0  # no word from the system's installer for this long (its password window included): it has stalled
 # Waits until the old copy's process is gone, at most 30 seconds, then starts the new one (D-032)
 RESTART_WAIT: str = 'pid=$1; shift; i=0; while kill -0 "$pid" 2>/dev/null; do i=$((i+1)); [ "$i" -gt 150 ] && exit 0; sleep 0.2; done; exec "$@"'
-WINDOWS_DETACHED: int = 0x00000008 | 0x00000200  # DETACHED_PROCESS and CREATE_NEW_PROCESS_GROUP: the waiter outlives this program
+WINDOWS_WAITER: int = 0x08000000 | 0x00000200  # CREATE_NO_WINDOW and CREATE_NEW_PROCESS_GROUP: the waiter outlives this program;
+# never DETACHED_PROCESS: a PowerShell started without a console ends at once without running its command
 NOT_INSTALLED_TEXT: str = N_("This copy was not installed with an installer, so it can't be updated here.")
 DAMAGED_TEXT: str = N_("The update was damaged on the way, so it was removed. Please try again later.")
 NOT_SAVED_TEXT: str = N_("The update could not be saved in {folder}: {reason}")
@@ -360,7 +362,7 @@ def restart(command: list[str], platform: str = sys.platform) -> None:
         subprocess.Popen(  # noqa: S603, S607 - PowerShell gets this program's own number and its own path only
             ["powershell", "-NoProfile", "-NonInteractive", "-WindowStyle", "Hidden", "-Command", script],
             stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-            creationflags=WINDOWS_DETACHED,
+            creationflags=WINDOWS_WAITER,
         )
         return
     subprocess.Popen(  # noqa: S603 - the shell gets this program's own number and its own command only
