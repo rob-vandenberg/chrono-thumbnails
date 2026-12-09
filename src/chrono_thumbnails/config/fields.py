@@ -11,9 +11,10 @@ from chrono_thumbnails.core.videonames import DEFAULT_EXTENSIONS
 from chrono_thumbnails.core.specialgrid import LAYOUT_HELP
 
 # --- Version ------------------------------------------------------------
-__version__ = "fields.py 3.0.134"
+__version__ = "fields.py 3.0.137"
 
 # --- Version history ----------------------------------------------------
+# v3.0.137: Name and Videos whose sheets exist on Files: the answers one under the other (the owner)
 # v3.0.134: Check for updates offers Never where it offered Off; the stored value stays off (the owner)
 # v3.0.132: The stored values of the choices the program decides on are named constants; corners told by value (at_top, at_right) (D-034)
 # v2.0.121: Every shown word is marked for the translations (N_); the field Language, first on General (D-033)
@@ -379,7 +380,7 @@ def _fields() -> list[Field]:
         Field("folder_per_run", FILES, wh, N_("A new folder for each run"), B, False,
               hover=N_("Each Start puts its sheets in a new folder Run_000001, counting up from the numbers already in that folder")),
         Field("naming", FILES, nm, N_("Name:"), C, "default",
-              (("default", N_("the video's name")), ("folder_name", N_("the folder's name with a number")), ("folder_and_file", N_("both"))), style=RADIO,
+              (("default", N_("the video's name")), ("folder_name", N_("the folder's name with a number")), ("folder_and_file", N_("both"))), style=RADIO_DOWN,
               hover=N_("The video's name: clip.mp4.jpg; the folder's name with a number: the name of the video's folder with a number per "
                     "sheet in that folder (Holiday_0001.jpg); both: Holiday_clip.mp4.jpg"), called=N_("Name")),
         Field("remove_video_extension", FILES, nm, N_("Remove the video extension"), B, False),
@@ -387,7 +388,7 @@ def _fields() -> list[Field]:
               hover=N_("The text is added to the name just before the extension, exactly as typed (clip.mp4_sheet.jpg)")),
         Field("custom_suffix", FILES, nm, "", T, "", called=N_("Suffix")),
         Field("existing_sheets", FILES, ex, N_("Videos whose sheets exist:"), C, EXISTING_MAKE_AGAIN, ((EXISTING_MAKE_AGAIN, N_("make them again")), (EXISTING_SKIP, N_("skip them"))),
-              style=RADIO, hover=N_("Skip them: a video is skipped when every file it would make is there already; only the names are "
+              style=RADIO_DOWN, hover=N_("Skip them: a video is skipped when every file it would make is there already; only the names are "
                                  "looked at, not what is in the files"), called=N_("Videos whose sheets exist")),
         Field("name_taken", FILES, ex, N_("When the name is taken:"), C, NAME_OVERWRITE,
               ((NAME_OVERWRITE, N_("write over it")), (NAME_NUMBER_OTHER, N_("add a number if it is another video's sheet")),

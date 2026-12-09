@@ -867,3 +867,10 @@ KDE draws 42. The least and first size are now the inside, 720 x 550 at 100 %, s
 above the buttons was 33, not 24: the message beside them kept room for two lines; it now has one. frame_size counts a frame of
 width 0 as known. Reviewer round 1: a long message wrapped to a second line that was cut off; it now ends in "…" on its one line.
 Round 2 found nothing. Tests: six new or changed, each failing on 3.0.135.
+
+
+## 3.0.137 (2026-12-09): Settings > Files, radio buttons one under the other
+Changelist 3.0.137 of the owner, from a mock-up he approved (D-029). On Files, Name and Videos whose sheets exist show their answers
+one under the other, as Save sheets and When the name is taken already did; the answers of one group start at the same place, also
+after a change of language; A new folder for each run has its own line. The other pages are unchanged. No reviewers: the change only
+alters how the page looks. Tests: three new, each failing on 3.0.136, and a guard that another page stays side by side.

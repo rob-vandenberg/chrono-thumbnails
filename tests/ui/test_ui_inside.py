@@ -5,7 +5,7 @@ from PySide6.QtCore import QPoint, QRect
 from PySide6.QtWidgets import QComboBox, QMenu, QPushButton, QWidget
 from pytestqt.qtbot import QtBot
 
-from chrono_thumbnails.config.fields import GENERAL, UPDATES_OFF
+from chrono_thumbnails.config.fields import FILES, GENERAL, UPDATES_OFF
 from chrono_thumbnails.config.profile import Profile, save_profile
 from chrono_thumbnails.config.settings import load_settings
 from chrono_thumbnails.core.language import LANGUAGES
@@ -17,9 +17,10 @@ from chrono_thumbnails.ui.settingswindow import SettingsWindow
 from tests.ui.test_ui_settingswindow import settings_window
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_inside.py 3.0.134"
+__version__ = "test_ui_inside.py 3.0.137"
 
 # --- Version history ----------------------------------------------------
+# v3.0.137: Settings > Files: the answers one under the other, every checkbox on its own line (the owner)
 # v3.0.134: Initial: lists and menus inside their window, Check for updates 100 wide with Never, the language list 20 rows (the owner)
 
 
@@ -167,3 +168,50 @@ def test_a_menu_larger_than_its_window_stands_at_the_windows_top_left_corner() -
     assert place_inside(QRect(250, 120, 300, 80), window, True).topLeft() == window.topLeft()
     assert place_inside(QRect(250, 120, 100, 80), window, True) == QRect(200, 120, 100, 80)  # moved left just far enough
     assert place_inside(QRect(110, 200, 100, 80), window, False) == QRect(110, 170, 100, 80)  # moved up just far enough
+
+
+# --- 3.0.137: Settings > Files, radio buttons one under the other, every checkbox on its own line (the owner) --------------------
+
+
+def files_window(qtbot: QtBot) -> SettingsWindow:
+    window = settings_window(qtbot, shown=True)
+    window.sidebar.setCurrentItem(window.items[FILES])
+    qtbot.waitUntil(lambda: window.editors["naming"].widget.isVisible())
+    return window
+
+
+def place_of(window: SettingsWindow, widget: QWidget) -> QPoint:
+    return widget.mapTo(window, QPoint(0, 0))
+
+
+def test_on_files_the_answers_stand_one_under_the_other_the_first_level_with_its_label(qtbot: QtBot) -> None:
+    window = files_window(qtbot)
+    for key in ("naming", "existing_sheets", "own_folder_on", "name_taken"):
+        editor = window.editors[key]
+        buttons = list(editor.options.values())
+        lefts = {place_of(window, button).x() for button in buttons}
+        tops = [place_of(window, button).y() for button in buttons]
+        assert len(lefts) == 1 and tops == sorted(tops) and len(set(tops)) == len(tops), key
+        assert editor.label is not None and abs(place_of(window, editor.label).y() - tops[0]) < buttons[0].height(), key
+
+
+def test_on_files_every_checkbox_has_a_line_of_its_own(qtbot: QtBot) -> None:
+    window = files_window(qtbot)
+    each_video, each_run = window.editors["folder_per_job"].widget, window.editors["folder_per_run"].widget
+    assert place_of(window, each_video).x() == place_of(window, each_run).x()
+    assert place_of(window, each_run).y() > place_of(window, each_video).y()
+
+
+def test_the_answers_of_one_group_start_at_the_same_place(qtbot: QtBot) -> None:
+    window = files_window(qtbot)
+    first = list(window.editors["existing_sheets"].options.values())[0]
+    second = list(window.editors["name_taken"].options.values())[0]
+    assert place_of(window, first).x() == place_of(window, second).x()
+
+
+def test_a_choice_on_another_page_still_stands_side_by_side(qtbot: QtBot) -> None:
+    window = settings_window(qtbot, shown=True)
+    buttons = list(window.editors["grid_mode"].options.values())
+    qtbot.waitUntil(lambda: buttons[0].isVisible())
+    assert len({place_of(window, button).y() for button in buttons}) == 1
+    assert len({place_of(window, button).x() for button in buttons}) == len(buttons)

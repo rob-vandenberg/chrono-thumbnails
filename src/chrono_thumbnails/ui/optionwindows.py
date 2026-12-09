@@ -29,9 +29,10 @@ from chrono_thumbnails.ui.windowplace import fixed_dialog
 from chrono_thumbnails.ui.ownwindows import PICTURES, DropsDown, ask_colour, ask_open_file, own_font_window
 
 # --- Version ------------------------------------------------------------
-__version__ = "optionwindows.py 3.0.134"
+__version__ = "optionwindows.py 3.0.137"
 
 # --- Version history ----------------------------------------------------
+# v3.0.137: A folder for each run on its own line; answers one under the other line up in their group (the owner)
 # v3.0.134: Check for updates is 100 wide, wider only where its words need it; the language list shows 20 rows before it scrolls (the owner)
 # v3.0.132: _words_of: the words of one field on its line (D-034)
 # v3.0.131: A list measures its entries as they read, also after a change of language; the Color button as wide as its word needs, at least 60; a stored choice never shown as another; the header text box takes the height of the profile shown (D-034)
@@ -540,7 +541,7 @@ BESIDE: frozenset[str] = frozenset({  # fields shown on the same line as the fie
     "cut_start_percent", "cut_start_seconds", "cut_start_unit", "cut_end_percent", "cut_end_seconds", "cut_end_unit",
     "randomize_percent", "intro_percent", "intro_seconds", "intro_unit", "intro_oftener", "intro_rarely", "intro_every_seconds",
     "outro_percent", "outro_seconds", "outro_unit", "outro_oftener", "outro_rarely", "outro_every_seconds",
-    "special_slot_2", "special_slot_3", "folder_per_run", "custom_suffix", "jpeg_quality",
+    "special_slot_2", "special_slot_3", "custom_suffix", "jpeg_quality",
     "frame_files_watermark", "frame_files_time_in_name", "combine_pack",
 })
 AFTER_OPTION: dict[str, tuple[str, str]] = {  # a field that stands on the line of one answer of the choice before it (D-029)
@@ -661,7 +662,7 @@ class _FitsAgain(QObject):
     """Runs fit after every change of language for as long as its list lives: a slot of an object that goes with the list is let
     go with it, where a bare function would be called on a list that is gone."""
 
-    def __init__(self, combo: QComboBox, fit: Callable[[], None]) -> None:
+    def __init__(self, combo: QWidget, fit: Callable[[], None]) -> None:
         super().__init__(combo)
         self.fit = fit
         languageswitch.notifier().changed.connect(self.fit_again)
@@ -762,7 +763,26 @@ def group_box(title: str, specs: list[Field], editors: dict[str, FieldEditor], o
     if line is not None:
         line.addStretch()
     lines.addStretch()  # the lines stay together at the top when a neighbouring group is taller
+    _line_up_the_answers(box, [editors[spec.key].label for spec in specs if spec.shown and spec.style == RADIO_DOWN and spec.key in editors])
     return box
+
+
+def _line_up_the_answers(box: QGroupBox, labels: list[QLabel | None]) -> None:
+    """Answers one under the other start at the same place in their group: their labels are as wide as the widest, in the language
+    and at the scale in use (the owner, 3.0.137)."""
+    shown = [label for label in labels if label is not None]
+    if len(shown) < 2:
+        return
+
+    def line_up() -> None:
+        for label in shown:
+            label.setMinimumWidth(0)
+        widest = max(label.sizeHint().width() for label in shown)
+        for label in shown:
+            label.setMinimumWidth(widest)
+
+    when_scaled(box, line_up)
+    _FitsAgain(box, line_up)
 
 
 def groups_of(fields: tuple[Field, ...], window: str) -> dict[str, list[Field]]:
