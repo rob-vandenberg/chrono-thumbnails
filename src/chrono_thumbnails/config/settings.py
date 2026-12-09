@@ -3,18 +3,20 @@ the window sizes, and the fields of the shared pages of the Settings window, the
 bad value falls back to its default with a problem line for the person."""
 import json
 import os
-from dataclasses import dataclass, field
+import tempfile
+from dataclasses import dataclass, field, fields
 from pathlib import Path
 
 from chrono_thumbnails.config.choices import program_choices
 from chrono_thumbnails.config.fields import BY_KEY, PROGRAM_FIELDS, FieldValue
-from chrono_thumbnails.config.profile import FieldValues, checked, config_folder
+from chrono_thumbnails.config.profile import SETTINGS_FILE_NAME, FieldValues, checked, config_folder
 from chrono_thumbnails.core.language import _
 
 # --- Version ------------------------------------------------------------
-__version__ = "settings.py 3.0.130"
+__version__ = "settings.py 3.0.132"
 
 # --- Version history ----------------------------------------------------
+# v3.0.132: The default shape of the drawing pane's sample video is one constant (D-034)
 # v3.0.130: A window's place is kept by a fixed key of its own, never its title (D-034)
 # v2.0.121: Every text in the chosen language (D-033)
 # v2.0.100: Every setting of the program under "program"; the old "environment" part is still read; the sheets that exist as
@@ -27,6 +29,9 @@ __version__ = "settings.py 3.0.130"
 # v0.0.3: The project is called Chrono Thumbnails
 # v0.0.2: A number too long to read gives the defaults
 # v0.0.1: Initial
+
+
+SKETCH_SHAPE = "16:9"  # the shape of the drawing pane's sample video when none was kept (D-029, D-034)
 
 
 def default_parallel() -> int:
@@ -54,7 +59,7 @@ class Settings:
     sketch_open: bool = True  # the drawing pane of the Settings window is open (D-029)
     sketch_width: int = 0  # its width in pixels; 0 gives its own
     sketch_seconds: int = 5400  # the length of the video it draws for, in seconds
-    sketch_shape: str = "16:9"  # and that video's shape
+    sketch_shape: str = SKETCH_SHAPE  # and that video's shape
     program: ProgramSettings = field(default_factory=ProgramSettings)
     problems: list[str] = field(default_factory=list)  # one line per program setting that fell back to its default; never saved
     unknown: dict[str, object] = field(default_factory=dict)  # entries of a newer version, kept unchanged
@@ -62,13 +67,14 @@ class Settings:
     unknown_environment: dict[str, object] = field(default_factory=dict)  # Environment settings of a newer version, kept unchanged
 
 
-KNOWN: tuple[str, ...] = ("last_folder", "include_subfolders", "last_profile", "parallel_videos", "main_window_geometry", "profile_window_geometry", "profile_window_layout",
-                         "item_columns", "window_places", "sketch_open", "sketch_width", "sketch_seconds", "sketch_shape")
+_NOT_STORED_AS_THEY_ARE = ("program", "problems", "unknown", "unknown_program", "unknown_environment")
+# the entries of settings.json that are fields of Settings, in their order: read from the class, so a new one is never forgotten (D-034)
+KNOWN: tuple[str, ...] = tuple(entry.name for entry in fields(Settings) if entry.name not in _NOT_STORED_AS_THEY_ARE)
 ITEM_COLUMNS = 5
 
 
 def settings_file() -> Path:
-    return config_folder() / "settings.json"
+    return config_folder() / SETTINGS_FILE_NAME
 
 
 def load_settings() -> Settings:
@@ -89,7 +95,7 @@ def load_settings() -> Settings:
     places = settings.window_places  # a damaged place is simply dropped: a window then opens at its own size (OR-4)
     settings.window_places = {str(name): value for name, value in places.items() if isinstance(value, str)} if isinstance(places, dict) else {}
     widths = settings.item_columns
-    if len(widths) != ITEM_COLUMNS or not all(type(width) is int and 0 < width < 100_000 for width in widths):
+    if len(widths) != ITEM_COLUMNS or not all(type(width) is int and 0 < width < UNUSABLE_COLUMN_WIDTH for width in widths):
         settings.item_columns = []  # damaged widths give the program's own; they are a convenience, not worth a problem line
     # before 2.0.100 part of them stood under "environment"; it is read first, so a value under "program" counts (D-029)
     sections = [(section, unknown, data.get(section)) for section, unknown in (("environment", settings.unknown_environment),
@@ -116,14 +122,23 @@ def load_settings() -> Settings:
     return settings
 
 
+UNUSABLE_COLUMN_WIDTH = 100_000  # a stored column width this large is damage in the file, not a width a person dragged (OR-4)
+
+
 def save_settings(settings: Settings) -> None:
     """Raises OSError when the file cannot be written."""
     path = settings_file()
     path.parent.mkdir(parents=True, exist_ok=True)
-    temporary = path.with_name(".settings.saving")
     data: dict[str, object] = {**settings.unknown, **{name: getattr(settings, name) for name in KNOWN}}
     data["program"] = {**settings.unknown_program, **settings.program.values}  # every setting of the program (D-029)
     if settings.unknown_environment:  # what an older or newer version kept there stays
         data["environment"] = dict(settings.unknown_environment)
-    temporary.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    os.replace(temporary, path)
+    # a file of its own beside it, removed again when the write fails, as a profile is saved: a full disk leaves no half file behind
+    handle, temporary = tempfile.mkstemp(dir=path.parent, prefix=".settings.saving-")
+    try:
+        with os.fdopen(handle, "w", encoding="utf-8") as stream:
+            stream.write(json.dumps(data, indent=2, ensure_ascii=False) + "\n")
+        os.replace(temporary, path)
+    except BaseException:
+        Path(temporary).unlink(missing_ok=True)
+        raise

@@ -8,8 +8,8 @@ from pathlib import Path
 
 import pytest
 
-from chrono_thumbnails.core.positions import Cut
-from chrono_thumbnails.core.videoinfo import VideoInfoError
+from chrono_thumbnails.core.positions import frame_positions
+from chrono_thumbnails.core.videoinfo import VideoInfo, VideoInfoError
 from chrono_thumbnails.core.webaddress import WebAddress
 from chrono_thumbnails.engine import tools
 from chrono_thumbnails.engine.filelist import collect_videos
@@ -18,13 +18,13 @@ from chrono_thumbnails.engine.grab import Frame, grab_frame
 from chrono_thumbnails.engine.jobs import Cancelled, RunSignal, run_jobs, wait_while_held
 from chrono_thumbnails.engine.probe import probe_video
 from chrono_thumbnails.engine.tools import ToolError
-from chrono_thumbnails.engine.videoframes import grab_video_frames
 from tests.conftest import VideoSamples
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_engine.py 1.0.73"
+__version__ = "test_engine.py 3.0.132"
 
 # --- Version history ----------------------------------------------------
+# v3.0.132: The frames are taken as the program takes them, now that videoframes.py is gone (D-034)
 # v0.0.64: A stuck program is given up on after being stopped
 # v0.0.63: Cancel stops a running tool at once; a stalled web address fails on its own time without data (D-027)
 # v0.0.51: ffprobe and ffmpeg next to the program come first
@@ -35,6 +35,14 @@ __version__ = "test_engine.py 1.0.73"
 # v0.0.3: The project is called Chrono Thumbnails
 # v0.0.2: The last frame at 30 and 29.97 frames per second, sound longer than picture, one file in two spellings, cancel with two running
 # v0.0.1: Initial
+
+
+def frames_of(video: Path, count: int, width: int) -> tuple[VideoInfo, list[Frame]]:
+    """The frames of a video as the program takes them: probe_video, the positions, then grab_frame at the upright shape."""
+    info = probe_video(video)
+    height = max(1, round(width * info.display_height / info.display_width))
+    positions = frame_positions(info.duration_seconds, info.frame_seconds, count)
+    return info, [grab_frame(video, info.stream_index, position, width, height, info.odd_rotation_clockwise) for position in positions]
 
 
 def pixel(frame: Frame, x: int, y: int) -> tuple[int, int, int]:
@@ -93,14 +101,14 @@ def test_a_frame_comes_at_the_asked_size(test_videos: VideoSamples) -> None:
 
 def test_all_frames_of_a_video_up_to_its_very_last_one(test_videos: VideoSamples) -> None:
     # decision D-003: the last position is the start of the last frame, which ffmpeg can still give
-    result = grab_video_frames(test_videos.plain, 7, Cut(0), Cut(0), 32, threading.Event())
-    assert [round(frame.position_seconds, 6) for frame in result.frames] == [0, 0.483333, 0.966667, 1.45, 1.933333, 2.416667, 2.9]
-    assert all((frame.width, frame.height) == (32, 18) for frame in result.frames)
+    _info, frames = frames_of(test_videos.plain, 7, 32)
+    assert [round(frame.position_seconds, 6) for frame in frames] == [0, 0.483333, 0.966667, 1.45, 1.933333, 2.416667, 2.9]
+    assert all((frame.width, frame.height) == (32, 18) for frame in frames)
 
 
 def test_a_broken_file_gives_an_error(test_videos: VideoSamples) -> None:
     with pytest.raises((ToolError, VideoInfoError)):
-        grab_video_frames(test_videos.broken, 3, Cut(0), Cut(0), 32, threading.Event())
+        frames_of(test_videos.broken, 3, 32)
 
 
 def test_a_file_that_is_not_a_video_gives_an_error(test_videos: VideoSamples) -> None:
@@ -119,7 +127,7 @@ def test_a_missing_file_gives_an_error(tmp_path: Path) -> None:
 def test_odd_file_names_are_read(test_videos: VideoSamples, tmp_path: Path, name: str) -> None:
     odd = tmp_path / name
     shutil.copy(test_videos.plain, odd)
-    assert len(grab_video_frames(odd, 2, Cut(0), Cut(0), 16, threading.Event()).frames) == 2
+    assert len(frames_of(odd, 2, 16)[1]) == 2
 
 
 def test_a_missing_tool_gives_an_error(monkeypatch: pytest.MonkeyPatch, test_videos: VideoSamples) -> None:
@@ -297,7 +305,7 @@ def test_a_cancel_starts_no_new_video_and_stops_running_ones(tmp_path: Path) -> 
 
     results = list(run_jobs([tmp_path / f"{number}.mp4" for number in range(5)], work, 1, cancelled))
     assert started == ["0.mp4"]
-    assert [(result.path.name, result.error) for result in results] == [("0.mp4", "cancelled")]
+    assert [(result.path.name, result.cancelled, result.error) for result in results] == [("0.mp4", True, None)]
 
 
 def test_a_held_run_starts_no_new_video_and_goes_on_after_the_hold(tmp_path: Path) -> None:
@@ -380,9 +388,9 @@ def test_a_cancel_ends_a_held_run_and_never_leaves_a_worker_waiting(tmp_path: Pa
             raise Cancelled
         return "sheet"
 
-    results: list[tuple[str, str | None]] = []
+    results: list[tuple[str, bool]] = []
     runner = threading.Thread(target=lambda: results.extend(
-        (result.path.name, result.error) for result in run_jobs([tmp_path / "0.mp4"], work, 1, signal)))
+        (result.path.name, result.cancelled) for result in run_jobs([tmp_path / "0.mp4"], work, 1, signal)))
     runner.start()
     try:
         assert at_the_step.wait(20)
@@ -393,7 +401,7 @@ def test_a_cancel_ends_a_held_run_and_never_leaves_a_worker_waiting(tmp_path: Pa
         signal.set()  # the person answered "Yes, abort"
     finally:
         runner.join(20)
-    assert not runner.is_alive() and results == [("0.mp4", "cancelled")] and not signal.held
+    assert not runner.is_alive() and results == [("0.mp4", True)] and not signal.held
 
 
 def test_the_file_list_finds_videos_with_and_without_subfolders(tmp_path: Path) -> None:
@@ -417,15 +425,14 @@ def test_the_file_list_reports_what_it_cannot_use(tmp_path: Path) -> None:
 @pytest.mark.parametrize("rate", ["30", "30000/1001"])
 def test_the_last_frame_is_found_at_rates_that_are_no_exact_fraction(test_videos: VideoSamples, rate: str) -> None:
     # decision D-003: a position rounded up passed the last frame and the whole video failed
-    result = grab_video_frames(test_videos.by_rate[rate], 5, Cut(0), Cut(0), 32, threading.Event())
-    assert len(result.frames) == 5
+    assert len(frames_of(test_videos.by_rate[rate], 5, 32)[1]) == 5
 
 
 def test_the_video_length_is_used_when_the_sound_runs_longer(test_videos: VideoSamples) -> None:
     # decision D-003: frames past the end of the picture do not exist
-    result = grab_video_frames(test_videos.long_sound, 5, Cut(0), Cut(0), 32, threading.Event())
-    assert result.info.duration_seconds == pytest.approx(2.0)
-    assert len(result.frames) == 5
+    info, frames = frames_of(test_videos.long_sound, 5, 32)
+    assert info.duration_seconds == pytest.approx(2.0)
+    assert len(frames) == 5
 
 
 def test_a_file_given_twice_in_other_spellings_is_listed_once(tmp_path: Path) -> None:
@@ -451,7 +458,7 @@ def test_a_cancel_starts_no_new_video_while_several_run(tmp_path: Path) -> None:
 
     results = list(run_jobs([tmp_path / f"{number}.mp4" for number in range(6)], work, 2, cancelled))
     assert sorted(started) == ["0.mp4", "1.mp4"]
-    assert sorted((result.path.name, result.error) for result in results) == [("0.mp4", "cancelled"), ("1.mp4", "cancelled")]
+    assert sorted((result.path.name, result.cancelled) for result in results) == [("0.mp4", True), ("1.mp4", True)]
 
 
 

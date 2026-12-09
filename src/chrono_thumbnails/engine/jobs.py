@@ -2,7 +2,9 @@
 ffmpeg in a process of its own, so the jobs really run side by side on the processor cores. A job that fails gives an error for that
 video only. A cancel lets running jobs stop at their next step and starts no new one.
 """
+import sys
 import threading
+import traceback
 from collections.abc import Callable, Iterator, Sequence
 from concurrent.futures import FIRST_COMPLETED, Future, ThreadPoolExecutor, wait
 from dataclasses import dataclass
@@ -12,14 +14,19 @@ from chrono_thumbnails.core.webaddress import Video
 from chrono_thumbnails.core.language import _
 
 # --- Version ------------------------------------------------------------
-__version__ = "jobs.py 2.0.121"
+__version__ = "jobs.py 3.0.132"
 
 # --- Version history ----------------------------------------------------
+# v3.0.132: A cancelled job says so in a field of its own, never by the word "cancelled" in its reason (D-034)
 # v2.0.121: Every text in the chosen language (D-033)
 # v1.0.73: The run signal can hold the workers between their steps and let them go on again, and tells what watches it
 #          (the clock of one sheet), so no time limit counts the held time (D-018 item 15)
 # v0.0.61: A job is a video file or a video by web address (D-027)
 # v0.0.1: Initial
+
+
+# the kinds of error that are a fault of the program, not of the video: their traceback is printed, not only their line (D-034)
+PROGRAM_FAULTS = (TypeError, AttributeError, KeyError, IndexError, NameError, AssertionError, ZeroDivisionError)
 
 
 class Cancelled(Exception):
@@ -110,11 +117,19 @@ def wait_while_held(signal: threading.Event | None) -> None:
         signal.wait_while_held()
 
 
+class CancelledJob:
+    """What a job that the person cancelled gives in place of its result: told by its kind, never by the words of a message (D-034)."""
+
+
+CANCELLED_JOB = CancelledJob()
+
+
 @dataclass(frozen=True)
 class JobResult[T]:
     path: Video
     value: T | None  # the result when the job succeeded
     error: str | None  # the reason for the person when it did not
+    cancelled: bool = False  # the person cancelled it: no result, and no reason either
 
 
 def run_jobs[K: Video, T](paths: Sequence[K], work: Callable[[K, threading.Event], T], parallel: int, cancelled: threading.Event) -> Iterator[JobResult[T]]:
@@ -127,8 +142,10 @@ def run_jobs[K: Video, T](paths: Sequence[K], work: Callable[[K, threading.Event
         try:
             return JobResult(path, work(path, cancelled), None)
         except Cancelled:
-            return JobResult(path, None, "cancelled")
+            return JobResult(path, None, None, cancelled=True)
         except Exception as error:  # noqa: BLE001 - any failure of one video stays with that video
+            if isinstance(error, PROGRAM_FAULTS):  # the person sees the same line; the cause goes where a fault of the program is looked for
+                traceback.print_exception(error, file=sys.stderr)
             return JobResult(path, None, str(error) or type(error).__name__)
 
     waiting = list(reversed(paths))

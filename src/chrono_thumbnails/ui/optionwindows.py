@@ -11,6 +11,9 @@ from PySide6.QtWidgets import (QButtonGroup, QCheckBox, QComboBox, QDialog, QDia
                                QHBoxLayout, QLabel, QLineEdit, QMenu, QPlainTextEdit, QPushButton, QPlainTextDocumentLayout, QRadioButton,
                                QSizePolicy, QSlider, QSpinBox, QStyle, QStyleOptionComboBox, QVBoxLayout, QWidget)
 
+from chrono_thumbnails.config.fields import (
+    DENSITY_EACH, DENSITY_OFTENER, DENSITY_RARELY, OFF, ON, TILE_FIXED, TILE_FORCE_16_9, UNIT_PERCENT, UNIT_SECONDS,
+)
 from chrono_thumbnails.config.applies import idle_fields, idle_options
 from chrono_thumbnails.config.fields import (EXTENSIONS, HEADER_FONT, MENU, PICTURE, PRESET, RADIO, RADIO_DOWN, SLIDER, TEMPLATE, TYPE, Field,
                                              FieldValue, Kind)
@@ -26,9 +29,10 @@ from chrono_thumbnails.ui.windowplace import fixed_dialog
 from chrono_thumbnails.ui.ownwindows import PICTURES, DropsDown, ask_colour, ask_open_file, own_font_window
 
 # --- Version ------------------------------------------------------------
-__version__ = "optionwindows.py 3.0.131"
+__version__ = "optionwindows.py 3.0.132"
 
 # --- Version history ----------------------------------------------------
+# v3.0.132: _words_of: the words of one field on its line (D-034)
 # v3.0.131: A list measures its entries as they read, also after a change of language; the Color button as wide as its word needs, at least 60; a stored choice never shown as another; the header text box takes the height of the profile shown (D-034)
 # v3.0.130: Choose image keeps its own place; Video Extensions is a dialog box of a fixed size (D-034)
 # v2.0.121: Every field's words and hover text in the chosen language (D-033)
@@ -149,12 +153,12 @@ class FieldEditor:
         match spec.kind:
             case Kind.BOOL if spec.style in (RADIO, RADIO_DOWN):  # two answers, off and on, as radio buttons (D-029)
                 def changed_bool(value: FieldValue) -> None:
-                    on_change(spec.key, value == "on")
+                    on_change(spec.key, value == ON)
 
                 self.widget, show_radio = self._radio(spec, changed_bool)
 
                 def show_on_off(value: FieldValue) -> None:
-                    show_radio("on" if value is True else "off")
+                    show_radio(ON if value is True else OFF)
 
                 self._show = show_on_off
             case Kind.BOOL:
@@ -436,10 +440,13 @@ class FieldEditor:
 
         def open_window() -> None:
             window = ExtensionsWindow(held["text"], button.window())  # from the window, never from the button (D-017)
-            if window.exec() == QDialog.DialogCode.Accepted:
-                held["text"] = window.text()
-                show_extensions(held["text"])
-                changed(held["text"])
+            try:
+                if window.exec() == QDialog.DialogCode.Accepted:
+                    held["text"] = window.text()
+                    show_extensions(held["text"])
+                    changed(held["text"])
+            finally:
+                window.deleteLater()  # a child of the Settings window: without this every opening stayed until that window closed
 
         button.clicked.connect(open_window)
         return button, show_extensions
@@ -535,20 +542,20 @@ BESIDE: frozenset[str] = frozenset({  # fields shown on the same line as the fie
     "frame_files_watermark", "frame_files_time_in_name", "combine_pack",
 })
 AFTER_OPTION: dict[str, tuple[str, str]] = {  # a field that stands on the line of one answer of the choice before it (D-029)
-    "bars_in": ("tile_height", "force_16_9"), "simple_tile_height": ("tile_height", "fixed"),
-    "specific_step_seconds": ("specific_step_on", "on"), "own_folder": ("own_folder_on", "on"),
+    "bars_in": ("tile_height", TILE_FORCE_16_9), "simple_tile_height": ("tile_height", TILE_FIXED),
+    "specific_step_seconds": ("specific_step_on", ON), "own_folder": ("own_folder_on", ON),
 }
 INDENTED: frozenset[str] = frozenset({  # a line that belongs to the switch above it starts a little further in (D-029)
     "preserve_folders", "delete_orphans", "frame_files_effects", "frame_files_original_size", "combine_horizontally", "shadow_opacity",
 })
 INDENT = 24  # pixels; a multiple of 6 (APPLICATION-REQUIREMENTS 2.5)
 ONLY_WHEN: dict[str, dict[str, str]] = {  # a choice, and the field that belongs to each of its answers (D-018 item 16)
-    "cut_start_unit": {"percent": "cut_start_percent", "seconds": "cut_start_seconds"},
-    "cut_end_unit": {"percent": "cut_end_percent", "seconds": "cut_end_seconds"},
-    "intro_unit": {"percent": "intro_percent", "seconds": "intro_seconds"},
-    "outro_unit": {"percent": "outro_percent", "seconds": "outro_seconds"},
-    "intro_density": {"oftener": "intro_oftener", "rarely": "intro_rarely", "each": "intro_every_seconds"},
-    "outro_density": {"oftener": "outro_oftener", "rarely": "outro_rarely", "each": "outro_every_seconds"},
+    "cut_start_unit": {UNIT_PERCENT: "cut_start_percent", UNIT_SECONDS: "cut_start_seconds"},
+    "cut_end_unit": {UNIT_PERCENT: "cut_end_percent", UNIT_SECONDS: "cut_end_seconds"},
+    "intro_unit": {UNIT_PERCENT: "intro_percent", UNIT_SECONDS: "intro_seconds"},
+    "outro_unit": {UNIT_PERCENT: "outro_percent", UNIT_SECONDS: "outro_seconds"},
+    "intro_density": {DENSITY_OFTENER: "intro_oftener", DENSITY_RARELY: "intro_rarely", DENSITY_EACH: "intro_every_seconds"},
+    "outro_density": {DENSITY_OFTENER: "outro_oftener", DENSITY_RARELY: "outro_rarely", DENSITY_EACH: "outro_every_seconds"},
 }
 
 
@@ -658,6 +665,29 @@ def _compact(editor: FieldEditor) -> None:
     widget.setEnabled(editor.spec.takes_effect)
 
 
+def _words_of(spec: Field, editor: FieldEditor) -> list[QWidget]:
+    """The widgets of one field on its line, in order: its label, its box and its words after the box; with label_after the label
+    follows the box."""
+    words: list[QWidget] = []
+    if spec.label and (spec.kind is not Kind.BOOL or spec.style in (RADIO, RADIO_DOWN)) and spec.kind is not Kind.FONT:
+        label = QLabel(_(spec.label))
+        label.setToolTip(editor.hover)
+        editor.label = label  # kept, so a field that does not apply can take its own words off the line with it
+        if spec.style == RADIO_DOWN:
+            label.setAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignTop)
+        words.append(label)
+    words.append(editor.widget)
+    if spec.after:
+        after = QLabel(_(spec.after))
+        after.setToolTip(editor.hover)
+        editor.after = after
+        words.append(after)
+    if spec.label_after and editor.label is not None:  # "… [1,00] seconds of the video out": the words follow the box
+        words.remove(editor.label)
+        words.append(editor.label)
+    return words
+
+
 def group_box(title: str, specs: list[Field], editors: dict[str, FieldEditor], on_change: Changed, current: Current) -> QGroupBox:
     """One group of fields in compact lines: a checkbox carries its own label, every other field follows its label and is followed
     by its words after the box, a field of BESIDE shares the line of the field before it, and a field of AFTER_OPTION joins the line
@@ -696,23 +726,7 @@ def group_box(title: str, specs: list[Field], editors: dict[str, FieldEditor], o
             line.addWidget(editor.widget, 1)
             line = None
             continue
-        words: list[QWidget] = []
-        if spec.label and (spec.kind is not Kind.BOOL or spec.style in (RADIO, RADIO_DOWN)) and spec.kind is not Kind.FONT:
-            label = QLabel(_(spec.label))
-            label.setToolTip(editor.hover)
-            editor.label = label  # kept, so a field that does not apply can take its own words off the line with it
-            if spec.style == RADIO_DOWN:
-                label.setAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignTop)
-            words.append(label)
-        words.append(editor.widget)
-        if spec.after:
-            after = QLabel(_(spec.after))
-            after.setToolTip(editor.hover)
-            editor.after = after
-            words.append(after)
-        if spec.label_after and editor.label is not None:  # "… [1,00] seconds of the video out": the words follow the box
-            words.remove(editor.label)
-            words.append(editor.label)
+        words = _words_of(spec, editor)
         if spec.style == PICTURE and line is not None and editor.label is not None:  # its name above the box (the owner, 2.0.109)
             column = QVBoxLayout()
             set_scaled_spacing(column, 6)

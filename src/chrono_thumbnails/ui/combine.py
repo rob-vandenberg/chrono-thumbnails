@@ -4,20 +4,24 @@ ValueError or OSError with a message for the person, never a crash (OR-4)."""
 import threading
 from pathlib import Path
 
-from PySide6.QtGui import QColor, QImage, QImageReader, QPainter
+from PySide6.QtGui import QColor, QImage, QPainter
 
+from chrono_thumbnails.config.fields import FORMAT_JPG
 from chrono_thumbnails.config.settings import ProgramSettings
 from chrono_thumbnails.core.combine import pack, pack_size, packs
 from chrono_thumbnails.core.sheetname import combined_base
 from chrono_thumbnails.engine.jobs import Cancelled, wait_while_held
 from chrono_thumbnails.engine.sheetfiles import naming_rules, release_name, take_name
-from chrono_thumbnails.ui.sheetjob import QT_LARGEST_SIZE, save_image
+from chrono_thumbnails.ui.sheet import QT_LARGEST_SIZE
+from chrono_thumbnails.ui.sheeteffects import unlimited_reader
+from chrono_thumbnails.ui.sheetjob import save_image
 from chrono_thumbnails.core.language import _
 
 # --- Version ------------------------------------------------------------
-__version__ = "combine.py 2.0.123"
+__version__ = "combine.py 3.0.132"
 
 # --- Version history ----------------------------------------------------
+# v3.0.132: One _combined_picture holds the size check; pictures read through unlimited_reader (D-034)
 # v2.0.123: Its messages name the labels the Settings window shows today
 # v2.0.121: Every text in the chosen language (D-033)
 # v0.0.65: Stacked in one column and named "_<folder of the first video>.all", with "_pack.0001" per pack (D-027)
@@ -27,8 +31,7 @@ JPEG_LARGEST_SIDE: int = 65535  # a JPEG file cannot hold a wider or higher pict
 
 
 def _read(path: Path) -> QImage:
-    reader = QImageReader(str(path))
-    QImageReader.setAllocationLimit(0)  # Qt refuses pictures over 256 MB decoded; the program sets no limit (OR-2)
+    reader = unlimited_reader(path)
     image = reader.read()
     if image.isNull():
         raise OSError(_('the sheet {path} could not be read ({errorString})').format(path=path, errorString=reader.errorString()))
@@ -36,10 +39,16 @@ def _read(path: Path) -> QImage:
 
 
 def _check_size(width: int, height: int, file_format: str) -> None:
-    if file_format == "jpg" and max(width, height) > JPEG_LARGEST_SIDE:
+    if file_format == FORMAT_JPG and max(width, height) > JPEG_LARGEST_SIDE:
         raise ValueError(_('the combined picture of {width} x {height} pixels is too large for a JPEG file, which holds at most {JPEG_LARGEST_SIDE} pixels a side; choose PNG (File type, Files) or fewer Sheets per picture').format(width=width, height=height, JPEG_LARGEST_SIDE=JPEG_LARGEST_SIDE))
-    if width > QT_LARGEST_SIZE or height > QT_LARGEST_SIZE:
+
+
+def _combined_picture(width: int, height: int) -> QImage:
+    """An empty picture of this size; ValueError when this computer cannot hold it."""
+    picture = QImage(width, height, QImage.Format.Format_RGB32) if width <= QT_LARGEST_SIZE and height <= QT_LARGEST_SIZE else QImage()
+    if picture.isNull():
         raise ValueError(_('the combined picture of {width} x {height} pixels is too large to make on this computer').format(width=width, height=height))
+    return picture
 
 
 def combine_sheets(sheets: list[Path], program: ProgramSettings, background: str, folder_name: str, cancelled: threading.Event) -> list[Path]:
@@ -62,9 +71,7 @@ def combine_sheets(sheets: list[Path], program: ProgramSettings, background: str
             images.append(_read(path))
         packing = pack([(image.width(), image.height()) for image in images], horizontally)
         _check_size(packing.width, packing.height, rules.extension)
-        picture = QImage(packing.width, packing.height, QImage.Format.Format_RGB32)
-        if picture.isNull():
-            raise ValueError(_('the combined picture of {width} x {height} pixels is too large to make on this computer').format(width=packing.width, height=packing.height))
+        picture = _combined_picture(packing.width, packing.height)
         picture.fill(QColor(background))
         painter = QPainter(picture)
         try:

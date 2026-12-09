@@ -7,9 +7,10 @@ from dataclasses import dataclass
 from chrono_thumbnails.core.language import N_, _
 
 # --- Version ------------------------------------------------------------
-__version__ = "autogrid.py 3.0.131"
+__version__ = "autogrid.py 3.0.132"
 
 # --- Version history ----------------------------------------------------
+# v3.0.132: check_sheet_rules and largest_space, shared by the Simple and Special matrix (D-034)
 # v3.0.131: Its messages name the rows for a square video as the screen does (D-034)
 # v2.0.121: Every text in the chosen language (D-033)
 # v0.0.58: Extend Matrix: a grid for a given number of frames, the most rows not counting (D-024)
@@ -52,6 +53,21 @@ class Grid:
     @property
     def frames(self) -> int:
         return self.columns * self.rows
+
+
+def check_sheet_rules(rules: AutoGridRules) -> None:
+    """No gap, margin or header below zero, for every kind of grid."""
+    if rules.gap_width < 0 or rules.gap_height < 0 or rules.margin < 0 or rules.header_height < 0:
+        raise GridError(_("a gap, the margin or the header is below zero"))
+
+
+def largest_space(rules: AutoGridRules) -> tuple[int, int]:
+    """The room for thumbnails on a sheet of the largest width and height, inside the margin and under the header."""
+    width = rules.sheet_max_width - 2 * rules.margin
+    height = rules.sheet_max_height - 2 * rules.margin - rules.header_height
+    if width < 1 or height < 1:
+        raise GridError(_("the margin and the header leave no room for thumbnails on a sheet of the largest size"))
+    return width, height
 
 
 def _space(rules: AutoGridRules) -> tuple[int, int]:
@@ -139,8 +155,7 @@ def automatic_grid(span_seconds: float, aspect: float, rules: AutoGridRules, at_
     the grid holds that many frames instead, the most rows not counting, as far as a tile of 1 pixel goes."""
     if not math.isfinite(aspect) or aspect <= 0:
         raise GridError(_("the shape of the video is unknown"))
-    if rules.gap_width < 0 or rules.gap_height < 0 or rules.margin < 0 or rules.header_height < 0:
-        raise GridError(_("a gap, the margin or the header is below zero"))
+    check_sheet_rules(rules)
     if rules.fewest_rows_square < 1:
         raise GridError(_('{name} must be at least 1').format(name=_(N_("Fewest rows for a square video"))))
     if rules.most_rows_square < rules.fewest_rows_square:

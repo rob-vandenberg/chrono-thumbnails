@@ -15,9 +15,10 @@ from pathlib import Path
 from typing import override
 
 # --- Version ------------------------------------------------------------
-__version__ = "language.py 2.0.121"
+__version__ = "language.py 3.0.132"
 
 # --- Version history ----------------------------------------------------
+# v3.0.132: Comments say why the language is one for the whole process (D-034)
 # v2.0.121: Initial release, taken from Chrono FTP 1.0.71 (Q220, D-033); the program starts the chosen language itself
 
 
@@ -34,6 +35,7 @@ LANGUAGES: tuple[tuple[str, str], ...] = (  # every language of the program, in 
     ("pt_PT", "Português (Portugal)"), ("fi", "Suomi"), ("sv", "Svenska"), ("ja", "日本語"),
 )
 
+# The one language of the whole process; only start() changes it.
 _catalogue: gettext.NullTranslations | None = None
 _in_use: str = DEFAULT_LANGUAGE
 

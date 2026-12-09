@@ -13,7 +13,8 @@ from chrono_thumbnails.config.profile import Profile, save_profile
 from chrono_thumbnails.config.settings import Settings, load_settings
 from chrono_thumbnails.core import language
 from chrono_thumbnails.core.autogrid import GridError
-from chrono_thumbnails.ui import languageswitch, mainwindow, ownwindows, sheetjob
+from chrono_thumbnails.engine import sheetrules
+from chrono_thumbnails.ui import languageswitch, mainwindow, ownwindows
 from chrono_thumbnails.ui.mainwindow import LENGTH, MainWindow
 from chrono_thumbnails.ui.optionwindows import ColourButton, LinesBox, _combo_width
 from chrono_thumbnails.ui.programscale import set_program_scale
@@ -23,9 +24,10 @@ from tests.conftest import VideoSamples
 from tests.ui.test_ui_windows import window_with_videos
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_audit_seen.py 3.0.131"
+__version__ = "test_ui_audit_seen.py 3.0.132"
 
 # --- Version history ----------------------------------------------------
+# v3.0.132: A row waits for its length by its data, not by an empty cell; special_layout comes from engine/sheetrules.py (D-034)
 # v3.0.131: Initial (D-034)
 
 
@@ -65,6 +67,7 @@ def test_a_video_that_cannot_be_read_says_so_in_dutch_with_ffprobes_reason_on_ho
     path = next(iter(window._items))
     item = window._items[path]
     item.setText(LENGTH, "")  # as before its length came in
+    item.setData(LENGTH, mainwindow.LENGTH_ROLE, None)
     window.show_length(path, None, "Invalid data found when processing input")
     assert item.text(LENGTH) == "onleesbaar" and item.toolTip(LENGTH) == "Invalid data found when processing input"
 
@@ -75,7 +78,7 @@ def test_an_own_set_that_cannot_be_read_names_its_field_in_dutch(dutch: None) ->
     profile.set("special_use", "construction_set")
     profile.set("special_layout", "...")  # no tile at all
     with pytest.raises(GridError) as error:
-        sheetjob.special_layout(profile)
+        sheetrules.special_layout(profile)
     assert str(error.value).startswith("Bouwset: ")
 
 

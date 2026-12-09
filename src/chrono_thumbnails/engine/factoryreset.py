@@ -3,17 +3,18 @@ places included, by deleting its whole settings folder and nothing outside it. T
 import shutil
 from pathlib import Path
 
-from chrono_thumbnails.config.profile import config_folder
+from chrono_thumbnails.config.profile import SETTINGS_FOLDER_NAME, config_folder
 from chrono_thumbnails.core.language import _
 
 # --- Version ------------------------------------------------------------
-__version__ = "factoryreset.py 2.0.121"
+__version__ = "factoryreset.py 3.0.132"
 
 # --- Version history ----------------------------------------------------
+# v3.0.132: The folder name comes from config.profile, written once (D-034)
 # v2.0.121: Every text in the chosen language (D-033)
 # v2.0.120: Initial release (D-032)
 
-FOLDER_NAME: str = "chrono-thumbnails"
+FOLDER_NAME: str = SETTINGS_FOLDER_NAME  # the same name as where the settings are kept, written once (D-034)
 
 
 class FactoryResetFailed(Exception):

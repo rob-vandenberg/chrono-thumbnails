@@ -28,9 +28,10 @@ from chrono_thumbnails.core import language
 from chrono_thumbnails.core.language import Text
 
 # --- Version ------------------------------------------------------------
-__version__ = "languageswitch.py 2.0.124"
+__version__ = "languageswitch.py 3.0.132"
 
 # --- Version history ----------------------------------------------------
+# v3.0.132: A comment says why the PySide setters are wrapped (D-034)
 # v2.0.124: Qt's own words its files lack (the file window's "Look in" and "Files of type") come from the program's own qtfix files
 # v2.0.121: Initial release, taken from Chrono FTP 1.0.71 (Q220, D-033); a header follows every change of language, not only the first
 
@@ -154,6 +155,8 @@ def _wrap(kind: type, name: str, after: _After) -> None:
         after(part, arguments, result)
         return result
 
+    # Qt has no signal for a text being set; wrapping the PySide setters is the one place every program text passes; texts Qt
+    # sets in C++ come from its own translation
     setattr(kind, name, wrapped)
 
 

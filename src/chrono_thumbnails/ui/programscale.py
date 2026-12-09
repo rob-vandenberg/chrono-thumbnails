@@ -10,9 +10,10 @@ from PySide6.QtWidgets import QApplication
 from chrono_thumbnails.ui.exactfont import exact_font, forget_unused_exact_fonts, plain_font, start_new_exact_fonts
 
 # --- Version ------------------------------------------------------------
-__version__ = "programscale.py 2.0.118"
+__version__ = "programscale.py 3.0.132"
 
 # --- Version history ----------------------------------------------------
+# v3.0.132: Comments say why the scale is one for the program (D-034)
 # v2.0.118: Initial release, translated from Chrono IP Scanner's program_scale.cpp (D-031)
 
 SMALLEST_SCALE: int = 50
@@ -23,6 +24,8 @@ CLEANING_MILLISECONDS: int = 3000
 
 
 class _State:
+    """The program's one scale, as Qt's application font is one."""
+
     scale_in_use: int = STANDARD_SCALE
     unscaled: QFont | None = None  # the size the program started with: every scale is worked out from it, so none is scaled twice
     cleaning: QTimer | None = None
@@ -111,7 +114,7 @@ class ProgramScaleNotifier(QObject):
     changed = Signal()
 
 
-_notifier: list[ProgramScaleNotifier] = []
+_notifier: list[ProgramScaleNotifier] = []  # the one notifier of the program's one scale, as Qt's application font is one
 
 
 def notifier() -> ProgramScaleNotifier:

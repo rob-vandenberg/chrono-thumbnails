@@ -5,13 +5,14 @@ import math
 from dataclasses import dataclass, replace
 from enum import Enum
 
-from chrono_thumbnails.core.autogrid import AutoGridRules, Grid, GridError
+from chrono_thumbnails.core.autogrid import AutoGridRules, Grid, GridError, check_sheet_rules, largest_space
 from chrono_thumbnails.core.language import N_, _
 
 # --- Version ------------------------------------------------------------
-__version__ = "simplegrid.py 3.0.131"
+__version__ = "simplegrid.py 3.0.132"
 
 # --- Version history ----------------------------------------------------
+# v3.0.132: The rules of the sheet are checked and measured by autogrid's check_sheet_rules and largest_space (D-034)
 # v3.0.131: Its messages name Tile width as the screen does (D-034)
 # v2.0.123: Its messages name the labels the Settings window shows today
 # v2.0.121: Every text in the chosen language (D-033)
@@ -67,18 +68,10 @@ def is_wide(width: int, height: int) -> bool:
     return abs(width / height / WIDE_SHAPE - 1) <= WIDE_TOLERANCE
 
 
-def _space(sheet: AutoGridRules) -> tuple[int, int]:
-    width = sheet.sheet_max_width - 2 * sheet.margin
-    height = sheet.sheet_max_height - 2 * sheet.margin - sheet.header_height
-    if width < 1 or height < 1:
-        raise GridError(_("the margin and the header leave no room for thumbnails on a sheet of the largest size"))
-    return width, height
-
-
 def _fit_screen_tile(columns: int, rows: int, aspect: float, sheet: AutoGridRules, stepped: bool = False) -> tuple[int, int]:
     """The largest tile at the video's shape whose sheet fits the largest sheet width and height. With Use Specific timestep only
     the width is fitted and the height of the sheet is free, as in the reference program (D-022)."""
-    space_width, space_height = _space(sheet)
+    space_width, space_height = largest_space(sheet)
     width_by_columns = (space_width - (columns - 1) * sheet.gap_width) / columns
     height_by_rows = (space_height - (rows - 1) * sheet.gap_height) / rows
     width = math.floor(width_by_columns if stepped else min(width_by_columns, height_by_rows * aspect))
@@ -129,8 +122,7 @@ def simple_grid(video_width: int, video_height: int, simple: SimpleGridRules, sh
     from `sheet`, as for the Automatic grid; its largest sheet width and height count only for Fit Screen and the screen's shape."""
     if video_width < 1 or video_height < 1:
         raise GridError(_("the size of the video is unknown"))
-    if sheet.gap_width < 0 or sheet.gap_height < 0 or sheet.margin < 0 or sheet.header_height < 0:
-        raise GridError(_("a gap, the margin or the header is below zero"))
+    check_sheet_rules(sheet)
     if simple.columns < 1 or simple.rows < 1:
         raise GridError(_("Columns and Rows must be at least 1"))
     aspect = video_width / video_height

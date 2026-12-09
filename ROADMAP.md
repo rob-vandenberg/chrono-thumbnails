@@ -10,6 +10,7 @@ The order of the work (D-009). Nothing is pushed to GitHub before the first work
 | 4 | The Simple and Special matrix (D-002, D-022, D-023) | Done in 0.0.56 and 0.0.57, to be tested by the owner |
 | 5 | The remaining options (D-024 to D-027) | Done in 0.0.58 to 0.0.64, to be tested by the owner |
 | 6 | Every option works exactly like the reference program, from its own help texts and code (HANDOVER.md section 8): stage A names and output, stage B the timeline, stage C the matrix and the effects | Done in 0.0.65 to 0.0.72: stages A, B and C and the three groups of the later list; to be tested by the owner |
+| 41 | Changelist 3.0.130, step 3: the audit's fragile and structure findings, without changing what a person sees (D-034) | Done in 3.0.132, to be tested by the owner |
 | 40 | Changelist 3.0.130, step 2: the audit findings a person sees, and the owner's three decisions (D-034) | Done in 3.0.131, to be tested by the owner |
 | 39 | Changelist 3.0.130, step 1: every window remembers its size and place, every dialog box is fixed and centred on the main window (D-034) | Done in 3.0.130, to be tested by the owner |
 | 38 | "Files of type" shows only the name, and the file window narrows on Windows; every Settings page opens in every language (D-017) | Done in 2.0.125, to be tested by the owner |

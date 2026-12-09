@@ -34,7 +34,7 @@ A module imports only from its own layer or a lower one; only `ui` imports PySid
 | `engine/tools.py` | One call of ffprobe or ffmpeg with a time limit; every failure becomes a ToolError; a file as `file:` and its path, a web address as given |
 | `engine/probe.py` | Reads one video's properties |
 | `engine/grab.py` | Takes one frame, upright, at the asked size, as raw RGB; tells a frame of one colour (D-024) |
-| `engine/videoframes.py` | All frames of one video: probe, positions, frames |
+| `engine/sheetrules.py` | The sheet's rules from the profile: cuts, timeline, Simple and Special matrix, fitted size (D-034) |
 | `engine/filelist.py` | The video files of chosen files and folders, by the extensions of the Video Extensions window |
 | `engine/blockvalues.py` | Our profile and settings said in the names the block uses (D-028) |
 | `engine/orphans.py` | Delete orphan Screenlists: the pictures in Your folder whose video is gone (D-026 item 10) |

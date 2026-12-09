@@ -3,17 +3,19 @@ video has gone is taken away. A picture that holds no video is never touched, an
 is empty is kept, so sheets are never lost because a share or a disk is not mounted at that moment."""
 import os
 import threading
-from collections.abc import Callable
 from pathlib import Path
 
+from chrono_thumbnails.config.settings import ProgramSettings
 from chrono_thumbnails.core.webaddress import web_address
 from chrono_thumbnails.engine.jobs import wait_while_held
+from chrono_thumbnails.engine.sheetfiles import SourceReader
 from chrono_thumbnails.core.language import _
 
 # --- Version ------------------------------------------------------------
-__version__ = "orphans.py 3.0.131"
+__version__ = "orphans.py 3.0.132"
 
 # --- Version history ----------------------------------------------------
+# v3.0.132: orphan_folder moved here from the main window; SourceReader comes from sheetfiles (D-034)
 # v3.0.131: A folder that cannot be read is named under the list, never skipped in silence (D-034)
 # v2.0.121: Every text in the chosen language (D-033)
 # v0.0.70: BMP and TIFF count as pictures of ours too (D-017)
@@ -22,7 +24,14 @@ __version__ = "orphans.py 3.0.131"
 
 PICTURE_SUFFIXES: frozenset[str] = frozenset({".jpg", ".jpeg", ".bmp", ".png", ".tiff", ".tif"})  # the formats the program writes
 
-type SourceReader = Callable[[Path], str]  # the video a saved picture holds; "" when it holds none or cannot be read
+
+def orphan_folder(program: ProgramSettings) -> Path | None:
+    """The folder the orphan clean-up goes through: Your folder, when Delete orphan Screenlists and Output folder are both on
+    and a folder is chosen; None when there is nothing to do (D-026 item 10)."""
+    if not (program.flag("delete_orphans") and program.flag("own_folder_on")):
+        return None
+    folder = program.text("own_folder").strip()
+    return Path(folder) if folder else None
 
 
 def is_orphan(picture: Path, source: str) -> bool:

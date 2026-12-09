@@ -11,9 +11,10 @@ from chrono_thumbnails.core.videonames import DEFAULT_EXTENSIONS
 from chrono_thumbnails.core.specialgrid import LAYOUT_HELP
 
 # --- Version ------------------------------------------------------------
-__version__ = "fields.py 2.0.121"
+__version__ = "fields.py 3.0.132"
 
 # --- Version history ----------------------------------------------------
+# v3.0.132: The stored values of the choices the program decides on are named constants; corners told by value (at_top, at_right) (D-034)
 # v2.0.121: Every shown word is marked for the translations (N_); the field Language, first on General (D-033)
 # v2.0.118: UI Scaling on General, under Theme: a slider from 50 to 200 % (D-031)
 # v2.0.120: Check for updates on General: Daily, Weekly, Monthly or Off (D-032)
@@ -99,16 +100,47 @@ class Field:
         return self.step <= WORKING_STEP
 
 
-CORNERS = (("top_left", N_("Top Left")), ("top_right", N_("Top Right")), ("bottom_right", N_("Bottom Right")), ("bottom_left", N_("Bottom Left")))
-CUT_UNITS = (("percent", N_("%")), ("seconds", N_("sec")))
-CUT_LONG = (("seconds", N_("seconds")), ("percent", N_("%")))  # the words of a sentence: "… [1,00] (•) seconds ( ) % of the video out"
-CORNER_TEMPLATES = (("top_left", N_("Top Left")), ("top_right", N_("Top Right")), ("bottom_right", N_("Bottom Right")),
-                    ("bottom_left", N_("Bottom Left")), ("tl_br", N_("TL + BR")), ("tr_bl", N_("TR + BL")))  # Cut Corners (D-025)
+# The stored values of the choices the program decides on (D-034): written once here, in the choice lists below and in every
+# comparison, so a typo is a name Python does not know instead of a branch silently taken
+GRID_AUTOMATIC, GRID_SIMPLE, GRID_SPECIAL = "automatic", "simple", "special"
+TILE_VIDEO_SHAPE, TILE_ORIGINAL, TILE_FIT_SHEET, TILE_FORCE_16_9, TILE_FIXED = "video_shape", "original", "fit_sheet", "force_16_9", "fixed"
+OVERFLOW_LEAVE_OUT, OVERFLOW_GROW, OVERFLOW_SEVERAL, OVERFLOW_SEVERAL_AND_ALL = "leave_out", "grow", "several", "several_and_all"
+FLOW_ROW_BY_ROW, FLOW_COLUMN_BY_COLUMN, FLOW_SHUFFLE = "row_by_row", "column_by_column", "shuffle"
+EXISTING_MAKE_AGAIN, EXISTING_SKIP = "make_again", "skip"
+NAME_OVERWRITE, NAME_NUMBER_OTHER, NAME_NUMBER_ALWAYS = "overwrite", "number_other", "number_always"
+FORMAT_JPG = "jpg"
+BARS_BLACK, BARS_BACKGROUND = "black", "background"  # the bars around a frame kept in 16:9
+UNIT_PERCENT, UNIT_SECONDS = "percent", "seconds"
+SPECIAL_PRESET, SPECIAL_CONSTRUCTION_SET = "preset", "construction_set"  # Mosaic, Use: the preset or a layout of one's own
+SPECIAL_SLOT_1, SPECIAL_SLOT_2, SPECIAL_SLOT_3 = "slot_1", "slot_2", "slot_3"
+DENSITY_RARELY, DENSITY_OFTENER, DENSITY_EACH = "rarely", "oftener", "each"  # the values of core.timeline.Density
+CORNER_TOP_LEFT, CORNER_TOP_RIGHT = "top_left", "top_right"  # the values of core.sheetshape.Corner
+CORNER_BOTTOM_RIGHT, CORNER_BOTTOM_LEFT = "bottom_right", "bottom_left"
+CORNER_SIDES: dict[str, tuple[bool, bool]] = {CORNER_TOP_LEFT: (True, False), CORNER_TOP_RIGHT: (True, True),
+                                              CORNER_BOTTOM_RIGHT: (False, True), CORNER_BOTTOM_LEFT: (False, False)}  # at the top, at the right
+
+
+def at_top(corner: str) -> bool:
+    """Whether a corner of CORNERS is at the top: told by its value, never by the words of its name (D-034)."""
+    return CORNER_SIDES[corner][0]
+
+
+def at_right(corner: str) -> bool:
+    return CORNER_SIDES[corner][1]
+
+
+SCHEME_LIGHT, SCHEME_DARK, SCHEME_SYSTEM = "light", "dark", "system"  # Theme (D-030)
+ON, OFF = "on", "off"  # a yes or no shown as two radio buttons: the value of each button
+CORNERS = ((CORNER_TOP_LEFT, N_("Top Left")), (CORNER_TOP_RIGHT, N_("Top Right")), (CORNER_BOTTOM_RIGHT, N_("Bottom Right")), (CORNER_BOTTOM_LEFT, N_("Bottom Left")))
+CUT_UNITS = ((UNIT_PERCENT, N_("%")), (UNIT_SECONDS, N_("sec")))
+CUT_LONG = ((UNIT_SECONDS, N_("seconds")), (UNIT_PERCENT, N_("%")))  # the words of a sentence: "… [1,00] (•) seconds ( ) % of the video out"
+CORNER_TEMPLATES = ((CORNER_TOP_LEFT, N_("Top Left")), (CORNER_TOP_RIGHT, N_("Top Right")), (CORNER_BOTTOM_RIGHT, N_("Bottom Right")),
+                    (CORNER_BOTTOM_LEFT, N_("Bottom Left")), ("tl_br", N_("TL + BR")), ("tr_bl", N_("TR + BL")))  # Cut Corners (D-025)
 # the longest time one sheet may take, as the reference program offers it (D-017)
 TIMEOUTS = (("15", N_("15 sec")), ("30", N_("30 sec")), ("45", N_("45 sec")), ("60", N_("1 min")), ("90", N_("1.5 min")), ("120", N_("2 min")),
             ("180", N_("3 min")), ("240", N_("4 min")), ("300", N_("5 min")), ("420", N_("7 min")), ("540", N_("9 min")), ("600", N_("10 min")),
             ("720", N_("12 min")), ("900", N_("15 min")), ("1200", N_("20 min")))
-DENSITY = (("rarely", N_("rarer")), ("oftener", N_("denser")), ("each", N_("every")))  # the value in the file never changes with a word  # "and take shots (•) rarer ( ) denser ( ) every [5]"
+DENSITY = ((DENSITY_RARELY, N_("rarer")), (DENSITY_OFTENER, N_("denser")), (DENSITY_EACH, N_("every")))  # the value in the file never changes with a word  # "and take shots (•) rarer ( ) denser ( ) every [5]"
 B, I, F, T, C, COL, FONT, P = Kind.BOOL, Kind.INT, Kind.FLOAT, Kind.TEXT, Kind.CHOICE, Kind.COLOUR, Kind.FONT, Kind.PATH
 RADIO, RADIO_DOWN, MENU = "radio", "radio_down", "menu"  # a choice as radio buttons side by side or one under the other, or a "Change" button with a menu
 EXTENSIONS = "extensions"  # a text of the video extensions, edited in a window of tick boxes (D-017)
@@ -130,7 +162,7 @@ SHARED_PAGES: tuple[str, ...] = (GENERAL, FILES, EXTRA_FILES, PROGRAM)  # Genera
 TYPE = N_("Type")  # the group of the layout type; it shows no title (D-029)
 SHEET = N_("Sheet")  # the group every layout type uses: the sheet size, the gaps and the margin (D-015)
 AUTOMATIC, SIMPLE, SPECIAL = N_("Automatic"), N_("Fixed"), N_("Mosaic")  # the group of each layout type (D-015, D-029)
-MATRIX_GROUPS: dict[str, str] = {"automatic": AUTOMATIC, "simple": SIMPLE, "special": SPECIAL}  # the group each type shows
+MATRIX_GROUPS: dict[str, str] = {GRID_AUTOMATIC: AUTOMATIC, GRID_SIMPLE: SIMPLE, GRID_SPECIAL: SPECIAL}  # the group each type shows
 HEADER_TEXT, HEADER_FONT = N_("Header text"), N_("Header font")  # the two groups of the header; the second shows no title (D-020)
 LOOK, TIME = N_("Look"), N_("Time on each tile")  # the two groups of Tiles, side by side (D-029)
 
@@ -147,8 +179,8 @@ def _fields() -> list[Field]:
     wh, nm, ex, fi = N_("Where"), N_("Name"), N_("Sheets that are already there"), N_("File")
     ff, op = N_("Each frame as a picture"), N_("One picture")
     return [
-        Field("grid_mode", LAYOUT, TYPE, N_("Type:"), C, "automatic",
-              (("automatic", N_("Automatic")), ("simple", N_("Fixed")), ("special", N_("Mosaic"))), style=RADIO,
+        Field("grid_mode", LAYOUT, TYPE, N_("Type:"), C, GRID_AUTOMATIC,
+              ((GRID_AUTOMATIC, N_("Automatic")), (GRID_SIMPLE, N_("Fixed")), (GRID_SPECIAL, N_("Mosaic"))), style=RADIO,
               hover=N_("Automatic works out the grid per video from its length and shape; Fixed uses the columns and rows below; Mosaic "
                     "uses a preset or a layout of your own. The group under the sheet size holds the settings of the type you choose"),
               called=N_("Layout type")),
@@ -173,14 +205,14 @@ def _fields() -> list[Field]:
         Field("simple_columns", LAYOUT, SIMPLE, N_("Columns"), I, 8),
         Field("simple_rows", LAYOUT, SIMPLE, N_("Rows"), I, 7),
         Field("simple_tile_width", LAYOUT, SIMPLE, N_("Tile width"), I, 278),
-        Field("tile_height", LAYOUT, SIMPLE, N_("Tile height:"), C, "video_shape",
-              (("video_shape", N_("from the video's shape")), ("original", N_("the video's own size")), ("fit_sheet", N_("as large as fits the sheet")),
-               ("force_16_9", N_("16:9 with bars in")), ("fixed", N_("fixed"))), style=RADIO_DOWN,
+        Field("tile_height", LAYOUT, SIMPLE, N_("Tile height:"), C, TILE_VIDEO_SHAPE,
+              ((TILE_VIDEO_SHAPE, N_("from the video's shape")), (TILE_ORIGINAL, N_("the video's own size")), (TILE_FIT_SHEET, N_("as large as fits the sheet")),
+               (TILE_FORCE_16_9, N_("16:9 with bars in")), (TILE_FIXED, N_("fixed"))), style=RADIO_DOWN,
               hover=N_("From the video's shape: the height follows the tile width. The video's own size: the tiles at the video's size, the "
                     "width too. As large as fits the sheet: the tiles as large as fits the sheet size, at the video's shape; with one "
                     "frame every so many seconds only the width is filled. 16:9: the tile is the width by 9 / 16 of it, the frame keeps "
                     "its shape inside it with bars around it. Fixed: the frame is stretched to this height"), called=N_("Tile height")),
-        Field("bars_in", LAYOUT, SIMPLE, "", C, "black", (("black", N_("black")), ("background", N_("the background colour"))),
+        Field("bars_in", LAYOUT, SIMPLE, "", C, BARS_BLACK, ((BARS_BLACK, N_("black")), (BARS_BACKGROUND, N_("the background colour"))),
               called=N_("Bars in"), hover=N_("The bars around the frame: black, or the background colour of the Background page")),
         Field("simple_tile_height", LAYOUT, SIMPLE, "", I, 156, after=N_("px"), called=N_("Fixed tile height")),
         Field("simple_swap_for_vertical", LAYOUT, SIMPLE, N_("Swap width and height for vertical videos"), B, True,
@@ -189,9 +221,9 @@ def _fields() -> list[Field]:
               hover=N_("For videos that are not 16:9: the columns x rows tiles are laid out in the columns and rows whose sheet comes "
                     "closest to the shape of the sheet size")),
 
-        Field("special_use", LAYOUT, SPECIAL, N_("Use"), C, "preset",
-              (("preset", N_("Preset")), ("construction_set", N_("Construction Set")), ("slot_1", N_("Slot 1")), ("slot_2", N_("Slot 2")),
-               ("slot_3", N_("Slot 3"))), style=RADIO, hover=N_("The layout of the Mosaic: the preset below, or one of your own layouts"),
+        Field("special_use", LAYOUT, SPECIAL, N_("Use"), C, SPECIAL_PRESET,
+              ((SPECIAL_PRESET, N_("Preset")), (SPECIAL_CONSTRUCTION_SET, N_("Construction Set")), (SPECIAL_SLOT_1, N_("Slot 1")), (SPECIAL_SLOT_2, N_("Slot 2")),
+               (SPECIAL_SLOT_3, N_("Slot 3"))), style=RADIO, hover=N_("The layout of the Mosaic: the preset below, or one of your own layouts"),
               called=N_("Mosaic, use")),
         Field("special_preset", LAYOUT, SPECIAL, N_("Preset"), I, 1, style=PRESET,
               hover=N_("The presets 1 to 30; # is a small tile, a letter a larger one")),
@@ -200,15 +232,15 @@ def _fields() -> list[Field]:
         Field("special_slot_2", LAYOUT, SPECIAL, N_("Slot 2"), T, "", style=PICTURE, hover=LAYOUT_HELP),
         Field("special_slot_3", LAYOUT, SPECIAL, N_("Slot 3"), T, "", style=PICTURE, hover=LAYOUT_HELP),
 
-        Field("specific_step_on", MOMENTS, fr, N_("Frames:"), B, False, (("off", N_("spread evenly")), ("on", N_("one every"))),
+        Field("specific_step_on", MOMENTS, fr, N_("Frames:"), B, False, ((OFF, N_("spread evenly")), (ON, N_("one every"))),
               style=RADIO, called=N_("One frame every so many seconds"),
               hover=N_("Spread evenly: the grid decides how many frames, spread over the video. One every so many seconds: the first frame "
                     "at the end of Skip the first with Take the very first frame, else one step in; steps past the end of the video are "
                     "not taken, so places may stay empty")),
         Field("specific_step_seconds", MOMENTS, fr, "", F, 150.0, after=N_("seconds"), called=N_("Seconds between frames")),
-        Field("overflow", MOMENTS, fr, N_("When they do not fit:"), C, "leave_out",
-              (("leave_out", N_("leave out what does not fit")), ("grow", N_("make the grid larger")), ("several", N_("several sheets")),
-               ("several_and_all", N_("several sheets plus one with all frames"))),
+        Field("overflow", MOMENTS, fr, N_("When they do not fit:"), C, OVERFLOW_LEAVE_OUT,
+              ((OVERFLOW_LEAVE_OUT, N_("leave out what does not fit")), (OVERFLOW_GROW, N_("make the grid larger")), (OVERFLOW_SEVERAL, N_("several sheets")),
+               (OVERFLOW_SEVERAL_AND_ALL, N_("several sheets plus one with all frames"))),
               hover=N_("Leave out: the frames that do not fit are not taken; a Fixed grid loses rows when the frames do not fill them. "
                     "Larger: Automatic picks a larger grid, Fixed adds rows; a Mosaic cannot grow, its tiles take the first frames. "
                     "Several sheets: sheets of the profile's grid (clip.mp4_multi.0001.jpg), each with its stamp [001 / 003] in a "
@@ -217,19 +249,19 @@ def _fields() -> list[Field]:
         Field("cut_start_on", MOMENTS, se, N_("Skip the first"), B, True, called=N_("Skip the first")),
         Field("cut_start_percent", MOMENTS, se, "", F, 10.0, called=N_("Skip the first, %")),
         Field("cut_start_seconds", MOMENTS, se, "", F, 1.0, called=N_("Skip the first, seconds")),
-        Field("cut_start_unit", MOMENTS, se, "", C, "seconds", CUT_LONG, called=N_("Skip the first, the unit")),
+        Field("cut_start_unit", MOMENTS, se, "", C, UNIT_SECONDS, CUT_LONG, called=N_("Skip the first, the unit")),
         Field("cut_end_on", MOMENTS, se, N_("Skip the last"), B, True, called=N_("Skip the last")),
         Field("cut_end_percent", MOMENTS, se, "", F, 10.0, called=N_("Skip the last, %")),
         Field("cut_end_seconds", MOMENTS, se, "", F, 5.0, called=N_("Skip the last, seconds")),
-        Field("cut_end_unit", MOMENTS, se, "", C, "seconds", CUT_LONG, called=N_("Skip the last, the unit")),
+        Field("cut_end_unit", MOMENTS, se, "", C, UNIT_SECONDS, CUT_LONG, called=N_("Skip the last, the unit")),
         Field("first_frame_at_start", MOMENTS, se, N_("Take the very first frame"), B, True,
               hover=N_("The first frame sits at the start of the video, or at the end of Skip the first when that is on; off, the first "
                     "frame sits one step in. The step itself follows from this box and Take the very last frame: with both on the part "
                     "between the skips is divided by the frames less one, with one of them by the frames, with neither by one more")),
         Field("last_frame_at_end", MOMENTS, se, N_("Take the very last frame"), B, True,
               hover=N_("The last frame sits at the end of the video, or at the start of Skip the last when that is on")),
-        Field("timeline_flow", MOMENTS, oc, N_("Order:"), C, "row_by_row",
-              (("row_by_row", N_("row by row")), ("column_by_column", N_("column by column")), ("shuffle", N_("shuffled"))), style=RADIO,
+        Field("timeline_flow", MOMENTS, oc, N_("Order:"), C, FLOW_ROW_BY_ROW,
+              ((FLOW_ROW_BY_ROW, N_("row by row")), (FLOW_COLUMN_BY_COLUMN, N_("column by column")), (FLOW_SHUFFLE, N_("shuffled"))), style=RADIO,
               called=N_("Order"),
               hover=N_("The order in which the frames fill the tiles, for every layout type: column by column goes by the left edges of the "
                     "tiles, then their tops; shuffled gives the same video the same order every time")),
@@ -246,8 +278,8 @@ def _fields() -> list[Field]:
                     "seconds, and for a Mosaic only when the frames that do not fit make the grid larger or more sheets")),
         Field("intro_percent", MOMENTS, io, "", F, 10.0, called=N_("Intro, %")),
         Field("intro_seconds", MOMENTS, io, "", F, 30.0, called=N_("Intro, seconds")),
-        Field("intro_unit", MOMENTS, io, "", C, "seconds", CUT_LONG, after=N_("as intro"), called=N_("Intro, the unit")),
-        Field("intro_density", MOMENTS, io, N_("and take frames"), C, "rarely", DENSITY, style=RADIO, called=N_("Intro, the answer")),
+        Field("intro_unit", MOMENTS, io, "", C, UNIT_SECONDS, CUT_LONG, after=N_("as intro"), called=N_("Intro, the unit")),
+        Field("intro_density", MOMENTS, io, N_("and take frames"), C, DENSITY_RARELY, DENSITY, style=RADIO, called=N_("Intro, the answer")),
         Field("intro_oftener", MOMENTS, io, "", I, 5, called=N_("Intro, denser")),
         Field("intro_rarely", MOMENTS, io, "", I, 5, called=N_("Intro, rarer")),
         Field("intro_every_seconds", MOMENTS, io, "", F, 10.0, called=N_("Intro, every")),
@@ -258,8 +290,8 @@ def _fields() -> list[Field]:
                     "grid larger or more sheets")),
         Field("outro_percent", MOMENTS, io, "", F, 10.0, called=N_("Outro, %")),
         Field("outro_seconds", MOMENTS, io, "", F, 30.0, called=N_("Outro, seconds")),
-        Field("outro_unit", MOMENTS, io, "", C, "seconds", CUT_LONG, after=N_("as outro"), called=N_("Outro, the unit")),
-        Field("outro_density", MOMENTS, io, N_("and take frames"), C, "rarely", DENSITY, style=RADIO, called=N_("Outro, the answer")),
+        Field("outro_unit", MOMENTS, io, "", C, UNIT_SECONDS, CUT_LONG, after=N_("as outro"), called=N_("Outro, the unit")),
+        Field("outro_density", MOMENTS, io, N_("and take frames"), C, DENSITY_RARELY, DENSITY, style=RADIO, called=N_("Outro, the answer")),
         Field("outro_oftener", MOMENTS, io, "", I, 5, called=N_("Outro, denser")),
         Field("outro_rarely", MOMENTS, io, "", I, 5, called=N_("Outro, rarer")),
         Field("outro_every_seconds", MOMENTS, io, "", F, 10.0, called=N_("Outro, every")),
@@ -281,7 +313,7 @@ def _fields() -> list[Field]:
         Field("cut_corners", TILES, LOOK, N_("Cut corners"), B, False,
               hover=N_("A corner of each tile is cut off straight, like the folded corner of a page, as big as a fifth of the tile's "
                     "height; the background shows in the cut")),
-        Field("cut_corners_template", TILES, LOOK, "", C, "top_left", CORNER_TEMPLATES, style=MENU, called=N_("Which corners"),
+        Field("cut_corners_template", TILES, LOOK, "", C, CORNER_TOP_LEFT, CORNER_TEMPLATES, style=MENU, called=N_("Which corners"),
               hover=N_("Which corners are cut: one of the four, or two opposite ones")),
         Field("greyscale", TILES, LOOK, N_("Grey scale"), B, False, hover=N_("The frames in grey; the time keeps its colour")),
 
@@ -291,7 +323,7 @@ def _fields() -> list[Field]:
         Field("time_font_size", TILES, TIME, N_("Font size"), I, 14, shown=False, called=N_("Time font size")),
         Field("time_bold", TILES, TIME, N_("Bold"), B, False, shown=False, called=N_("Time bold")),
         Field("time_colour", TILES, TIME, N_("Colour"), COL, "#ffffff", called=N_("Time colour")),
-        Field("time_corner", TILES, TIME, N_("Corner"), C, "bottom_right", CORNERS, style=MENU, called=N_("Time corner")),
+        Field("time_corner", TILES, TIME, N_("Corner"), C, CORNER_BOTTOM_RIGHT, CORNERS, style=MENU, called=N_("Time corner")),
         Field("time_contour_on", TILES, TIME, N_("Contour"), B, True),
         Field("time_contour_colour", TILES, TIME, N_("Colour"), COL, "#000000", called=N_("Contour colour")),
         Field("time_contour", TILES, TIME, N_("Width"), C, "contour_1",
@@ -307,7 +339,7 @@ def _fields() -> list[Field]:
         Field("header_font_size", HEADER, HEADER_FONT, N_("Font size"), I, 20, shown=False, called=N_("Header font size")),
         Field("header_bold", HEADER, HEADER_FONT, N_("Bold"), B, True, shown=False, called=N_("Header bold")),
         Field("header_colour", HEADER, HEADER_FONT, N_("Colour"), COL, "#ffffff", called=N_("Header colour")),
-        Field("header_position", HEADER, HEADER_FONT, N_("Position"), C, "top_left", CORNERS, style=MENU, called=N_("Header position")),
+        Field("header_position", HEADER, HEADER_FONT, N_("Position"), C, CORNER_TOP_LEFT, CORNERS, style=MENU, called=N_("Header position")),
         Field("thousands_with_spaces", HEADER, HEADER_FONT, N_("Separate thousands by spaces (2 324 MB)"), B, True,
               hover=N_("The file size in the header in bytes, MB and GB")),
 
@@ -323,14 +355,14 @@ def _fields() -> list[Field]:
         Field("watermark_transparent_colour", BACKGROUND, bw, N_("Transparent colour"), COL, "#ffffff",
               hover=N_("Pixels of exactly this colour become transparent; the picture's own transparency is kept too")),
         Field("watermark_opacity", BACKGROUND, bw, N_("Opacity"), I, 20, called=N_("Watermark opacity"), hover=N_("0 is invisible, 100 is solid")),
-        Field("watermark_position", BACKGROUND, bw, N_("Corner"), C, "bottom_right", CORNERS, style=MENU, called=N_("Watermark corner")),
+        Field("watermark_position", BACKGROUND, bw, N_("Corner"), C, CORNER_BOTTOM_RIGHT, CORNERS, style=MENU, called=N_("Watermark corner")),
         Field("zoom_small_pictures", BACKGROUND, bw, N_("Zoom in pictures smaller than their room"), B, False,
               hover=N_("Your background and the watermark: a picture smaller than its room is scaled up to fill it")),
         Field("outside_border_on", BACKGROUND, sb, N_("A line around the whole sheet"), B, False,
               hover=N_("A line of one pixel in this colour around the whole sheet, at its very edge")),
         Field("outside_border_colour", BACKGROUND, sb, N_("Colour"), COL, "#ffffff", called=N_("Sheet border colour")),
 
-        Field("own_folder_on", FILES, wh, N_("Save sheets:"), B, False, (("off", N_("next to each video")), ("on", N_("in this folder"))),
+        Field("own_folder_on", FILES, wh, N_("Save sheets:"), B, False, ((OFF, N_("next to each video")), (ON, N_("in this folder"))),
               style=RADIO_DOWN, called=N_("Save sheets in this folder"),
               hover=N_("Next to each video, or every sheet in one folder; the folder is made when it is missing")),
         Field("own_folder", FILES, wh, "", P, "", called=N_("The folder for the sheets")),
@@ -353,17 +385,17 @@ def _fields() -> list[Field]:
         Field("custom_suffix_on", FILES, nm, N_("Add a suffix"), B, False,
               hover=N_("The text is added to the name just before the extension, exactly as typed (clip.mp4_sheet.jpg)")),
         Field("custom_suffix", FILES, nm, "", T, "", called=N_("Suffix")),
-        Field("existing_sheets", FILES, ex, N_("Videos whose sheets exist:"), C, "make_again", (("make_again", N_("make them again")), ("skip", N_("skip them"))),
+        Field("existing_sheets", FILES, ex, N_("Videos whose sheets exist:"), C, EXISTING_MAKE_AGAIN, ((EXISTING_MAKE_AGAIN, N_("make them again")), (EXISTING_SKIP, N_("skip them"))),
               style=RADIO, hover=N_("Skip them: a video is skipped when every file it would make is there already; only the names are "
                                  "looked at, not what is in the files"), called=N_("Videos whose sheets exist")),
-        Field("name_taken", FILES, ex, N_("When the name is taken:"), C, "overwrite",
-              (("overwrite", N_("write over it")), ("number_other", N_("add a number if it is another video's sheet")),
-               ("number_always", N_("always add a number"))), style=RADIO_DOWN,
+        Field("name_taken", FILES, ex, N_("When the name is taken:"), C, NAME_OVERWRITE,
+              ((NAME_OVERWRITE, N_("write over it")), (NAME_NUMBER_OTHER, N_("add a number if it is another video's sheet")),
+               (NAME_NUMBER_ALWAYS, N_("always add a number"))), style=RADIO_DOWN,
               hover=N_("Write over it: the file is replaced. Another video's sheet: the first free number is added (clip.mp4_(COPY_0001).jpg), "
                     "a sheet of this video itself is made again. Always: a sheet never replaces a file, the next run gets the next number"),
               called=N_("When the name is taken")),
-        Field("output_format", FILES, fi, N_("File type"), C, "jpg",
-              (("jpg", N_("JPG")), ("bmp", N_("BMP")), ("png", N_("PNG")), ("tiff", N_("TIFF"))),
+        Field("output_format", FILES, fi, N_("File type"), C, FORMAT_JPG,
+              ((FORMAT_JPG, N_("JPG")), ("bmp", N_("BMP")), ("png", N_("PNG")), ("tiff", N_("TIFF"))),
               hover=N_("The file type of the sheets, the frame files and the combined picture; BMP and TIFF files are many times "
                     "larger than JPG")),
         Field("jpeg_quality", FILES, fi, N_("Quality"), I, 90, called=N_("JPEG quality")),
@@ -393,8 +425,8 @@ def _fields() -> list[Field]:
 
         Field("language", GENERAL, N_("Language"), "", C, DEFAULT_LANGUAGE, choices=LANGUAGES, called=N_("Language"),  # first on General (D-033)
               hover=N_("The language of every window of the program")),
-        Field("colour_scheme", GENERAL, N_("Theme"), "", C, "system",  # the key and values of Colours, so every choice made stays (D-030)
-              choices=(("light", N_("Light")), ("dark", N_("Dark")), ("system", N_("Follow the system"))), style=RADIO_DOWN, called=N_("Theme"),
+        Field("colour_scheme", GENERAL, N_("Theme"), "", C, SCHEME_SYSTEM,  # the key and values of Colours, so every choice made stays (D-030)
+              choices=((SCHEME_LIGHT, N_("Light")), (SCHEME_DARK, N_("Dark")), (SCHEME_SYSTEM, N_("Follow the system"))), style=RADIO_DOWN, called=N_("Theme"),
               hover=N_("Light or dark windows; Follow the system switches along with the system")),
         Field("ui_scale", GENERAL, N_("UI Scaling"), "", I, 100, style=SLIDER, called=N_("UI Scaling"),  # 50 to 200 %, steps of 5 (D-031)
               hover=N_("How large every window of the program is drawn: its text, buttons, boxes and spacing")),

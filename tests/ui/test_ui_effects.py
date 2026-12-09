@@ -14,13 +14,15 @@ from chrono_thumbnails.engine.grab import Frame
 from chrono_thumbnails.ui import sheeteffects, sheetjob
 from chrono_thumbnails.ui.sheet import SheetLayout, draw_sheet
 from chrono_thumbnails.ui.sheeteffects import effects_of
-from chrono_thumbnails.ui.sheetjob import fitted_size, make_sheet_image
+from chrono_thumbnails.engine.sheetrules import fitted_size
+from chrono_thumbnails.ui.sheetjob import make_sheet_image
 from tests.conftest import VideoSamples
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_effects.py 2.0.100"
+__version__ = "test_ui_effects.py 3.0.132"
 
 # --- Version history ----------------------------------------------------
+# v3.0.132: fitted_size comes from engine/sheetrules.py (D-034)
 # v2.0.100: The keys of the merged choices; a message names the field by its new name (D-029)
 # v0.0.70: Cut Corners cuts a corner off straight (D-025)
 # v0.0.67: Force 16:9 with bars, the white border around the frame, the Outside border as a line (D-022, D-025)
@@ -176,7 +178,7 @@ def test_a_bad_picture_fails_the_video_before_any_frame(qtbot: QtBot, test_video
     assert grabs == []
 
 
-FOUR_THREE: VideoInfo = parse_ffprobe_json('{"streams": [{"codec_type": "video", "codec_name": "h264", "width": 640, "height": 480, '
+FOUR_THREE: VideoInfo = parse_ffprobe_json('{"streams": [{"index": 0, "codec_type": "video", "codec_name": "h264", "width": 640, "height": 480, '
                                            '"avg_frame_rate": "25/1"}], "format": {"duration": "60"}}')
 
 

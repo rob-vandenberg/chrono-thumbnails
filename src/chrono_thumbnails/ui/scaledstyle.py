@@ -19,9 +19,10 @@ from chrono_thumbnails.ui.exactfont import exact_font, exact_pixel_size
 from chrono_thumbnails.ui.programscale import is_measuring_at_full_size, program_scale, scaled_size, set_measuring_at_full_size
 
 # --- Version ------------------------------------------------------------
-__version__ = "scaledstyle.py 2.0.119"
+__version__ = "scaledstyle.py 3.0.132"
 
 # --- Version history ----------------------------------------------------
+# v3.0.132: A comment says how many scaled screens there can be (D-034)
 # v2.0.119: Every part drawn at its real size, with Fusion's own sizes scaled through the dots per inch, so lines fall on whole pixels
 # v2.0.118: Initial release, translated from Chrono IP Scanner's scaled_style.cpp, with the own outlines and icons of D-030 (D-031)
 
@@ -33,7 +34,7 @@ ICON_GAP: int = 4  # Qt's own gap between the icon and the word of a tool button
 class _ScaledScreen:
     """A drawing surface of 96 dots per inch times the scale, one per scale in use: font metrics measured on it tell Fusion the scale."""
 
-    devices: dict[float, QImage] = {}
+    devices: dict[float, QImage] = {}  # one per scale used; at most 31 (50-200 % in steps of 5)
 
 
 def _field[T](option: QStyleOption, name: str, kind: type[T]) -> T:

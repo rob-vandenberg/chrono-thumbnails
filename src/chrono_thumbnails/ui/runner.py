@@ -6,12 +6,13 @@ from collections.abc import Callable, Sequence
 from PySide6.QtCore import QObject, Signal
 
 from chrono_thumbnails.core.webaddress import Video
-from chrono_thumbnails.engine.jobs import RunSignal, run_jobs
+from chrono_thumbnails.engine.jobs import CANCELLED_JOB, RunSignal, run_jobs
 
 # --- Version ------------------------------------------------------------
-__version__ = "runner.py 1.0.73"
+__version__ = "runner.py 3.0.132"
 
 # --- Version history ----------------------------------------------------
+# v3.0.132: A cancelled job reaches the window as CANCELLED_JOB, never as a word (D-034)
 # v1.0.73: A run can be held and let go again, for Stop (D-018 item 15)
 # v0.0.61: A video by web address too (D-027)
 # v0.0.2: The project is called Chrono Thumbnails
@@ -68,6 +69,6 @@ class BackgroundRun(QObject):
     def _run(self) -> None:
         try:
             for result in run_jobs(self._paths, self._one, self._parallel, self.cancelled):
-                self.finished.emit(str(result.path), result.value, result.error or "")
+                self.finished.emit(str(result.path), CANCELLED_JOB if result.cancelled else result.value, result.error or "")
         finally:
             self.all_done.emit()

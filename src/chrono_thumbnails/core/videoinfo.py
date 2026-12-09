@@ -10,9 +10,10 @@ from fractions import Fraction
 from chrono_thumbnails.core.language import _
 
 # --- Version ------------------------------------------------------------
-__version__ = "videoinfo.py 2.0.121"
+__version__ = "videoinfo.py 3.0.132"
 
 # --- Version history ----------------------------------------------------
+# v3.0.132: A video stream without its number is unreadable, never stream 0 (D-034)
 # v2.0.121: Every text in the chosen language (D-033)
 # v0.0.70: The language of each audio track, for the header (D-020)
 # v0.0.49: A turn that is no quarter turn is kept, and the frame's size is the box around the turned frame (D-005)
@@ -173,9 +174,11 @@ def parse_ffprobe_json(text: str) -> VideoInfo:
     size = _number(file_format.get("size"))
     video_codec = video.get("codec_name")
     audio_codec = audio.get("codec_name") if audio is not None else None
+    if index is None or index < 0 or index != int(index):  # the stream ffmpeg is told to take: never a guess (D-034)
+        raise VideoInfoError(_("the file's properties could not be read"))
     return VideoInfo(
         duration_seconds=duration,
-        stream_index=int(index) if index is not None and index >= 0 and index == int(index) else 0,
+        stream_index=int(index),
         stored_width=int(width),
         stored_height=int(height),
         pixel_aspect=_ratio(video.get("sample_aspect_ratio")) or Fraction(1),

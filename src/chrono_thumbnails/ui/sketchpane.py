@@ -11,20 +11,24 @@ from PySide6.QtGui import QColor, QEnterEvent, QFont, QMouseEvent, QPainter, QPa
 from PySide6.QtWidgets import (QAbstractButton, QApplication, QHBoxLayout, QLabel, QPushButton, QSizePolicy, QSplitter, QSplitterHandle,
                                QTimeEdit, QVBoxLayout, QWidget)
 
+from chrono_thumbnails.config.fields import at_right, at_top
 from chrono_thumbnails.config.profile import Profile
 from chrono_thumbnails.core.autogrid import GridError, sheet_size
 from chrono_thumbnails.core.videoinfo import VideoInfo
 from chrono_thumbnails.ui.ownwindows import DropsDown
-from chrono_thumbnails.ui.programscale import scaled_size, when_scaled
+from chrono_thumbnails.config.settings import SKETCH_SHAPE
+from chrono_thumbnails.ui.programscale import program_scale, scaled_size, when_scaled
 from chrono_thumbnails.ui.scaledsizes import set_scaled_fixed_width, set_scaled_spacing
 from chrono_thumbnails.ui.sheet import grid_top_of, header_font
 from chrono_thumbnails.ui.sheetjob import SheetPlan, plan_for_info
 from chrono_thumbnails.core.language import _, ngettext
 
 # --- Version ------------------------------------------------------------
-__version__ = "sketchpane.py 3.0.131"
+__version__ = "sketchpane.py 3.0.132"
 
 # --- Version history ----------------------------------------------------
+# v3.0.132: The shape is kept as data of its entry, never read from the words shown; one constant for the default;
+#           allow_preview and show_progress (D-034)
 # v3.0.131: The least height of the drawing and the tab of the closed strip follow the UI scaling (D-034)
 # v2.0.121: Every text in the chosen language (D-033)
 # v2.0.118: Its spacing, handle, strip and round buttons follow the UI scaling; the widths here are at 100 % (D-031)
@@ -38,15 +42,23 @@ LEAST_WIDTH = 240  # dragged narrower than this, the pane closes
 OWN_WIDTH = 320  # its width the first time it opens
 SHAPES: dict[str, tuple[int, int]] = {"16:9": (1920, 1080), "4:3": (1440, 1080), "21:9": (2560, 1080), "1:1": (1080, 1080),
                                       "9:16": (1080, 1920)}  # the sample video's shape, by its stored size
+DEFAULT_SHAPE = SKETCH_SHAPE  # the shape the pane draws for when none was kept, as settings.json has it (D-034)
+SAMPLE_BITS_PER_SECOND = 8_000_000  # the sample video's bitrate; its size follows from it
+LEAST_SAMPLE_SECONDS = 1  # the sample video lasts at least a second, so it has a frame to draw
+LAST_SECOND_OF_DAY = 86_399  # the length box is a clock: it holds no more than this (a limit of the widget, not of the program)
+HANDLE_DOT = 1.7  # pixels at 100 %: a dot of the splitter handle (fractional, so not through scaled_size, which rounds)
+ROUND_BUTTON_EDGE = 1.0  # pixels at 100 %: the round button is drawn this far inside its own edges
+ROUND_BUTTON_PEN = 1.2  # pixels at 100 %: the ring around a round button that is on
 SAMPLE = Path("Sample video.mp4")  # the name the header shows for the sample video
 
 
 def sample_info(seconds: float, shape: str) -> VideoInfo:
     """The details of a video that does not exist: the length and shape the person set in the pane, the rest plain (D-029)."""
-    width, height = SHAPES.get(shape, SHAPES["16:9"])
-    return VideoInfo(duration_seconds=max(1.0, seconds), stream_index=0, stored_width=width, stored_height=height, pixel_aspect=Fraction(1),
+    width, height = SHAPES[shape]
+    return VideoInfo(duration_seconds=max(LEAST_SAMPLE_SECONDS, seconds), stream_index=0, stored_width=width, stored_height=height, pixel_aspect=Fraction(1),
                      rotation_clockwise=0, frames_per_second=25.0, video_codec="h264", audio_codec="aac",
-                     bitrate_bits_per_second=8_000_000, file_size_bytes=int(max(1.0, seconds) * 1_000_000), has_subtitles=False)
+                     bitrate_bits_per_second=SAMPLE_BITS_PER_SECOND,
+                     file_size_bytes=int(max(LEAST_SAMPLE_SECONDS, seconds) * SAMPLE_BITS_PER_SECOND / 8), has_subtitles=False)
 
 
 def clock_text(seconds: float) -> str:
@@ -169,8 +181,8 @@ class SheetSketch(QWidget):
         margin = layout.rules.margin
         band = layout.rules.header_height - max(0, profile.whole("margin"))
         position = profile.text("header_position")
-        top = margin if position.startswith("top") else height - margin - band
-        align = Qt.AlignmentFlag.AlignRight if position.endswith("right") else Qt.AlignmentFlag.AlignLeft
+        top = margin if at_top(position) else height - margin - band
+        align = Qt.AlignmentFlag.AlignRight if at_right(position) else Qt.AlignmentFlag.AlignLeft
         painter.drawText(QRectF(margin, top, width - 2 * margin, band), align | Qt.AlignmentFlag.AlignTop, "\n".join(layout.lines))
 
     def _time_mark(self, painter: QPainter, rect: QRectF) -> None:
@@ -179,8 +191,8 @@ class SheetSketch(QWidget):
             return
         corner = self.profile.text("time_corner")
         mark_width, mark_height = rect.width() * 0.3, max(1.0, rect.height() * 0.1)
-        left = rect.right() - mark_width - rect.width() * 0.04 if corner.endswith("right") else rect.left() + rect.width() * 0.04
-        top = rect.top() + rect.height() * 0.04 if corner.startswith("top") else rect.bottom() - mark_height - rect.height() * 0.04
+        left = rect.right() - mark_width - rect.width() * 0.04 if at_right(corner) else rect.left() + rect.width() * 0.04
+        top = rect.top() + rect.height() * 0.04 if at_top(corner) else rect.bottom() - mark_height - rect.height() * 0.04
         painter.fillRect(QRectF(left, top, mark_width, mark_height), QColor(self.profile.text("time_colour")))
 
 
@@ -195,11 +207,13 @@ class SketchPane(QWidget):
         super().__init__()
         self.length = QTimeEdit()
         self.length.setDisplayFormat("H:mm:ss")
-        self.length.setTime(QTime(0, 0).addSecs(max(1, min(seconds, 86_399))))
+        self.length.setTime(QTime(0, 0).addSecs(max(LEAST_SAMPLE_SECONDS, min(seconds, LAST_SECOND_OF_DAY))))
         self.length.setToolTip(_("The length of the video the drawing is made for"))
         self.shape = DropsDown()
-        self.shape.addItems(list(SHAPES))
-        self.shape.setCurrentText(shape if shape in SHAPES else "16:9")
+        for name in SHAPES:
+            self.shape.addItem(name, name)  # each entry carries its shape as data: the shape is never read from the words shown
+        # the shape kept from last time is a convenience, as a window's place: one this version does not know opens at the default
+        self.shape.setCurrentIndex(max(0, self.shape.findData(shape if shape in SHAPES else DEFAULT_SHAPE)))
         self.shape.setToolTip(_("The shape of the video the drawing is made for"))
         sample = QHBoxLayout()
         set_scaled_spacing(sample, 6)
@@ -227,14 +241,25 @@ class SketchPane(QWidget):
         layout.addLayout(previewing)
         layout.addStretch(1)
         self.length.timeChanged.connect(self._sample_changed)
-        self.shape.currentTextChanged.connect(self._sample_changed)
+        self.shape.currentIndexChanged.connect(self._sample_changed)
         self.preview_button.clicked.connect(self.preview_asked.emit)
 
-    def _sample_changed(self, *_: object) -> None:
+    def _sample_changed(self, *unused: object) -> None:
         self.sample_changed.emit()
+
+    def shape_name(self) -> str:
+        """The shape of the sample video, as kept and as SHAPES knows it (D-034)."""
+        return str(self.shape.currentData())
 
     def seconds(self) -> int:
         return QTime(0, 0).secsTo(self.length.time())
+
+    def allow_preview(self, on: bool) -> None:
+        self.preview_button.setEnabled(on)
+
+    def show_progress(self, text: str) -> None:
+        """How far the preview is, or why it could not be made; "" clears it."""
+        self.progress.setText(text)
 
     def draw(self, profile: Profile | None, times: bool) -> None:
         """The drawing of the profile for the sample video; what keeps it from being made is said instead."""
@@ -243,7 +268,7 @@ class SketchPane(QWidget):
             self.summary.setText("")
             return
         try:
-            plan = plan_for_info(SAMPLE, sample_info(self.seconds(), self.shape.currentText()), profile)
+            plan = plan_for_info(SAMPLE, sample_info(self.seconds(), self.shape_name()), profile)
         except (GridError, ValueError, ArithmeticError) as error:
             self.sketch.show_plan(None, None, times)
             self.summary.setText(_('No sheet: {error}').format(error=error))
@@ -259,7 +284,7 @@ class _Handle(QSplitterHandle):
     def paintEvent(self, event: QPaintEvent) -> None:
         painter = QPainter(self)
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-        dot = 1.7
+        dot = HANDLE_DOT * program_scale() / 100
         painter.setPen(Qt.PenStyle.NoPen)
         painter.setBrush(self.palette().color(QPalette.ColorRole.PlaceholderText))
         for at in range(-2, 3):
@@ -376,14 +401,15 @@ class RoundButton(QAbstractButton):
     def paintEvent(self, event: QPaintEvent) -> None:
         painter = QPainter(self)
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-        area = QRectF(self.rect()).adjusted(1, 1, -1, -1)
+        edge = ROUND_BUTTON_EDGE * program_scale() / 100
+        area = QRectF(self.rect()).adjusted(edge, edge, -edge, -edge)
         window = self.palette().color(QPalette.ColorRole.Window)
         if self.underMouse() and self.isEnabled():
             painter.setPen(Qt.PenStyle.NoPen)
             painter.setBrush(window.darker(115) if window.lightness() > 128 else window.lighter(150))
             painter.drawEllipse(area)
         if self.isChecked():
-            painter.setPen(QPen(self.palette().color(QPalette.ColorRole.Mid), 1.2))
+            painter.setPen(QPen(self.palette().color(QPalette.ColorRole.Mid), ROUND_BUTTON_PEN * program_scale() / 100))
             painter.setBrush(Qt.BrushStyle.NoBrush)
             painter.drawEllipse(area)
         colour = self.palette().color(QPalette.ColorRole.ButtonText if self.isEnabled() else QPalette.ColorRole.PlaceholderText)

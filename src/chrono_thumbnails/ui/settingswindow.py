@@ -4,6 +4,8 @@ for every profile. The profile row at the
 top of the profile pages chooses the profile those pages edit and holds its actions; the drawing pane at their right shows the sheet
 of the profile at once, as numbered rectangles. OK and Apply keep every change of every page and every profile; Cancel keeps none."""
 import threading
+from collections.abc import Callable
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Protocol, override, runtime_checkable
 
@@ -13,9 +15,9 @@ from PySide6.QtWidgets import (QApplication, QDialog, QFrame, QGridLayout, QGrou
                                QStyle, QToolButton, QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget)
 
 from chrono_thumbnails.config.fields import BY_KEY, FIELDS, GENERAL, MATRIX_GROUPS, MOMENTS, PROFILE_PAGES, SHARED_PAGES, FieldValue
-from chrono_thumbnails.config.profile import (SUFFIX, Profile, ProfileFileError, delete_profile, export_profile, file_of, import_profile,
-                                              list_profiles, load_profile, profile_from_json, reason_of, rename_profile, save_profile, valid_name,
-                                              windows_name_problem)
+from chrono_thumbnails.config.profile import (SUFFIX, Profile, ProfileFileError, delete_profile, export_path, export_profile, file_of,
+                                              import_profile, list_profiles, load_profile, profile_from_json, reason_of, rename_profile,
+                                              save_profile, valid_name, windows_name_problem)
 from chrono_thumbnails.config.settings import Settings, save_settings
 from chrono_thumbnails.core.language import N_, _
 from chrono_thumbnails.core.videonames import KNOWN_EXTENSIONS
@@ -37,9 +39,10 @@ from chrono_thumbnails.ui.sketchpane import (HANDLE_WIDTH, LEAST_WIDTH, OWN_WIDT
                                              draw_dots, draw_info)
 
 # --- Version ------------------------------------------------------------
-__version__ = "settingswindow.py 3.0.131"
+__version__ = "settingswindow.py 3.0.132"
 
 # --- Version history ----------------------------------------------------
+# v3.0.132: The info button answers clicks only; the pane's allow_preview and show_progress; _keep_pane_width; comments (D-034)
 # v3.0.131: Plain reasons; an imported profile under a new name is checked again under that name; the sidebar as wide as its names need, at least 160; a profile name by the Windows rules on Windows (D-034)
 # v3.0.130: The Settings window keeps its place under a fixed key, the old title key read once; the Preview window remembers its place; every message is a dialog box of a fixed size (D-034)
 # v2.0.125: A sidebar row is known by its page, not by its translated words, so every page opens in every language
@@ -68,6 +71,9 @@ TITLE = N_("Settings")
 PLACE = "settings_window"  # the key of its place in settings.json, the same in every language (D-034)
 OLD_PLACE = "Settings"  # the key up to 2.0.125: its title
 PREVIEW_PLACE = "preview"
+PREVIEW_WIDEST, PREVIEW_HIGHEST = 1600, 1000  # pixels at 100 %: the preview first opens no larger than this
+PREVIEW_SIDE_ROOM, PREVIEW_TOP_ROOM = 40, 100  # around the picture: the scroll bar and margins, the button and title
+NAMES_WIDTH = 200  # pixels at 100 %: the least width of the list of profile names
 PROFILES = N_("Profiles")  # the sidebar item above the five parts of a profile; a click on it shows the first part (D-029)
 PAGE_ROLE = Qt.ItemDataRole.UserRole  # where a sidebar row keeps the page it opens: its words change with the language (2.0.125)
 EDGE = 12  # between the window's edge and what is in it (APPLICATION-REQUIREMENTS 2.5)
@@ -93,6 +99,15 @@ FACTORY_RESET_BUSY = N_("\n\nThumbnails are being made: this run will be stopped
 FACTORY_RESET_DELETE = N_("Delete")
 
 
+@dataclass
+class Visited:
+    """A profile the window has shown: as it is being changed, its values as last written (so Apply knows what differs), and what
+    loading it reported (D-034)."""
+    profile: Profile
+    kept: dict[str, FieldValue]
+    problems: str = ""
+
+
 @runtime_checkable
 class LeavesWhileRunning(Protocol):
     """The main window as the factory reset and the updates see it (D-032)."""
@@ -102,20 +117,25 @@ class LeavesWhileRunning(Protocol):
     def stop_for_leaving(self) -> None: ...
 
 
-AT_ONCE: tuple[str, ...] = ("language", "colour_scheme", "ui_scale")  # the settings every window shows the moment they change (D-030,
-# D-031, D-033)
+def _show_language(value: FieldValue) -> None:
+    application = QApplication.instance()
+    if isinstance(application, QApplication):
+        languageswitch.switch(application, str(value))
+
+
+# the settings every window shows the moment they change, each with the way it shows (D-030, D-031, D-033): one table, so a setting
+# named here always has its way and none is listed without one (D-034)
+_AT_ONCE: dict[str, Callable[[FieldValue], None]] = {"language": _show_language, "colour_scheme": lambda value: apply_colours(str(value)),
+                                                     "ui_scale": lambda value: set_program_scale(usable_scale(value))}
+AT_ONCE: tuple[str, ...] = tuple(_AT_ONCE)
 
 
 def show_at_once(key: str, value: FieldValue) -> None:
-    """Language, Theme and UI Scaling show in every window the moment they change; Cancel puts back the ones in use before."""
-    if key == "language":
-        application = QApplication.instance()
-        if isinstance(application, QApplication):
-            languageswitch.switch(application, str(value))
-    elif key == "colour_scheme":
-        apply_colours(str(value))
-    elif key == "ui_scale":
-        set_program_scale(usable_scale(value))
+    """Language, Theme and UI Scaling show in every window the moment they change; Cancel puts back the ones in use before. Any
+    other setting shows when the window is closed with OK, so it passes through here unchanged."""
+    show = _AT_ONCE.get(key)
+    if show is not None:
+        show(value)
 
 
 class PreviewDialog(QDialog):
@@ -137,7 +157,8 @@ class PreviewDialog(QDialog):
         layout.addWidget(details)
         layout.addWidget(scroll)
         layout.addWidget(close, alignment=Qt.AlignmentFlag.AlignRight)
-        self.resize(min(scaled_size(1600), sheet.image.width() + scaled_size(40)), min(scaled_size(1000), sheet.image.height() + scaled_size(100)))
+        self.resize(min(scaled_size(PREVIEW_WIDEST), sheet.image.width() + scaled_size(PREVIEW_SIDE_ROOM)),
+                    min(scaled_size(PREVIEW_HIGHEST), sheet.image.height() + scaled_size(PREVIEW_TOP_ROOM)))
         remember_place(self, PREVIEW_PLACE)  # that size the first time; then where it was left (D-034)
 
 
@@ -161,10 +182,8 @@ class SettingsWindow(QDialog):
             None, lambda: self.settings.program.text("update_check"), self)
         self.followed: str | None = chosen  # the main window's profile under its current name; None once it is deleted
         self.kept_program: dict[str, FieldValue] = dict(settings.program.values)  # as at the last Apply, for Cancel
-        self.working: dict[str, Profile] = {}  # every profile visited, with its changes not yet kept
-        self.load_problems: dict[str, str] = {}
+        self.visited: dict[str, Visited] = {}  # every profile visited, by its name: one record, so its parts come and go together
         self.changed: set[str] = set()  # the profiles with changes that OK or Apply writes
-        self.kept_values: dict[str, dict[str, FieldValue]] = {}  # each visited profile as last written, so Apply knows what differs
         self.profile: Profile | None = None
         self._preview: BackgroundRun | None = None
         self.last_preview: PreviewDialog | None = None
@@ -219,7 +238,8 @@ class SettingsWindow(QDialog):
 
         # the profile row (D-029)
         self.names = DropsDown()
-        set_scaled_minimum_width(self.names, 200)
+        self.profile_names: list[str] = []  # the profiles the list holds (D-034)
+        set_scaled_minimum_width(self.names, NAMES_WIDTH)
         self.names.setToolTip(_("The profile the pages under Profiles show and change"))
         self.new_button = _tool("+", _("New profile, with the defaults"))
         self.rename_button = _tool("✎", _("Rename the profile"))
@@ -321,7 +341,7 @@ class SettingsWindow(QDialog):
         self.save_as_action.triggered.connect(self.save_as)
         self.import_action.triggered.connect(self.import_file)
         self.export_action.triggered.connect(self.export_file)
-        self.info_button.toggled.connect(self.info_toggled)
+        self.info_button.clicked.connect(self.info_toggled)  # only a click of the person: setChecked by the program fires nothing
         self.splitter.splitterMoved.connect(self.handle_moved)
         self.splitter.let_go.connect(self.handle_let_go)
         self.strip.clicked.connect(lambda: self.open_pane(self.pane_width()))
@@ -338,7 +358,9 @@ class SettingsWindow(QDialog):
             if BY_KEY[key].program:
                 editor.show(settings.program.values[key])
         self.fill_names(chosen)
-        self.say("\n".join(settings.problems))
+        # what loading the settings reported, and what loading the profile shown first reported: neither hides the other (D-034)
+        first = self.visited[self.profile.name].problems if self.profile is not None else ""
+        self.say("\n".join(line for line in [*settings.problems, first] if line))
         self._fit_sidebar()
         # after a change of the scale its rows measure themselves in the new font only once Qt has handled the style change that
         # the scale posts, so the width is taken then; measured at once it took the rows of the scale before (D-034)
@@ -506,9 +528,7 @@ class SettingsWindow(QDialog):
         """What depends on the values: the box of the chosen answer, the greyed settings, the type's group and the drawing."""
         show_what_applies(self.editors, self.current)
         show_idle(self.editors, self.current)
-        box = self.matrix_boxes.get(str(self.current("grid_mode")))
-        if box is not None:
-            self.matrix_stack.setCurrentWidget(box)
+        self.matrix_stack.setCurrentWidget(self.matrix_boxes[str(self.current("grid_mode"))])  # every type has its group (D-034)
         self.update_buttons()
         self.draw()
 
@@ -531,6 +551,7 @@ class SettingsWindow(QDialog):
         if item is None:
             return
         if item is self.items[PROFILES]:  # Profiles shows its first part, which is lit (D-029)
+            # later, because Qt selects the pressed row after this signal, which would undo a change made now
             QTimer.singleShot(0, self, lambda: self.sidebar.setCurrentItem(self.items[PROFILE_PAGES[0]]))
             return
         page = str(item.data(0, PAGE_ROLE))
@@ -547,6 +568,8 @@ class SettingsWindow(QDialog):
 
     def fill_names(self, chosen: str) -> None:
         names = list_profiles()
+        self.profile_names = names  # what the list holds, kept here: never counted from the widget (D-034)
+        # refilling passes through other names; switch_to must not load each; the chosen one is shown once below
         self.names.blockSignals(True)
         self.names.clear()
         self.names.addItems(names)
@@ -560,16 +583,14 @@ class SettingsWindow(QDialog):
             self.refresh()
 
     def show_profile(self, name: str) -> None:
-        if name not in self.working:
+        if name not in self.visited:
             loaded = load_profile(name)
-            self.working[name] = loaded.profile
-            self.kept_values[name] = dict(loaded.profile.values)
-            self.load_problems[name] = "\n".join(loaded.problems)
-        self.profile = self.working[name]
+            self.visited[name] = Visited(loaded.profile, dict(loaded.profile.values), "\n".join(loaded.problems))
+        self.profile = self.visited[name].profile
         for key, editor in self.editors.items():
             if not BY_KEY[key].program:
                 editor.show(self.profile.values[key])
-        self.say(self.load_problems.get(name, ""))
+        self.say(self.visited[name].problems)
         self.refresh()
 
     def switch_to(self, name: str) -> None:
@@ -601,8 +622,7 @@ class SettingsWindow(QDialog):
         except (OSError, ValueError) as error:
             tell(self, title, _('The profile could not be saved ({reason}).').format(reason=reason_of(error)))
             return False
-        self.working[profile.name] = profile
-        self.kept_values[profile.name] = dict(profile.values)
+        self.visited[profile.name] = Visited(profile, dict(profile.values))  # new: no problems of a profile that had its name before
         self.fill_names(profile.name)
         return True
 
@@ -618,8 +638,7 @@ class SettingsWindow(QDialog):
         original = self.profile.name
         name = self.ask_name(_("Save the profile as"), _('{original} copy').format(original=original))
         if name is not None and self._create(self.profile.copy(name), _("Save the profile as")):
-            self.working.pop(original, None)
-            self.kept_values.pop(original, None)
+            self.visited.pop(original, None)
             self.changed.discard(original)
             self.update_buttons()
 
@@ -635,12 +654,9 @@ class SettingsWindow(QDialog):
         except (OSError, ValueError) as error:
             tell(self, _("Rename profile"), _('The profile could not be renamed ({reason}).').format(reason=reason_of(error)))
             return
-        profile = self.working.pop(old)
-        profile.name = name
-        self.working[name] = profile
-        if old in self.kept_values:
-            self.kept_values[name] = self.kept_values.pop(old)
-        self.load_problems[name] = self.load_problems.pop(old, "")
+        visited = self.visited.pop(old)
+        visited.profile.name = name
+        self.visited[name] = visited
         if old in self.changed:
             self.changed.discard(old)
             self.changed.add(name)
@@ -649,7 +665,7 @@ class SettingsWindow(QDialog):
         self.fill_names(name)
 
     def delete_current(self) -> None:
-        if self.profile is None or self.names.count() < 2:
+        if self.profile is None or len(self.profile_names) < 2:
             return
         name = self.profile.name
         if not ask_yes_no(self, _("Delete profile"), _('Delete the profile {name}?').format(name=name)):
@@ -659,8 +675,7 @@ class SettingsWindow(QDialog):
         except OSError as error:
             tell(self, _("Delete profile"), _('The profile could not be deleted ({reason}).').format(reason=reason_of(error)))
             return
-        self.working.pop(name, None)
-        self.kept_values.pop(name, None)
+        self.visited.pop(name, None)
         self.changed.discard(name)
         if self.followed == name:
             self.followed = None
@@ -699,7 +714,7 @@ class SettingsWindow(QDialog):
         chosen = ask_save_file(self, _("Export the profile"), start, _('Profiles (*{SUFFIX})').format(SUFFIX=SUFFIX), "export_profile", SUFFIX.removeprefix("."))
         if not chosen:
             return
-        path = Path(chosen) if Path(chosen).suffix else Path(chosen + SUFFIX)
+        path = export_path(chosen)
         try:
             export_profile(self.profile, path)
         except OSError as error:
@@ -712,9 +727,9 @@ class SettingsWindow(QDialog):
         has = self.profile is not None
         for widget in (self.rename_button, self.save_as_action, self.export_action, self.pane, *(self.pages[page] for page in PROFILE_PAGES)):
             widget.setEnabled(has)
-        self.delete_button.setEnabled(has and self.names.count() > 1)
-        self.delete_button.setToolTip(_("Delete the profile") if self.names.count() > 1 else _("The last profile cannot be deleted"))
-        self.pane.preview_button.setEnabled(has and self._preview is None)
+        self.delete_button.setEnabled(has and len(self.profile_names) > 1)
+        self.delete_button.setToolTip(_("Delete the profile") if len(self.profile_names) > 1 else _("The last profile cannot be deleted"))
+        self.pane.allow_preview(has and self._preview is None)
         self.apply_button.setEnabled(self.pending())
 
     def pending(self) -> bool:
@@ -722,7 +737,7 @@ class SettingsWindow(QDialog):
         back to the value it had is no change (the owner, 2.0.117)."""
         if self.settings.program.values != self.kept_program:
             return True
-        return any(name in self.working and self.working[name].values != self.kept_values.get(name) for name in self.changed)
+        return any(name in self.visited and self.visited[name].profile.values != self.visited[name].kept for name in self.changed)
 
     # --- the drawing pane ---------------------------------------------------------------------------------------------------------
 
@@ -737,9 +752,7 @@ class SettingsWindow(QDialog):
         total = max(1, sum(self.splitter.sizes()) or self.splitter.width())
         width = max(scaled_size(LEAST_WIDTH), min(width, total - self.profile_stack.minimumWidth()))  # the page keeps its least width
         self.splitter.setSizes([max(1, total - width), width])
-        self.info_button.blockSignals(True)
         self.info_button.setChecked(True)
-        self.info_button.blockSignals(False)
         self.settings.sketch_open = True
         self.draw()
 
@@ -786,9 +799,7 @@ class SettingsWindow(QDialog):
         self._fit_the_screen()
         self.margin.hide()
         self.strip.show()  # in the window's margin, so the pages keep their width (D-029)
-        self.info_button.blockSignals(True)
         self.info_button.setChecked(False)
-        self.info_button.blockSignals(False)
         self.settings.sketch_open = False
 
     def pane_width(self) -> int:
@@ -801,12 +812,15 @@ class SettingsWindow(QDialog):
         else:
             self.close_pane()
 
+    def _keep_pane_width(self, width: int) -> None:
+        self.settings.sketch_width = round(width / scale_factor())  # kept at 100 %, so another scale opens it as wide (D-031)
+
     def handle_moved(self, position: int, index: int) -> None:
         """Dragged past its least width, the pane folds to nothing but stays, with the handle under the mouse, so it opens
         again when the mouse goes back; it closes when the handle is let go there (the owner, 2.0.109)."""
         width = self.splitter.sizes()[1]
         if width > 0:
-            self.settings.sketch_width = round(width / scale_factor())  # kept at 100 %, so another scale opens it as wide (D-031)
+            self._keep_pane_width(width)
 
     def handle_let_go(self) -> None:
         if self.pane.isVisible() and self.splitter.sizes()[1] <= 0:
@@ -826,11 +840,11 @@ class SettingsWindow(QDialog):
         else:
             self.strip.hide()
             self.margin.show()
-            self.settings.sketch_width = round(self.splitter.sizes()[1] / scale_factor())
+            self._keep_pane_width(self.splitter.sizes()[1])
 
     def sample_changed(self) -> None:
         self.settings.sketch_seconds = self.pane.seconds()
-        self.settings.sketch_shape = self.pane.shape.currentText()
+        self.settings.sketch_shape = self.pane.shape_name()
         self.draw()
 
     # --- preview ------------------------------------------------------------------------------------------------------------------
@@ -859,22 +873,22 @@ class SettingsWindow(QDialog):
         self._preview.finished.connect(self.preview_ready)
         self._preview.all_done.connect(self.preview_done)
         self.say("")
-        self.pane.progress.setText(_("Reading the video…"))
+        self.pane.show_progress(_("Reading the video…"))
         self.update_buttons()
         self._preview.start()
 
     def preview_progress(self, path: str, done: int, total: int) -> None:
-        self.pane.progress.setText(_('Frame {done} of {total}…').format(done=done, total=total))
+        self.pane.show_progress(_('Frame {done} of {total}…').format(done=done, total=total))
 
     def preview_ready(self, path: str, value: object, error: str) -> None:
         if not self.isVisible():
             return
         if isinstance(value, Sheet):
-            self.pane.progress.setText("")
+            self.pane.show_progress("")
             self.last_preview = PreviewDialog(value, Path(path).name, self)
             self.last_preview.show()
         else:
-            self.pane.progress.setText(_('The preview could not be made: {error}').format(error=error))
+            self.pane.show_progress(_('The preview could not be made: {error}').format(error=error))
 
     def preview_done(self) -> None:
         self._preview = None
@@ -912,17 +926,18 @@ class SettingsWindow(QDialog):
         """Every change of every page and every profile is written; True when all of it was."""
         failed: list[str] = []
         for name in sorted(self.changed):
-            profile = self.working.get(name)
-            if profile is None:
+            visited = self.visited.get(name)
+            if visited is None:
                 continue
+            profile = visited.profile
             try:
                 save_profile(profile)
             except (OSError, ValueError) as error:
                 failed.append(_('The profile {name} could not be saved ({reason}).').format(name=name, reason=reason_of(error)))
                 continue
             self.changed.discard(name)
-            self.kept_values[name] = dict(profile.values)
-            self.load_problems[name] = ""
+            visited.kept = dict(profile.values)
+            visited.problems = ""
         try:
             save_settings(self.settings)
         except OSError as error:
@@ -965,7 +980,7 @@ class SettingsWindow(QDialog):
         screen = self.screen().availableGeometry()
         place = self.frameGeometry()
         if self.isVisible() and not self.isMaximized() and (place.width() > screen.width() or place.height() > screen.height()):
-            QTimer.singleShot(0, self, self._wide_enough)
+            QTimer.singleShot(0, self, self._wide_enough)  # a resize inside resizeEvent is overridden by Qt's own geometry handling
 
     @override
     def showEvent(self, event: QShowEvent) -> None:
@@ -980,7 +995,7 @@ class SettingsWindow(QDialog):
         if kept:
             self.restoreGeometry(QByteArray.fromBase64(kept.encode()))
         QTimer.singleShot(0, self, lambda: self._sizes(not kept))  # one turn later, when the frame around it is known
-        if self.settings.sketch_open:
+        if self.settings.sketch_open:  # again once shown: before, the splitter had no width to divide
             QTimer.singleShot(0, self, lambda: self.open_pane(self.pane_width()))
 
     def _screen_changed(self, _screen: QScreen) -> None:

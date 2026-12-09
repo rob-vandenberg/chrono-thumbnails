@@ -20,15 +20,17 @@ from typing import cast
 from chrono_thumbnails.config.fields import UPDATES_DAILY as DAILY, UPDATES_MONTHLY as MONTHLY, UPDATES_OFF as OFF, UPDATES_WEEKLY as WEEKLY
 from chrono_thumbnails.config.profile import config_folder
 from chrono_thumbnails.engine.releases import (
-    RELEASES_ADDRESS, Release, ReleaseFile, UpdateFailed, download, fetch_releases, interrupter, parse_version, version_text,
+    CHUNK_BYTES, RELEASES_ADDRESS, Release, ReleaseFile, UpdateFailed, download, fetch_releases, interrupter, parse_version, version_text,
 )
+from chrono_thumbnails.engine.tools import CREATE_NEW_PROCESS_GROUP, CREATE_NO_WINDOW
 from chrono_thumbnails.core.programversion import program_version
 from chrono_thumbnails.core.language import N_, _
 
 # --- Version ------------------------------------------------------------
-__version__ = "updates.py 3.0.131"
+__version__ = "updates.py 3.0.132"
 
 # --- Version history ----------------------------------------------------
+# v3.0.132: WINDOWS_WAITER built from the named flags of tools.py (D-034)
 # v3.0.131: A path with a typographic quote reaches PowerShell whole; an update check that is Off says so itself; a skip that
 #           cannot be cleared says why that is harmless (D-034)
 # v2.0.122: The Windows waiter starts without a window instead of detached: detached, PowerShell never ran it, so Factory reset did not start the program again
@@ -40,6 +42,10 @@ DEB: str = "deb"
 RPM: str = "rpm"
 WINDOWS: str = "windows"
 PACKAGE_NAME: str = "chrono-thumbnails"
+RPM_QUERY_SECONDS = 30  # rpm answers in a second; longer means it hangs
+DBUS_REPLY_SECONDS = 60  # PackageKit may wait for the person's password before it answers
+SIGNAL_BUFFER = 1000  # PackageKit signals held while the install runs
+LATEST_PLAUSIBLE_TIME = 1e11  # a stored check time beyond this (the year 5138) is damage in the file
 INSTALLED_PROGRAM: str = "/usr/bin/chrono-thumbnails"  # what the .deb and the .rpm install (packaging/nfpm.yaml); the new version after an update
 FILE_NAMES: dict[str, tuple[str, str]] = {  # the installer of each kind, as (before the version, after it)
     WINDOWS: ("chrono-thumbnails-", "-x64-setup.exe"),
@@ -52,8 +58,11 @@ PACKAGEKIT: str = "org.freedesktop.PackageKit"
 PACKAGEKIT_SUCCESS: int = 1  # PackageKit's exit code of a transaction that ended well
 PACKAGEKIT_WAIT_SECONDS: float = 900.0  # no word from the system's installer for this long (its password window included): it has stalled
 # Waits until the old copy's process is gone, at most 30 seconds, then starts the new one (D-032)
-RESTART_WAIT: str = 'pid=$1; shift; i=0; while kill -0 "$pid" 2>/dev/null; do i=$((i+1)); [ "$i" -gt 150 ] && exit 0; sleep 0.2; done; exec "$@"'
-WINDOWS_WAITER: int = 0x08000000 | 0x00000200  # CREATE_NO_WINDOW and CREATE_NEW_PROCESS_GROUP: the waiter outlives this program;
+RESTART_WAIT_SECONDS = 30  # how long the new copy waits for the old one to end before it gives up
+RESTART_WAIT_STEP = 0.2  # seconds between two looks on Linux
+RESTART_WAIT: str = ('pid=$1; shift; i=0; while kill -0 "$pid" 2>/dev/null; do i=$((i+1)); '
+                     f'[ "$i" -gt {round(RESTART_WAIT_SECONDS / RESTART_WAIT_STEP)} ] && exit 0; sleep {RESTART_WAIT_STEP}; done; exec "$@"')
+WINDOWS_WAITER: int = CREATE_NO_WINDOW | CREATE_NEW_PROCESS_GROUP  # the waiter outlives this program;
 # never DETACHED_PROCESS: a PowerShell started without a console ends at once without running its command
 NOT_INSTALLED_TEXT: str = N_("This copy was not installed with an installer, so it can't be updated here.")
 DAMAGED_TEXT: str = N_("The update was damaged on the way, so it was removed. Please try again later.")
@@ -102,7 +111,7 @@ def install_kind() -> str:
         if Path(f"/var/lib/dpkg/info/{PACKAGE_NAME}.list").is_file():
             return DEB
         try:
-            found = subprocess.run(["rpm", "-q", "--quiet", PACKAGE_NAME], capture_output=True, timeout=30, check=False)
+            found = subprocess.run(["rpm", "-q", "--quiet", PACKAGE_NAME], capture_output=True, timeout=RPM_QUERY_SECONDS, check=False)
         except (OSError, subprocess.TimeoutExpired):
             return ""
         return RPM if found.returncode == 0 else ""
@@ -128,7 +137,7 @@ def read_state() -> UpdateState:
         return UpdateState()
     fields = cast(dict[str, object], data)
     checked, skipped = fields.get("checked_at"), fields.get("skipped")
-    good_time = isinstance(checked, (int, float)) and not isinstance(checked, bool) and 0 <= checked < 1e11
+    good_time = isinstance(checked, (int, float)) and not isinstance(checked, bool) and 0 <= checked < LATEST_PLAUSIBLE_TIME
     return UpdateState(float(checked) if good_time and isinstance(checked, (int, float)) else 0.0,
                        skipped if isinstance(skipped, str) and parse_version(skipped) is not None else "")
 
@@ -141,8 +150,12 @@ def _write_whole(path: Path, content: dict[str, object]) -> None:
     """The file written whole or not at all: beside it first, then put in its place."""
     path.parent.mkdir(parents=True, exist_ok=True)
     temporary = path.with_name(f".{path.name}.{os.getpid()}.tmp")
-    temporary.write_text(json.dumps(content), encoding="utf-8")
-    os.replace(temporary, path)
+    try:
+        temporary.write_text(json.dumps(content), encoding="utf-8")
+        os.replace(temporary, path)
+    except BaseException:  # a full disk leaves no half file behind (D-034)
+        temporary.unlink(missing_ok=True)
+        raise
 
 
 def due(choice: str, now: float, state: UpdateState) -> bool:
@@ -269,7 +282,7 @@ def _release_file(
 def _fingerprint(path: Path) -> str:
     hasher = hashlib.sha256()
     with open(path, "rb") as file:
-        while piece := file.read(1024 * 1024):
+        while piece := file.read(CHUNK_BYTES):
             hasher.update(piece)
     return hasher.hexdigest()
 
@@ -304,13 +317,13 @@ def install_package(downloaded: Downloaded) -> None:
     try:
         with open_dbus_connection(bus="SYSTEM") as connection:
             packagekit = DBusAddress("/org/freedesktop/PackageKit", bus_name=PACKAGEKIT, interface=PACKAGEKIT)
-            transaction_path = str(unwrap_msg(connection.send_and_get_reply(new_method_call(packagekit, "CreateTransaction"), timeout=60))[0])
+            transaction_path = str(unwrap_msg(connection.send_and_get_reply(new_method_call(packagekit, "CreateTransaction"), timeout=DBUS_REPLY_SECONDS))[0])
             transaction = DBusAddress(transaction_path, bus_name=PACKAGEKIT, interface=f"{PACKAGEKIT}.Transaction")
             rule = MatchRule(type="signal", interface=f"{PACKAGEKIT}.Transaction", path=transaction_path)
-            unwrap_msg(connection.send_and_get_reply(message_bus.AddMatch(rule), timeout=60))
-            with connection.filter(rule, bufsize=1000) as signals:
-                unwrap_msg(connection.send_and_get_reply(new_method_call(transaction, "SetHints", "as", (["interactive=true"],)), timeout=60))
-                unwrap_msg(connection.send_and_get_reply(new_method_call(transaction, "InstallFiles", "tas", (0, [str(path)])), timeout=60))
+            unwrap_msg(connection.send_and_get_reply(message_bus.AddMatch(rule), timeout=DBUS_REPLY_SECONDS))
+            with connection.filter(rule, bufsize=SIGNAL_BUFFER) as signals:
+                unwrap_msg(connection.send_and_get_reply(new_method_call(transaction, "SetHints", "as", (["interactive=true"],)), timeout=DBUS_REPLY_SECONDS))
+                unwrap_msg(connection.send_and_get_reply(new_method_call(transaction, "InstallFiles", "tas", (0, [str(path)])), timeout=DBUS_REPLY_SECONDS))
                 details = ""
                 while True:
                     signal = connection.recv_until_filtered(signals, timeout=PACKAGEKIT_WAIT_SECONDS)
@@ -369,7 +382,7 @@ def restart(command: list[str], platform: str = sys.platform) -> None:
         start = f"Start-Process -FilePath {powershell_quoted(command[0])}"
         if len(command) > 1:
             start += " -ArgumentList " + ", ".join(powershell_quoted(part) for part in command[1:])
-        script = f"Wait-Process -Id {pid} -Timeout 30 -ErrorAction SilentlyContinue; {start}"
+        script = f"Wait-Process -Id {pid} -Timeout {RESTART_WAIT_SECONDS} -ErrorAction SilentlyContinue; {start}"
         subprocess.Popen(  # noqa: S603, S607 - PowerShell gets this program's own number and its own path only
             ["powershell", "-NoProfile", "-NonInteractive", "-WindowStyle", "Hidden", "-Command", script],
             stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,

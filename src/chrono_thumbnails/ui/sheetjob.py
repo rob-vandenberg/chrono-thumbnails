@@ -12,37 +12,37 @@ from pathlib import Path
 from PySide6.QtCore import QByteArray, QFile, QFileDevice, QIODevice
 from PySide6.QtGui import QColor, QImage, QImageReader, QImageWriter
 
-from chrono_thumbnails.config.choices import (bars_in_background, extends, main_sheet_too, several_sheets, skip_existing,
-                                              tile_height)
+from chrono_thumbnails.config.fields import FORMAT_JPG, GRID_SIMPLE, GRID_SPECIAL
+from chrono_thumbnails.config.choices import bars_in_background, extends, main_sheet_too, several_sheets, skip_existing
 from chrono_thumbnails.config.fields import BY_KEY
 from chrono_thumbnails.config.profile import Profile, config_folder
 from chrono_thumbnails.config.settings import ProgramSettings
-from chrono_thumbnails.core.autogrid import AutoGridRules, GridError, automatic_grid, sheet_size
-from chrono_thumbnails.core.positions import Cut, CutUnit
-from chrono_thumbnails.core.simplegrid import SimpleGridRules, TileHeight, extended, fewer_rows, simple_grid, tile_height_option
-from chrono_thumbnails.core.specialgrid import PRESETS, SpecialLayout, parse_layout, special_grid
+from chrono_thumbnails.core.autogrid import AutoGridRules, automatic_grid, sheet_size
+from chrono_thumbnails.core.simplegrid import TileHeight, extended, fewer_rows, simple_grid, tile_height_option
+from chrono_thumbnails.core.specialgrid import SpecialLayout, special_grid
 from chrono_thumbnails.core.videoinfo import VideoInfo
 from chrono_thumbnails.core.webaddress import Video, video_tag
 from chrono_thumbnails.core.sheetname import NamingRules, frame_base, part_stamp, stand_in_path
-from chrono_thumbnails.core.timeline import (MOST_STEPS, Density, Flow, Part, TimelineRules, place_order, substitute_positions,
-                                            timeline_positions)
+from chrono_thumbnails.core.timeline import MOST_STEPS, Flow, place_order, substitute_positions, timeline_positions
 from chrono_thumbnails.engine.grab import Frame, grab_frame, is_single_colour
 from chrono_thumbnails.engine.tools import ToolError
 from chrono_thumbnails.engine.jobs import Cancelled, is_held, unwatch_hold, wait_while_held, watch_hold
 from chrono_thumbnails.engine.probe import probe_video
+from chrono_thumbnails.engine.sheetrules import _simple_rules, fitted_size, special_layout, timeline_rules, video_seed
 from chrono_thumbnails.engine.sheetfiles import (SheetPlace, check_writable, copy_date, existing_sheets, make_folder, naming_rules,
                                                   release_name, sheet_place, take_name, video_source)
 from chrono_thumbnails.core.sheetblock import FrameMark, make_block
 from chrono_thumbnails.engine.blockvalues import program_values, sheet_values
 from chrono_thumbnails.ui.sheet import (SheetLayout, draw_sheet, draw_shot, frame_marks, header_height, header_lines,
-                                        stamp_band)
+                                        sheet_picture, stamp_band)
 from chrono_thumbnails.ui.sheeteffects import effects_of
 from chrono_thumbnails.core.language import _
 
 # --- Version ------------------------------------------------------------
-__version__ = "sheetjob.py 3.0.131"
+__version__ = "sheetjob.py 3.0.132"
 
 # --- Version history ----------------------------------------------------
+# v3.0.132: The pure rules moved to engine/sheetrules.py; keep_shape worked out once; one not_saved (D-034)
 # v3.0.131: An own set that cannot be read names its field in the language in use; Longest time for one sheet without a silent fallback (D-034)
 # v2.0.123: Its messages name the labels the Settings window shows today
 # v2.0.121: Every text in the chosen language (D-033)
@@ -94,6 +94,14 @@ LATER_PROGRAM: dict[str, tuple[str, ...]] = {}  # the same for the Environment s
 LATER_FLAGS: tuple[str, ...] = ()  # the Settings that start no run yet; every place of the sheet works (D-026)
 
 
+BARS_COLOUR = "#000000"  # the bars that fill a tile's room around a frame kept in its shape (D-022)
+
+
+def bars_colour(keep_shape: bool, profile: Profile) -> QColor | None:
+    """Force 16:9 without Use it for 16:9: black bars fill the room the frame leaves in its tile (D-022); otherwise none."""
+    return QColor(BARS_COLOUR) if keep_shape and not bars_in_background(profile) else None
+
+
 def not_yet_working(profile: Profile, program: ProgramSettings) -> list[str]:
     """The choices in the profile and the Settings that take effect only in a later version; a run with any of them is not started."""
     found: list[str] = []
@@ -109,97 +117,10 @@ def not_yet_working(profile: Profile, program: ProgramSettings) -> list[str]:
     return found
 
 
-def _cut(profile: Profile, prefix: str) -> Cut:
-    """Cut first or Cut last: off cuts nothing; on cuts the % or the sec value, whichever is chosen."""
-    if not profile.flag(f"{prefix}_on"):
-        return Cut(0.0, CutUnit.SECONDS)
-    if profile.text(f"{prefix}_unit") == "percent":
-        return Cut(profile.number(f"{prefix}_percent"), CutUnit.PERCENT)
-    return Cut(profile.number(f"{prefix}_seconds"), CutUnit.SECONDS)
-
-
-def _part(profile: Profile, prefix: str) -> Part | None:
-    """The intro or the outro of the Advanced Timeline Control; None when it is off (D-024)."""
-    if not profile.flag(f"{prefix}_on"):
-        return None
-    return Part(_cut(profile, prefix), Density(profile.text(f"{prefix}_density")), profile.number(f"{prefix}_oftener"),
-                profile.number(f"{prefix}_rarely"), profile.number(f"{prefix}_every_seconds"))
-
-
-def timeline_rules(profile: Profile) -> TimelineRules:
-    """The fields of the Advanced Timeline Control (D-024)."""
-    return TimelineRules(
-        cut_start=_cut(profile, "cut_start"),
-        cut_end=_cut(profile, "cut_end"),
-        first_at_start=profile.flag("first_frame_at_start"),
-        last_at_end=profile.flag("last_frame_at_end"),
-        step_seconds=profile.number("specific_step_seconds") if profile.flag("specific_step_on") else None,
-        randomize_percent=profile.number("randomize_percent") if profile.flag("randomize_on") else None,
-        intro=_part(profile, "intro"),
-        outro=_part(profile, "outro"),
-        special_matrix=profile.text("grid_mode") == "special",
-        extend=extends(profile),
-    )
-
-
-def video_seed(video: Video, duration_seconds: float) -> str:
-    """The seed of the Timeline Flow's Shuffle times: the video's path and its length, so a rerun fills the places in the same
-    order; another video gets another order (D-024)."""
-    return f"{video}|{duration_seconds!r}"
-
-
-def _simple_rules(profile: Profile) -> SimpleGridRules:
-    """The Simple matrix's fields of the Layout window and the Non-16:9 Adjustments window (D-022)."""
-    return SimpleGridRules(
-        columns=profile.whole("simple_columns"),
-        rows=profile.whole("simple_rows"),
-        tile_width=profile.whole("simple_tile_width"),
-        tile_height=profile.whole("simple_tile_height"),
-        auto_height=tile_height(profile) == "video_shape",  # one choice, so exactly one of these is on (D-029)
-        fit_screen=tile_height(profile) == "fit_sheet",
-        as_original=tile_height(profile) == "original",
-        force_16_9=tile_height(profile) == "force_16_9",
-        fit_screen_shape=profile.flag("simple_fit_screen_shape"),
-        swap_for_vertical=profile.flag("simple_swap_for_vertical"),
-        stepped=profile.flag("specific_step_on"),
-    )
-
-
-OWN_SETS: dict[str, str] = {"construction_set": "special_layout", "slot_1": "special_slot_1", "slot_2": "special_slot_2",
-                            "slot_3": "special_slot_3"}  # the Special matrix's own sets: the value of Use, the field of its text
-
-
-def special_layout(profile: Profile) -> SpecialLayout:
-    """The layout the Special Matrix window's Use chooses: a preset, the Construction Set or a slot (D-023). Raises GridError, naming
-    the set, when there is no such preset or the set's text cannot be read."""
-    use = profile.text("special_use")
-    if use not in OWN_SETS:
-        number = profile.whole("special_preset")
-        if not 1 <= number <= len(PRESETS):
-            raise GridError(_('there is no preset {number}: the presets are 1 to {len}').format(number=number, len=len(PRESETS)))
-        return PRESETS[number - 1]
-    key = OWN_SETS[use]
-    try:
-        return parse_layout(profile.text(key))
-    except GridError as error:
-        raise GridError(_('{field}: {error}').format(field=_(BY_KEY[key].name), error=error)) from error
-
-
-def fitted_size(video_width: int, video_height: int, tile_width: int, tile_height: int) -> tuple[int, int]:
-    """The largest size of the video's shape inside the tile, at least 1 x 1 pixel and never larger than the tile (D-025)."""
-    scale = min(tile_width / video_width, tile_height / video_height)
-    return max(1, min(tile_width, round(video_width * scale))), max(1, min(tile_height, round(video_height * scale)))
-
-
-QT_LARGEST_SIZE: int = 2**31 - 1  # Qt holds a picture's width and height in a 32-bit number
-
-
 def _check_sheet_size(layout: SheetLayout) -> None:
     """A sheet this computer cannot hold fails before any frame is taken: the Simple matrix's sizes have no limit of the program's own
     (D-007), so X Tiles of a million would otherwise take a million frames first."""
-    width, height = sheet_size(layout.grid, layout.rules)
-    if width > QT_LARGEST_SIZE or height > QT_LARGEST_SIZE or QImage(width, height, QImage.Format.Format_RGB32).isNull():
-        raise GridError(_('a sheet of {width} x {height} pixels is too large to make on this computer').format(width=width, height=height))
+    sheet_picture(*sheet_size(layout.grid, layout.rules))
 
 
 def _substitute(video: Video, stream_index: int, odd_rotation_clockwise: float | None, frame: Frame, positions: list[float], number: int,
@@ -287,23 +208,19 @@ def plan_for_info(video: Video, info: VideoInfo, profile: Profile) -> SheetPlan:
         raise ValueError(_('with Frames: one every {step_seconds} seconds there are too many frames for When they do not fit: make the grid larger').format(step_seconds=timeline.step_seconds))
     effects = effects_of(profile)  # a bad value or picture fails the video before any frame is taken (D-025)
     border = effects.white_border_px  # the white border lies around the frame, so the frame is smaller than its tile (D-025)
-    keep_shape = False
 
     def layout_of(places_for: int | None, sheet_rules: AutoGridRules | None = None) -> SheetLayout:
-        nonlocal keep_shape
         sheet_rules = rules if sheet_rules is None else sheet_rules
         special: SpecialLayout | None = None
-        if profile.text("grid_mode") == "simple":
+        if profile.text("grid_mode") == GRID_SIMPLE:
             simple = _simple_rules(profile)
-            # Force 16:9 never stretches the frame: it keeps its shape and bars fill the rest of the tile (D-022, D-025)
-            keep_shape = tile_height_option(simple) is TileHeight.FORCE_16_9
             if places_for is not None:
                 simple = extended(simple, places_for)  # Extend Matrix: rows are added until every step has a place
             elif needed is not None and not extend:
                 simple = fewer_rows(simple, needed)  # a specific timestep without Extend Matrix: the rows follow the steps (D-024)
 
             grid = simple_grid(info.display_width, info.display_height, simple, sheet_rules)
-        elif profile.text("grid_mode") == "special":
+        elif profile.text("grid_mode") == GRID_SPECIAL:
             special = special_layout(profile)  # Extend Matrix cannot grow a layout: the steps fill its tiles, the rest is left out
             grid = special_grid(info.display_width, info.display_height, special, sheet_rules)
         else:
@@ -318,6 +235,8 @@ def plan_for_info(video: Video, info: VideoInfo, profile: Profile) -> SheetPlan:
     def planned(part: int, layout: SheetLayout, positions: list[float]) -> PlannedSheet:
         return PlannedSheet(part, layout, positions, place_order(layout.places(), flow, seed))
 
+    # Force 16:9 never stretches the frame: it keeps its shape and bars fill the rest of the tile (D-022, D-025)
+    keep_shape = profile.text("grid_mode") == GRID_SIMPLE and tile_height_option(_simple_rules(profile)) is TileHeight.FORCE_16_9
     main = layout_of(needed if extend else None)
     if several_sheets(profile) and needed is not None:  # Multi-Files, the profile's own since 2.0.100 (D-026 item 6, D-029)
         # the parts keep the grid of the profile; the main sheet holds every frame. Each part keeps a line free for its stamp
@@ -381,7 +300,7 @@ def each_sheet(plan: SheetPlan, cancelled: threading.Event, progress: Progress |
         later = set[tuple[float, int, int]]().union(*keys[index + 1:])
         taken = {key: frame for key, frame in taken.items() if key in later}
         # Force 16:9 without Use it for 16:9: black bars fill the room the frame leaves in its tile (D-022)
-        bars = QColor("#000000") if plan.keep_shape and not bars_in_background(profile) else None
+        bars = bars_colour(plan.keep_shape, profile)
         stamp = part_stamp(sheet.part, max(plan.parts))
         image = draw_sheet(sheet.layout, frames, profile, effects, stamp, bars)
         marks = frame_marks(sheet.layout, frames, profile, stamp)
@@ -434,11 +353,15 @@ def save_image(image: QImage, path: Path, program: ProgramSettings, source: str 
     file_format = program.text("output_format")
     temporary = path.with_name(f".chrono-thumbnails-{os.getpid()}-{threading.get_ident()}.saving")  # short, whatever the video's name; normal permissions
     file = QFile(str(temporary))
+
+    def not_saved(reason: str) -> OSError:
+        return OSError(_('the sheet could not be saved in {parent} ({errorString})').format(parent=path.parent, errorString=reason))
+
     try:
         if not file.open(QIODevice.OpenModeFlag.WriteOnly):
-            raise OSError(_('the sheet could not be saved in {parent} ({errorString})').format(parent=path.parent, errorString=file.errorString()))
+            raise not_saved(file.errorString())
         writer = QImageWriter(file, QByteArray(file_format.encode()))
-        if file_format == "jpg":
+        if file_format == FORMAT_JPG:
             writer.setQuality(program.whole("jpeg_quality"))
         if source:
             writer.setText(SOURCE_KEY, source)
@@ -448,9 +371,9 @@ def save_image(image: QImage, path: Path, program: ProgramSettings, source: str 
             file.write(block)
         file.close()  # closed before it is renamed: Windows cannot rename a file that is still open
         if not written:
-            raise OSError(_('the sheet could not be saved in {parent} ({errorString})').format(parent=path.parent, errorString=writer.errorString()))
+            raise not_saved(writer.errorString())
         if file.error() != QFileDevice.FileError.NoError:  # the last part is written at the close: a full disk shows here
-            raise OSError(_('the sheet could not be saved in {parent} ({errorString})').format(parent=path.parent, errorString=file.errorString()))
+            raise not_saved(file.errorString())
         os.replace(temporary, path)
     finally:
         file.close()
@@ -514,7 +437,7 @@ def _save_frame_files(plan: SheetPlan, shots_of_sheets: list[tuple[Frame, ...]],
     effects = effects_of(plan.profile)
     with_effects, with_watermark = program.flag("frame_files_effects"), program.flag("frame_files_watermark")
     original, with_time = program.flag("frame_files_original_size"), program.flag("frame_files_time_in_name")
-    bars = QColor("#000000") if plan.keep_shape and not bars_in_background(plan.profile) else None
+    bars = bars_colour(plan.keep_shape, plan.profile)
     for shots, path, sheet in zip(shots_of_sheets, sheets, plan.sheets, strict=True):
         for index, (shot, planned) in enumerate(zip(shots, sheet.positions, strict=True)):
             wait_while_held(cancelled)  # Stop holds the video between frames (D-018 item 15)

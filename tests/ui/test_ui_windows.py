@@ -26,9 +26,10 @@ from tests.conftest import VideoSamples
 from tests.ui.test_ui_sheet import fast_profile
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_windows.py 3.0.130"
+__version__ = "test_ui_windows.py 3.0.132"
 
 # --- Version history ----------------------------------------------------
+# v3.0.132: A done row is done by its state, not by the tick its cell shows (D-034)
 # v3.0.130: Messages are answered where the program shows them all (D-034)
 # v2.0.116: The program's own light and dark colours on every system, not only on Windows (D-030)
 # v2.0.106: The default header font is Noto Sans Mono (the owner)
@@ -239,9 +240,11 @@ def test_apply_colours_asks_qt_for_the_scheme(qtbot: QtBot, monkeypatch: pytest.
         asked.append(scheme)
 
     monkeypatch.setattr(type(hints), "setColorScheme", ask)
-    for choice in ("light", "dark", "system", "nonsense"):
+    for choice in ("light", "dark", "system"):
         colours.apply_colours(choice)
-    assert asked == [Qt.ColorScheme.Light, Qt.ColorScheme.Dark, Qt.ColorScheme.Unknown, Qt.ColorScheme.Unknown]
+    assert asked == [Qt.ColorScheme.Light, Qt.ColorScheme.Dark, Qt.ColorScheme.Unknown]
+    with pytest.raises(KeyError):  # a value that is none of the three is a fault of the program: it is checked where it is read (D-034)
+        colours.apply_colours("nonsense")
 
 
 def test_fusion_gets_the_light_or_dark_colours_from_the_program(qtbot: QtBot) -> None:
@@ -721,7 +724,7 @@ def test_the_drop_mark_shows_while_dragging_and_goes_away(qtbot: QtBot, test_vid
     window = window_with_videos(qtbot, [])
     mime = dragged([folder])
     drag_enter(window, mime)
-    assert window.queue.styleSheet() == mainwindow.DROP_MARK
+    assert window.queue.styleSheet() == mainwindow.drop_mark()
     drag_leave(window)
     assert window.queue.styleSheet() == ""
     drag_enter(window, mime)
@@ -906,6 +909,7 @@ def test_which_button_beside_the_list_is_usable_when(qtbot: QtBot, tmp_path: Pat
     window.queue_items()[0].setSelected(True)
     assert usable()["Remove"]
     window.queue_items()[0].setText(mainwindow.MARK, mainwindow.DONE_MARK)  # a video that is done
+    window.queue_items()[0].setData(mainwindow.MARK, mainwindow.STATE_ROLE, mainwindow.RowState.DONE)  # its state, as a run leaves it (D-034)
     window.update_buttons()
     assert usable()["Clear Completed"]  # now the button can be used
     qtbot.waitUntil(lambda: not window._length_runs, timeout=15000)
@@ -921,6 +925,7 @@ def test_a_run_leaves_only_stop_and_export_list_usable(qtbot: QtBot, test_videos
     window.start_button.click()
     assert window.running()
     window.queue_items()[0].setText(mainwindow.MARK, mainwindow.DONE_MARK)  # a row that is done, as after a first run
+    window.queue_items()[0].setData(mainwindow.MARK, mainwindow.STATE_ROLE, mainwindow.RowState.DONE)  # its state, as a run leaves it (D-034)
     window.update_buttons()
     assert window.stop_button.isEnabled() and window.export_list_button.isEnabled()
     for button in (window.start_button, window.remove_button, window.clear_button, window.clear_completed_button,

@@ -7,6 +7,7 @@ from dataclasses import dataclass
 from PySide6.QtCore import QPointF, Qt
 from PySide6.QtGui import QBrush, QColor, QFont, QFontMetrics, QImage, QPainter, QPainterPath, QPen, QTransform
 
+from chrono_thumbnails.config.fields import at_right, at_top
 from chrono_thumbnails.config.profile import Profile
 from chrono_thumbnails.core.autogrid import AutoGridRules, Grid, GridError, sheet_size
 from chrono_thumbnails.core.headertext import clock, filled_lines, variable_values
@@ -20,9 +21,10 @@ from chrono_thumbnails.ui.sheeteffects import (Effects, draw_background, draw_ou
 from chrono_thumbnails.core.language import _
 
 # --- Version ------------------------------------------------------------
-__version__ = "sheet.py 2.0.121"
+__version__ = "sheet.py 3.0.132"
 
 # --- Version history ----------------------------------------------------
+# v3.0.132: One _draw_tile; sheet_picture holds the size check, with QT_LARGEST_SIZE (D-034)
 # v2.0.121: Every text in the chosen language (D-033)
 # v1.1.78: The sheet carries the video, the moments and the places of its frames behind its picture (D-028)
 # v0.0.70: The tile's shape follows the Cut Corners template (D-025)
@@ -96,14 +98,14 @@ def _draw_time(painter: QPainter, profile: Profile, left: int, top: int, width: 
         return
     metrics = QFontMetrics(font)
     corner = profile.text("time_corner")
-    x = left + width - TIME_TEXT_INSET - metrics.horizontalAdvance(text) if corner.endswith("right") else left + TIME_TEXT_INSET
-    y = top + TIME_TEXT_INSET + metrics.ascent() if corner.startswith("top") else top + height - TIME_TEXT_INSET - metrics.descent()
+    x = left + width - TIME_TEXT_INSET - metrics.horizontalAdvance(text) if at_right(corner) else left + TIME_TEXT_INSET
+    y = top + TIME_TEXT_INSET + metrics.ascent() if at_top(corner) else top + height - TIME_TEXT_INSET - metrics.descent()
     path = QPainterPath()
     path.addText(QPointF(x, y), font, text)
     painter.save()
     painter.setClipRect(left, top, width, height)
     painter.setOpacity(max(0, min(100, profile.whole("time_opacity"))) / 100)
-    contour = CONTOUR_WIDTH.get(profile.text("time_contour"), 0.0) if profile.flag("time_contour_on") else 0.0
+    contour = CONTOUR_WIDTH[profile.text("time_contour")] if profile.flag("time_contour_on") else 0.0
     if contour > 0:
         painter.strokePath(path, QPen(QColor(profile.text("time_contour_colour")), contour, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap, Qt.PenJoinStyle.RoundJoin))
     painter.fillPath(path, QColor(profile.text("time_colour")))
@@ -141,8 +143,8 @@ def _draw_frame(painter: QPainter, effects: Effects, frame: Frame, place_left: i
 def grid_top_of(layout: SheetLayout, profile: Profile, stamp: str = "") -> int:
     """The first line of the thumbnails, under the margin, the stamp's line and the header when the header stands on top."""
     band = stamp_band(profile) if stamp else 0
-    at_top = profile.text("header_position").startswith("top")
-    return layout.rules.margin + band + (layout.rules.header_height - band if at_top else 0)
+    header_on_top = at_top(profile.text("header_position"))
+    return layout.rules.margin + band + (layout.rules.header_height - band if header_on_top else 0)
 
 
 def frame_marks(layout: SheetLayout, frames: Sequence[Frame | None], profile: Profile, stamp: str = "") -> list[FrameMark]:
@@ -151,6 +153,28 @@ def frame_marks(layout: SheetLayout, frames: Sequence[Frame | None], profile: Pr
     margin, grid_top = layout.rules.margin, grid_top_of(layout, profile, stamp)
     return [FrameMark(margin + place.left, grid_top + place.top, place.width, place.height, frame.position_seconds)
             for place, frame in zip(layout.places(), frames, strict=False) if frame is not None]
+
+
+def _draw_tile(painter: QPainter, profile: Profile, effects: Effects, frame: Frame, left: int, top: int, width: int, height: int,
+               bars: QColor | None) -> None:
+    """One tile: the bars, the frame, the tile's edges and the time text, on the sheet or on a shot of its own."""
+    if bars is not None:  # Force 16:9: the frame keeps its shape and the bars fill the rest of the tile
+        painter.fillPath(tile_path(left, top, width, height, effects.corners), bars)
+    _draw_frame(painter, effects, frame, left, top, width, height)
+    draw_tile_edges(painter, effects, left, top, width, height)
+    if profile.flag("time_on"):
+        _draw_time(painter, profile, left, top, width, height, frame.position_seconds)
+
+
+QT_LARGEST_SIZE: int = 2**31 - 1  # Qt holds a picture's width and height in a 32-bit number
+
+
+def sheet_picture(width: int, height: int) -> QImage:
+    """An empty sheet of this size; GridError when this computer cannot hold it."""
+    image = QImage(width, height, QImage.Format.Format_RGB32) if width <= QT_LARGEST_SIZE and height <= QT_LARGEST_SIZE else QImage()
+    if image.isNull():
+        raise GridError(_('a sheet of {width} x {height} pixels is too large to make on this computer').format(width=width, height=height))
+    return image
 
 
 def draw_sheet(layout: SheetLayout, frames: Sequence[Frame | None], profile: Profile, effects: Effects | None = None,
@@ -162,9 +186,7 @@ def draw_sheet(layout: SheetLayout, frames: Sequence[Frame | None], profile: Pro
     without Use it for 16:9: the reference program's black bars (D-022)."""
     effects = effects_of(profile) if effects is None else effects
     width, height = sheet_size(layout.grid, layout.rules)
-    image = QImage(width, height, QImage.Format.Format_RGB32)
-    if image.isNull():
-        raise GridError(_('a sheet of {width} x {height} pixels is too large to make on this computer').format(width=width, height=height))
+    image = sheet_picture(width, height)
     image.fill(QColor(profile.text("background_colour")))
     painter = QPainter(image)
     try:
@@ -174,7 +196,7 @@ def draw_sheet(layout: SheetLayout, frames: Sequence[Frame | None], profile: Pro
         draw_background(painter, effects, width, height)
         draw_outside_border(painter, effects, width, height)
         position = profile.text("header_position")
-        header_at_top = position.startswith("top")
+        header_at_top = at_top(position)
         band = stamp_band(profile) if stamp else 0  # the stamp has a line of its own at the top, so it covers nothing (D-026 item 6)
         grid_top = grid_top_of(layout, profile, stamp)
         if layout.lines:
@@ -183,7 +205,7 @@ def draw_sheet(layout: SheetLayout, frames: Sequence[Frame | None], profile: Pro
             painter.setPen(QColor(profile.text("header_colour")))
             spacing = QFontMetrics(font).lineSpacing()
             header_top = margin + band if header_at_top else grid_top + layout.grid.rows * layout.grid.thumbnail_height + (layout.grid.rows - 1) * layout.rules.gap_height + margin
-            alignment = Qt.AlignmentFlag.AlignRight if position.endswith("right") else Qt.AlignmentFlag.AlignLeft
+            alignment = Qt.AlignmentFlag.AlignRight if at_right(position) else Qt.AlignmentFlag.AlignLeft
             for number, line in enumerate(layout.lines):
                 painter.drawText(margin, header_top + number * spacing, width - 2 * margin, spacing, int(alignment | Qt.AlignmentFlag.AlignVCenter), line)
         if stamp:  # the part of Multi-Files, in the top right corner of its own line (D-026 item 6)
@@ -195,13 +217,7 @@ def draw_sheet(layout: SheetLayout, frames: Sequence[Frame | None], profile: Pro
         for place, _frame in filled:  # every shadow before every tile, so a shadow never covers a neighbouring tile
             draw_shadow(painter, effects, margin + place.left, grid_top + place.top, place.width, place.height)
         for place, frame in filled:
-            left, top = margin + place.left, grid_top + place.top
-            if bars is not None:  # Force 16:9: the frame keeps its shape and the bars fill the rest of the tile
-                painter.fillPath(tile_path(left, top, place.width, place.height, effects.corners), bars)
-            _draw_frame(painter, effects, frame, left, top, place.width, place.height)
-            draw_tile_edges(painter, effects, left, top, place.width, place.height)
-            if profile.flag("time_on"):
-                _draw_time(painter, profile, left, top, place.width, place.height, frame.position_seconds)
+            _draw_tile(painter, profile, effects, frame, margin + place.left, grid_top + place.top, place.width, place.height, bars)
         draw_watermark(painter, effects, width, height, margin)
     finally:
         painter.end()
@@ -227,12 +243,7 @@ def draw_shot(frame: Frame, profile: Profile, effects: Effects, with_effects: bo
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
         painter.setRenderHint(QPainter.RenderHint.TextAntialiasing)
         if with_effects:
-            if bars is not None:
-                painter.fillPath(tile_path(0, 0, width, height, effects.corners), bars)
-            _draw_frame(painter, effects, frame, 0, 0, width, height)
-            draw_tile_edges(painter, effects, 0, 0, width, height)
-            if profile.flag("time_on"):
-                _draw_time(painter, profile, 0, 0, width, height, frame.position_seconds)
+            _draw_tile(painter, profile, effects, frame, 0, 0, width, height, bars)
         else:
             painter.drawImage(0, 0, image)
         if with_watermark:

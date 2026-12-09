@@ -16,9 +16,10 @@ from chrono_thumbnails.core.language import _
 
 
 # --- Version ------------------------------------------------------------
-__version__ = "releases.py 2.0.121"
+__version__ = "releases.py 3.0.132"
 
 # --- Version history ----------------------------------------------------
+# v3.0.132: One _stopped() for every stop of the download (D-034)
 # v2.0.121: Every text in the chosen language (D-033)
 # v2.0.120: Initial release, taken from Chrono FTP 1.0.71 (Q220, D-032)
 
@@ -31,6 +32,9 @@ MAXIMUM_REDIRECTS: int = 5
 MAXIMUM_RELEASES: int = 100
 MAXIMUM_FILES: int = 50
 CHUNK_BYTES: int = 1024 * 1024
+REDIRECT_STATUSES = (301, 302, 303, 307, 308)  # the HTTP answers that send the request elsewhere
+MOST_VERSION_DIGITS = 9  # a part of a version number longer than this is not a version
+SHA256_HEX_LENGTH = hashlib.sha256().digest_size * 2  # the digits of a SHA-256 fingerprint in hexadecimal
 TIMEOUT_SECONDS: float = 30.0  # a server that sends nothing for this long has stalled
 HEX: frozenset[str] = frozenset("0123456789abcdef")
 
@@ -41,6 +45,10 @@ class UpdateFailed(Exception):
 
 class DownloadStopped(UpdateFailed):
     """The person stopped the download."""
+
+
+def _stopped() -> DownloadStopped:
+    return DownloadStopped(_("The download was stopped"))
 
 
 class GitHubUnreachable(UpdateFailed):
@@ -82,7 +90,7 @@ class Release:
 def parse_version(text: str) -> tuple[int, ...] | None:
     """A version as numbers (1.0.67 -> (1, 0, 67)); None for anything else: three numbers of the digits 0 to 9 only (G-40)."""
     parts = text.split(".")
-    if len(parts) != 3 or not all(part.isascii() and part.isdigit() and len(part) <= 9 for part in parts):
+    if len(parts) != 3 or not all(part.isascii() and part.isdigit() and len(part) <= MOST_VERSION_DIGITS for part in parts):
         return None
     return tuple(int(part) for part in parts)
 
@@ -104,7 +112,7 @@ def _file(item: object) -> ReleaseFile | None:
     name, digest, address = _text(fields, "name"), _text(fields, "digest"), _text(fields, "browser_download_url")
     size = fields.get("size")
     fingerprint = digest.removeprefix("sha256:")
-    if not name or not address or not digest.startswith("sha256:") or len(fingerprint) != 64 or not set(fingerprint) <= HEX:
+    if not name or not address or not digest.startswith("sha256:") or len(fingerprint) != SHA256_HEX_LENGTH or not set(fingerprint) <= HEX:
         return None
     if not isinstance(size, int) or isinstance(size, bool) or not 0 < size <= MAXIMUM_INSTALLER_BYTES:
         return None
@@ -161,18 +169,18 @@ def _response(
         target = (parts.path or "/") + (f"?{parts.query}" if parts.query else "")
         try:
             if stopped is not None and stopped():
-                raise DownloadStopped(_("The download was stopped"))
+                raise _stopped()
             connection.connect()
             if connected is not None:
                 connected(connection.sock)
             if stopped is not None and stopped():
-                raise DownloadStopped(_("The download was stopped"))
+                raise _stopped()
             connection.request("GET", target, headers={"Accept": accept, "User-Agent": user_agent})
             response = connection.getresponse()
         except BaseException:
             connection.close()
             raise
-        if response.status in (301, 302, 303, 307, 308):
+        if response.status in REDIRECT_STATUSES:
             location = response.getheader("Location") or ""
             connection.close()
             if not location:
@@ -191,7 +199,7 @@ def fetch_releases(
     try:
         connection, response = _response(address, "application/vnd.github+json", user_agent, timeout, connected, stopped)
         try:
-            if response.status != 200:
+            if response.status != http.HTTPStatus.OK:
                 raise GitHubBusy(_('GitHub answered {status}').format(status=response.status))
             body = response.read(MAXIMUM_LIST_BYTES + 1)
         finally:
@@ -200,10 +208,10 @@ def fetch_releases(
         raise
     except (OSError, http.client.HTTPException, ValueError) as error:
         if stopped is not None and stopped():
-            raise DownloadStopped(_("The download was stopped")) from None
+            raise _stopped() from None
         raise GitHubUnreachable(_('GitHub could not be reached: {error}').format(error=error)) from None
     if stopped is not None and stopped():
-        raise DownloadStopped(_("The download was stopped"))  # a shut connection reads as a short list
+        raise _stopped()  # a shut connection reads as a short list
     if len(body) > MAXIMUM_LIST_BYTES:
         raise UpdateFailed(_("GitHub's list of releases is too large"))
     return parse_releases(body)
@@ -237,11 +245,11 @@ def download(
     try:
         connection, response = _response(file.address, "application/octet-stream", user_agent, timeout, connected, stopped)
         try:
-            if response.status != 200:
+            if response.status != http.HTTPStatus.OK:
                 raise GitHubBusy(_('GitHub answered {status}').format(status=response.status))
             while True:
                 if stopped():
-                    raise DownloadStopped(_("The download was stopped"))
+                    raise _stopped()
                 piece = response.read1(CHUNK_BYTES)  # what has arrived, never waiting for a whole piece
                 if not piece:
                     break
@@ -260,14 +268,14 @@ def download(
         raise
     except _WriteFailed as failed:
         if stopped():
-            raise DownloadStopped(_("The download was stopped")) from None
+            raise _stopped() from None
         raise failed.error from None  # the disk: the caller says where it could not be saved
     except (OSError, http.client.HTTPException, ValueError) as error:
         if stopped():
-            raise DownloadStopped(_("The download was stopped")) from None  # interrupted: its connection was shut
+            raise _stopped() from None  # interrupted: its connection was shut
         raise DownloadInterrupted(_('The download was interrupted: {error}').format(error=error)) from None
     if stopped():
-        raise DownloadStopped(_("The download was stopped"))  # the shut connection read as its end
+        raise _stopped()  # the shut connection read as its end
     if received != file.size:
         raise DownloadInterrupted(_("The download was interrupted before it was complete"))
     return hasher.hexdigest()

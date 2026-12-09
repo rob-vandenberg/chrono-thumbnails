@@ -15,9 +15,10 @@ from chrono_thumbnails.core.language import N_, _
 from chrono_thumbnails.ui.ownwindows import warn
 
 # --- Version ------------------------------------------------------------
-__version__ = "leaving.py 3.0.130"
+__version__ = "leaving.py 3.0.132"
 
 # --- Version history ----------------------------------------------------
+# v3.0.132: A comment says why LEAVING is module-wide (D-034)
 # v3.0.130: Its warnings are dialog boxes of a fixed size (D-034)
 # v2.0.121: Every text in the chosen language (D-033)
 # v2.0.120: Initial release (D-032)
@@ -36,6 +37,7 @@ class Leaving:
     setup: Downloaded | None = None  # Windows: the checked setup, run once this program has ended
 
 
+# module-wide, because leave() is called from windows that are gone before main() reads it after application.exec()
 LEAVING = Leaving()
 
 

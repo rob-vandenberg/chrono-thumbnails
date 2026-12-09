@@ -7,15 +7,16 @@ from pathlib import Path
 from PySide6.QtCore import QPointF, QRectF, Qt
 from PySide6.QtGui import QColor, QImage, QImageReader, QPainter, QPainterPath, QPolygonF
 
-from chrono_thumbnails.config.fields import BY_KEY
+from chrono_thumbnails.config.fields import BY_KEY, at_right, at_top
 from chrono_thumbnails.config.profile import Profile
 from chrono_thumbnails.core.sheetshape import Corners, tile_corners
 from chrono_thumbnails.core.language import _
 
 # --- Version ------------------------------------------------------------
-__version__ = "sheeteffects.py 2.0.121"
+__version__ = "sheeteffects.py 3.0.132"
 
 # --- Version history ----------------------------------------------------
+# v3.0.132: unlimited_reader: Qt's allocation limit off before every read (D-034)
 # v2.0.121: Every text in the chosen language (D-033)
 # v2.0.100: A message names the field by its full name, as the labels of the Settings window are shorter (D-029)
 # v0.0.70: Cut Corners cuts a corner off straight, by the template chosen, instead of rounding every corner (D-025)
@@ -61,6 +62,8 @@ class Effects:
         return self.corners is None and not self.greyscale
 
 
+WHITE_BORDER_COLOUR = "#ffffff"  # the colour of White border around each frame
+
 def _label(key: str) -> str:
     return _(BY_KEY[key].name)
 
@@ -79,14 +82,22 @@ def _share(profile: Profile, key: str) -> float:
     return value / 100
 
 
+def unlimited_reader(path: Path) -> QImageReader:
+    """A reader of the picture at path without Qt's limit: Qt refuses pictures over 256 MB decoded (a large panorama); the program
+    sets no limit (OR-2)."""
+    reader = QImageReader(str(path))
+    # process-wide Qt limit, set before every read so no other setting leaves a large picture unread (OR-2)
+    QImageReader.setAllocationLimit(0)
+    return reader
+
+
 def _picture(profile: Profile, on_key: str, path_key: str) -> QImage:
     """The picture of a path field; raises ValueError naming the option when none is chosen or it cannot be read."""
     text = profile.text(path_key).strip()
     if not text:
         raise ValueError(_('{label}: no picture is chosen').format(label=_label(on_key)))
-    reader = QImageReader(str(Path(text)))
+    reader = unlimited_reader(Path(text))
     reader.setAutoTransform(True)
-    QImageReader.setAllocationLimit(0)  # Qt refuses pictures over 256 MB decoded (a large panorama); the program sets no limit (OR-2)
     image = reader.read()
     if image.isNull():
         raise ValueError(_('{label}: the picture {text} cannot be read ({errorString})').format(label=_label(on_key), text=text, errorString=reader.errorString()))
@@ -212,7 +223,7 @@ def _edge(painter: QPainter, colour: QColor, left: int, top: int, width: int, he
 def draw_tile_edges(painter: QPainter, effects: Effects, left: int, top: int, width: int, height: int) -> None:
     """The outline at the tile's very edge and the white border just inside it, both inside the tile."""
     outline = effects.outline_px if effects.outline is not None else 0
-    _edge(painter, QColor("#ffffff"), left, top, width, height, effects.corners, outline, effects.white_border_px)
+    _edge(painter, QColor(WHITE_BORDER_COLOUR), left, top, width, height, effects.corners, outline, effects.white_border_px)
     if effects.outline is not None:
         _edge(painter, effects.outline, left, top, width, height, effects.corners, 0, outline)
 
@@ -226,8 +237,8 @@ def draw_watermark(painter: QPainter, effects: Effects, width: int, height: int,
         return
     scale = _scale(watermark.image, room_width, room_height, False, effects.zoom_small)
     drawn_width, drawn_height = watermark.image.width() * scale, watermark.image.height() * scale
-    left = width - max(0, margin) - drawn_width if watermark.corner.endswith("right") else max(0, margin)
-    top = height - max(0, margin) - drawn_height if watermark.corner.startswith("bottom") else max(0, margin)
+    left = width - max(0, margin) - drawn_width if at_right(watermark.corner) else max(0, margin)
+    top = height - max(0, margin) - drawn_height if not at_top(watermark.corner) else max(0, margin)
     painter.save()
     painter.setOpacity(watermark.opacity)
     painter.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform)

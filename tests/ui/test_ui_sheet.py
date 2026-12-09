@@ -12,14 +12,16 @@ from chrono_thumbnails.core.videoinfo import parse_ffprobe_json
 from chrono_thumbnails.engine.grab import Frame
 from chrono_thumbnails.ui.sheet import SheetLayout, clock, draw_sheet, header_font, header_height, header_lines, time_font
 from chrono_thumbnails.core.positions import Cut, CutUnit
+from chrono_thumbnails.engine import sheetrules
 from chrono_thumbnails.ui import sheetjob
 from chrono_thumbnails.ui.sheetjob import make_sheet, make_sheet_image, not_yet_working
 from tests.conftest import VideoSamples
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_sheet.py 2.0.100"
+__version__ = "test_ui_sheet.py 3.0.132"
 
 # --- Version history ----------------------------------------------------
+# v3.0.132: _cut comes from engine/sheetrules.py (D-034)
 # v2.0.100: The tile height is one choice (D-029)
 # v0.0.68: Preserve folders structure and Delete orphan Screenlists instead of One Level Up (D-026)
 # v0.0.60: Every place and name of a sheet takes effect; the name itself is tested in tests/test_sheetname.py (D-026)
@@ -36,7 +38,7 @@ __version__ = "test_ui_sheet.py 2.0.100"
 # v0.0.2: A long video name, a sheet too large to make
 # v0.0.1: Initial
 
-INFO = parse_ffprobe_json('{"streams": [{"codec_type": "video", "codec_name": "h264", "width": 1920, "height": 1080, "avg_frame_rate": "25/1"},'
+INFO = parse_ffprobe_json('{"streams": [{"index": 0, "codec_type": "video", "codec_name": "h264", "width": 1920, "height": 1080, "avg_frame_rate": "25/1"},'
                           ' {"codec_type": "audio", "codec_name": "aac"}], "format": {"duration": "1200", "size": "104857600", "bit_rate": "4000000"}}')
 
 
@@ -182,7 +184,7 @@ def test_cut_first_cuts_the_chosen_value_only_when_on(on: bool, unit: str, expec
     profile = Profile("x")
     profile.set("cut_start_on", on)
     profile.set("cut_start_unit", unit)
-    assert sheetjob._cut(profile, "cut_start") == expected
+    assert sheetrules._cut(profile, "cut_start") == expected
 
 
 def test_the_contour_is_drawn_only_when_on(qtbot: QtBot) -> None:

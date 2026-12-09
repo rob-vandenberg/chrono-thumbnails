@@ -12,9 +12,10 @@ from PySide6.QtGui import QFont, QFontDatabase, QFontInfo, QFontMetricsF
 from PySide6.QtWidgets import QApplication, QFontDialog, QListView
 
 # --- Version ------------------------------------------------------------
-__version__ = "exactfont.py 3.0.130"
+__version__ = "exactfont.py 3.0.132"
 
 # --- Version history ----------------------------------------------------
+# v3.0.132: Comments on the registered copies and on the font window's first list view (D-034)
 # v3.0.130: One font window, the program's own: choose_font, which nothing called, is gone (D-034)
 # v2.0.118: Initial release, Chrono FTP's exactfont.py 0.0.65 for Chrono Thumbnails' own fonts (D-031)
 
@@ -41,6 +42,8 @@ class _Copy:
 
 
 class _State:
+    """The copies Qt has registered for the whole program; cleaned by forget_unused_exact_fonts."""
+
     copies: dict[str, _Copy] = {}
     times_scaled: int = 0
 
@@ -128,14 +131,21 @@ def font_with_units(file: bytes, units: int, family: str) -> bytes:
 def _copy_of(family: str, factor: float) -> str:
     name = ""
     copy = _Copy(family=family, last_asked=_State.times_scaled)
+
+    def given_up() -> str:
+        """No copy after all: the files of the family already given to Qt are taken back, so none stays registered for nothing."""
+        for font_id in copy.ids:
+            QFontDatabase.removeApplicationFont(font_id)
+        return ""
+
     for path in _files_of(family):
         try:
             content = path.read_bytes()
         except OSError:
-            return ""
+            return given_up()
         own = units_of_font(content)
         if own == 0:
-            return ""
+            return given_up()
         units = round(own / factor)
         if not name:
             name = f"{family} {units}u"
@@ -146,7 +156,7 @@ def _copy_of(family: str, factor: float) -> str:
                 return name
         font_id = QFontDatabase.addApplicationFontFromData(font_with_units(content, units, name))
         if font_id < 0:
-            return ""
+            return given_up()
         copy.ids.append(font_id)
     if name:
         _State.copies[name] = copy
@@ -190,6 +200,7 @@ def exact_font(font: QFont, pixels: float) -> QFont:
 
 def hide_exact_fonts(dialog: QFontDialog) -> None:
     """The copies are nothing to choose."""
+    # QFontDialog has no filter; its first list view, the families, is the one its own code makes first
     view = dialog.findChild(QListView)
     model = view.model() if view is not None else None
     if view is None or model is None:

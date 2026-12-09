@@ -7,13 +7,14 @@ from enum import Enum
 from pathlib import Path
 
 from chrono_thumbnails.core.headertext import clock
-from chrono_thumbnails.core.webaddress import Video
+from chrono_thumbnails.core.webaddress import UNSAFE_IN_NAMES, Video
 from chrono_thumbnails.core.language import _
 
 # --- Version ------------------------------------------------------------
-__version__ = "sheetname.py 2.0.123"
+__version__ = "sheetname.py 3.0.132"
 
 # --- Version history ----------------------------------------------------
+# v3.0.132: combined_name: the name of the combined picture, beside COMBINED_FALLBACK (D-034)
 # v2.0.123: Its messages name the labels the Settings window shows today
 # v2.0.121: Every message in the chosen language, each a whole sentence (D-033)
 # v0.0.71: What source_kept means with Prevent collisions on and off, said in full (D-026 item 5)
@@ -38,7 +39,8 @@ class Naming(Enum):
     FOLDER_AND_FILE = "folder_and_file"  # the folder's name, " - ", the video's name
 
 
-WINDOWS_FORBIDDEN: str = '<>:"/\\|?*'
+WINDOWS_FORBIDDEN: str = UNSAFE_IN_NAMES  # one list for a sheet's name and a profile's name
+FIRST_PRINTABLE = 32  # the characters below this one are control characters, which Windows refuses in a name
 WINDOWS_RESERVED: frozenset[str] = frozenset({"CON", "PRN", "AUX", "NUL", *(f"COM{digit}" for digit in range(1, 10)),
                                               *(f"LPT{digit}" for digit in range(1, 10))})
 FOLDER_AND_FILE_SEPARATOR: str = "_"  # "Holiday_clip.mp4.jpg", the naming scheme Folder name + File name (D-026 item 4)
@@ -59,6 +61,13 @@ LAST_RUN: int = 999999
 JOB_FOLDER_MARK: str = "_folder"  # "clip.mp4_folder", the folder of a job when "clip.mp4" and "clip" are files already
 
 
+def combined_name(first: Video, sheets: list[Path]) -> str:
+    """The name the combined picture is named after: the folder the first video of the run is in, else the folder of the first
+    sheet, else COMBINED_FALLBACK (D-027)."""
+    folder_name = Path(first).parent.name if isinstance(first, Path) else ""
+    return folder_name or sheets[0].parent.name or COMBINED_FALLBACK
+
+
 def name_problem(name: str, windows: bool) -> str | None:
     """Why `name` cannot be one file or folder name on this system, as a whole sentence with the fields {what} and {name}, or None
     when it can. On Windows also its forbidden characters,
@@ -70,7 +79,7 @@ def name_problem(name: str, windows: bool) -> str | None:
     if "/" in name or "\0" in name:
         return _('{what} "{name}" holds a slash')
     if windows:
-        if any(character in WINDOWS_FORBIDDEN or ord(character) < 32 for character in name):
+        if any(character in WINDOWS_FORBIDDEN or ord(character) < FIRST_PRINTABLE for character in name):
             return _('{what} "{name}" holds a character Windows does not allow ({characters})').format(what="{what}", name="{name}", characters=WINDOWS_FORBIDDEN)
         if name[-1] in ". ":
             return _('{what} "{name}" ends with a dot or a space, which Windows does not allow')

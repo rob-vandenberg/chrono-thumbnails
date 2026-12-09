@@ -24,14 +24,16 @@ from chrono_thumbnails.engine.sheetfiles import mount_of
 from chrono_thumbnails.ui import sheetjob
 from chrono_thumbnails.ui.sheet import draw_sheet, stamp_band
 from chrono_thumbnails.engine.jobs import RunSignal
-from chrono_thumbnails.ui.sheetjob import SheetClock, make_sheet, plan_sheets, read_source, sheet_timeout_seconds, timeline_rules
+from chrono_thumbnails.engine.sheetrules import timeline_rules
+from chrono_thumbnails.ui.sheetjob import SheetClock, make_sheet, plan_sheets, read_source, sheet_timeout_seconds
 from tests.conftest import VideoSamples
 from tests.test_sheetfiles import cannot_lock_a_folder
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_sheetfiles.py 2.0.100"
+__version__ = "test_ui_sheetfiles.py 3.0.132"
 
 # --- Version history ----------------------------------------------------
+# v3.0.132: timeline_rules comes from engine/sheetrules.py (D-034)
 # v2.0.100: Multi-Files and what does not fit the grid are one choice of the profile; the plan reads it from there (D-029)
 # v0.0.68: Preserve folders structure instead of One Level Up (D-026 item 1)
 # v0.0.65: The names and folders of the reference program, Multi-Files with Extend Matrix and its stamp (D-026)

@@ -12,9 +12,10 @@ from chrono_thumbnails.engine.jobs import Cancelled
 from chrono_thumbnails.core.language import _
 
 # --- Version ------------------------------------------------------------
-__version__ = "tools.py 2.0.121"
+__version__ = "tools.py 3.0.132"
 
 # --- Version history ----------------------------------------------------
+# v3.0.132: CREATE_NO_WINDOW and CREATE_NEW_PROCESS_GROUP named once (D-034)
 # v2.0.121: Every text in the chosen language (D-033)
 # v0.0.64: A stopped program that does not end within 5 s is given up on, so Cancel never hangs
 # v0.0.63: Cancel stops a running ffprobe or ffmpeg at once; a web address fails after 30 s without data and has 600 s per call
@@ -29,8 +30,10 @@ TIME_LIMIT_SECONDS: float = 60.0  # one probe or one frame of a healthy file tak
 WEB_TIME_LIMIT_SECONDS: float = 600.0  # one call for a web address: a slow server is no broken file (D-027)
 WEB_STALL_MICROSECONDS: int = 30_000_000  # a web address that sends no data for 30 s fails that call (ffmpeg's -rw_timeout, D-027)
 CANCEL_CHECK_SECONDS: float = 0.1  # how often a running call looks whether the run was cancelled
+CREATE_NO_WINDOW: int = 0x08000000  # Windows' process creation flags, named as Windows names them
+CREATE_NEW_PROCESS_GROUP: int = 0x00000200
 # Windows opens a console window for every call of a console program unless told not to (CREATE_NO_WINDOW); elsewhere 0
-NO_WINDOW: int = 0x08000000 if sys.platform == "win32" else 0
+NO_WINDOW: int = CREATE_NO_WINDOW if sys.platform == "win32" else 0
 
 
 class ToolError(Exception):

@@ -19,9 +19,10 @@ from chrono_thumbnails.core.language import _
 from chrono_thumbnails.core.sheetname import name_problem
 
 # --- Version ------------------------------------------------------------
-__version__ = "profile.py 3.0.131"
+__version__ = "profile.py 3.0.132"
 
 # --- Version history ----------------------------------------------------
+# v3.0.132: The settings folder's name is one constant, shared with Factory reset; export_path: the file an export writes (D-034)
 # v3.0.131: Why a file could not be read, in plain translated words; on Windows a profile name follows the Windows rules (D-034)
 # v2.0.121: Every text in the chosen language (D-033)
 # v2.0.100: An older profile gets the tile height, the frames that do not fit and Multi-Files as one choice each, by the old rule (D-029); a rename may change
@@ -35,6 +36,9 @@ __version__ = "profile.py 3.0.131"
 
 FORMAT_VERSION: int = 1
 SUFFIX: str = ".json"
+LONGEST_NAME_BYTES = 200  # a profile name's file must fit the 255 bytes a file name may have, with room for the suffix
+SETTINGS_FILE_NAME: str = "settings.json"  # the program's own settings, in the settings folder
+SETTINGS_FOLDER_NAME: str = "chrono-thumbnails"  # the settings folder's own name; Factory reset deletes only a folder of this name (D-034)
 COLOUR = re.compile(r"#[0-9a-fA-F]{6}")
 QT_INT_LIMIT: int = 2**31 - 1
 
@@ -44,11 +48,11 @@ def config_folder(platform: str = sys.platform) -> Path:
     before 0.0.49, in ~/.config, is moved there once; when it cannot be moved, it stays in use, so no setting or profile is lost."""
     configured = os.environ.get("XDG_CONFIG_HOME")
     if configured:
-        return Path(configured) / "chrono-thumbnails"
+        return Path(configured) / SETTINGS_FOLDER_NAME
     if platform != "win32":
-        return Path.home() / ".config" / "chrono-thumbnails"
-    folder = Path(os.environ.get("APPDATA") or str(Path.home() / "AppData" / "Roaming")) / "chrono-thumbnails"
-    old = Path.home() / ".config" / "chrono-thumbnails"
+        return Path.home() / ".config" / SETTINGS_FOLDER_NAME
+    folder = Path(os.environ.get("APPDATA") or str(Path.home() / "AppData" / "Roaming")) / SETTINGS_FOLDER_NAME
+    old = Path.home() / ".config" / SETTINGS_FOLDER_NAME
     if not folder.exists() and old.is_dir():
         try:
             folder.parent.mkdir(parents=True, exist_ok=True)
@@ -100,19 +104,27 @@ class FieldValues:
 
     def flag(self, key: str) -> bool:
         value = self.values[key]
-        return value if isinstance(value, bool) else bool(BY_KEY[key].default)
+        if isinstance(value, bool):
+            return value
+        raise TypeError(f"{key} holds {value!r}, not a yes or no")  # every value was checked on its way in: a fault of the program (D-034)
 
     def whole(self, key: str) -> int:
         value = self.values[key]
-        return value if isinstance(value, int) and not isinstance(value, bool) else int(BY_KEY[key].default)
+        if isinstance(value, int) and not isinstance(value, bool):
+            return value
+        raise TypeError(f"{key} holds {value!r}, not a whole number")
 
     def number(self, key: str) -> float:
         value = self.values[key]
-        return float(value) if isinstance(value, (int, float)) and not isinstance(value, bool) else float(BY_KEY[key].default)
+        if isinstance(value, (int, float)) and not isinstance(value, bool):
+            return float(value)
+        raise TypeError(f"{key} holds {value!r}, not a number")
 
     def text(self, key: str) -> str:
         value = self.values[key]
-        return value if isinstance(value, str) else str(BY_KEY[key].default)
+        if isinstance(value, str):
+            return value
+        raise TypeError(f"{key} holds {value!r}, not a text")
 
 
 
@@ -164,7 +176,7 @@ def _old_multi_files() -> bool:
     """Multi-Files as settings.json of a version before 2.0.100 holds it, the same for every profile then; it now belongs to each
     profile (D-029). A missing or damaged file means off, as it did."""
     try:
-        data = json.loads((config_folder() / "settings.json").read_text(encoding="utf-8"))
+        data = json.loads((config_folder() / SETTINGS_FILE_NAME).read_text(encoding="utf-8"))
     except (OSError, ValueError, RecursionError, UnicodeDecodeError):
         return False
     program = data.get("program") if isinstance(data, dict) else None
@@ -204,6 +216,11 @@ def export_profile(profile: Profile, path: Path) -> None:
     path.write_text(profile_to_json(profile), encoding="utf-8")
 
 
+def export_path(chosen: str) -> Path:
+    """The file an export writes: the name the person chose, with SUFFIX added when it has no extension of its own (D-027)."""
+    return Path(chosen) if Path(chosen).suffix else Path(chosen + SUFFIX)
+
+
 def file_of(name: str) -> Path:
     return profile_folder() / (name + SUFFIX)
 
@@ -213,7 +230,7 @@ def valid_name(name: str) -> bool:
     characters, endings and device names Windows refuses (D-034)."""
     stripped = name.strip()
     return (bool(stripped) and stripped == name and "/" not in name and "\0" not in name and not name.startswith(".")
-            and len(name.encode()) <= 200 and windows_name_problem(name) is None)
+            and len(name.encode()) <= LONGEST_NAME_BYTES and windows_name_problem(name) is None)
 
 
 def windows_name_problem(name: str) -> str | None:

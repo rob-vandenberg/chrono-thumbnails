@@ -10,14 +10,16 @@ from chrono_thumbnails.config.settings import ProgramSettings
 from chrono_thumbnails.engine.grab import Frame
 from chrono_thumbnails.engine.tools import ToolError
 from chrono_thumbnails.ui import sheetjob
-from chrono_thumbnails.ui.sheetjob import make_sheet_image, not_yet_working, timeline_rules
+from chrono_thumbnails.engine.sheetrules import timeline_rules
+from chrono_thumbnails.ui.sheetjob import make_sheet_image, not_yet_working
 from tests.conftest import VideoSamples
 from tests.ui.test_ui_sheet import fast_profile
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_timeline.py 2.0.100"
+__version__ = "test_ui_timeline.py 3.0.132"
 
 # --- Version history ----------------------------------------------------
+# v3.0.132: timeline_rules comes from engine/sheetrules.py (D-034)
 # v2.0.100: What does not fit the grid is one choice (D-029)
 # v0.0.66: The stepping of the reference program: the first frame one step in, one try for a frame of one colour (D-024)
 # v0.0.64: The stand-ins for reading and grabbing take the Cancel argument of 0.0.63

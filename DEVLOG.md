@@ -814,3 +814,15 @@ English, unscaled pane sizes, the header text box height after a profile switch,
 translated All, ffprobe's reason on hover. Also fixed: the place filters of 3.0.130 could lose their fields when Python collected
 them; they are now held while their window lives. Tests: tests/test_audit_seen.py (17) and tests/ui/test_ui_audit_seen.py (8), each
 failing on 3.0.130.
+
+
+## 3.0.132 (2026-12-09): The audit's fragile and structure findings
+Step 3 of changelist 3.0.130 (section D, autonomous mode). Every finding of groups A, C, D, E, F and G was confirmed against the code;
+the outcome of each, with the reason for every one dropped, is in section 4 of the private audit report. State as data (RowState,
+the message lines, CancelledJob, the pane's shape, one record per visited profile); the choice values as constants in
+config/fields.py; faults of the program raise; numbers named and sizes scaled; resources closed on failure; copied code merged;
+engine/sheetrules.py takes the profile's translation into the sheet's rules out of ui; engine/videoframes.py, which nothing called,
+is gone; every timer, processEvents and blockSignals that stays says why. Found on the way: the Settings window opened on a damaged
+profile hid its problem, and a new profile under a deleted one's name showed the deleted one's problems. Tests:
+tests/test_audit_fragile.py (9) and tests/ui/test_ui_audit_fragile.py (10); 17 fail on 3.0.131, the 2 guards (rules and hovers) pass
+there, the code having been right.

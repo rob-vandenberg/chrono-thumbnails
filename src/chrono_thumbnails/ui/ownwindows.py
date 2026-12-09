@@ -13,9 +13,10 @@ from chrono_thumbnails.ui.exactfont import hide_exact_fonts
 from chrono_thumbnails.ui.windowplace import fixed_dialog, remember_place
 
 # --- Version ------------------------------------------------------------
-__version__ = "ownwindows.py 3.0.130"
+__version__ = "ownwindows.py 3.0.132"
 
 # --- Version history ----------------------------------------------------
+# v3.0.132: One _text_answer and _folder_window; a comment on where the list opens (D-034)
 # v3.0.130: The file, font and Add URL windows remember their size and place, each under its own key; the colour and text windows
 #           and every message are dialog boxes of a fixed size, centred on the main window; the one font window hides the
 #           copies of the UI scaling (D-034)
@@ -110,26 +111,31 @@ def ask_open_files(parent: QWidget | None, title: str, start: str, filters: str,
         dialog.deleteLater()
 
 
-def ask_folder(parent: QWidget | None, title: str, start: str, place: str) -> str:
-    """One folder; "" when the window is left without one."""
+def _folder_window(parent: QWidget | None, title: str, start: str, place: str) -> QFileDialog:
+    """A file window that shows and picks only folders."""
     dialog = _file_window(parent, title, start, "", place)
     dialog.setFileMode(QFileDialog.FileMode.Directory)
     dialog.setOption(QFileDialog.Option.ShowDirsOnly)
+    return dialog
+
+
+def ask_folder(parent: QWidget | None, title: str, start: str, place: str) -> str:
+    """One folder; "" when the window is left without one."""
+    dialog = _folder_window(parent, title, start, place)
     return _one_chosen(dialog)
 
 
 def ask_folder_and_subfolders(parent: QWidget | None, title: str, start: str, subfolders: bool, place: str) -> tuple[str, bool]:
     """One folder and whether its subfolders count, asked in the same window: the tick box stands in the folder window itself,
     so the person says it where they pick the folder (D-018 item 16). "" when the window is left without a folder."""
-    dialog = _file_window(parent, title, start, "", place)
-    dialog.setFileMode(QFileDialog.FileMode.Directory)
-    dialog.setOption(QFileDialog.Option.ShowDirsOnly)
+    dialog = _folder_window(parent, title, start, place)
     box = QCheckBox(_("Include subfolders"))
     box.setChecked(subfolders)
     box.setToolTip(_("Also the videos in the folders inside the folder you pick"))
     layout = dialog.layout()
-    if isinstance(layout, QGridLayout):  # the window Qt draws is a grid: the tick box gets a row of its own under it
-        layout.addWidget(box, layout.rowCount(), 0, 1, layout.columnCount())
+    if not isinstance(layout, QGridLayout):  # the window Qt draws (never the system's) is a grid: a change of Qt shows here at once
+        raise TypeError("Qt's folder window is no longer a grid: the Include subfolders box has no place")
+    layout.addWidget(box, layout.rowCount(), 0, 1, layout.columnCount())  # a row of its own under the grid
     try:
         chosen = dialog.selectedFiles() if dialog.exec() == QDialog.DialogCode.Accepted.value else []
         return (chosen[0] if chosen else ""), box.isChecked()
@@ -149,6 +155,15 @@ def ask_save_file(parent: QWidget | None, title: str, start: str, filters: str, 
     return _one_chosen(dialog)
 
 
+def _text_answer(dialog: QInputDialog) -> tuple[str, bool]:
+    """What was typed in the window and whether OK was pressed; the window is gone afterwards."""
+    try:
+        accepted = dialog.exec() == QDialog.DialogCode.Accepted.value  # first the window, then what was typed in it
+        return dialog.textValue(), accepted
+    finally:
+        dialog.deleteLater()
+
+
 def ask_text(parent: QWidget | None, title: str, label: str, start: str = "") -> tuple[str, bool]:
     """One line of text, in a dialog box of a fixed size half again as wide as it needs (D-034); the second value says whether OK
     was pressed."""
@@ -157,11 +172,7 @@ def ask_text(parent: QWidget | None, title: str, label: str, start: str = "") ->
     dialog.setLabelText(label)
     dialog.setTextValue(start)
     fixed_dialog(dialog, _wider(dialog))
-    try:
-        accepted = dialog.exec() == QDialog.DialogCode.Accepted.value  # first the window, then what was typed in it
-        return dialog.textValue(), accepted
-    finally:
-        dialog.deleteLater()
+    return _text_answer(dialog)
 
 
 def ask_lines(parent: QWidget | None, title: str, label: str, place: str) -> tuple[str, bool]:
@@ -172,11 +183,7 @@ def ask_lines(parent: QWidget | None, title: str, label: str, place: str) -> tup
     dialog.setOption(QInputDialog.InputDialogOption.UsePlainTextEditForTextInput)
     dialog.resize(_wider(dialog))
     remember_place(dialog, place)
-    try:
-        accepted = dialog.exec() == QDialog.DialogCode.Accepted.value  # first the window, then what was typed in it
-        return dialog.textValue(), accepted
-    finally:
-        dialog.deleteLater()
+    return _text_answer(dialog)
 
 
 class DropsDown(QComboBox):
@@ -186,6 +193,7 @@ class DropsDown(QComboBox):
     @override
     def showPopup(self) -> None:
         super().showPopup()
+        # Qt offers no setting for where the list opens; its view's window is the popup, moved after Qt placed it
         view = self.findChild(QListView)
         popup = view.window() if view is not None else None
         if popup is None:

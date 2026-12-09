@@ -11,10 +11,13 @@ from PySide6.QtCore import QRect, QRectF, Qt
 from PySide6.QtGui import QColor, QGuiApplication, QIcon, QPainter, QPalette
 from PySide6.QtWidgets import QAbstractButton, QApplication, QStyle, QStyleOption
 
+from chrono_thumbnails.config.fields import SCHEME_DARK, SCHEME_LIGHT, SCHEME_SYSTEM
+
 # --- Version ------------------------------------------------------------
-__version__ = "colours.py 2.0.118"
+__version__ = "colours.py 3.0.132"
 
 # --- Version history ----------------------------------------------------
+# v3.0.132: A comment says why _following is module-wide (D-034)
 # v2.0.118: The layer over Fusion moved into the scaled style (scaledstyle.py, D-031); the icons and outlines stay here
 # v2.0.116: Fusion and the program's own light and dark colours on Linux too, as on Windows (D-030)
 # v0.0.72: faded and readable_on: the colours of something switched off, for a part the window\'s own style does not draw (D-018
@@ -22,9 +25,10 @@ __version__ = "colours.py 2.0.118"
 # v0.0.54: On Windows Fusion with the light or dark colours set by the program, which follows the system when asked
 # v0.0.52: Initial: Follow the system, Light or Dark
 
-SCHEMES: dict[str, Qt.ColorScheme] = {"light": Qt.ColorScheme.Light, "dark": Qt.ColorScheme.Dark}
-_chosen: list[str] = ["system"]  # the last choice, for when the system switches while "Follow the system" is chosen
-_following: list[bool] = [False]
+SCHEMES: dict[str, Qt.ColorScheme] = {SCHEME_LIGHT: Qt.ColorScheme.Light, SCHEME_DARK: Qt.ColorScheme.Dark,
+                                     SCHEME_SYSTEM: Qt.ColorScheme.Unknown}  # Qt follows the system when told Unknown
+_chosen: list[str] = [SCHEME_SYSTEM]  # the last choice, for when the system switches while "Follow the system" is chosen
+_following: list[bool] = [False]  # whether the palette now follows the system; module-wide, as the application palette is
 
 
 def dark_palette() -> QPalette:
@@ -103,15 +107,15 @@ def button_icon(button: QAbstractButton, which: QStyle.StandardPixmap) -> None:
 
 def _paint() -> None:
     choice = _chosen[0]
-    dark = choice == "dark" or (choice not in SCHEMES and QGuiApplication.styleHints().colorScheme() == Qt.ColorScheme.Dark)
+    dark = choice == SCHEME_DARK or (choice == SCHEME_SYSTEM and QGuiApplication.styleHints().colorScheme() == Qt.ColorScheme.Dark)
     QApplication.setPalette(dark_palette() if dark else QApplication.style().standardPalette())
 
 
 def apply_colours(choice: str) -> None:
-    """Applies at once to every open window; an unknown value follows the system."""
+    """Applies at once to every open window."""
     _chosen[0] = choice
     hints = QGuiApplication.styleHints()
-    hints.setColorScheme(SCHEMES.get(choice, Qt.ColorScheme.Unknown))
+    hints.setColorScheme(SCHEMES[choice])  # a stored choice was checked where the settings were read (D-034)
     if not _following[0]:
         _following[0] = True
 

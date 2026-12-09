@@ -1,5 +1,6 @@
 """One Chrono Thumbnails at a time (D-019): a second start brings the running copy to the front and ends."""
 import getpass
+import sys
 import re
 from collections.abc import Callable
 
@@ -7,9 +8,10 @@ from PySide6.QtCore import QObject
 from PySide6.QtNetwork import QLocalServer, QLocalSocket
 
 # --- Version ------------------------------------------------------------
-__version__ = "singlecopy.py 0.0.19"
+__version__ = "singlecopy.py 3.0.132"
 
 # --- Version history ----------------------------------------------------
+# v3.0.132: A listen that fails a second time is said on stderr (D-034)
 # v0.0.19: Initial: a local socket per user, as in the other Chrono programs; a socket left behind by a crash is removed
 
 WAIT_MILLISECONDS: int = 1000
@@ -47,7 +49,8 @@ class SingleCopy(QObject):
         self.server.setSocketOptions(QLocalServer.SocketOption.UserAccessOption)  # only this user may ask
         if not self.server.listen(name):
             QLocalServer.removeServer(name)  # left behind by a copy that crashed: nobody answered on it
-            self.server.listen(name)
+            if not self.server.listen(name):  # the program runs on; only a second start no longer finds this one (D-034)
+                print(f"single copy: {self.server.errorString()}", file=sys.stderr)
         self.server.newConnection.connect(self._new_start)
 
     def listening(self) -> bool:

@@ -6,13 +6,14 @@ Pure: no process is started here."""
 import math
 from dataclasses import dataclass
 
-from chrono_thumbnails.core.autogrid import AutoGridRules, Grid, GridError
+from chrono_thumbnails.core.autogrid import AutoGridRules, Grid, GridError, check_sheet_rules, largest_space
 from chrono_thumbnails.core.language import N_, _
 
 # --- Version ------------------------------------------------------------
-__version__ = "specialgrid.py 2.0.123"
+__version__ = "specialgrid.py 3.0.132"
 
 # --- Version history ----------------------------------------------------
+# v3.0.132: The rules of the sheet are checked and measured by autogrid's check_sheet_rules and largest_space (D-034)
 # v2.0.123: Its messages name the labels the Settings window shows today
 # v2.0.121: Every text in the chosen language (D-033)
 # v0.0.58: The hover text of a set says the frames fill the tiles in the order of the Timeline Flow (D-024)
@@ -221,13 +222,9 @@ def special_grid(video_width: int, video_height: int, layout: SpecialLayout, she
     cell at the video's shape whose sheet fits the largest sheet width and height with the margin, header and gaps."""
     if video_width < 1 or video_height < 1:
         raise GridError(_("the size of the video is unknown"))
-    if sheet.gap_width < 0 or sheet.gap_height < 0 or sheet.margin < 0 or sheet.header_height < 0:
-        raise GridError(_("a gap, the margin or the header is below zero"))
+    check_sheet_rules(sheet)
     check_layout(layout)
-    space_width = sheet.sheet_max_width - 2 * sheet.margin
-    space_height = sheet.sheet_max_height - 2 * sheet.margin - sheet.header_height
-    if space_width < 1 or space_height < 1:
-        raise GridError(_("the margin and the header leave no room for thumbnails on a sheet of the largest size"))
+    space_width, space_height = largest_space(sheet)
     aspect = video_width / video_height
     width_by_columns = (space_width - (layout.columns - 1) * sheet.gap_width) / layout.columns
     height_by_rows = (space_height - (layout.rows - 1) * sheet.gap_height) / layout.rows

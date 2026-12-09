@@ -23,9 +23,10 @@ from chrono_thumbnails.ui.scaledsizes import set_scaled_margins, set_scaled_mini
 from chrono_thumbnails.core.language import N_, _
 
 # --- Version ------------------------------------------------------------
-__version__ = "updatewindows.py 3.0.131"
+__version__ = "updatewindows.py 3.0.132"
 
 # --- Version history ----------------------------------------------------
+# v3.0.132: A comment says why an offer waits (D-034)
 # v3.0.131: The daily fallback goes: a stored choice was checked where the settings were read (D-034)
 # v3.0.130: Update available and its question are dialog boxes of a fixed size, centred on the main window (D-034)
 # v2.0.121: Every text in the chosen language (D-033)
@@ -33,6 +34,7 @@ __version__ = "updatewindows.py 3.0.131"
 
 WINDOW_WIDTH: int = 460  # the text of the window wraps at this width, at 100 %
 FIRST_CHECK_MILLISECONDS: int = 10_000  # the automatic check runs shortly after the start
+OFFER_RETRY_MILLISECONDS: int = 1000  # an offer that must wait for another window asks again after this long
 CHECK_EVERY_MILLISECONDS: int = 3_600_000  # and then every hour while the program runs
 MEGABYTE: int = 1024 * 1024
 
@@ -168,7 +170,8 @@ class Updates(QObject):
             self.window.raise_()
             return
         if self.main_window is not None and not self.main_window.isVisible():
-            QTimer.singleShot(1000, self, lambda: self._offer(found, by_hand))
+            # the main window is not shown yet or is closing: the offer waits and asks again
+            QTimer.singleShot(OFFER_RETRY_MILLISECONDS, self, lambda: self._offer(found, by_hand))
             return
         # a child of an open Settings window, so it can be used while Settings is open (a reviewer of 2.0.120)
         modal = QApplication.activeModalWidget()

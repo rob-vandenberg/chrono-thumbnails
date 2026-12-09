@@ -4,13 +4,15 @@ reference program's sheets do (D-028). Only the records that block needs are her
 A stream is a row of records. Every object gets a number; a second mention of the same object is a reference to that number.
 The kinds of value a member can hold are told once, in the record of its class, and the values follow in that same order."""
 import struct
+from enum import IntEnum
 from dataclasses import dataclass, field
 from typing import Union
 
 # --- Version ------------------------------------------------------------
-__version__ = "dotnetformat.py 1.1.78"
+__version__ = "dotnetformat.py 3.0.132"
 
 # --- Version history ----------------------------------------------------
+# v3.0.132: The record kinds and member kinds of the stream are named; a value of the wrong kind raises instead of becoming 0 (D-034)
 # v1.1.78: Initial: the block behind a sheet picture (D-028)
 
 BOOLEAN, BYTE, DOUBLE, INT16, INT32, INT64, SINGLE, STRING = 1, 2, 6, 7, 8, 9, 11, 18
@@ -21,6 +23,41 @@ MOST_RANKS = 32  # nor does a row of rows have more ranks than this (OR-4)
 _FIXED = {BOOLEAN: ("<?", 1), BYTE: ("<B", 1), DOUBLE: ("<d", 8), INT16: ("<h", 2), INT32: ("<i", 4),
           INT64: ("<q", 8), SINGLE: ("<f", 4)}
 
+
+
+class Record(IntEnum):
+    """The kinds of record of the binary stream .NET writes, by the numbers its format gives them (D-034)."""
+    HEADER = 0
+    CLASS_WITH_ID = 1  # an object of a class told before
+    SYSTEM_CLASS = 4  # a class of .NET itself, with its members and their kinds
+    CLASS = 5  # a class of a collection of code, with its members and their kinds
+    OBJECT_STRING = 6
+    BINARY_ARRAY = 7
+    MEMBER_PRIMITIVE = 8  # a plain value standing alone
+    REFERENCE = 9  # an object told elsewhere in the stream
+    NULL = 10
+    END = 11
+    LIBRARY = 12  # a collection of code
+    NULL_MULTIPLE_256 = 13  # up to 255 nulls in a row
+    NULL_MULTIPLE = 14
+    ARRAY_PRIMITIVE = 15
+    ARRAY_OBJECT = 16
+    ARRAY_STRING = 17
+
+
+SINGLE_ARRAY, JAGGED_ARRAY = 0, 1  # the shape of a binary array record
+
+
+class KindCode(IntEnum):
+    """The kind of a member, as a class record tells it."""
+    PRIMITIVE = 0
+    STRING = 1
+    OBJECT = 2
+    SYSTEM_CLASS = 3
+    CLASS = 4
+    OBJECT_ARRAY = 5
+    STRING_ARRAY = 6
+    PRIMITIVE_ARRAY = 7
 
 @dataclass(frozen=True)
 class Primitive:
@@ -135,13 +172,13 @@ class Writer:
         self._waiting: list[object] = []  # the objects still to be written, in the order they were met
 
     def stream(self, root: Obj) -> bytes:
-        self._out += bytes([0]) + struct.pack("<iiii", 1, -1, 1, 0)  # the header: the root is object 1
+        self._out += bytes([Record.HEADER]) + struct.pack("<iiii", 1, -1, 1, 0)  # the header: the root is object 1
         self._numbers[id(root)] = self._take()
         self._library(self.library)
         self._write(root)
         while self._waiting:
             self._write(self._waiting.pop(0))
-        self._out += bytes([11])  # the end of the stream
+        self._out += bytes([Record.END])  # the end of the stream
         return bytes(self._out)
 
     def _take(self) -> int:
@@ -156,7 +193,7 @@ class Writer:
             return known
         number = self._take()
         self._libraries[name] = number
-        self._out += bytes([12]) + struct.pack("<i", number) + _text(name)
+        self._out += bytes([Record.LIBRARY]) + struct.pack("<i", number) + _text(name)
         return number
 
     def _primitive(self, kind: int, value: object) -> None:
@@ -198,7 +235,7 @@ class Writer:
                 self._library(kind.library)
         first = self._classes.get(thing.name)
         if first is not None:
-            self._out += bytes([1]) + struct.pack("<ii", number, first)
+            self._out += bytes([Record.CLASS_WITH_ID]) + struct.pack("<ii", number, first)
         else:
             self._classes[thing.name] = number
             self._out += bytes([5 if thing.library else 4]) + struct.pack("<i", number)
@@ -216,11 +253,11 @@ class Writer:
 
     def _row(self, row: Row, number: int) -> None:
         if isinstance(row.kind, PrimitiveArray):
-            self._out += bytes([15]) + struct.pack("<ii", number, len(row.items)) + bytes([row.kind.kind])
+            self._out += bytes([Record.ARRAY_PRIMITIVE]) + struct.pack("<ii", number, len(row.items)) + bytes([row.kind.kind])
             for item in row.items:
                 self._primitive(row.kind.kind, item)
             return
-        self._out += bytes([16]) + struct.pack("<ii", number, len(row.items))
+        self._out += bytes([Record.ARRAY_OBJECT]) + struct.pack("<ii", number, len(row.items))
         empty = 0
         for item in row.items:
             if item is None:  # empty places in a row are counted, not written one by one, as .NET writes them
@@ -233,8 +270,8 @@ class Writer:
 
     def _class_row(self, row: ClassRow, number: int) -> None:
         self._library(row.library)
-        self._out += bytes([7]) + struct.pack("<i", number) + bytes([0]) + struct.pack("<ii", 1, len(row.items))
-        self._out += bytes([4]) + _text(row.name) + struct.pack("<i", self._libraries[row.library])
+        self._out += bytes([Record.BINARY_ARRAY]) + struct.pack("<i", number) + bytes([SINGLE_ARRAY]) + struct.pack("<ii", 1, len(row.items))
+        self._out += bytes([Record.SYSTEM_CLASS]) + _text(row.name) + struct.pack("<i", self._libraries[row.library])
         empty = 0
         for item in row.items:
             if item is None:
@@ -249,14 +286,14 @@ class Writer:
         if not count:
             return
         if count == 1:
-            self._out += bytes([10])
+            self._out += bytes([Record.NULL])
         elif count < 256:
             self._out += bytes([13, count])
         else:
-            self._out += bytes([14]) + struct.pack("<i", count)
+            self._out += bytes([Record.NULL_MULTIPLE]) + struct.pack("<i", count)
 
     def _jagged(self, jagged: Jagged, number: int) -> None:
-        self._out += bytes([7]) + struct.pack("<i", number) + bytes([1]) + struct.pack("<ii", 1, len(jagged.rows))
+        self._out += bytes([Record.BINARY_ARRAY]) + struct.pack("<i", number) + bytes([JAGGED_ARRAY]) + struct.pack("<ii", 1, len(jagged.rows))
         self._out += bytes([7, jagged.kind])  # every place holds a row of numbers
         for row in jagged.rows:
             self._value(AnyObject(), Row(list(row), PrimitiveArray(jagged.kind)))
@@ -266,16 +303,16 @@ class Writer:
             self._primitive(kind.kind, value)
             return
         if value is None:
-            self._out += bytes([10])
+            self._out += bytes([Record.NULL])
             return
         if isinstance(value, str):
             known = self._texts.get(value)
             if known is not None:
-                self._out += bytes([9]) + struct.pack("<i", known)
+                self._out += bytes([Record.REFERENCE]) + struct.pack("<i", known)
                 return
             number = self._take()
             self._texts[value] = number
-            self._out += bytes([6]) + struct.pack("<i", number) + _text(value)
+            self._out += bytes([Record.OBJECT_STRING]) + struct.pack("<i", number) + _text(value)
             return
         if isinstance(value, Obj) and value.value_type:  # a value type stands where its member stands, counted backwards
             number = self._numbers.get(id(value))
@@ -285,7 +322,7 @@ class Writer:
             self._object(value, number)
             return
         if isinstance(value, (Obj, Row, ClassRow, Jagged)):
-            self._out += bytes([9]) + struct.pack("<i", self._later(value))
+            self._out += bytes([Record.REFERENCE]) + struct.pack("<i", self._later(value))
             return
         raise TypeError(f"a value of this kind cannot be written: {type(value)!r}")
 
@@ -303,11 +340,13 @@ class Writer:
 
 def _at_the_edge(shape: str, value: object) -> object:
     """The largest value of this kind that still fits, with the sign of the value that did not fit."""
+    if not isinstance(value, (int, float)):  # only a number can be too large; anything else is a fault of the program (D-034)
+        raise TypeError(f"{value!r} is no number for {shape}")
     if shape in ("<f", "<d"):
-        number = float(value) if isinstance(value, (int, float)) else 0.0
+        number = float(value)
         largest = 3.4028234663852886e38 if shape == "<f" else 1.7976931348623157e308
         return largest if number > 0 else -largest
-    whole = int(value) if isinstance(value, (int, float)) else 0
+    whole = int(value)
     bits = {"<?": 1, "<B": 8, "<h": 16, "<i": 32, "<q": 64}[shape]
     if shape in ("<?", "<B"):
         return max(0, min((1 << bits) - 1, whole))
@@ -315,20 +354,20 @@ def _at_the_edge(shape: str, value: object) -> object:
     return max(-edge, min(edge - 1, whole))
 
 
-def _kind_code(kind: MemberKind) -> int:
+def _kind_code(kind: MemberKind) -> KindCode:
     if isinstance(kind, Primitive):
-        return 0
+        return KindCode.PRIMITIVE
     if isinstance(kind, Text):
-        return 1
+        return KindCode.STRING
     if isinstance(kind, AnyObject):
-        return 2
+        return KindCode.OBJECT
     if isinstance(kind, SystemClass):
-        return 3
+        return KindCode.SYSTEM_CLASS
     if isinstance(kind, OwnClass):
-        return 4
+        return KindCode.CLASS
     if isinstance(kind, ObjectArray):
-        return 5
-    return 7
+        return KindCode.OBJECT_ARRAY
+    return KindCode.PRIMITIVE_ARRAY
 
 
 @dataclass
@@ -410,19 +449,19 @@ class _Reader:
         codes = [self.byte() for _ in range(count)]
         out: list[MemberKind] = []
         for code in codes:
-            if code == 0:
+            if code == KindCode.PRIMITIVE:
                 out.append(Primitive(self.byte()))
-            elif code == 7:
+            elif code == KindCode.PRIMITIVE_ARRAY:
                 out.append(PrimitiveArray(self.byte()))
-            elif code == 3:
+            elif code == KindCode.SYSTEM_CLASS:
                 out.append(SystemClass(self.text()))
-            elif code == 4:
+            elif code == KindCode.CLASS:
                 name = self.text()
                 self.whole()
                 out.append(OwnClass(name, ""))
-            elif code == 1:
+            elif code == KindCode.STRING:
                 out.append(Text())
-            elif code == 5:
+            elif code == KindCode.OBJECT_ARRAY:
                 out.append(ObjectArray())
             else:
                 out.append(AnyObject())
@@ -435,31 +474,31 @@ class _Reader:
 
     def any(self) -> object:
         record = self.byte()
-        if record == 9:
+        if record == Record.REFERENCE:
             return _Later(self.whole())  # the object itself may still be further on in the stream
-        if record == 10:
+        if record == Record.NULL:
             return None
-        if record == 13:
+        if record == Record.NULL_MULTIPLE_256:
             return _Skip(self.byte())
-        if record == 14:
+        if record == Record.NULL_MULTIPLE:
             return _Skip(self.whole())
-        if record == 8:
+        if record == Record.MEMBER_PRIMITIVE:
             return self.primitive(self.byte())
-        if record == 12:  # a collection of code may be told right where the object that needs it stands
+        if record == Record.LIBRARY:  # a collection of code may be told right where the object that needs it stands
             self.record(record)
             return self.any()
         return self.record(record)
 
     def record(self, record: int) -> object:
-        if record == 0:
+        if record == Record.HEADER:
             self.root = self.whole()
             self.whole(), self.whole(), self.whole()
             return None
-        if record == 12:
+        if record == Record.LIBRARY:
             self.whole()
             self.text()
             return None
-        if record in (4, 5):
+        if record in (Record.SYSTEM_CLASS, Record.CLASS):
             number = self.whole()
             name = self.text()
             count = self.whole()
@@ -468,28 +507,28 @@ class _Reader:
             self.count(count)
             names = [self.text() for _ in range(count)]
             kinds = self.kinds(count)
-            if record == 5:
+            if record == Record.CLASS:
                 self.whole()
             self.count(1)
             self.classes[number] = (name, names, kinds)
             return self.fill(number, name, names, kinds)
-        if record == 1:
+        if record == Record.CLASS_WITH_ID:
             number, told = self.whole(), self.whole()
             name, names, kinds = self.classes[told]
             return self.fill(number, name, names, kinds)
-        if record == 6:
+        if record == Record.OBJECT_STRING:
             number = self.whole()
             self.count(1)
             value = self.text()
             self.objects[number] = value
             return value
-        if record in (16, 17):
+        if record in (Record.ARRAY_OBJECT, Record.ARRAY_STRING):
             number, count = self.whole(), self.whole()
             self.count(1)
             items = self.places(count)
             self.objects[number] = items
             return items
-        if record == 15:
+        if record == Record.ARRAY_PRIMITIVE:
             number, count = self.whole(), self.whole()
             if count < 0 or count > MOST_PLACES:
                 raise ValueError(f"a row of {count} numbers")
@@ -498,7 +537,7 @@ class _Reader:
             items = [self.primitive(kind) for _ in range(count)]
             self.objects[number] = items
             return items
-        if record == 7:
+        if record == Record.BINARY_ARRAY:
             return self.rows()
         raise ValueError(f"a record of kind {record} stands in the stream")
 
@@ -600,7 +639,7 @@ def read_stream(data: bytes) -> Found | None:
     try:
         while True:
             record = reader.byte()
-            if record == 11:
+            if record == Record.END:
                 break
             reader.record(record)
         _settle(reader.objects)

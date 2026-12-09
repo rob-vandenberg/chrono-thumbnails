@@ -12,13 +12,18 @@ from chrono_thumbnails.core.dotnetformat import (BOOLEAN, DOUBLE, INT16, INT32, 
                                                  SystemClass, Text, Writer, read_stream)
 
 # --- Version ------------------------------------------------------------
-__version__ = "sheetblock.py 1.1.79"
+__version__ = "sheetblock.py 3.0.132"
 
 # --- Version history ----------------------------------------------------
+# v3.0.132: Its numbers named; a value with no field raises; a damaged frame list is no block (D-034)
 # v1.1.79: The block carries the names a viewer of such sheets looks its classes up by (D-028)
 # v1.1.78: Initial: the block behind the sheet picture (D-028)
 
 BEGIN, LENGTH, END = b"-VTXBGN-", b"-VTXLEN-", b"-VTXEND-"
+POINT_UNIT = 3  # .NET's GraphicsUnit for a size counted in points
+DEFAULT_FONT_NAME, DEFAULT_FONT_SIZE = "Arial", 9.0  # the font written when the profile gives no name or no size
+LENGTH_DIGITS_ROOM = 24  # the end of a picture is searched this far back for the digits of the block's length
+GZIP_WINDOW = 16 + zlib.MAX_WBITS  # zlib's window for a gzip stream, header and all
 LARGEST = 16 * 1024 * 1024  # a block larger than this is damaged, whatever it says: a real one is a few thousand bytes (OR-4)
 DRAWING = "System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a"
 BEANS = "VideoThumbnailsMaker.Beans."
@@ -283,7 +288,7 @@ def _colour(argb: int) -> Obj:
 def _font(name: str, size: float, bold: bool) -> Obj:
     """A font the way .NET keeps one; the size is counted in points, as .NET counts it."""
     style = Obj("System.Drawing.FontStyle", DRAWING, value_type=True, members=[("value__", Primitive(INT32), 1 if bold else 0)])
-    unit = Obj("System.Drawing.GraphicsUnit", DRAWING, value_type=True, members=[("value__", Primitive(INT32), 3)])
+    unit = Obj("System.Drawing.GraphicsUnit", DRAWING, value_type=True, members=[("value__", Primitive(INT32), POINT_UNIT)])
     return Obj("System.Drawing.Font", DRAWING, members=[
         ("Name", Text(), name), ("Size", Primitive(SINGLE), float(size)),
         ("Style", OwnClass("System.Drawing.FontStyle", DRAWING), style),
@@ -310,7 +315,7 @@ def colour_of(text: str) -> Obj:
 
 def font_of(name: str, size: float, bold: bool) -> Obj:
     """A font of the profile, written the way .NET keeps one."""
-    return _font(name or "Arial", size if size > 0 else 9.0, bold)
+    return _font(name or DEFAULT_FONT_NAME, size if size > 0 else DEFAULT_FONT_SIZE, bold)
 
 
 def _room_for(count: int) -> int:
@@ -340,6 +345,9 @@ def _times_list() -> Obj:
 def _bean(name: str, layout: list[tuple[str, MemberKind, object]], values: dict[str, object]) -> Obj:
     """One of the two big beans: every field of the layout, with our value where we have one and the usual value where we
     have none, so the row of fields is always the same and always complete."""
+    unknown = values.keys() - {field_name for field_name, _kind, _usual in layout}
+    if unknown:  # a value with no field in the layout would be lost without a word: a fault of the program (D-034)
+        raise ValueError(f"{name} has no field for {sorted(unknown)}")
     members: list[tuple[str, MemberKind, object]] = []
     for field_name, kind, usual in layout:
         value = values.get(field_name, usual)
@@ -381,7 +389,7 @@ def read_block(data: bytes) -> SheetData | None:
     try:
         if not data.endswith(END):
             return None
-        tail = data[-(len(END) + 24):]
+        tail = data[-(len(END) + LENGTH_DIGITS_ROOM):]
         digits = tail[tail.rindex(LENGTH) + len(LENGTH):len(tail) - len(END)].decode("ascii")
         size = int(digits)
         stop = len(data) - len(END) - len(digits) - len(LENGTH)
@@ -391,7 +399,7 @@ def read_block(data: bytes) -> SheetData | None:
         told = struct.unpack("<i", body[:4])[0]
         if told <= 0 or told > LARGEST:
             return None
-        unpacked = zlib.decompressobj(16 + 15).decompress(body[4:], told)
+        unpacked = zlib.decompressobj(GZIP_WINDOW).decompress(body[4:], told)
         if len(unpacked) != told:
             return None  # the block says one length and holds another: damaged
         root = read_stream(unpacked)
@@ -413,14 +421,16 @@ def _sheet_data(root: Found) -> SheetData | None:
     frames: list[FrameMark] = []
     if sizes is not None:
         items = sizes.members.get("_items")
-        used = sizes.whole("_size")
+        used = sizes.whole("_size", -1)
+        if used < 0:
+            return None  # a list of frames without its length, or with one below zero: damaged (OR-4, D-034)
         if isinstance(items, list):
             for item in items[:used]:
                 if not isinstance(item, Found):
                     continue
                 rect = item.thing("<rect>k__BackingField")
-                if rect is None:
-                    continue
+                if rect is None or not all(type(rect.members.get(side)) is int for side in ("x", "y", "width", "height")):
+                    continue  # a frame whose place is not four whole numbers is no frame (OR-4, D-034)
                 frames.append(FrameMark(rect.whole("x"), rect.whole("y"), rect.whole("width"), rect.whole("height"),
                                         item.number("time")))
                 if not video:

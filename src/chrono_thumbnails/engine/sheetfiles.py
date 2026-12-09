@@ -20,9 +20,10 @@ from chrono_thumbnails.core.webaddress import Video
 from chrono_thumbnails.core.language import _
 
 # --- Version ------------------------------------------------------------
-__version__ = "sheetfiles.py 2.0.121"
+__version__ = "sheetfiles.py 3.0.132"
 
 # --- Version history ----------------------------------------------------
+# v3.0.132: What a name gave is compared by its value, never by identity (D-034)
 # v2.0.121: Every text in the chosen language (D-033)
 # v2.0.100: The sheets that exist are read from their choices (D-029)
 # v0.0.71: A format that keeps no video in the file (BMP, TIFF): with Prevent collisions the name alone decides, so a file that
@@ -304,14 +305,14 @@ def take_name(folder: Path, base: str, rules: NamingRules, source: str = "", rea
         state = hold(plain, COLLISIONS)
         if state in (MADE, STALE):
             return plain, True
-        if state is MINE:  # the sheet there is of this video, or holds no video at all
+        if state == MINE:  # the sheet there is of this video, or holds no video at all
             return plain, False
         number = next_number(first_number(rules))
         while number <= LAST_COPY:  # the first number that is free or holds this video (OTHER and BUSY are another video's)
             state = hold(numbered_path(number), COLLISIONS)
             if state in (MADE, STALE):
                 return numbered_path(number), True
-            if state is MINE:
+            if state == MINE:
                 return numbered_path(number), False
             number = next_number(number)
         if rules.source_kept:

@@ -5,7 +5,10 @@ from pathlib import Path
 import pytest
 from PySide6.QtCore import QByteArray, QPoint, QSize, Qt
 from PySide6.QtGui import QFontMetrics, QImage, QShortcut
-from PySide6.QtWidgets import QApplication, QComboBox, QGroupBox, QLabel, QMessageBox, QPlainTextEdit, QProgressBar, QPushButton, QRadioButton, QSpinBox, QWidget
+from PySide6.QtWidgets import (
+    QApplication, QComboBox, QGroupBox, QLabel, QMessageBox, QPlainTextEdit, QProgressBar, QPushButton, QRadioButton, QSpinBox,
+    QWidget,
+)
 from pytestqt.qtbot import QtBot
 
 from chrono_thumbnails.config.applies import STEP
@@ -24,9 +27,10 @@ from tests.ui.test_ui_sheet import fast_profile
 from tests.ui.test_ui_windows import Answers
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_settingswindow.py 3.0.130"
+__version__ = "test_ui_settingswindow.py 3.0.132"
 
 # --- Version history ----------------------------------------------------
+# v3.0.132: The info button is clicked as the person does (D-034)
 # v3.0.130: The Settings window's place under its fixed key; messages answered where the program shows them all (D-034)
 # v2.0.121: Language stands first on General (D-033)
 # v2.0.120: General also holds Check for updates and Factory reset (D-032)
@@ -858,18 +862,18 @@ def test_opening_the_pane_widens_the_window_by_what_is_missing(qtbot: QtBot, mon
     # is wide enough stays as it is
     wide_screen(monkeypatch)
     window = settings_window(qtbot, shown=True)
-    window.info_button.setChecked(False)
+    window.info_button.click()
     qtbot.waitUntil(lambda: window.minimumWidth() < window.width())  # the least width without the pane, once laid out again
     window.resize(1, window.height())
     qtbot.waitUntil(lambda: window.profile_stack.width() == PAGE_WIDTH)
     narrow = window.width()
-    window.info_button.setChecked(True)
+    window.info_button.click()
     qtbot.waitUntil(lambda: window.width() == narrow + HANDLE_WIDTH + LEAST_WIDTH)
     assert (window.profile_stack.width(), window.pane.width()) == (PAGE_WIDTH, LEAST_WIDTH)
-    window.info_button.setChecked(False)
+    window.info_button.click()
     window.resize(narrow + 400, window.height())
     qtbot.waitUntil(lambda: window.profile_stack.width() == PAGE_WIDTH + 400)
-    window.info_button.setChecked(True)
+    window.info_button.click()
     qtbot.waitUntil(lambda: window.pane.isVisible() and window.profile_stack.width() + HANDLE_WIDTH + window.pane.width() == PAGE_WIDTH + 400)
     assert window.width() == narrow + 400
 
@@ -887,7 +891,7 @@ def test_extra_width_goes_to_the_open_pane_else_to_the_page(qtbot: QtBot, monkey
     qtbot.waitUntil(lambda: (window.profile_stack.width(), window.pane.width()) == (PAGE_WIDTH + 100, LEAST_WIDTH + 50))
     window.resize(least + 50, window.height())
     qtbot.waitUntil(lambda: (window.profile_stack.width(), window.pane.width()) == (PAGE_WIDTH + 50, LEAST_WIDTH))
-    window.info_button.setChecked(False)
+    window.info_button.click()
     window.resize(window.width() + 150, window.height())
     qtbot.waitUntil(lambda: window.profile_stack.width() == window.splitter.width())
 

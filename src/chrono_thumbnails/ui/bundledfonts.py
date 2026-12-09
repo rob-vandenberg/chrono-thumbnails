@@ -2,14 +2,16 @@
 default before, so a header lined up with spaces looks the same on every computer, whatever fonts are installed. Their license, the SIL
 Open Font License 1.1, is in fonts/OFL-NotoSansMono.txt and fonts/OFL.txt. Noto Sans JP comes too, for the windows in Japanese on a
 computer without a Japanese font (D-033); its licence, the same, is in fonts/NotoSansCJK-OFL.txt."""
+import sys
 from pathlib import Path
 
 from PySide6.QtGui import QFontDatabase
 
 # --- Version ------------------------------------------------------------
-__version__ = "bundledfonts.py 2.0.121"
+__version__ = "bundledfonts.py 3.0.132"
 
 # --- Version history ----------------------------------------------------
+# v3.0.132: A bundled font that is missing is said on stderr (D-034)
 # v2.0.121: Noto Sans JP, used only on a computer without a Japanese font (D-033)
 # v2.0.106: Noto Sans Mono regular and bold, the header's new default (the owner)
 # v0.0.20: Initial: Roboto Mono regular and bold
@@ -17,6 +19,12 @@ __version__ = "bundledfonts.py 2.0.121"
 FONT_FOLDER: Path = Path(__file__).with_name("fonts")
 FONT_FILES: tuple[str, ...] = ("NotoSansMono-Regular.ttf", "NotoSansMono-Bold.ttf", "RobotoMono-Regular.ttf", "RobotoMono-Bold.ttf")
 
+
+
+def _not_found(name: str) -> None:
+    """A font the package should hold is missing: a fault of the package, said where such faults are looked for (D-034). The
+    program goes on with the system's fonts."""
+    print(f"bundled font missing or unreadable: {FONT_FOLDER / name}", file=sys.stderr)
 
 def register_bundled_fonts() -> list[str]:
     """Makes the fonts usable in this run; needs a QGuiApplication. Returns the families added. A missing or damaged file is skipped:
@@ -26,6 +34,8 @@ def register_bundled_fonts() -> list[str]:
         font_id = QFontDatabase.addApplicationFont(str(FONT_FOLDER / name))
         if font_id >= 0:
             families.extend(QFontDatabase.applicationFontFamilies(font_id))
+        else:
+            _not_found(name)
     return families
 
 
@@ -40,6 +50,8 @@ def japanese_font_when_missing() -> str | None:
     family: str | None = None
     for name in JAPANESE_FONT_FILES:
         font_id = QFontDatabase.addApplicationFont(str(FONT_FOLDER / name))
+        if font_id < 0:
+            _not_found(name)
         families = QFontDatabase.applicationFontFamilies(font_id) if font_id >= 0 else []
         if family is None and families:
             family = families[0]
