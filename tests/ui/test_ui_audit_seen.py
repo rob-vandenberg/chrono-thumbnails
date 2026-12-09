@@ -24,9 +24,10 @@ from tests.conftest import VideoSamples
 from tests.ui.test_ui_windows import window_with_videos
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_audit_seen.py 3.0.132"
+__version__ = "test_ui_audit_seen.py 3.0.133"
 
 # --- Version history ----------------------------------------------------
+# v3.0.133: Tests run in Dutch too; a test of the US English words is marked english_words (D-034)
 # v3.0.132: A row waits for its length by its data, not by an empty cell; special_layout comes from engine/sheetrules.py (D-034)
 # v3.0.131: Initial (D-034)
 
@@ -147,6 +148,7 @@ def test_as_many_videos_at_the_same_time_as_the_person_types(qtbot: QtBot) -> No
     assert window.parallel_box.value() == 5000
 
 
+@pytest.mark.english_words
 def test_a_settings_file_that_cannot_be_written_is_said_under_the_list(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch,
                                                                        tmp_path: Path) -> None:
     # part 3 #6

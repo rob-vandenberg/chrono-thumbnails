@@ -22,9 +22,10 @@ from chrono_thumbnails.ui.settingswindow import SettingsWindow
 from tests.test_language import write_mo
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_language.py 2.0.125"
+__version__ = "test_ui_language.py 3.0.133"
 
 # --- Version history ----------------------------------------------------
+# v3.0.133: The tests of switching languages start in US English, so they are marked english_words (D-034)
 # v2.0.125: Every page of the Settings window opens from its sidebar row in another language
 # v2.0.121: Initial release (D-033)
 
@@ -65,6 +66,7 @@ def pick(settings: SettingsWindow, code: str) -> None:
     box.setCurrentIndex(box.findData(code))
 
 
+@pytest.mark.english_words
 def test_a_language_picked_shows_at_once_in_every_window_and_cancel_puts_the_one_before_back(qtbot: QtBot) -> None:
     main, settings = windows(qtbot)
     assert (main.start_button.text(), settings.windowTitle()) == ("Start", "Settings")
@@ -117,6 +119,7 @@ def test_japanese_has_a_font_on_every_computer() -> None:
     assert QFontDatabase.families(QFontDatabase.WritingSystem.Japanese)  # after it, there is always one
 
 
+@pytest.mark.english_words
 def test_every_sidebar_row_opens_its_own_page_in_another_language(qtbot: QtBot, dutch_at_hand: Path) -> None:
     # 2.0.125, the owner: in Dutch "Indeling" was lit but General stayed in view, as the window took the row's words for its page
     pages = (*PROFILE_PAGES, *SHARED_PAGES)
@@ -131,6 +134,7 @@ def test_every_sidebar_row_opens_its_own_page_in_another_language(qtbot: QtBot, 
         assert settings.page() == page and settings.pages[page].isVisible()
 
 
+@pytest.mark.english_words
 def test_the_sort_buttons_of_the_main_window_change_with_the_language(qtbot: QtBot, dutch_at_hand: Path) -> None:
     write_mo(dutch_at_hand / "nl.mo", {**DUTCH, "Name": "Naam", "Date": "Datum"})
     main, settings = windows(qtbot)
@@ -139,6 +143,7 @@ def test_the_sort_buttons_of_the_main_window_change_with_the_language(qtbot: QtB
     assert (main.sort_name_button.text().split()[0], main.sort_date_button.text().split()[0]) == ("Naam", "Datum")
 
 
+@pytest.mark.english_words
 def test_the_headers_of_the_file_list_and_the_cogwheel_follow_every_change_of_language(qtbot: QtBot, dutch_at_hand: Path) -> None:
     write_mo(dutch_at_hand / "nl.mo", {**DUTCH, "Length": "Lengte", "The profiles, where the sheets go, and the program's own settings": "Profielen"})
     write_mo(dutch_at_hand / "de.mo", {"Length": "Länge"})
@@ -152,6 +157,7 @@ def test_the_headers_of_the_file_list_and_the_cogwheel_follow_every_change_of_la
     assert main.cogwheel_button.toolTip() == "Profielen" == main.settings_button.toolTip()
 
 
+@pytest.mark.english_words
 def test_the_hover_text_of_a_greyed_answer_comes_in_the_chosen_language(qtbot: QtBot, dutch_at_hand: Path) -> None:
     write_mo(dutch_at_hand / "nl.mo", {**DUTCH, DENSE: "Alleen met één frame per zoveel seconden"})
     _main, settings = windows(qtbot)
@@ -172,6 +178,7 @@ def file_window_labels() -> list[str]:
     return labels
 
 
+@pytest.mark.english_words
 @pytest.mark.parametrize("code", [code for code, _name in language.LANGUAGES if code not in (language.DEFAULT_LANGUAGE, "en_GB")])
 def test_the_file_window_has_no_english_label_left_in_any_language(qtbot: QtBot, code: str, monkeypatch: pytest.MonkeyPatch) -> None:
     # D-033: Qt's own words follow the language; Qt's own file of most languages lacks "Look in" and "Files of type" with their

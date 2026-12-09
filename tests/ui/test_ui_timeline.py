@@ -16,9 +16,10 @@ from tests.conftest import VideoSamples
 from tests.ui.test_ui_sheet import fast_profile
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_timeline.py 3.0.132"
+__version__ = "test_ui_timeline.py 3.0.133"
 
 # --- Version history ----------------------------------------------------
+# v3.0.133: Tests run in Dutch too; a test of the US English words is marked english_words (D-034)
 # v3.0.132: timeline_rules comes from engine/sheetrules.py (D-034)
 # v2.0.100: What does not fit the grid is one choice (D-029)
 # v0.0.66: The stepping of the reference program: the first frame one step in, one try for a frame of one colour (D-024)
@@ -129,6 +130,7 @@ def test_a_try_that_fails_or_stays_one_colour_keeps_the_frame(qtbot: QtBot, test
     assert sheet.image.pixelColor(10, 10) == QColor(0, 0, 0)
 
 
+@pytest.mark.english_words
 def test_a_bad_timeline_value_fails_that_video_with_a_message(qtbot: QtBot, test_videos: VideoSamples) -> None:
     # OR-4
     profile = simple_profile(specific_step_on=True, specific_step_seconds=0.0)

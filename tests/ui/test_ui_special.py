@@ -18,9 +18,10 @@ from tests.conftest import VideoSamples
 from tests.ui.test_ui_sheet import fast_profile
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_special.py 2.0.100"
+__version__ = "test_ui_special.py 3.0.133"
 
 # --- Version history ----------------------------------------------------
+# v3.0.133: Tests run in Dutch too; a test of the US English words is marked english_words (D-034)
 # v2.0.100: The Mosaic's fields moved to the Settings window and are tested there (D-029)
 # v0.0.64: The stand-ins for reading and grabbing take the Cancel argument of 0.0.63
 # v0.0.59: The tiles are checked without the Tile outlines, which now take effect (D-025)
@@ -80,6 +81,7 @@ def test_the_construction_set_and_a_slot_are_used_instead_of_a_preset(qtbot: QtB
     ({"special_preset": 31}, "there is no preset 31"),
     ({"special_preset": 0}, "there is no preset 0"),
 ])
+@pytest.mark.english_words
 def test_a_bad_layout_fails_that_video_with_a_message(qtbot: QtBot, test_videos: VideoSamples, values: dict[str, int | str],
                                                      message: str) -> None:
     # OR-4: the video fails alone with a clear message, before any frame is taken

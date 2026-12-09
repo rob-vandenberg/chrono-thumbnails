@@ -30,9 +30,10 @@ from tests.conftest import VideoSamples
 from tests.test_sheetfiles import cannot_lock_a_folder
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_sheetfiles.py 3.0.132"
+__version__ = "test_ui_sheetfiles.py 3.0.133"
 
 # --- Version history ----------------------------------------------------
+# v3.0.133: Tests run in Dutch too; a test of the US English words is marked english_words (D-034)
 # v3.0.132: timeline_rules comes from engine/sheetrules.py (D-034)
 # v2.0.100: Multi-Files and what does not fit the grid are one choice of the profile; the plan reads it from there (D-029)
 # v0.0.68: Preserve folders structure instead of One Level Up (D-026 item 1)
@@ -128,6 +129,7 @@ def test_skip_works_with_the_place_and_name_options(qtbot: QtBot, test_videos: V
     assert (again.output, again.skipped) == (first.output, True)
 
 
+@pytest.mark.english_words
 def test_the_longest_time_for_one_sheet_stops_a_video_with_a_message(qtbot: QtBot, test_videos: VideoSamples, tmp_path: Path,
                                                                      monkeypatch: pytest.MonkeyPatch) -> None:
     # D-017 (0.0.68): a video whose sheet takes longer is stopped; the run goes on with the next one
@@ -151,6 +153,7 @@ def test_the_longest_time_for_one_sheet_stops_a_video_with_a_message(qtbot: QtBo
     assert make_sheet(video, fast_profile(), settings, threading.Event()).output.name == "clip.mp4.jpg"  # 15 seconds is plenty
 
 
+@pytest.mark.english_words
 def test_a_place_that_cannot_be_used_fails_only_that_video(qtbot: QtBot, test_videos: VideoSamples, tmp_path: Path) -> None:
     # OR-4: a folder that cannot be made, a name the system does not allow
     video = video_in(tmp_path, test_videos)
@@ -271,6 +274,7 @@ def test_a_sheet_of_another_video_is_kept_and_this_video_takes_a_copy_name(qtbot
     assert (skipped.output, skipped.skipped) == (old, True)  # Skip asks only whether the name is there
 
 
+@pytest.mark.english_words
 @pytest.mark.skipif(cannot_lock_a_folder(), reason="no read-only folder on this system for this user")
 def test_a_folder_that_cannot_be_written_fails_before_the_first_frame(qtbot: QtBot, test_videos: VideoSamples, tmp_path: Path) -> None:
     # D-026 item 7, OR-4: found before any frame is taken, with the message of a sheet that cannot be saved

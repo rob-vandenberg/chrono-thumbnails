@@ -62,6 +62,9 @@ Video files are hostile input: missing fields, odd values, broken files, odd fil
 3. Test videos are made by ffmpeg during the run (`tests/conftest.py`); no video is stored in the repository.
 4. **A test is unambiguous.** Its result never depends on what ran before it, nor on timing; it answers every window it opens; it
    leaves nothing behind; its name is the same in every run; no test takes longer than 20 seconds.
+5. **The window tests also run in Dutch:** `pytest tests/ui --language nl` must pass as `pytest tests/ui` does. A test finds a
+   widget by its key, never by its words; a test that checks the US English words themselves carries `@pytest.mark.english_words`.
+6. **No code decides by a text a person sees:** `tests/test_no_shown_text_logic.py` refuses a shown text compared or looked up.
 
 ## 5. Code conventions
 

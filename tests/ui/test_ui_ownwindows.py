@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 from PySide6.QtCore import QPoint, QTimer
 from PySide6.QtWidgets import QApplication, QColorDialog, QComboBox, QDialog, QFileDialog, QFontDialog, QInputDialog, QPushButton, QWidget
-from PySide6.QtWidgets import QCheckBox
+from PySide6.QtWidgets import QCheckBox, QGridLayout
 from pytestqt.qtbot import QtBot
 
 from chrono_thumbnails.config.fields import BY_KEY
@@ -25,9 +25,10 @@ from chrono_thumbnails.ui.settingswindow import SettingsWindow
 from tests.conftest import VideoSamples
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_ownwindows.py 3.0.130"
+__version__ = "test_ui_ownwindows.py 3.0.133"
 
 # --- Version history ----------------------------------------------------
+# v3.0.133: Tests run in Dutch too: the Include subfolders box is found by its place; a test of the US English words is marked english_words (D-034)
 # v3.0.130: Every file window and Add URL is given the key of its place (D-034)
 # v2.0.125: A file window shows only the name of a file type
 # v2.0.104: A file window can be made narrower than its list of file types
@@ -48,6 +49,7 @@ def catch(monkeypatch: pytest.MonkeyPatch, window_class: type[QDialog]) -> list[
     return seen
 
 
+@pytest.mark.english_words
 def test_the_colour_window_is_the_programs_own_and_hangs_from_the_window(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch) -> None:
     # D-017: the desktop's own colour window never follows the program's colours, and a button's colour may not reach it
     window = QWidget()
@@ -73,6 +75,7 @@ def test_a_colour_button_paints_itself_alone(qtbot: QtBot) -> None:
     assert button.styleSheet().startswith("QPushButton {")  # only buttons, so nothing below it is painted green
 
 
+@pytest.mark.english_words
 def test_the_font_and_file_windows_are_the_programs_own(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch) -> None:
     # D-017: every window the program opens is drawn by the program, not by the desktop, and hangs from the window
     window = QWidget()
@@ -236,6 +239,17 @@ def test_what_is_typed_in_a_text_window_comes_back(qtbot: QtBot) -> None:
     assert not accepted and not trouble  # the window was left without a name
 
 
+def subfolder_boxes(dialog: QFileDialog) -> list[QCheckBox]:
+    """The Include subfolders tick box, found by its place as the program puts it, in a row of its own under Qt's grid, so it is
+    found the same in every language (D-034)."""
+    layout = dialog.layout()
+    if not isinstance(layout, QGridLayout):
+        return []
+    item = layout.itemAtPosition(layout.rowCount() - 1, 0)
+    box = item.widget() if item is not None else None
+    return [box] if isinstance(box, QCheckBox) else []
+
+
 def test_the_add_folders_window_asks_about_the_subfolders(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     # D-018 item 16: the tick box left the main window and stands in the window where the folder is picked
     window = MainWindow()
@@ -252,12 +266,12 @@ def test_the_add_folders_window_asks_about_the_subfolders(qtbot: QtBot, monkeypa
     window.settings.include_subfolders = True
     window.add_folders_button.click()
     assert len(seen) == 1
-    ticks = [box for box in seen[0].findChildren(QCheckBox) if "subfolder" in box.text().lower()]
+    ticks = subfolder_boxes(seen[0])
     assert len(ticks) == 1 and ticks[0].isChecked()  # it stands in that window, with the answer of the last time
     assert seen[0].fileMode() == QFileDialog.FileMode.Directory
     window.settings.include_subfolders = False  # and the other way round: the box starts off when the answer was off
     window.add_folders_button.click()
-    ticks = [box for box in seen[1].findChildren(QCheckBox) if "subfolder" in box.text().lower()]
+    ticks = subfolder_boxes(seen[1])
     assert len(ticks) == 1 and not ticks[0].isChecked()
 
 
@@ -270,9 +284,8 @@ def test_the_answer_about_subfolders_is_kept_with_the_folder(qtbot: QtBot, monke
     folder.mkdir()
 
     def untick_and_leave(dialog: QFileDialog) -> int:
-        for box in dialog.findChildren(QCheckBox):
-            if "subfolder" in box.text().lower():
-                box.setChecked(False)
+        for box in subfolder_boxes(dialog):
+            box.setChecked(False)
         return int(QDialog.DialogCode.Rejected.value)
 
     monkeypatch.setattr(QFileDialog, "exec", untick_and_leave)
@@ -280,9 +293,8 @@ def test_the_answer_about_subfolders_is_kept_with_the_folder(qtbot: QtBot, monke
     assert window.settings.include_subfolders  # the window was left without a folder: nothing changed
 
     def untick_and_pick(dialog: QFileDialog) -> int:
-        for box in dialog.findChildren(QCheckBox):
-            if "subfolder" in box.text().lower():
-                box.setChecked(False)
+        for box in subfolder_boxes(dialog):
+            box.setChecked(False)
         dialog.selectFile(str(folder))
         return int(QDialog.DialogCode.Accepted.value)
 
@@ -292,6 +304,7 @@ def test_the_answer_about_subfolders_is_kept_with_the_folder(qtbot: QtBot, monke
     qtbot.waitUntil(lambda: not window._length_runs, timeout=10000)
 
 
+@pytest.mark.english_words
 def test_a_field_without_words_still_has_a_name_in_a_message(qtbot: QtBot) -> None:
     # OR-4 with D-018 item 16: a value that could not be used says which field it was, also for a field that carries no words
     for key in ("cut_start_percent", "intro_rarely", "timeline_flow", "outro_every_seconds"):
@@ -323,9 +336,8 @@ def test_the_answer_about_subfolders_is_written_at_once(qtbot: QtBot, monkeypatc
     monkeypatch.setattr(mainwindow, "save_settings", instead)
 
     def untick_and_pick(dialog: QFileDialog) -> int:
-        for box in dialog.findChildren(QCheckBox):
-            if "subfolder" in box.text().lower():
-                box.setChecked(False)
+        for box in subfolder_boxes(dialog):
+            box.setChecked(False)
         dialog.selectFile(str(folder))
         return int(QDialog.DialogCode.Accepted.value)
 
@@ -336,6 +348,7 @@ def test_the_answer_about_subfolders_is_written_at_once(qtbot: QtBot, monkeypatc
 
 
 
+@pytest.mark.english_words
 def test_no_window_but_the_main_one_carries_the_programs_name(qtbot: QtBot) -> None:
     # D-017: the program's name and version stand in the main window's title alone
     main = MainWindow()

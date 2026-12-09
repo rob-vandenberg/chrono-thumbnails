@@ -19,9 +19,10 @@ from chrono_thumbnails.ui.sheetjob import make_sheet_image
 from tests.conftest import VideoSamples
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_effects.py 3.0.132"
+__version__ = "test_ui_effects.py 3.0.133"
 
 # --- Version history ----------------------------------------------------
+# v3.0.133: Tests run in Dutch too: a bad picture is known by its path; a test of the US English words is marked english_words (D-034)
 # v3.0.132: fitted_size comes from engine/sheetrules.py (D-034)
 # v2.0.100: The keys of the merged choices; a message names the field by its new name (D-029)
 # v0.0.70: Cut Corners cuts a corner off straight (D-025)
@@ -154,6 +155,7 @@ def test_the_watermark_lies_over_the_sheet_without_its_transparency_colour(qtbot
     ({"white_border_on": True, "white_border_px": -1}, "White border width must be 0 or more"),
     ({"outline_on": True, "outline_px": -2}, "Outline width must be 0 or more"),
 ])
+@pytest.mark.english_words
 def test_a_bad_value_or_picture_gives_a_message(qtbot: QtBot, tmp_path: Path, values: dict[str, int | str | bool], message: str) -> None:
     # OR-4: a value of an option that is off is not checked; one that is on fails with a message naming it
     if values.get("watermark_image") == "NOT_A_PICTURE":
@@ -173,7 +175,7 @@ def test_a_bad_picture_fails_the_video_before_any_frame(qtbot: QtBot, test_video
         return Frame(position, width, height, bytes(width * height * 3))
 
     monkeypatch.setattr(sheetjob, "grab_frame", counted)
-    with pytest.raises(ValueError, match="Your background"):
+    with pytest.raises(ValueError, match="/no/such.png"):  # the message names the picture, in every language (D-034)
         make_sheet_image(test_videos.plain, plain_profile(background_image_on=True, background_image="/no/such.png"), threading.Event())
     assert grabs == []
 

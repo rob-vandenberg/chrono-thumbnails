@@ -39,9 +39,10 @@ from chrono_thumbnails.ui.sketchpane import (HANDLE_WIDTH, LEAST_WIDTH, OWN_WIDT
                                              draw_dots, draw_info)
 
 # --- Version ------------------------------------------------------------
-__version__ = "settingswindow.py 3.0.132"
+__version__ = "settingswindow.py 3.0.133"
 
 # --- Version history ----------------------------------------------------
+# v3.0.133: A change of the UI scaling scales the size it asked for, not one a least width forced, so Cancel gives the size of before in every language (D-034)
 # v3.0.132: The info button answers clicks only; the pane's allow_preview and show_progress; _keep_pane_width; comments (D-034)
 # v3.0.131: Plain reasons; an imported profile under a new name is checked again under that name; the sidebar as wide as its names need, at least 160; a profile name by the Windows rules on Windows (D-034)
 # v3.0.130: The Settings window keeps its place under a fixed key, the old title key read once; the Preview window remembers its place; every message is a dialog box of a fixed size (D-034)
@@ -371,6 +372,8 @@ class SettingsWindow(QDialog):
             self.open_pane(self.pane_width())
         else:
             self.close_pane()
+        self._asked_size: QSize | None = None  # the size the last change of the UI scaling asked for, before any least width
+        self._held_size = QSize()  # the size the window took from that change
         self._scale_was = program_scale()
         self._closing = False  # Cancel puts the scale back while the window closes: then it takes its size at once (D-031)
         when_scaled(self, self._rescaled)
@@ -382,7 +385,12 @@ class SettingsWindow(QDialog):
         self._scale_was = program_scale()
         if ratio == 1 or not self.isVisible() or self.isMaximized():
             return
-        wanted = QSize(round(self.width() * ratio), round(self.height() * ratio))
+        # scaled from the size the scaling asked for, not from the size the window's least width forced on it: in a language with
+        # longer words a smaller scale is held wider, and that extra width would otherwise come back larger with each scale (D-034)
+        # it counts only while the window still has the size the scaling gave it: after any other change of size (the pane, the
+        # person, the screen) the size of now is the start
+        asked = self._asked_size if self._asked_size is not None and self.size() == self._held_size else self.size()
+        wanted = QSize(round(asked.width() * ratio), round(asked.height() * ratio))
         if self._closing:  # its place is kept right after this, as large as it is at the scale that stays
             self.resize(wanted)
             return
@@ -390,7 +398,9 @@ class SettingsWindow(QDialog):
         def fit() -> None:  # after every part has measured itself in the new scale
             self._sizes(False)
             screen = (QSizeF(self.screen().availableGeometry().size()) * LARGEST_PART_OF_SCREEN).toSize()
-            self.resize(wanted.boundedTo(screen))
+            self._asked_size = wanted.boundedTo(screen)
+            self.resize(self._asked_size)
+            self._held_size = self.size()  # as the least width let it be
             if self.pane.isVisible():
                 self.open_pane(self.pane_width())
             self._wide_enough()

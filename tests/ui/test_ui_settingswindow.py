@@ -20,16 +20,17 @@ from chrono_thumbnails.core.specialgrid import PRESETS, layout_picture
 from chrono_thumbnails.ui import colours, mainwindow, ownwindows, scaledstyle, settingswindow
 from chrono_thumbnails.ui.bundledfonts import register_bundled_fonts
 from chrono_thumbnails.ui.mainwindow import MainWindow
-from chrono_thumbnails.ui.settingswindow import PAGE_WIDTH, PROFILES, SettingsWindow
+from chrono_thumbnails.ui.settingswindow import PAGE_ROLE, PAGE_WIDTH, PROFILES, SettingsWindow
 from chrono_thumbnails.ui.sketchpane import HANDLE_WIDTH, LEAST_WIDTH, plan_summary, sample_info
 from tests.conftest import VideoSamples
 from tests.ui.test_ui_sheet import fast_profile
 from tests.ui.test_ui_windows import Answers
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_settingswindow.py 3.0.132"
+__version__ = "test_ui_settingswindow.py 3.0.133"
 
 # --- Version history ----------------------------------------------------
+# v3.0.133: Tests run in Dutch too: a sidebar row is known by its page, a group by a field it holds, a list entry by its key; a test of the US English words is marked english_words (D-034)
 # v3.0.132: The info button is clicked as the person does (D-034)
 # v3.0.130: The Settings window's place under its fixed key; messages answered where the program shows them all (D-034)
 # v2.0.121: Language stands first on General (D-033)
@@ -90,10 +91,11 @@ def test_the_sidebar_holds_ten_fixed_items_and_one_click_shows_a_page(qtbot: QtB
     # D-029: Profiles with its five parts indented under it, then Files, Extra files and Program; always open. D-030: General first
     window = settings_window(qtbot, shown=True)
     top = [window.sidebar.topLevelItem(index) for index in range(window.sidebar.topLevelItemCount())]
-    assert [item.text(0) for item in top if item is not None] == [GENERAL, PROFILES, *SHARED_PAGES[1:]]
+    # each row is known by the page it opens, the same in every language (D-034)
+    assert [item.data(0, PAGE_ROLE) for item in top if item is not None] == [GENERAL, PROFILES, *SHARED_PAGES[1:]]
     profiles = window.items[PROFILES]
     children = [profiles.child(index) for index in range(profiles.childCount())]
-    assert [item.text(0) for item in children if item is not None] == list(PROFILE_PAGES)
+    assert [item.data(0, PAGE_ROLE) for item in children if item is not None] == list(PROFILE_PAGES)
     assert profiles.isExpanded() and not window.sidebar.itemsExpandable()
     assert window.page() == PROFILE_PAGES[0]  # it opens on Layout
     for page in (*PROFILE_PAGES, *SHARED_PAGES):
@@ -208,15 +210,25 @@ def test_the_layout_page_scrolls_only_when_the_chosen_type_does_not_fit(qtbot: Q
             assert scroll.verticalScrollBar().maximum() == 0
 
 
+def group_on_page(window: SettingsWindow, page: str, group: str) -> QGroupBox:
+    """The group box of a group of a page, found by a field it holds, so it is found the same in every language (D-034)."""
+    key = next(spec.key for spec in FIELDS if spec.tab == page and spec.group == group and spec.key in window.editors)
+    widget: QWidget | None = window.editors[key].widget
+    while widget is not None and not isinstance(widget, QGroupBox):
+        widget = widget.parentWidget()
+    assert isinstance(widget, QGroupBox), group
+    return widget
+
+
 def test_tiles_shows_time_on_each_tile_below_look(qtbot: QtBot) -> None:
     # 2.0.102, the owner: one column
     window = settings_window(qtbot, shown=True)
     window.sidebar.setCurrentItem(window.items["Tiles"])
-    groups = {box.title(): box for box in window.pages["Tiles"].findChildren(QGroupBox)}
-    look, time = groups["Look"], groups["Time on each tile"]
+    look, time = group_on_page(window, "Tiles", "Look"), group_on_page(window, "Tiles", "Time on each tile")
     assert time.x() == look.x() and time.y() > look.y() + look.height()
 
 
+@pytest.mark.english_words
 def test_what_does_not_apply_is_greyed_and_says_why(qtbot: QtBot) -> None:
     # D-029: no setting is ever silently ignored
     window = settings_window(qtbot)
@@ -233,6 +245,7 @@ def test_what_does_not_apply_is_greyed_and_says_why(qtbot: QtBot) -> None:
 # --- the profile row ----------------------------------------------------------------------------------------------------------------
 
 
+@pytest.mark.english_words
 def test_new_save_as_rename_and_delete_act_at_once(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch) -> None:
     # D-029: + makes a profile with the defaults, Save as a copy of the profile shown, ✎ renames, ✕ asks and deletes
     answers = Answers(monkeypatch, QMessageBox.StandardButton.Yes)
@@ -264,6 +277,7 @@ def test_a_rename_may_keep_the_name_or_change_only_its_case(qtbot: QtBot, monkey
     assert list_profiles() == ["Movies"] and window.names.currentText() == "Movies" and answers.shown == []
 
 
+@pytest.mark.english_words
 def test_the_last_profile_cannot_be_deleted(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch) -> None:
     answers = Answers(monkeypatch, QMessageBox.StandardButton.Yes)
     window = settings_window(qtbot)
@@ -272,6 +286,7 @@ def test_the_last_profile_cannot_be_deleted(qtbot: QtBot, monkeypatch: pytest.Mo
     assert list_profiles() == ["A"] and answers.shown == []
 
 
+@pytest.mark.english_words
 def test_a_name_that_exists_is_asked_again(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch) -> None:
     answers = Answers(monkeypatch, QMessageBox.StandardButton.Yes)
     typed(monkeypatch, "A", "B")
@@ -374,6 +389,7 @@ def test_colours_chosen_and_kept_apply_at_the_next_start(qtbot: QtBot, monkeypat
     assert applied == ["dark", "dark"]
 
 
+@pytest.mark.english_words
 def test_restore_defaults_puts_back_the_page_in_view_after_a_question(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch) -> None:
     # D-029: on a profile page that part of the profile shown; on a shared page that page
     answers = Answers(monkeypatch, QMessageBox.StandardButton.No)
@@ -394,6 +410,7 @@ def test_restore_defaults_puts_back_the_page_in_view_after_a_question(qtbot: QtB
     assert window.current("timeline_flow") == "column_by_column"
 
 
+@pytest.mark.english_words
 def test_a_profile_that_cannot_be_written_keeps_the_window_open(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch) -> None:
     # OR-4: a full or read-only disk may not swallow the person's work; the window stays so they can try again
     answers = Answers(monkeypatch, QMessageBox.StandardButton.Yes)
@@ -516,6 +533,7 @@ def test_the_drawing_numbers_the_tiles_row_by_row_or_column_by_column(qtbot: QtB
     assert window.pane.summary.text().startswith("3 x 2, ")
 
 
+@pytest.mark.english_words
 def test_the_drawing_is_made_for_the_sample_video_and_its_line_says_the_grid(qtbot: QtBot) -> None:
     window = settings_window(qtbot, shown=True)
     profile = window.profile
@@ -661,6 +679,7 @@ def test_each_mosaic_box_is_16_by_9(qtbot: QtBot) -> None:
     qtbot.waitUntil(lambda: all(box.height() == round(box.width() * 9 / 16) for box in boxes))
 
 
+@pytest.mark.english_words
 def test_the_mosaic_shows_the_preset_and_the_own_sets(qtbot: QtBot) -> None:
     # D-023: the preset's number with its picture, a box of several lines for the Construction Set and each slot
     window = settings_window(qtbot)
@@ -698,6 +717,7 @@ def test_export_writes_the_profile_as_shown_and_import_adds_it_under_a_new_name(
     assert load_profile("A").profile.whole("margin") == BY_KEY["margin"].default  # A is kept by OK or Apply only
 
 
+@pytest.mark.english_words
 def test_a_file_that_is_no_profile_is_not_imported(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     # OR-4: it fails alone with a clear message
     answers = Answers(monkeypatch, QMessageBox.StandardButton.Yes)
@@ -713,6 +733,7 @@ def test_a_file_that_is_no_profile_is_not_imported(qtbot: QtBot, monkeypatch: py
 # --- the main window ------------------------------------------------------------------------------------------------------------------
 
 
+@pytest.mark.english_words
 def test_the_main_window_has_one_settings_button_under_clear_all_and_ctrl_s(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch) -> None:
     # D-029: the left column is gone; F2 and F3 went with it
     main = MainWindow()
@@ -748,15 +769,15 @@ def test_the_cogwheel_beside_the_profile_opens_the_settings_window(qtbot: QtBot,
     assert cogwheel.isVisible() and cogwheel.isFlat() and not cogwheel.icon().isNull()
     assert 0 <= cogwheel.x() - (profile.x() + profile.width()) <= 12 and cogwheel.height() == profile.sizeHint().height()
     assert cogwheel.toolTip() == main.settings_button.toolTip()
-    opened: list[str] = []
+    opened: list[SettingsWindow] = []
 
     def record(window: SettingsWindow) -> int:
-        opened.append(window.windowTitle())
+        opened.append(window)
         return 0
 
     monkeypatch.setattr(SettingsWindow, "exec", record)
     qtbot.mouseClick(cogwheel, Qt.MouseButton.LeftButton)
-    assert opened == ["Settings"]
+    assert len(opened) == 1  # the Settings window opened, once, known by what it is in every language (D-034)
 
 
 def test_settings_and_ctrl_s_open_on_general_and_the_cogwheel_on_layout(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -777,6 +798,7 @@ def test_settings_and_ctrl_s_open_on_general_and_the_cogwheel_on_layout(qtbot: Q
     assert opened == [GENERAL, GENERAL, LAYOUT]
 
 
+@pytest.mark.english_words
 def test_general_shows_theme_as_three_round_buttons_with_the_choice_kept(qtbot: QtBot) -> None:
     # D-033: Language stands first on General, above Theme
     # D-030: Theme, the field that was Colours on Program, keeps its key and values, so a choice made before stays
@@ -810,6 +832,7 @@ def test_the_cogwheel_is_off_and_grey_during_a_run(qtbot: QtBot, monkeypatch: py
 # --- 2.0.103 ----------------------------------------------------------------------------------------------------------------------
 
 
+@pytest.mark.english_words
 def test_the_previews_progress_and_failure_stand_in_the_pane_not_beside_the_buttons(qtbot: QtBot) -> None:
     # 2.0.103, the owner
     window = settings_window(qtbot, shown=True)
@@ -984,7 +1007,7 @@ def test_a_list_is_as_wide_as_its_choice_and_opened_shows_every_entry(qtbot: QtB
     shown = metrics.horizontalAdvance(combo.currentText())
     assert shown < combo.width() < longest  # room for its own text and arrow, not for the longest entry
     narrow = combo.width()
-    combo.setCurrentIndex(combo.findText("several sheets plus one with all frames"))
+    combo.setCurrentIndex(combo.findData("several_and_all"))  # several sheets plus one with all frames
     assert combo.width() > longest  # a longer choice makes the list wider
     combo.setCurrentIndex(combo.findData("leave_out"))
     assert combo.width() == narrow
@@ -1002,6 +1025,7 @@ def test_a_list_is_as_wide_as_its_choice_and_opened_shows_every_entry(qtbot: QtB
     qtbot.waitUntil(lambda: scroll.horizontalScrollBar().maximum() == 0)
 
 
+@pytest.mark.english_words
 def test_moments_fits_in_the_least_page_place_with_the_longest_choice(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch) -> None:
     # 2.0.112, the owner (Q218): "When they do not fit:", so the line of the longest choice fits in a page place of 500
     wide_screen(monkeypatch)

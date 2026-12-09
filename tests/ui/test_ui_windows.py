@@ -26,9 +26,10 @@ from tests.conftest import VideoSamples
 from tests.ui.test_ui_sheet import fast_profile
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_windows.py 3.0.132"
+__version__ = "test_ui_windows.py 3.0.133"
 
 # --- Version history ----------------------------------------------------
+# v3.0.133: Tests run in Dutch too: the Stop question's buttons are found by their role, the buttons by their names; a test of the US English words is marked english_words (D-034)
 # v3.0.132: A done row is done by its state, not by the tick its cell shows (D-034)
 # v3.0.130: Messages are answered where the program shows them all (D-034)
 # v2.0.116: The program's own light and dark colours on every system, not only on Windows (D-030)
@@ -127,7 +128,7 @@ def when_the_question_stands(what: Callable[[QMessageBox], None], tries: int = 3
             finally:  # whatever goes wrong in the check, the question is answered: a test must fail, never stand waiting
                 if box.isVisible():  # a close() is ignored by a question without an escape button, a button press never is
                     for button in box.buttons():
-                        if button.text().replace("&", "") == "Yes, abort":
+                        if box.buttonRole(button) == YES_ABORT:
                             button.click()
                             break
                     else:
@@ -142,10 +143,14 @@ def when_the_question_stands(what: Callable[[QMessageBox], None], tries: int = 3
     QTimer.singleShot(10, look)
 
 
-def answer_the_question(box: QMessageBox, wanted: str) -> None:
-    """Presses the button with this text, as the person does."""
+YES_ABORT = QMessageBox.ButtonRole.DestructiveRole  # the Stop question's Yes, abort, found by its role in every language (D-034)
+CONTINUE_PROCESSING = QMessageBox.ButtonRole.RejectRole  # and its Continue processing
+
+
+def answer_the_question(box: QMessageBox, wanted: QMessageBox.ButtonRole) -> None:
+    """Presses the button with this role, as the person does; the role is the same in every language (D-034)."""
     for button in box.buttons():
-        if button.text().replace("&", "") == wanted:
+        if box.buttonRole(button) == wanted:
             button.click()
             return
     raise AssertionError(f"the question has no button {wanted}")
@@ -157,7 +162,7 @@ def press_stop(window: MainWindow, abort: bool) -> str:
 
     def answer(box: QMessageBox) -> None:
         asked.append(box.text())
-        answer_the_question(box, "Yes, abort" if abort else "Continue processing")
+        answer_the_question(box, YES_ABORT if abort else CONTINUE_PROCESSING)
 
     when_the_question_stands(answer)  # the question waits for an answer, so it is answered from inside its own window
     window.stop_button.click()
@@ -284,6 +289,7 @@ def test_a_first_start_makes_the_default_profile(qtbot: QtBot) -> None:
     assert not window.start_button.isEnabled() and not window.stop_button.isEnabled()
 
 
+@pytest.mark.english_words
 def test_a_run_makes_a_sheet_per_video_and_a_bad_video_fails_alone(qtbot: QtBot, test_videos: VideoSamples, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     answers = Answers(monkeypatch, QMessageBox.StandardButton.Yes)
     videos = []
@@ -377,6 +383,7 @@ def test_the_queue_takes_each_video_once_and_moves_removes_and_clears(qtbot: QtB
     assert window.queued_paths() == [] and not window.start_button.isEnabled()
 
 
+@pytest.mark.english_words
 def test_closing_during_a_run_asks_the_same_question_as_stop(qtbot: QtBot, test_videos: VideoSamples, monkeypatch: pytest.MonkeyPatch) -> None:
     # D-018 item 15: the window's cross is the only way out, so it asks what Stop asks and holds the run while it asks
     release = threading.Event()
@@ -392,22 +399,22 @@ def test_closing_during_a_run_asks_the_same_question_as_stop(qtbot: QtBot, test_
     window.start_button.click()
     run = window._run
     assert run is not None
-    asked: list[tuple[str, str, str]] = []
+    asked: list[tuple[str, QMessageBox.ButtonRole, QMessageBox.ButtonRole]] = []
 
     def look(box: QMessageBox) -> None:
         default, escape = box.defaultButton(), box.escapeButton()
         assert default is not None and escape is not None
-        asked.append((box.text(), default.text().replace("&", ""), escape.text().replace("&", "")))
+        asked.append((box.text(), box.buttonRole(default), box.buttonRole(escape)))
         assert run.held  # the run stands still while the question stands
-        answer_the_question(box, "Continue processing")
+        answer_the_question(box, CONTINUE_PROCESSING)
 
     when_the_question_stands(look)
     window.close()
-    assert asked == [("Are you sure you want to abort the running process?", "Continue processing", "Continue processing")]
+    assert asked == [("Are you sure you want to abort the running process?", CONTINUE_PROCESSING, CONTINUE_PROCESSING)]
     assert window.isVisible() and window.running() and not run.held  # the window stays and the run goes on
     assert not run.cancelled.is_set()
 
-    when_the_question_stands(lambda box: answer_the_question(box, "Yes, abort"))
+    when_the_question_stands(lambda box: answer_the_question(box, YES_ABORT))
     release.set()
     window.close()
     assert not window.isVisible() and run.cancelled.is_set()  # Yes, abort ends the run and lets the window close
@@ -464,17 +471,17 @@ def test_escape_on_the_closing_question_keeps_the_window_and_the_run(qtbot: QtBo
     window.start_button.click()
     run = window._run
     assert run is not None
-    buttons: list[list[str]] = []
+    buttons: list[set[QMessageBox.ButtonRole]] = []
 
     def press_escape(box: QMessageBox) -> None:
-        buttons.append(sorted(button.text().replace("&", "") for button in box.buttons()))
+        buttons.append({box.buttonRole(button) for button in box.buttons()})
         escape = box.escapeButton()
-        assert escape is not None and escape.text().replace("&", "") == "Continue processing"  # what Esc answers with
+        assert escape is not None and box.buttonRole(escape) == CONTINUE_PROCESSING  # what Esc answers with
         QTest.keyClick(box, Qt.Key.Key_Escape)
 
     when_the_question_stands(press_escape)
     window.close()
-    assert buttons == [["Continue processing", "Yes, abort"]]  # the cross asks what Stop asks, not a Yes and No question
+    assert buttons == [{CONTINUE_PROCESSING, YES_ABORT}]  # the cross asks what Stop asks, not a Yes and No question
     assert window.isVisible() and not run.cancelled.is_set() and not run.held
     release.set()
     run.cancel()
@@ -579,6 +586,7 @@ def test_a_dropped_folder_follows_include_subfolders(qtbot: QtBot, test_videos: 
     lengths_read(qtbot, window)
 
 
+@pytest.mark.english_words
 def test_dropped_files_add_the_videos_and_leave_other_files_out_silently(qtbot: QtBot, test_videos: VideoSamples, tmp_path: Path) -> None:
     # D-014: the message under the list is only for real errors; a file that is no video, or an add without videos, is none
     folder = drop_folder(tmp_path, test_videos)
@@ -618,6 +626,7 @@ def test_add_files_leaves_files_that_are_no_video_out_silently(qtbot: QtBot, tes
     lengths_read(qtbot, window)
 
 
+@pytest.mark.english_words
 def test_a_dropped_address_that_is_no_local_file_and_no_web_link_is_named_under_the_list(qtbot: QtBot, test_videos: VideoSamples,
                                                                                          tmp_path: Path) -> None:
     # D-014 item 6: an address that is no file on this computer and no web link (D-027): the person is told, the files in the same
@@ -665,6 +674,7 @@ def test_a_dropped_web_link_is_added_as_a_video(qtbot: QtBot, test_videos: Video
     lengths_read(qtbot, window)
 
 
+@pytest.mark.english_words
 def test_add_url_adds_every_web_address_and_names_the_other_lines(qtbot: QtBot, web_videos: str, monkeypatch: pytest.MonkeyPatch) -> None:
     # D-027: one address per line; an empty line is nothing, a line that is no web address is named under the list
     window = window_with_videos(qtbot, [])
@@ -719,6 +729,7 @@ def test_a_drop_during_a_run_is_not_taken(qtbot: QtBot, test_videos: VideoSample
     lengths_read(qtbot, window)
 
 
+@pytest.mark.english_words
 def test_the_drop_mark_shows_while_dragging_and_goes_away(qtbot: QtBot, test_videos: VideoSamples, tmp_path: Path) -> None:
     folder = drop_folder(tmp_path, test_videos)
     window = window_with_videos(qtbot, [])
@@ -831,6 +842,7 @@ def test_the_move_buttons_are_off_without_a_chosen_row_and_show_a_sign(qtbot: Qt
     qtbot.waitUntil(lambda: not window._length_runs, timeout=15000)
 
 
+@pytest.mark.english_words
 def test_the_buttons_beside_the_list_stand_in_their_groups(qtbot: QtBot, tmp_path: Path) -> None:
     # D-018 item 15: Start and Stop first, then Remove, Clear Completed and Clear All; the two list files moved to the bottom
     # row in 1.0.76 (D-018 item 16)
@@ -896,10 +908,11 @@ def test_which_button_beside_the_list_is_usable_when(qtbot: QtBot, tmp_path: Pat
     # D-018 item 15: the grey rules of the seven buttons beside the list
     window = MainWindow()
     qtbot.addWidget(window)
-    def usable() -> dict[str, bool]:
-        return {button.text(): button.isEnabled() for button in
-                (window.start_button, window.stop_button, window.remove_button, window.clear_completed_button,
-                 window.clear_button, window.import_list_button, window.export_list_button)}
+    def usable() -> dict[str, bool]:  # the buttons by the window's own names for them, so it reads the same in every language (D-034)
+        named = {"Start": window.start_button, "Stop": window.stop_button, "Remove": window.remove_button,
+                 "Clear Completed": window.clear_completed_button, "Clear All": window.clear_button,
+                 "Import List": window.import_list_button, "Export List": window.export_list_button}
+        return {name: button.isEnabled() for name, button in named.items()}
     assert usable() == {"Start": False, "Stop": False, "Remove": False, "Clear Completed": False, "Clear All": False,
                         "Import List": True, "Export List": False}  # an empty list
     (tmp_path / "a.mp4").write_bytes(b"v")
@@ -939,6 +952,7 @@ def test_a_run_leaves_only_stop_and_export_list_usable(qtbot: QtBot, test_videos
     qtbot.waitUntil(lambda: not window._length_runs, timeout=15000)
 
 
+@pytest.mark.english_words
 def test_stop_holds_the_run_while_it_asks_and_continue_lets_it_go_on(qtbot: QtBot, test_videos: VideoSamples, tmp_path: Path) -> None:
     # D-018 item 15: Stop holds the run at once; Continue processing lets it go on where it stands
     videos = []
@@ -967,6 +981,7 @@ def test_stop_holds_the_run_while_it_asks_and_continue_lets_it_go_on(qtbot: QtBo
     qtbot.waitUntil(lambda: not window._length_runs, timeout=15000)
 
 
+@pytest.mark.english_words
 def test_stop_with_yes_abort_ends_the_run(qtbot: QtBot, test_videos: VideoSamples, tmp_path: Path) -> None:
     # D-018 item 15: Yes, abort ends the run, as Cancel did
     videos = []
@@ -1001,7 +1016,7 @@ def test_yes_abort_also_ends_a_run_that_took_over_while_the_question_stood(qtbot
 
     def answer(box: QMessageBox) -> None:
         window._run = later  # the run was taken over while the question stood
-        answer_the_question(box, "Yes, abort")
+        answer_the_question(box, YES_ABORT)
 
     when_the_question_stands(answer)
     window.stop_button.click()
@@ -1025,17 +1040,17 @@ def test_esc_and_the_cross_on_the_stop_question_never_throw_the_run_away(qtbot: 
     window.start_button.click()
     run = window._run
     assert run is not None
-    seen: list[tuple[str, str]] = []
+    seen: list[tuple[QMessageBox.ButtonRole, QMessageBox.ButtonRole]] = []
 
     def press_escape(box: QMessageBox) -> None:
         default, escape = box.defaultButton(), box.escapeButton()
         assert default is not None and escape is not None
-        seen.append((default.text().replace("&", ""), escape.text().replace("&", "")))
+        seen.append((box.buttonRole(default), box.buttonRole(escape)))
         QTest.keyClick(box, Qt.Key.Key_Escape)
 
     when_the_question_stands(press_escape)
     window.stop_button.click()
-    assert seen == [("Continue processing", "Continue processing")]  # both the pre-chosen and the Esc answer
+    assert seen == [(CONTINUE_PROCESSING, CONTINUE_PROCESSING)]  # both the pre-chosen and the Esc answer
     assert not run.cancelled.is_set() and not run.held  # Esc let the run go on
 
     def close_the_question(box: QMessageBox) -> None:
@@ -1172,7 +1187,7 @@ def test_a_run_that_takes_over_while_the_question_stands_starts_held(qtbot: QtBo
         taken.append(later)
         assert later.held  # the run that takes over waits for the answer too
         window._run = later
-        answer_the_question(box, "Continue processing")
+        answer_the_question(box, CONTINUE_PROCESSING)
 
     when_the_question_stands(answer)
     window.stop_button.click()
@@ -1185,6 +1200,7 @@ def test_a_run_that_takes_over_while_the_question_stands_starts_held(qtbot: QtBo
     qtbot.waitUntil(lambda: not window._length_runs, timeout=10000)
 
 
+@pytest.mark.english_words
 def test_the_escape_key_presses_stop(qtbot: QtBot, test_videos: VideoSamples, tmp_path: Path) -> None:
     # D-018 item 14 and 15: Esc is the key of Stop, so it asks the question and never throws a run away by itself
     video = tmp_path / "a.mp4"
@@ -1362,6 +1378,7 @@ def click_cell(window: MainWindow, row: int, column: int) -> None:
     QTest.mouseClick(window.queue.viewport(), Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier, QPoint(x, rect.center().y()))
 
 
+@pytest.mark.english_words
 def test_the_item_list_shows_mark_length_full_path_size_and_a_remove_mark(qtbot: QtBot, test_videos: VideoSamples) -> None:
     window = window_with_videos(qtbot, [test_videos.plain])
     item = window.queue.topLevelItem(0)
@@ -1385,6 +1402,7 @@ def test_the_item_list_shows_mark_length_full_path_size_and_a_remove_mark(qtbot:
     assert not window.clear_completed_button.isHidden() and not window.clear_completed_button.isEnabled()
 
 
+@pytest.mark.english_words
 def test_the_size_cell_shows_ready_then_the_frames_then_the_size_again(qtbot: QtBot, tmp_path: Path, test_videos: VideoSamples, monkeypatch: pytest.MonkeyPatch) -> None:
     Answers(monkeypatch, QMessageBox.StandardButton.Yes)  # a failing test may close the window during its run: the question is answered
     release = threading.Event()
@@ -1489,6 +1507,7 @@ def test_clear_completed_removes_only_finished_rows_and_start_makes_every_row_ag
     assert window.queued_paths() == [videos[1]] and not window.clear_completed_button.isEnabled()
 
 
+@pytest.mark.english_words
 def test_start_can_run_a_list_again_when_every_row_is_finished(qtbot: QtBot, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     # D-018: after a profile change the same list is made again; "Progress" names the bar
     Answers(monkeypatch, QMessageBox.StandardButton.Yes)  # a failing test may close the window during its run: the question is answered
@@ -1664,6 +1683,7 @@ def test_the_keys_of_the_reference_program_work(qtbot: QtBot, tmp_path: Path, mo
     qtbot.waitUntil(lambda: not window._length_runs, timeout=15000)
 
 
+@pytest.mark.english_words
 def test_the_video_extensions_window_ticks_the_extensions(qtbot: QtBot) -> None:
     # D-017 (0.0.68): the button opens a window of tick boxes; none ticked means every extension the program knows
     save_profile(Profile("A"))

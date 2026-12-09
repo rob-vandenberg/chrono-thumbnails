@@ -826,3 +826,12 @@ is gone; every timer, processEvents and blockSignals that stays says why. Found 
 profile hid its problem, and a new profile under a deleted one's name showed the deleted one's problems. Tests:
 tests/test_audit_fragile.py (9) and tests/ui/test_ui_audit_fragile.py (10); 17 fail on 3.0.131, the 2 guards (rules and hovers) pass
 there, the code having been right.
+
+
+## 3.0.133 (2026-12-09): The window tests in Dutch, and no decision by a shown text
+Step 4 of changelist 3.0.130 (section E, autonomous mode). tests/conftest.py: --language runs every window test with the program in
+that language; 53 tests that check the US English words carry english_words, 15 that found a widget by its words now find it by key,
+role or place (the Stop question's buttons by role among them, which also removed 7 errors at teardown). The Dutch run found one
+fault: the Settings window, scaled down and then cancelled, came back wider when the least width had held it at the smaller scale;
+the scaling now works from the size it asked for. tests/test_no_shown_text_logic.py refuses a shown text in a comparison or lookup;
+on 3.0.131 it finds the three places fixed in 3.0.132. Both runs: 368 window tests pass; 537 other tests pass.

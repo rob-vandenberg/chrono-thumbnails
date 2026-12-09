@@ -25,9 +25,10 @@ from tests.ui.test_ui_sheetfiles import fast_profile, program, stepped_profile, 
 from tests.ui.test_ui_windows import press_stop
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_outputs.py 2.0.100"
+__version__ = "test_ui_outputs.py 3.0.133"
 
 # --- Version history ----------------------------------------------------
+# v3.0.133: Tests run in Dutch too; a test of the US English words is marked english_words (D-034)
 # v2.0.100: Export and Import moved to the Settings window and are tested there (D-029)
 # v1.1.78: The sheet carries the video, the moments and the places of its frames behind its picture (D-028)
 # v0.0.69: The orphan clean-up runs in the background (D-026 item 10)
@@ -207,6 +208,7 @@ def test_in_pack_makes_a_picture_per_so_many_sheets(qtbot: QtBot, tmp_path: Path
     assert [QImage(str(path)).width() * QImage(str(path)).height() for path in made] == [200, 100]
 
 
+@pytest.mark.english_words
 def test_a_bad_pack_a_huge_picture_or_a_lost_sheet_fails_with_a_message(qtbot: QtBot, tmp_path: Path) -> None:
     # OR-4: each fails the combined picture only, with a message for the person
     sheets = [picture(tmp_path / "wide1.png", 40000, 1, "#ff0000"), picture(tmp_path / "wide2.png", 40000, 1, "#ff0000")]
@@ -223,6 +225,7 @@ def test_a_bad_pack_a_huge_picture_or_a_lost_sheet_fails_with_a_message(qtbot: Q
     assert not list(tmp_path.glob("_Holiday*"))  # nothing half made is left
 
 
+@pytest.mark.english_words
 def test_a_run_deletes_the_orphan_sheets_first_without_freezing(qtbot: QtBot, test_videos: VideoSamples, tmp_path: Path) -> None:
     # D-026 item 10 (0.0.68): the output folder is gone through in the background; the videos start as soon as it is done
     video = video_in(tmp_path, test_videos)
@@ -245,6 +248,7 @@ def test_a_run_deletes_the_orphan_sheets_first_without_freezing(qtbot: QtBot, te
     qtbot.waitUntil(lambda: not window._length_runs, timeout=15000)
 
 
+@pytest.mark.english_words
 def test_a_cancel_while_the_output_folder_is_gone_through_keeps_the_marks(qtbot: QtBot, test_videos: VideoSamples, tmp_path: Path,
                                                                           monkeypatch: pytest.MonkeyPatch) -> None:
     # D-018 with D-026 item 10 (0.0.69): the rows are made ready only when the videos start, so a cancel during the clean-up
@@ -284,6 +288,7 @@ def test_a_cancel_while_the_output_folder_is_gone_through_keeps_the_marks(qtbot:
     qtbot.waitUntil(lambda: not window._length_runs, timeout=15000)
 
 
+@pytest.mark.english_words
 def test_a_run_combines_its_sheets_in_the_folder_of_the_first(qtbot: QtBot, test_videos: VideoSamples, tmp_path: Path) -> None:
     # D-027: after the run, in the list's order; where it went is said under the list
     first, second = video_in(tmp_path, test_videos, "one"), video_in(tmp_path, test_videos, "two")

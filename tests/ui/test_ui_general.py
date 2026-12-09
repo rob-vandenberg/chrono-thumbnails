@@ -24,9 +24,10 @@ from chrono_thumbnails.ui.settingswindow import FACTORY_RESET_BUTTON, SettingsWi
 from chrono_thumbnails.ui.updatewindows import UpdateWindow, Updates
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_general.py 3.0.131"
+__version__ = "test_ui_general.py 3.0.133"
 
 # --- Version history ----------------------------------------------------
+# v3.0.133: Tests run in Dutch too: a message box is answered by the role of its button; a test of the US English words is marked english_words (D-034)
 # v3.0.131: An unknown update choice is reported where settings.json is read (D-034)
 # v2.0.120: Initial release (D-032, Q223, Q228)
 
@@ -65,14 +66,14 @@ def general_window(qtbot: QtBot) -> SettingsWindow:
     return window
 
 
-def answer_the_next_box(button_text: str) -> None:
-    """The next message box that opens is answered with the button of this text."""
+def answer_the_next_box(role: QMessageBox.ButtonRole) -> None:
+    """The next message box that opens is answered with the button of this role, the same in every language (D-034)."""
 
     def answer() -> None:
         box = QApplication.activeModalWidget()
         if isinstance(box, QMessageBox):
             for button in box.buttons():
-                if button.text().replace("&", "") == button_text and isinstance(button, QPushButton):
+                if box.buttonRole(button) == role and isinstance(button, QPushButton):
                     button.click()
                     return
             box.reject()
@@ -80,6 +81,7 @@ def answer_the_next_box(button_text: str) -> None:
     QTimer.singleShot(0, answer)
 
 
+@pytest.mark.english_words
 def test_check_for_updates_is_a_list_of_daily_weekly_monthly_and_off_with_daily_first(qtbot: QtBot) -> None:
     window = general_window(qtbot)
     box = window.editors["update_check"].widget
@@ -104,6 +106,7 @@ def test_a_stored_choice_that_is_none_of_the_four_is_reported_where_the_settings
     (updates.UpdateCheck(updates.NOT_INSTALLED, "2.0.120"), updatewindows.NOT_INSTALLED_TEXT),
     (GitHubUnreachable("no network"), updatewindows.COULD_NOT_REACH_TEXT),
 ])
+@pytest.mark.english_words
 def test_check_now_says_beside_it_what_it_found(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch, outcome: object, said: str) -> None:
     def check(by_hand: bool) -> updates.UpdateCheck:
         assert by_hand  # Check now always checks, even when the setting is Off
@@ -139,6 +142,7 @@ def test_the_automatic_check_stays_silent_when_it_fails_and_is_not_made_when_off
     assert said == []
 
 
+@pytest.mark.english_words
 def test_the_offer_has_update_skip_this_update_and_later_with_update_as_default(qtbot: QtBot) -> None:
     window = UpdateWindow(FOUND, FakeMainWindow())
     qtbot.addWidget(window)
@@ -168,7 +172,7 @@ def test_update_during_a_run_asks_first_and_no_starts_nothing(qtbot: QtBot, monk
     window = UpdateWindow(FOUND, FakeMainWindow(busy=True))
     qtbot.addWidget(window)
     window.show()
-    answer_the_next_box("No")
+    answer_the_next_box(QMessageBox.ButtonRole.NoRole)  # No
     window.update_button.click()
     assert fetched == [] and window.update_button.isVisible()
 
@@ -213,10 +217,11 @@ def test_delete_all_settings_deletes_the_settings_folder_and_nothing_else(tmp_pa
         delete_all_settings(tmp_path)  # never a folder of another name
 
 
+@pytest.mark.english_words
 def test_factory_reset_asks_first_and_cancel_deletes_nothing(qtbot: QtBot) -> None:
     window = general_window(qtbot)
     assert window.factory_reset_button.text() == FACTORY_RESET_BUTTON
-    answer_the_next_box("Cancel")
+    answer_the_next_box(QMessageBox.ButtonRole.RejectRole)  # Cancel
     window.factory_reset_button.click()
     assert not leaving.LEAVING.asked and config_folder().exists()
 
@@ -234,7 +239,7 @@ def test_factory_reset_deletes_every_setting_and_starts_the_program_again_once(q
     monkeypatch.setattr(leaving, "end_the_process", lambda: ended.append(True))
     exits: list[int] = []
     monkeypatch.setattr(leaving.QApplication, "exit", exits.append)  # the test's own Qt keeps running for the tests after it
-    answer_the_next_box("Delete")
+    answer_the_next_box(QMessageBox.ButtonRole.DestructiveRole)  # Delete
     window.factory_reset_button.click()
     assert leaving.LEAVING.asked and leaving.LEAVING.factory_reset and exits == [0]
     leaving.after_the_windows()  # what main() does once the event loop has ended
@@ -282,6 +287,7 @@ leaving.after_the_windows()
     assert old.returncode == 0 and marker.read_text("utf-8") == "yes"
 
 
+@pytest.mark.english_words
 def test_check_now_while_the_automatic_check_runs_still_answers(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch) -> None:
     # a reviewer of 2.0.120: the click said nothing while the automatic check was going
     def check(by_hand: bool) -> updates.UpdateCheck:

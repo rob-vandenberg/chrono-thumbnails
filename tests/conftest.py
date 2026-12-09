@@ -21,9 +21,10 @@ if sys.platform == "win32":  # Qt without a screen looks for fonts only in its o
     os.environ.setdefault("QT_QPA_FONTDIR", os.path.join(os.environ.get("WINDIR", r"C:\Windows"), "Fonts"))
 
 # --- Version ------------------------------------------------------------
-__version__ = "conftest.py 0.0.61"
+__version__ = "conftest.py 3.0.133"
 
 # --- Version history ----------------------------------------------------
+# v3.0.133: --language runs the window tests with the program in that language; english_words marks a test of the US English words (D-034)
 # v0.0.61: The test videos served over http on 127.0.0.1, for videos by web address; no test reaches the network (D-027)
 # v0.0.37: The 20 s limit of a test holds on Windows too; a test stuck inside Qt there ends the run, showing where it waits
 # v0.0.35: The test folders as the program sees them: on Windows the temporary folder may differ in case from the real one;
@@ -156,3 +157,36 @@ def settings_folder_of_the_test(monkeypatch: pytest.MonkeyPatch, tmp_path: Path)
     folder = tmp_path / "config"
     monkeypatch.setenv("XDG_CONFIG_HOME", str(folder))
     return folder
+
+
+def pytest_addoption(parser: pytest.Parser) -> None:
+    parser.addoption("--language", default=None, help="run the window tests with the program in this language, e.g. nl (D-034)")
+
+
+@pytest.fixture(autouse=True)
+def language_of_the_run(request: pytest.FixtureRequest) -> Generator[None]:
+    """With --language nl every window test runs with the program in Dutch, as a person sees it: code that decides by a shown text
+    then fails here, as the Settings sidebar did in 2.0.121 (D-034). Without it nothing changes. A test that checks the US English
+    words themselves is marked english_words and runs in US English."""
+    code = request.config.getoption("--language")
+    in_ui = "ui" in Path(str(request.node.path)).parts
+    if code is None or not in_ui or request.node.get_closest_marker("english_words") is not None:
+        yield
+        return
+    from PySide6.QtWidgets import QApplication
+
+    from chrono_thumbnails.core import language
+    from chrono_thumbnails.ui import languageswitch
+
+    application = QApplication.instance() or QApplication([])
+    assert isinstance(application, QApplication)
+    languageswitch.install()
+    languageswitch.switch(application, str(code))
+    try:
+        yield
+    finally:
+        languageswitch.switch(application, language.DEFAULT_LANGUAGE)
+
+
+def pytest_configure(config: pytest.Config) -> None:
+    config.addinivalue_line("markers", "english_words: the test checks the program's US English words; it runs in US English only")
