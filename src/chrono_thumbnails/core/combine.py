@@ -4,9 +4,10 @@ from dataclasses import dataclass
 from chrono_thumbnails.core.language import _
 
 # --- Version ------------------------------------------------------------
-__version__ = "combine.py 2.0.121"
+__version__ = "combine.py 2.0.123"
 
 # --- Version history ----------------------------------------------------
+# v2.0.123: Its messages name the labels the Settings window shows today
 # v2.0.121: Every text in the chosen language (D-033)
 # v0.0.65: The sheets are stacked in one column, as in the reference program; Horizontally puts them in one row (D-027)
 # v0.0.61: Initial: the packs, and the sheets in one row or as close to a square as they come (D-027)
@@ -27,7 +28,7 @@ def pack_size(text: str) -> int | None:
     if stripped.casefold() == ALL.casefold():
         return None
     if not stripped.isdigit() or int(stripped) < 1:
-        raise ValueError(_('Combine in pack must be {ALL} or a whole number of sheets of 1 or more, not "{text}"').format(ALL=ALL, text=text))
+        raise ValueError(_('Sheets per picture must be {ALL} or a whole number of sheets of 1 or more, not "{text}"').format(ALL=ALL, text=text))
     return int(stripped)
 
 

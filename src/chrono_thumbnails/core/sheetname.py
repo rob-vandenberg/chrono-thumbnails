@@ -11,9 +11,10 @@ from chrono_thumbnails.core.webaddress import Video
 from chrono_thumbnails.core.language import _
 
 # --- Version ------------------------------------------------------------
-__version__ = "sheetname.py 2.0.121"
+__version__ = "sheetname.py 2.0.123"
 
 # --- Version history ----------------------------------------------------
+# v2.0.123: Its messages name the labels the Settings window shows today
 # v2.0.121: Every message in the chosen language, each a whole sentence (D-033)
 # v0.0.71: What source_kept means with Prevent collisions on and off, said in full (D-026 item 5)
 # v0.0.68: One Level Up and One Level Up Folder are gone; Preserve folders structure makes the video\'s own folders again
@@ -145,10 +146,10 @@ def base_folder(video: Path, rules: NamingRules, mount: Path | None = None) -> P
     if rules.own_folder is None:
         return video.parent
     if not rules.own_folder.strip():
-        raise SheetNameError(_("Output folder is on, but no folder is chosen in Your folder (Environment)"))
+        raise SheetNameError(_("Save sheets in this folder is on, but no folder is chosen in The folder for the sheets (Files)"))
     folder = Path(rules.own_folder)
     if not folder.is_absolute():
-        raise SheetNameError(_('Your folder "{own_folder}" is no full path').format(own_folder=rules.own_folder))
+        raise SheetNameError(_('The folder for the sheets "{own_folder}" is no full path').format(own_folder=rules.own_folder))
     if rules.preserve_folders and not _inside(video.parent, folder):  # a video already in Your folder is not rebuilt there
         inside = preserved_folders(video, mount if mount is not None else Path(video.anchor or "/"))
         for part in inside.parts:
@@ -230,7 +231,7 @@ def stand_in_path(video: Video, rules: NamingRules, internet_folder: str) -> Pat
     if rules.own_folder is not None:
         return Path(rules.own_folder) / video.name  # base_folder checks Your folder itself
     if not internet_folder.strip():
-        raise SheetNameError(_("a video by web address is saved in Your folder (Output folder, Settings) or in the \"Internet\" "
+        raise SheetNameError(_("a video by web address is saved in The folder for the sheets (Files, Settings) or in the \"Internet\" "
                              "folder of the settings folder, and neither is set"))
     return Path(internet_folder) / video.name
 

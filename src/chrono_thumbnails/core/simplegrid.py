@@ -9,9 +9,10 @@ from chrono_thumbnails.core.autogrid import AutoGridRules, Grid, GridError
 from chrono_thumbnails.core.language import _
 
 # --- Version ------------------------------------------------------------
-__version__ = "simplegrid.py 2.0.121"
+__version__ = "simplegrid.py 2.0.123"
 
 # --- Version history ----------------------------------------------------
+# v2.0.123: Its messages name the labels the Settings window shows today
 # v2.0.121: Every text in the chosen language (D-033)
 # v0.0.68: Tile Height: with no height option on, the tile is the Tile Width by the Tile Height as typed (D-022 item 2.5)
 # v0.0.67: Fit Screen with Use Specific timestep fits the width only (D-022)
@@ -130,7 +131,7 @@ def simple_grid(video_width: int, video_height: int, simple: SimpleGridRules, sh
     if sheet.gap_width < 0 or sheet.gap_height < 0 or sheet.margin < 0 or sheet.header_height < 0:
         raise GridError(_("a gap, the margin or the header is below zero"))
     if simple.columns < 1 or simple.rows < 1:
-        raise GridError(_("X Tiles and Y Tiles must be at least 1"))
+        raise GridError(_("Columns and Rows must be at least 1"))
     aspect = video_width / video_height
     option = tile_height_option(simple)
     if option is TileHeight.AS_ORIGINAL:

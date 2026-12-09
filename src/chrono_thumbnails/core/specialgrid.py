@@ -10,9 +10,10 @@ from chrono_thumbnails.core.autogrid import AutoGridRules, Grid, GridError
 from chrono_thumbnails.core.language import N_, _
 
 # --- Version ------------------------------------------------------------
-__version__ = "specialgrid.py 2.0.121"
+__version__ = "specialgrid.py 2.0.123"
 
 # --- Version history ----------------------------------------------------
+# v2.0.123: Its messages name the labels the Settings window shows today
 # v2.0.121: Every text in the chosen language (D-033)
 # v0.0.58: The hover text of a set says the frames fill the tiles in the order of the Timeline Flow (D-024)
 # v0.0.57: Initial: the 30 presets, the picture text of the Construction Set and the slots, the places of the tiles (D-023)
@@ -24,7 +25,7 @@ PICTURE_LETTERS: str = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"  #
 
 LAYOUT_HELP: str = N_("One line per row of cells: # is a small tile, . an empty cell, and a letter or digit "  # SMALL_TILE, EMPTY_CELL
                       "filling a rectangle of cells is one larger tile (AA over AA is a tile of 2 x 2 cells). / also ends a row; "  # ROW_BREAK
-                      "spaces are left out. The frames fill the tiles in the order of the Timeline Flow")
+                      "spaces are left out. The frames fill the tiles in the order of the Order setting (Moments)")
 
 
 @dataclass(frozen=True)

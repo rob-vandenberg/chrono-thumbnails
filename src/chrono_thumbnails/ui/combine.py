@@ -15,9 +15,10 @@ from chrono_thumbnails.ui.sheetjob import QT_LARGEST_SIZE, save_image
 from chrono_thumbnails.core.language import _
 
 # --- Version ------------------------------------------------------------
-__version__ = "combine.py 2.0.121"
+__version__ = "combine.py 2.0.123"
 
 # --- Version history ----------------------------------------------------
+# v2.0.123: Its messages name the labels the Settings window shows today
 # v2.0.121: Every text in the chosen language (D-033)
 # v0.0.65: Stacked in one column and named "_<folder of the first video>.all", with "_pack.0001" per pack (D-027)
 # v0.0.61: Initial: the sheets of a run in one picture, Horizontally or close to a square, in packs (D-027)
@@ -36,7 +37,7 @@ def _read(path: Path) -> QImage:
 
 def _check_size(width: int, height: int, file_format: str) -> None:
     if file_format == "jpg" and max(width, height) > JPEG_LARGEST_SIDE:
-        raise ValueError(_('the combined picture of {width} x {height} pixels is too large for a JPEG file, which holds at most {JPEG_LARGEST_SIDE} pixels a side; choose PNG (Environment) or fewer sheets in pack').format(width=width, height=height, JPEG_LARGEST_SIDE=JPEG_LARGEST_SIDE))
+        raise ValueError(_('the combined picture of {width} x {height} pixels is too large for a JPEG file, which holds at most {JPEG_LARGEST_SIDE} pixels a side; choose PNG (File type, Files) or fewer Sheets per picture').format(width=width, height=height, JPEG_LARGEST_SIDE=JPEG_LARGEST_SIDE))
     if width > QT_LARGEST_SIZE or height > QT_LARGEST_SIZE:
         raise ValueError(_('the combined picture of {width} x {height} pixels is too large to make on this computer').format(width=width, height=height))
 

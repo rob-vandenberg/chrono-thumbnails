@@ -768,3 +768,10 @@ hidden PowerShell, was started with DETACHED_PROCESS; on the Windows machine suc
 command. Started with CREATE_NO_WINDOW and its own process group it runs, and starts the program after the old copy has ended
 (tried on the desktop). The test now checks the flags. The update path (the setup starts the program) worked on the Windows machine.
 
+## 2.0.123 (2026-12-09): -nograb for Qt, and the messages name today's labels
+Qt gets -nograb at every start (L-10), so on X11 an open dropdown or menu no longer takes the keyboard of the whole desktop; the
+program's own sys.argv stays without it, and a test checks both. Fourteen US English messages still named labels of before the one
+Settings window (Combine in pack, Your folder, Output folder, Environment, X Tiles and Y Tiles, specific timestep, Randomize, Extend
+the matrix, Timeline Flow); they now name today's labels and pages, worded as the translators already had them. Every translation kept
+its text under the new English; en_GB took the new English.
+

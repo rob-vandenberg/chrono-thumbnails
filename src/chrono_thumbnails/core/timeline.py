@@ -12,9 +12,10 @@ from chrono_thumbnails.core.specialgrid import Place
 from chrono_thumbnails.core.language import _
 
 # --- Version ------------------------------------------------------------
-__version__ = "timeline.py 2.0.121"
+__version__ = "timeline.py 2.0.123"
 
 # --- Version history ----------------------------------------------------
+# v2.0.123: Its messages name the labels the Settings window shows today
 # v2.0.121: Every text in the chosen language (D-033)
 # v0.0.66: The positions are stepped as in the reference program: the step is the part between the cuts divided by the number of
 #          tiles, less one, the same or one more for the Capture boxes; the intro and the outro change the step while the frames
@@ -66,9 +67,9 @@ MOST_STEPS: int = 100_000  # the steps counted at most for Extend Matrix, so a t
 
 def _check(rules: TimelineRules) -> None:
     if rules.step_seconds is not None and not (math.isfinite(rules.step_seconds) and rules.step_seconds >= TINY):
-        raise ValueError(_('the specific timestep must be above 0 seconds, not {step_seconds}').format(step_seconds=rules.step_seconds))
+        raise ValueError(_('with Frames: one every, the seconds must be above 0, not {step_seconds}').format(step_seconds=rules.step_seconds))
     if rules.randomize_percent is not None and not (math.isfinite(rules.randomize_percent) and rules.randomize_percent >= 0):
-        raise ValueError(_('Randomize must be from 0 percent, not {randomize_percent}').format(randomize_percent=rules.randomize_percent))
+        raise ValueError(_('Move each frame must be from 0 percent, not {randomize_percent}').format(randomize_percent=rules.randomize_percent))
     for part, name in ((rules.intro, "the intro"), (rules.outro, "the outro")):
         if part is None:
             continue
@@ -204,13 +205,13 @@ def places_needed(duration_seconds: float, frame_seconds: float, rules: Timeline
     """The places the specific timestep needs for every step (Extend Matrix), at least one (D-024)."""
     _check(rules)
     if rules.step_seconds is None:
-        raise ValueError(_("only the specific timestep asks for a number of places"))
+        raise ValueError(_("only Frames: one every asks for a number of places"))
     first, last = frame_span(duration_seconds, frame_seconds, rules.cut_start, rules.cut_end)
     span = last - first
     intro_length, outro_length = _part_lengths(rules, span)
     walked = _walk(span, rules.step_seconds, intro_length, outro_length, rules, None, None)
     if len(walked) >= MOST_STEPS:
-        raise ValueError(_('a specific timestep of {step_seconds} seconds gives too many frames').format(step_seconds=rules.step_seconds))
+        raise ValueError(_('with Frames: one every {step_seconds} seconds there are too many frames').format(step_seconds=rules.step_seconds))
     return max(1, len(walked))
 
 
@@ -229,7 +230,7 @@ def timeline_positions(duration_seconds: float, frame_seconds: float, count: int
         raise ValueError(_('the number of frames must be at least 1, not {count}').format(count=count))
     _check(rules)
     if count is None and rules.step_seconds is None:
-        raise ValueError(_("only a specific timestep gives the positions without a number of places"))
+        raise ValueError(_("only Frames: one every gives the positions without a number of places"))
     first, last = frame_span(duration_seconds, frame_seconds, rules.cut_start, rules.cut_end)
     span = last - first
     base = base_step(span, count if count is not None else 1, rules)

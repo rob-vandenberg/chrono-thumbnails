@@ -1,6 +1,7 @@
 # Status
 
 ## Now
+Version 2.0.123 gives Qt -nograb, so an open dropdown never takes the keyboard of the desktop, and its messages name today's labels.
 Version 2.0.122 makes Chrono Thumbnails start again on Windows after Factory reset; before, it closed and did not come back.
 Version 2.0.121 is step 4 of Settings > General: Language, first on General, in thirteen languages (US and UK English, Danish,
 German, Spanish, French, Italian, Dutch, Norwegian Bokmål, Portuguese of Portugal, Finnish, Swedish and Japanese). A language picked

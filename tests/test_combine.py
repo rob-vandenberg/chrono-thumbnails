@@ -18,7 +18,7 @@ def test_in_pack_is_all_or_a_number_of_sheets(text: str, expected: int | None) -
 @pytest.mark.parametrize("text", ["", "0", "-2", "2.5", "two", "1e3"])
 def test_another_in_pack_fails_with_a_message(text: str) -> None:
     # OR-4: a bad value fails the combined picture only, with a message naming the option
-    with pytest.raises(ValueError, match="Combine in pack must be All or a whole number"):
+    with pytest.raises(ValueError, match="Sheets per picture must be All or a whole number"):
         pack_size(text)
 
 

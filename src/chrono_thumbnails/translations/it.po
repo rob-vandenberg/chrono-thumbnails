@@ -7,7 +7,7 @@ msgstr ""
 "Project-Id-Version: Chrono Thumbnails\n"
 "Report-Msgid-Bugs-To: https://github.com/rob-vandenberg/chrono-thumbnails/"
 "issues\n"
-"POT-Creation-Date: 2026-12-09 10:46+0100\n"
+"POT-Creation-Date: 2026-12-09 12:40+0100\n"
 "PO-Revision-Date: 2026-12-09 12:00+0100\n"
 "Last-Translator: Chrono Thumbnails\n"
 "Language-Team: Chrono Thumbnails\n"
@@ -1870,8 +1870,8 @@ msgstr "nemmeno una miniatura entra in un foglio di questa dimensione"
 #: chrono_thumbnails/core/combine.py:30
 #, python-brace-format
 msgid ""
-"Combine in pack must be {ALL} or a whole number of sheets of 1 or more, not "
-"\"{text}\""
+"Sheets per picture must be {ALL} or a whole number of sheets of 1 or more, "
+"not \"{text}\""
 msgstr ""
 "Fogli per immagine deve essere {ALL} o un numero intero di fogli pari a 1 o "
 "più, non \"{text}\""
@@ -1996,14 +1996,15 @@ msgstr "{what} \"{name}\" è un nome che Windows riserva a un dispositivo"
 
 #: chrono_thumbnails/core/sheetname.py:148
 msgid ""
-"Output folder is on, but no folder is chosen in Your folder (Environment)"
+"Save sheets in this folder is on, but no folder is chosen in The folder for "
+"the sheets (Files)"
 msgstr ""
 "Salva i fogli in questa cartella è attivo, ma in \"La cartella per i fogli\" "
 "(File) non è scelta alcuna cartella"
 
 #: chrono_thumbnails/core/sheetname.py:151
 #, python-brace-format
-msgid "Your folder \"{own_folder}\" is no full path"
+msgid "The folder for the sheets \"{own_folder}\" is no full path"
 msgstr "La cartella per i fogli \"{own_folder}\" non è un percorso completo"
 
 #: chrono_thumbnails/core/sheetname.py:155
@@ -2024,8 +2025,9 @@ msgstr "il nome del foglio"
 
 #: chrono_thumbnails/core/sheetname.py:233
 msgid ""
-"a video by web address is saved in Your folder (Output folder, Settings) or "
-"in the \"Internet\" folder of the settings folder, and neither is set"
+"a video by web address is saved in The folder for the sheets (Files, "
+"Settings) or in the \"Internet\" folder of the settings folder, and neither "
+"is set"
 msgstr ""
 "un video indicato da un indirizzo web viene salvato nella cartella indicata "
 "in \"La cartella per i fogli\" (Impostazioni, File) o nella cartella "
@@ -2061,7 +2063,7 @@ msgid "the size of the video is unknown"
 msgstr "la dimensione del video è sconosciuta"
 
 #: chrono_thumbnails/core/simplegrid.py:133
-msgid "X Tiles and Y Tiles must be at least 1"
+msgid "Columns and Rows must be at least 1"
 msgstr "Colonne e Righe devono essere almeno 1"
 
 #: chrono_thumbnails/core/simplegrid.py:141
@@ -2078,11 +2080,7 @@ msgstr ""
 "pixel per questo video"
 
 #: chrono_thumbnails/core/specialgrid.py:25
-msgid ""
-"One line per row of cells: # is a small tile, . an empty cell, and a letter "
-"or digit filling a rectangle of cells is one larger tile (AA over AA is a "
-"tile of 2 x 2 cells). / also ends a row; spaces are left out. The frames "
-"fill the tiles in the order of the Timeline Flow"
+msgid "One line per row of cells: # is a small tile, . an empty cell, and a letter or digit filling a rectangle of cells is one larger tile (AA over AA is a tile of 2 x 2 cells). / also ends a row; spaces are left out. The frames fill the tiles in the order of the Order setting (Moments)"
 msgstr ""
 "Una riga per ogni riga di celle: # è un riquadro piccolo, . una cella vuota, "
 "e una lettera o cifra che riempie un rettangolo di celle è un riquadro più "
@@ -2148,14 +2146,14 @@ msgstr ""
 
 #: chrono_thumbnails/core/timeline.py:69
 #, python-brace-format
-msgid "the specific timestep must be above 0 seconds, not {step_seconds}"
+msgid "with Frames: one every, the seconds must be above 0, not {step_seconds}"
 msgstr ""
 "Secondi tra i fotogrammi deve essere maggiore di 0 secondi, non "
 "{step_seconds}"
 
 #: chrono_thumbnails/core/timeline.py:71
 #, python-brace-format
-msgid "Randomize must be from 0 percent, not {randomize_percent}"
+msgid "Move each frame must be from 0 percent, not {randomize_percent}"
 msgstr ""
 "Sposta ogni fotogramma a caso deve essere 0 percento o più, non "
 "{randomize_percent}"
@@ -2166,16 +2164,16 @@ msgid "the {value} value of {name} must be above 0, not {factor}"
 msgstr "il valore {value} di {name} deve essere maggiore di 0, non {factor}"
 
 #: chrono_thumbnails/core/timeline.py:207
-msgid "only the specific timestep asks for a number of places"
+msgid "only Frames: one every asks for a number of places"
 msgstr "solo un fotogramma ogni tot secondi richiede un numero di posti"
 
 #: chrono_thumbnails/core/timeline.py:213
 #, python-brace-format
-msgid "a specific timestep of {step_seconds} seconds gives too many frames"
+msgid "with Frames: one every {step_seconds} seconds there are too many frames"
 msgstr "un fotogramma ogni {step_seconds} secondi dà troppi fotogrammi"
 
 #: chrono_thumbnails/core/timeline.py:232
-msgid "only a specific timestep gives the positions without a number of places"
+msgid "only Frames: one every gives the positions without a number of places"
 msgstr ""
 "solo un fotogramma ogni tot secondi dà le posizioni senza un numero di posti"
 
@@ -2377,7 +2375,7 @@ msgstr "{name} non è riuscito a leggere il file: {reason}"
 msgid "{name} could not read the file"
 msgstr "{name} non è riuscito a leggere il file"
 
-#: chrono_thumbnails/engine/updates.py:54
+#: chrono_thumbnails/engine/updates.py:56
 #: chrono_thumbnails/ui/updatewindows.py:39
 msgid ""
 "This copy was not installed with an installer, so it can't be updated here."
@@ -2385,46 +2383,46 @@ msgstr ""
 "Questa copia non è stata installata con un programma di installazione, "
 "quindi non può essere aggiornata qui."
 
-#: chrono_thumbnails/engine/updates.py:55
+#: chrono_thumbnails/engine/updates.py:57
 msgid ""
 "The update was damaged on the way, so it was removed. Please try again later."
 msgstr ""
 "L'aggiornamento si è danneggiato durante il percorso, quindi è stato "
 "rimosso. Riprova più tardi."
 
-#: chrono_thumbnails/engine/updates.py:56
+#: chrono_thumbnails/engine/updates.py:58
 #, python-brace-format
 msgid "The update could not be saved in {folder}: {reason}"
 msgstr "Non è stato possibile salvare l'aggiornamento in {folder}: {reason}"
 
-#: chrono_thumbnails/engine/updates.py:57
+#: chrono_thumbnails/engine/updates.py:59
 #, python-brace-format
 msgid "Chrono Thumbnails {version} is no longer on GitHub."
 msgstr "Chrono Thumbnails {version} non è più su GitHub."
 
-#: chrono_thumbnails/engine/updates.py:58
+#: chrono_thumbnails/engine/updates.py:60
 msgid "The update has changed since it was checked, so it was not installed."
 msgstr ""
 "L'aggiornamento è cambiato dopo essere stato controllato, quindi non è stato "
 "installato."
 
-#: chrono_thumbnails/engine/updates.py:59
+#: chrono_thumbnails/engine/updates.py:61
 #, python-brace-format
 msgid "The update could not be read: {reason}"
 msgstr "Non è stato possibile leggere l'aggiornamento: {reason}"
 
-#: chrono_thumbnails/engine/updates.py:60
+#: chrono_thumbnails/engine/updates.py:62
 msgid "This is not an update of Chrono Thumbnails for this computer."
 msgstr ""
 "Questo non è un aggiornamento di Chrono Thumbnails per questo computer."
 
-#: chrono_thumbnails/engine/updates.py:61
+#: chrono_thumbnails/engine/updates.py:63
 msgid "The system's software installer could not install the update."
 msgstr ""
 "Il programma di installazione software del sistema non è riuscito a "
 "installare l'aggiornamento."
 
-#: chrono_thumbnails/engine/updates.py:62
+#: chrono_thumbnails/engine/updates.py:64
 #, python-brace-format
 msgid "The system's software installer could not install the update: {reason}"
 msgstr ""
@@ -2441,7 +2439,7 @@ msgstr "non è stato possibile leggere il foglio {path} ({errorString})"
 msgid ""
 "the combined picture of {width} x {height} pixels is too large for a JPEG "
 "file, which holds at most {JPEG_LARGEST_SIDE} pixels a side; choose PNG "
-"(Environment) or fewer sheets in pack"
+"(File type, Files) or fewer Sheets per picture"
 msgstr ""
 "l'immagine combinata di {width} x {height} pixel è troppo grande per un file "
 "JPEG, che contiene al massimo {JPEG_LARGEST_SIDE} pixel per lato; scegli PNG "
@@ -3227,8 +3225,8 @@ msgstr "non esiste il preset {number}: i preset vanno da 1 a {len}"
 #: chrono_thumbnails/ui/sheetjob.py:286
 #, python-brace-format
 msgid ""
-"a specific timestep of {step_seconds} seconds gives too many frames for "
-"Extend the matrix"
+"with Frames: one every {step_seconds} seconds there are too many frames for "
+"When they do not fit: make the grid larger"
 msgstr ""
 "un fotogramma ogni {step_seconds} secondi dà troppi fotogrammi per "
 "\"ingrandisci la griglia\""
@@ -3243,7 +3241,7 @@ msgstr "non è stato possibile salvare il foglio in {parent} ({errorString})"
 #, python-brace-format
 msgid ""
 "the sheet took longer than the Longest time for one sheet ({text} seconds, "
-"Environment), so this video was stopped"
+"Program), so this video was stopped"
 msgstr ""
 "il foglio ha richiesto più del Tempo massimo per un foglio ({text} secondi, "
 "Programma), quindi questo video è stato fermato"

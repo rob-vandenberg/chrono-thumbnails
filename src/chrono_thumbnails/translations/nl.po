@@ -7,7 +7,7 @@ msgstr ""
 "Project-Id-Version: Chrono Thumbnails\n"
 "Report-Msgid-Bugs-To: https://github.com/rob-vandenberg/chrono-thumbnails/"
 "issues\n"
-"POT-Creation-Date: 2026-12-09 10:46+0100\n"
+"POT-Creation-Date: 2026-12-09 12:40+0100\n"
 "PO-Revision-Date: 2026-12-09 12:00+0100\n"
 "Last-Translator: Chrono Thumbnails\n"
 "Language-Team: Chrono Thumbnails\n"
@@ -1869,8 +1869,8 @@ msgstr "zelfs niet één miniatuur past op een sheet van deze grootte"
 #: chrono_thumbnails/core/combine.py:30
 #, python-brace-format
 msgid ""
-"Combine in pack must be {ALL} or a whole number of sheets of 1 or more, not "
-"\"{text}\""
+"Sheets per picture must be {ALL} or a whole number of sheets of 1 or more, "
+"not \"{text}\""
 msgstr ""
 "Sheets per afbeelding moet {ALL} zijn of een geheel aantal sheets van 1 of "
 "meer, niet \"{text}\""
@@ -1994,14 +1994,15 @@ msgstr "{what} \"{name}\" is een naam die Windows voor een apparaat bewaart"
 
 #: chrono_thumbnails/core/sheetname.py:148
 msgid ""
-"Output folder is on, but no folder is chosen in Your folder (Environment)"
+"Save sheets in this folder is on, but no folder is chosen in The folder for "
+"the sheets (Files)"
 msgstr ""
 "Sheets in deze map opslaan staat aan, maar bij De map voor de sheets "
 "(Bestanden) is geen map gekozen"
 
 #: chrono_thumbnails/core/sheetname.py:151
 #, python-brace-format
-msgid "Your folder \"{own_folder}\" is no full path"
+msgid "The folder for the sheets \"{own_folder}\" is no full path"
 msgstr "De map voor de sheets \"{own_folder}\" is geen volledig pad"
 
 #: chrono_thumbnails/core/sheetname.py:155
@@ -2022,8 +2023,9 @@ msgstr "de naam van de sheet"
 
 #: chrono_thumbnails/core/sheetname.py:233
 msgid ""
-"a video by web address is saved in Your folder (Output folder, Settings) or "
-"in the \"Internet\" folder of the settings folder, and neither is set"
+"a video by web address is saved in The folder for the sheets (Files, "
+"Settings) or in the \"Internet\" folder of the settings folder, and neither "
+"is set"
 msgstr ""
 "een video via een webadres wordt opgeslagen in De map voor de sheets "
 "(Bestanden, Instellingen) of in de map \"Internet\" van de instellingenmap, "
@@ -2058,7 +2060,7 @@ msgid "the size of the video is unknown"
 msgstr "de grootte van de video is onbekend"
 
 #: chrono_thumbnails/core/simplegrid.py:133
-msgid "X Tiles and Y Tiles must be at least 1"
+msgid "Columns and Rows must be at least 1"
 msgstr "Kolommen en Rijen moeten minstens 1 zijn"
 
 #: chrono_thumbnails/core/simplegrid.py:141
@@ -2075,11 +2077,7 @@ msgstr ""
 "dan 1 pixel over"
 
 #: chrono_thumbnails/core/specialgrid.py:25
-msgid ""
-"One line per row of cells: # is a small tile, . an empty cell, and a letter "
-"or digit filling a rectangle of cells is one larger tile (AA over AA is a "
-"tile of 2 x 2 cells). / also ends a row; spaces are left out. The frames "
-"fill the tiles in the order of the Timeline Flow"
+msgid "One line per row of cells: # is a small tile, . an empty cell, and a letter or digit filling a rectangle of cells is one larger tile (AA over AA is a tile of 2 x 2 cells). / also ends a row; spaces are left out. The frames fill the tiles in the order of the Order setting (Moments)"
 msgstr ""
 "Eén regel per rij cellen: # is een kleine tegel, . een lege cel, en een "
 "letter of cijfer dat een rechthoek van cellen vult is één grotere tegel (AA "
@@ -2144,14 +2142,14 @@ msgstr ""
 
 #: chrono_thumbnails/core/timeline.py:69
 #, python-brace-format
-msgid "the specific timestep must be above 0 seconds, not {step_seconds}"
+msgid "with Frames: one every, the seconds must be above 0, not {step_seconds}"
 msgstr ""
 "bij Frames: één per moet het aantal seconden boven 0 liggen, niet "
 "{step_seconds}"
 
 #: chrono_thumbnails/core/timeline.py:71
 #, python-brace-format
-msgid "Randomize must be from 0 percent, not {randomize_percent}"
+msgid "Move each frame must be from 0 percent, not {randomize_percent}"
 msgstr ""
 "Elk frame willekeurig verschuiven moet vanaf 0 procent zijn, niet "
 "{randomize_percent}"
@@ -2162,16 +2160,16 @@ msgid "the {value} value of {name} must be above 0, not {factor}"
 msgstr "de waarde {value} van {name} moet boven 0 liggen, niet {factor}"
 
 #: chrono_thumbnails/core/timeline.py:207
-msgid "only the specific timestep asks for a number of places"
+msgid "only Frames: one every asks for a number of places"
 msgstr "alleen Frames: één per vraagt om een aantal plaatsen"
 
 #: chrono_thumbnails/core/timeline.py:213
 #, python-brace-format
-msgid "a specific timestep of {step_seconds} seconds gives too many frames"
+msgid "with Frames: one every {step_seconds} seconds there are too many frames"
 msgstr "bij Frames: één per {step_seconds} seconden komen er te veel frames"
 
 #: chrono_thumbnails/core/timeline.py:232
-msgid "only a specific timestep gives the positions without a number of places"
+msgid "only Frames: one every gives the positions without a number of places"
 msgstr "alleen Frames: één per geeft de posities zonder een aantal plaatsen"
 
 #: chrono_thumbnails/core/videoinfo.py:155
@@ -2367,7 +2365,7 @@ msgstr "{name} kon het bestand niet lezen: {reason}"
 msgid "{name} could not read the file"
 msgstr "{name} kon het bestand niet lezen"
 
-#: chrono_thumbnails/engine/updates.py:54
+#: chrono_thumbnails/engine/updates.py:56
 #: chrono_thumbnails/ui/updatewindows.py:39
 msgid ""
 "This copy was not installed with an installer, so it can't be updated here."
@@ -2375,45 +2373,45 @@ msgstr ""
 "Deze kopie is niet met een installatieprogramma geïnstalleerd, dus ze kan "
 "hier niet worden bijgewerkt."
 
-#: chrono_thumbnails/engine/updates.py:55
+#: chrono_thumbnails/engine/updates.py:57
 msgid ""
 "The update was damaged on the way, so it was removed. Please try again later."
 msgstr ""
 "De update is onderweg beschadigd geraakt en is daarom verwijderd. Probeer "
 "het later opnieuw."
 
-#: chrono_thumbnails/engine/updates.py:56
+#: chrono_thumbnails/engine/updates.py:58
 #, python-brace-format
 msgid "The update could not be saved in {folder}: {reason}"
 msgstr "De update kon niet worden opgeslagen in {folder}: {reason}"
 
-#: chrono_thumbnails/engine/updates.py:57
+#: chrono_thumbnails/engine/updates.py:59
 #, python-brace-format
 msgid "Chrono Thumbnails {version} is no longer on GitHub."
 msgstr "Chrono Thumbnails {version} staat niet meer op GitHub."
 
-#: chrono_thumbnails/engine/updates.py:58
+#: chrono_thumbnails/engine/updates.py:60
 msgid "The update has changed since it was checked, so it was not installed."
 msgstr ""
 "De update is veranderd sinds hij werd gecontroleerd en is daarom niet "
 "geïnstalleerd."
 
-#: chrono_thumbnails/engine/updates.py:59
+#: chrono_thumbnails/engine/updates.py:61
 #, python-brace-format
 msgid "The update could not be read: {reason}"
 msgstr "De update kon niet worden gelezen: {reason}"
 
-#: chrono_thumbnails/engine/updates.py:60
+#: chrono_thumbnails/engine/updates.py:62
 msgid "This is not an update of Chrono Thumbnails for this computer."
 msgstr "Dit is geen update van Chrono Thumbnails voor deze computer."
 
-#: chrono_thumbnails/engine/updates.py:61
+#: chrono_thumbnails/engine/updates.py:63
 msgid "The system's software installer could not install the update."
 msgstr ""
 "Het softwareinstallatieprogramma van het systeem kon de update niet "
 "installeren."
 
-#: chrono_thumbnails/engine/updates.py:62
+#: chrono_thumbnails/engine/updates.py:64
 #, python-brace-format
 msgid "The system's software installer could not install the update: {reason}"
 msgstr ""
@@ -2430,7 +2428,7 @@ msgstr "de sheet {path} kon niet worden gelezen ({errorString})"
 msgid ""
 "the combined picture of {width} x {height} pixels is too large for a JPEG "
 "file, which holds at most {JPEG_LARGEST_SIDE} pixels a side; choose PNG "
-"(Environment) or fewer sheets in pack"
+"(File type, Files) or fewer Sheets per picture"
 msgstr ""
 "de gecombineerde afbeelding van {width} x {height} pixels is te groot voor "
 "een JPEG-bestand, dat ten hoogste {JPEG_LARGEST_SIDE} pixels per zijde "
@@ -3223,8 +3221,8 @@ msgstr ""
 #: chrono_thumbnails/ui/sheetjob.py:286
 #, python-brace-format
 msgid ""
-"a specific timestep of {step_seconds} seconds gives too many frames for "
-"Extend the matrix"
+"with Frames: one every {step_seconds} seconds there are too many frames for "
+"When they do not fit: make the grid larger"
 msgstr ""
 "bij Frames: één per {step_seconds} seconden komen er te veel frames voor Als "
 "ze niet passen: het raster groter maken"
@@ -3239,7 +3237,7 @@ msgstr "de sheet kon niet worden opgeslagen in {parent} ({errorString})"
 #, python-brace-format
 msgid ""
 "the sheet took longer than the Longest time for one sheet ({text} seconds, "
-"Environment), so this video was stopped"
+"Program), so this video was stopped"
 msgstr ""
 "de sheet duurde langer dan de Langste tijd voor één sheet ({text} seconden, "
 "Programma), dus deze video is gestopt"

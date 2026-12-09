@@ -14,9 +14,10 @@ from chrono_thumbnails.ui.mainwindow import MainWindow
 from chrono_thumbnails.ui.singlecopy import SingleCopy, socket_name, tell_running_copy
 
 # --- Version ------------------------------------------------------------
-__version__ = "app.py 2.0.121"
+__version__ = "app.py 2.0.123"
 
 # --- Version history ----------------------------------------------------
+# v2.0.123: Qt gets -nograb at every start, so no open dropdown or menu takes the keyboard of the desktop (L-10)
 # v2.0.121: The chosen language, with Qt's own words, before the first window; Noto Sans JP where Japanese has no font (D-033)
 # v2.0.120: After an update or a factory reset the program starts again and its process ends at once (D-032)
 # v2.0.118: The scaled style, and the stored UI scaling in use before the first window (D-031)
@@ -47,8 +48,14 @@ def start_language(application: QApplication, code: object) -> str:
     return language.in_use()
 
 
+def qt_arguments(arguments: list[str]) -> list[str]:
+    """What Qt is given: the program's own arguments plus -nograb, so on X11 an open dropdown, menu or pop-up never grabs the keyboard
+    and mouse of the whole desktop (L-10). sys.argv itself is left as it is: the program reads its own arguments from there."""
+    return [*arguments, "-nograb"]
+
+
 def main() -> int:
-    application = QApplication(sys.argv)
+    application = QApplication(qt_arguments(sys.argv))
     name_the_application(application)
     use_fusion(application)  # on Windows and Linux alike: the program's own light and dark (D-017, D-030)
     if tell_running_copy(socket_name()):

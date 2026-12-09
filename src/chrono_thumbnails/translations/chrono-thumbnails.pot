@@ -9,7 +9,7 @@ msgstr ""
 "Project-Id-Version: Chrono Thumbnails\n"
 "Report-Msgid-Bugs-To: https://github.com/rob-vandenberg/chrono-thumbnails/"
 "issues\n"
-"POT-Creation-Date: 2026-12-09 10:46+0100\n"
+"POT-Creation-Date: 2026-12-09 12:41+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1705,8 +1705,8 @@ msgstr ""
 #: chrono_thumbnails/core/combine.py:30
 #, python-brace-format
 msgid ""
-"Combine in pack must be {ALL} or a whole number of sheets of 1 or more, not "
-"\"{text}\""
+"Sheets per picture must be {ALL} or a whole number of sheets of 1 or more, "
+"not \"{text}\""
 msgstr ""
 
 #: chrono_thumbnails/core/headertext.py:23
@@ -1823,12 +1823,13 @@ msgstr ""
 
 #: chrono_thumbnails/core/sheetname.py:148
 msgid ""
-"Output folder is on, but no folder is chosen in Your folder (Environment)"
+"Save sheets in this folder is on, but no folder is chosen in The folder for "
+"the sheets (Files)"
 msgstr ""
 
 #: chrono_thumbnails/core/sheetname.py:151
 #, python-brace-format
-msgid "Your folder \"{own_folder}\" is no full path"
+msgid "The folder for the sheets \"{own_folder}\" is no full path"
 msgstr ""
 
 #: chrono_thumbnails/core/sheetname.py:155
@@ -1849,8 +1850,9 @@ msgstr ""
 
 #: chrono_thumbnails/core/sheetname.py:233
 msgid ""
-"a video by web address is saved in Your folder (Output folder, Settings) or "
-"in the \"Internet\" folder of the settings folder, and neither is set"
+"a video by web address is saved in The folder for the sheets (Files, "
+"Settings) or in the \"Internet\" folder of the settings folder, and neither "
+"is set"
 msgstr ""
 
 #: chrono_thumbnails/core/simplegrid.py:72
@@ -1877,7 +1879,7 @@ msgid "the size of the video is unknown"
 msgstr ""
 
 #: chrono_thumbnails/core/simplegrid.py:133
-msgid "X Tiles and Y Tiles must be at least 1"
+msgid "Columns and Rows must be at least 1"
 msgstr ""
 
 #: chrono_thumbnails/core/simplegrid.py:141
@@ -1896,7 +1898,7 @@ msgid ""
 "One line per row of cells: # is a small tile, . an empty cell, and a letter "
 "or digit filling a rectangle of cells is one larger tile (AA over AA is a "
 "tile of 2 x 2 cells). / also ends a row; spaces are left out. The frames "
-"fill the tiles in the order of the Timeline Flow"
+"fill the tiles in the order of the Order setting (Moments)"
 msgstr ""
 
 #: chrono_thumbnails/core/specialgrid.py:138
@@ -1950,12 +1952,12 @@ msgstr ""
 
 #: chrono_thumbnails/core/timeline.py:69
 #, python-brace-format
-msgid "the specific timestep must be above 0 seconds, not {step_seconds}"
+msgid "with Frames: one every, the seconds must be above 0, not {step_seconds}"
 msgstr ""
 
 #: chrono_thumbnails/core/timeline.py:71
 #, python-brace-format
-msgid "Randomize must be from 0 percent, not {randomize_percent}"
+msgid "Move each frame must be from 0 percent, not {randomize_percent}"
 msgstr ""
 
 #: chrono_thumbnails/core/timeline.py:78
@@ -1964,16 +1966,16 @@ msgid "the {value} value of {name} must be above 0, not {factor}"
 msgstr ""
 
 #: chrono_thumbnails/core/timeline.py:207
-msgid "only the specific timestep asks for a number of places"
+msgid "only Frames: one every asks for a number of places"
 msgstr ""
 
 #: chrono_thumbnails/core/timeline.py:213
 #, python-brace-format
-msgid "a specific timestep of {step_seconds} seconds gives too many frames"
+msgid "with Frames: one every {step_seconds} seconds there are too many frames"
 msgstr ""
 
 #: chrono_thumbnails/core/timeline.py:232
-msgid "only a specific timestep gives the positions without a number of places"
+msgid "only Frames: one every gives the positions without a number of places"
 msgstr ""
 
 #: chrono_thumbnails/core/videoinfo.py:155
@@ -2161,45 +2163,45 @@ msgstr ""
 msgid "{name} could not read the file"
 msgstr ""
 
-#: chrono_thumbnails/engine/updates.py:54
+#: chrono_thumbnails/engine/updates.py:56
 #: chrono_thumbnails/ui/updatewindows.py:39
 msgid ""
 "This copy was not installed with an installer, so it can't be updated here."
 msgstr ""
 
-#: chrono_thumbnails/engine/updates.py:55
+#: chrono_thumbnails/engine/updates.py:57
 msgid ""
 "The update was damaged on the way, so it was removed. Please try again later."
 msgstr ""
 
-#: chrono_thumbnails/engine/updates.py:56
+#: chrono_thumbnails/engine/updates.py:58
 #, python-brace-format
 msgid "The update could not be saved in {folder}: {reason}"
 msgstr ""
 
-#: chrono_thumbnails/engine/updates.py:57
+#: chrono_thumbnails/engine/updates.py:59
 #, python-brace-format
 msgid "Chrono Thumbnails {version} is no longer on GitHub."
 msgstr ""
 
-#: chrono_thumbnails/engine/updates.py:58
+#: chrono_thumbnails/engine/updates.py:60
 msgid "The update has changed since it was checked, so it was not installed."
 msgstr ""
 
-#: chrono_thumbnails/engine/updates.py:59
+#: chrono_thumbnails/engine/updates.py:61
 #, python-brace-format
 msgid "The update could not be read: {reason}"
 msgstr ""
 
-#: chrono_thumbnails/engine/updates.py:60
+#: chrono_thumbnails/engine/updates.py:62
 msgid "This is not an update of Chrono Thumbnails for this computer."
 msgstr ""
 
-#: chrono_thumbnails/engine/updates.py:61
+#: chrono_thumbnails/engine/updates.py:63
 msgid "The system's software installer could not install the update."
 msgstr ""
 
-#: chrono_thumbnails/engine/updates.py:62
+#: chrono_thumbnails/engine/updates.py:64
 #, python-brace-format
 msgid "The system's software installer could not install the update: {reason}"
 msgstr ""
@@ -2214,7 +2216,7 @@ msgstr ""
 msgid ""
 "the combined picture of {width} x {height} pixels is too large for a JPEG "
 "file, which holds at most {JPEG_LARGEST_SIDE} pixels a side; choose PNG "
-"(Environment) or fewer sheets in pack"
+"(File type, Files) or fewer Sheets per picture"
 msgstr ""
 
 #: chrono_thumbnails/ui/combine.py:41 chrono_thumbnails/ui/combine.py:66
@@ -2956,8 +2958,8 @@ msgstr ""
 #: chrono_thumbnails/ui/sheetjob.py:286
 #, python-brace-format
 msgid ""
-"a specific timestep of {step_seconds} seconds gives too many frames for "
-"Extend the matrix"
+"with Frames: one every {step_seconds} seconds there are too many frames for "
+"When they do not fit: make the grid larger"
 msgstr ""
 
 #: chrono_thumbnails/ui/sheetjob.py:438 chrono_thumbnails/ui/sheetjob.py:450
@@ -2970,7 +2972,7 @@ msgstr ""
 #, python-brace-format
 msgid ""
 "the sheet took longer than the Longest time for one sheet ({text} seconds, "
-"Environment), so this video was stopped"
+"Program), so this video was stopped"
 msgstr ""
 
 #: chrono_thumbnails/ui/sketchpane.py:63

@@ -130,5 +130,5 @@ def test_a_try_that_fails_or_stays_one_colour_keeps_the_frame(qtbot: QtBot, test
 def test_a_bad_timeline_value_fails_that_video_with_a_message(qtbot: QtBot, test_videos: VideoSamples) -> None:
     # OR-4
     profile = simple_profile(specific_step_on=True, specific_step_seconds=0.0)
-    with pytest.raises(ValueError, match="specific timestep"):
+    with pytest.raises(ValueError, match="Frames: one every"):
         make_sheet_image(test_videos.plain, profile, threading.Event())

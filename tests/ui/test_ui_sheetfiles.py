@@ -155,7 +155,7 @@ def test_a_place_that_cannot_be_used_fails_only_that_video(qtbot: QtBot, test_vi
     (tmp_path / "file").write_text("x")
     with pytest.raises(OSError, match="could not be made"):
         make_sheet(video, fast_profile(), program(own_folder_on=True, own_folder=str(tmp_path / "file" / "sub")), threading.Event())
-    with pytest.raises(ValueError, match="Your folder"):
+    with pytest.raises(ValueError, match="The folder for the sheets"):
         make_sheet(video, fast_profile(), program(own_folder_on=True), threading.Event())
     with pytest.raises(ValueError, match="slash"):
         make_sheet(video, fast_profile(), program(custom_suffix_on=True, custom_suffix="a/b"), threading.Event())

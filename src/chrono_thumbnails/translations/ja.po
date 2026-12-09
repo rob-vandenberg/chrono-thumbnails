@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: Chrono Thumbnails\n"
 "Report-Msgid-Bugs-To: https://github.com/rob-vandenberg/chrono-thumbnails/"
 "issues\n"
-"POT-Creation-Date: 2026-12-09 10:46+0100\n"
+"POT-Creation-Date: 2026-12-09 12:40+0100\n"
 "PO-Revision-Date: 2026-12-09 12:00+0100\n"
 "Last-Translator: Chrono Thumbnails\n"
 "Language-Team: Chrono Thumbnails\n"
@@ -1821,8 +1821,8 @@ msgstr "このサイズのシートにはサムネイルが1つも収まりま�
 #: chrono_thumbnails/core/combine.py:30
 #, python-brace-format
 msgid ""
-"Combine in pack must be {ALL} or a whole number of sheets of 1 or more, not "
-"\"{text}\""
+"Sheets per picture must be {ALL} or a whole number of sheets of 1 or more, "
+"not \"{text}\""
 msgstr ""
 "「1枚あたりのシート数」は {ALL} か 1 以上の整数にする必要があります (\"{text}"
 "\" は不可)"
@@ -1946,14 +1946,15 @@ msgstr "{what} \"{name}\" は Windows がデバイス用に予約している名
 
 #: chrono_thumbnails/core/sheetname.py:148
 msgid ""
-"Output folder is on, but no folder is chosen in Your folder (Environment)"
+"Save sheets in this folder is on, but no folder is chosen in The folder for "
+"the sheets (Files)"
 msgstr ""
 "「シートをこのフォルダーに保存」がオンですが、「シートのフォルダー」(ファイ"
 "ル) にフォルダーが選ばれていません"
 
 #: chrono_thumbnails/core/sheetname.py:151
 #, python-brace-format
-msgid "Your folder \"{own_folder}\" is no full path"
+msgid "The folder for the sheets \"{own_folder}\" is no full path"
 msgstr "シートのフォルダー \"{own_folder}\" はフルパスではありません"
 
 #: chrono_thumbnails/core/sheetname.py:155
@@ -1974,8 +1975,9 @@ msgstr "シートの名前"
 
 #: chrono_thumbnails/core/sheetname.py:233
 msgid ""
-"a video by web address is saved in Your folder (Output folder, Settings) or "
-"in the \"Internet\" folder of the settings folder, and neither is set"
+"a video by web address is saved in The folder for the sheets (Files, "
+"Settings) or in the \"Internet\" folder of the settings folder, and neither "
+"is set"
 msgstr ""
 "Web アドレスの動画は、「シートのフォルダー」(ファイル、設定) または設定フォル"
 "ダーの \"Internet\" フォルダーに保存されますが、どちらも設定されていません"
@@ -2005,7 +2007,7 @@ msgid "the size of the video is unknown"
 msgstr "動画のサイズが不明です"
 
 #: chrono_thumbnails/core/simplegrid.py:133
-msgid "X Tiles and Y Tiles must be at least 1"
+msgid "Columns and Rows must be at least 1"
 msgstr "「列」と「行」は 1 以上にする必要があります"
 
 #: chrono_thumbnails/core/simplegrid.py:141
@@ -2021,11 +2023,7 @@ msgstr ""
 "タイルの幅 {tile_width} では、この動画のタイルが 1 ピクセル未満になります"
 
 #: chrono_thumbnails/core/specialgrid.py:25
-msgid ""
-"One line per row of cells: # is a small tile, . an empty cell, and a letter "
-"or digit filling a rectangle of cells is one larger tile (AA over AA is a "
-"tile of 2 x 2 cells). / also ends a row; spaces are left out. The frames "
-"fill the tiles in the order of the Timeline Flow"
+msgid "One line per row of cells: # is a small tile, . an empty cell, and a letter or digit filling a rectangle of cells is one larger tile (AA over AA is a tile of 2 x 2 cells). / also ends a row; spaces are left out. The frames fill the tiles in the order of the Order setting (Moments)"
 msgstr ""
 "セルの行ごとに1行: # は小さいタイル、. は空のセル、セルの長方形を満たす文字ま"
 "たは数字は1つの大きいタイルです (AA の下に AA は 2 x 2 セルのタイル)。/ でも"
@@ -2086,14 +2084,14 @@ msgstr "{columns} x {rows} セルのレイアウトは最大サイズのシー�
 
 #: chrono_thumbnails/core/timeline.py:69
 #, python-brace-format
-msgid "the specific timestep must be above 0 seconds, not {step_seconds}"
+msgid "with Frames: one every, the seconds must be above 0, not {step_seconds}"
 msgstr ""
 "「フレーム: 1フレームごと」の秒数は 0 より大きくする必要があります "
 "({step_seconds} は不可)"
 
 #: chrono_thumbnails/core/timeline.py:71
 #, python-brace-format
-msgid "Randomize must be from 0 percent, not {randomize_percent}"
+msgid "Move each frame must be from 0 percent, not {randomize_percent}"
 msgstr ""
 "「各フレームをランダムにずらす」は 0 パーセント以上にする必要があります "
 "({randomize_percent} は不可)"
@@ -2105,17 +2103,17 @@ msgstr ""
 "{name} の {value} の値は 0 より大きくする必要があります ({factor} は不可)"
 
 #: chrono_thumbnails/core/timeline.py:207
-msgid "only the specific timestep asks for a number of places"
+msgid "only Frames: one every asks for a number of places"
 msgstr "場所の数を尋ねるのは「フレーム: 1フレームごと」だけです"
 
 #: chrono_thumbnails/core/timeline.py:213
 #, python-brace-format
-msgid "a specific timestep of {step_seconds} seconds gives too many frames"
+msgid "with Frames: one every {step_seconds} seconds there are too many frames"
 msgstr ""
 "「フレーム: 1フレームごと」が {step_seconds} 秒ではフレームが多すぎます"
 
 #: chrono_thumbnails/core/timeline.py:232
-msgid "only a specific timestep gives the positions without a number of places"
+msgid "only Frames: one every gives the positions without a number of places"
 msgstr "場所の数なしで位置を決められるのは「フレーム: 1フレームごと」だけです"
 
 #: chrono_thumbnails/core/videoinfo.py:155
@@ -2311,7 +2309,7 @@ msgstr "{name} がファイルを読み込めませんでした: {reason}"
 msgid "{name} could not read the file"
 msgstr "{name} がファイルを読み込めませんでした"
 
-#: chrono_thumbnails/engine/updates.py:54
+#: chrono_thumbnails/engine/updates.py:56
 #: chrono_thumbnails/ui/updatewindows.py:39
 msgid ""
 "This copy was not installed with an installer, so it can't be updated here."
@@ -2319,40 +2317,40 @@ msgstr ""
 "このコピーはインストーラーでインストールされていないため、ここでは更新できま"
 "せん。"
 
-#: chrono_thumbnails/engine/updates.py:55
+#: chrono_thumbnails/engine/updates.py:57
 msgid ""
 "The update was damaged on the way, so it was removed. Please try again later."
 msgstr "更新が途中で破損したため、削除されました。後でもう一度お試しください。"
 
-#: chrono_thumbnails/engine/updates.py:56
+#: chrono_thumbnails/engine/updates.py:58
 #, python-brace-format
 msgid "The update could not be saved in {folder}: {reason}"
 msgstr "更新を {folder} に保存できませんでした: {reason}"
 
-#: chrono_thumbnails/engine/updates.py:57
+#: chrono_thumbnails/engine/updates.py:59
 #, python-brace-format
 msgid "Chrono Thumbnails {version} is no longer on GitHub."
 msgstr "Chrono Thumbnails {version} は GitHub にもうありません。"
 
-#: chrono_thumbnails/engine/updates.py:58
+#: chrono_thumbnails/engine/updates.py:60
 msgid "The update has changed since it was checked, so it was not installed."
 msgstr "更新が確認後に変更されたため、インストールされませんでした。"
 
-#: chrono_thumbnails/engine/updates.py:59
+#: chrono_thumbnails/engine/updates.py:61
 #, python-brace-format
 msgid "The update could not be read: {reason}"
 msgstr "更新を読み込めませんでした: {reason}"
 
-#: chrono_thumbnails/engine/updates.py:60
+#: chrono_thumbnails/engine/updates.py:62
 msgid "This is not an update of Chrono Thumbnails for this computer."
 msgstr "これはこのコンピューター用の Chrono Thumbnails の更新ではありません。"
 
-#: chrono_thumbnails/engine/updates.py:61
+#: chrono_thumbnails/engine/updates.py:63
 msgid "The system's software installer could not install the update."
 msgstr ""
 "システムのソフトウェアインストーラーが更新をインストールできませんでした。"
 
-#: chrono_thumbnails/engine/updates.py:62
+#: chrono_thumbnails/engine/updates.py:64
 #, python-brace-format
 msgid "The system's software installer could not install the update: {reason}"
 msgstr ""
@@ -2369,7 +2367,7 @@ msgstr "シート {path} を読み込めませんでした ({errorString})"
 msgid ""
 "the combined picture of {width} x {height} pixels is too large for a JPEG "
 "file, which holds at most {JPEG_LARGEST_SIDE} pixels a side; choose PNG "
-"(Environment) or fewer sheets in pack"
+"(File type, Files) or fewer Sheets per picture"
 msgstr ""
 "{width} x {height} ピクセルのまとめた画像は JPEG ファイルには大きすぎます。"
 "JPEG は1辺が最大 {JPEG_LARGEST_SIDE} ピクセルです。PNG (「ファイル形式」、"
@@ -3149,8 +3147,8 @@ msgstr "プリセット {number} はありません。プリセットは 1～{le
 #: chrono_thumbnails/ui/sheetjob.py:286
 #, python-brace-format
 msgid ""
-"a specific timestep of {step_seconds} seconds gives too many frames for "
-"Extend the matrix"
+"with Frames: one every {step_seconds} seconds there are too many frames for "
+"When they do not fit: make the grid larger"
 msgstr ""
 "「フレーム: 1フレームごと」が {step_seconds} 秒では、「収まらないとき: グリッ"
 "ドを大きくする」に対してフレームが多すぎます"
@@ -3165,7 +3163,7 @@ msgstr "シートを {parent} に保存できませんでした ({errorString})"
 #, python-brace-format
 msgid ""
 "the sheet took longer than the Longest time for one sheet ({text} seconds, "
-"Environment), so this video was stopped"
+"Program), so this video was stopped"
 msgstr ""
 "シートの作成が「1枚のシートの最長時間」({text} 秒、プログラム) を超えたため、"
 "この動画は停止されました"

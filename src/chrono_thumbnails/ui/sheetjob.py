@@ -41,9 +41,10 @@ from chrono_thumbnails.ui.sheeteffects import effects_of
 from chrono_thumbnails.core.language import _
 
 # --- Version ------------------------------------------------------------
-__version__ = "sheetjob.py 2.0.121"
+__version__ = "sheetjob.py 2.0.123"
 
 # --- Version history ----------------------------------------------------
+# v2.0.123: Its messages name the labels the Settings window shows today
 # v2.0.121: Every text in the chosen language (D-033)
 # v2.0.100: The tile height, the frames that do not fit and the sheets that exist are read from their one choice; Multi-Files
 #           belongs to the profile; a plan can be made from a video's details alone, for the drawing pane (D-029)
@@ -283,7 +284,7 @@ def plan_for_info(video: Video, info: VideoInfo, profile: Profile) -> SheetPlan:
     stepped_positions = timeline_positions(info.duration_seconds, info.frame_seconds, None, timeline) if timeline.step_seconds is not None else None
     needed = len(stepped_positions) if stepped_positions is not None else None
     if extend and needed is not None and needed >= MOST_STEPS:
-        raise ValueError(_('a specific timestep of {step_seconds} seconds gives too many frames for Extend the matrix').format(step_seconds=timeline.step_seconds))
+        raise ValueError(_('with Frames: one every {step_seconds} seconds there are too many frames for When they do not fit: make the grid larger').format(step_seconds=timeline.step_seconds))
     effects = effects_of(profile)  # a bad value or picture fails the video before any frame is taken (D-025)
     border = effects.white_border_px  # the white border lies around the frame, so the frame is smaller than its tile (D-025)
     keep_shape = False
@@ -626,7 +627,7 @@ def make_sheet(video: Video, profile: Profile, program: ProgramSettings, cancell
         return _make_sheet(video, profile, program, deadline, progress, run_started, internet_folder)
     except Cancelled:
         if deadline.timed_out:
-            raise ValueError(_('the sheet took longer than the Longest time for one sheet ({text} seconds, Environment), so this video was stopped').format(text=program.text('sheet_timeout'))) from None
+            raise ValueError(_('the sheet took longer than the Longest time for one sheet ({text} seconds, Program), so this video was stopped').format(text=program.text('sheet_timeout'))) from None
         raise
     finally:
         clock.stop()

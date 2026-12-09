@@ -210,7 +210,7 @@ def test_in_pack_makes_a_picture_per_so_many_sheets(qtbot: QtBot, tmp_path: Path
 def test_a_bad_pack_a_huge_picture_or_a_lost_sheet_fails_with_a_message(qtbot: QtBot, tmp_path: Path) -> None:
     # OR-4: each fails the combined picture only, with a message for the person
     sheets = [picture(tmp_path / "wide1.png", 40000, 1, "#ff0000"), picture(tmp_path / "wide2.png", 40000, 1, "#ff0000")]
-    with pytest.raises(ValueError, match="Combine in pack must be All"):
+    with pytest.raises(ValueError, match="Sheets per picture must be All"):
         combine_sheets(sheets, program(combine_pack="none"), "#000000", "Holiday", threading.Event())
     with pytest.raises(ValueError, match="80000 x 1 pixels is too large for a JPEG file"):
         combine_sheets(sheets, program(combine_horizontally=True), "#000000", "Holiday", threading.Event())

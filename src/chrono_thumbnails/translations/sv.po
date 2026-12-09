@@ -7,7 +7,7 @@ msgstr ""
 "Project-Id-Version: Chrono Thumbnails\n"
 "Report-Msgid-Bugs-To: https://github.com/rob-vandenberg/chrono-thumbnails/"
 "issues\n"
-"POT-Creation-Date: 2026-12-09 10:46+0100\n"
+"POT-Creation-Date: 2026-12-09 12:40+0100\n"
 "PO-Revision-Date: 2026-12-09 12:00+0100\n"
 "Last-Translator: Chrono Thumbnails\n"
 "Language-Team: Chrono Thumbnails\n"
@@ -1845,8 +1845,8 @@ msgstr "inte ens en miniatyr ryms på ett ark av den här storleken"
 #: chrono_thumbnails/core/combine.py:30
 #, python-brace-format
 msgid ""
-"Combine in pack must be {ALL} or a whole number of sheets of 1 or more, not "
-"\"{text}\""
+"Sheets per picture must be {ALL} or a whole number of sheets of 1 or more, "
+"not \"{text}\""
 msgstr ""
 "Ark per bild måste vara {ALL} eller ett helt antal ark på 1 eller fler, inte "
 "\"{text}\""
@@ -1971,14 +1971,15 @@ msgstr "{what} \"{name}\" är ett namn som Windows reserverar för en enhet"
 
 #: chrono_thumbnails/core/sheetname.py:148
 msgid ""
-"Output folder is on, but no folder is chosen in Your folder (Environment)"
+"Save sheets in this folder is on, but no folder is chosen in The folder for "
+"the sheets (Files)"
 msgstr ""
 "Spara ark i den här mappen är på, men ingen mapp är vald i Mappen för arken "
 "(Filer)"
 
 #: chrono_thumbnails/core/sheetname.py:151
 #, python-brace-format
-msgid "Your folder \"{own_folder}\" is no full path"
+msgid "The folder for the sheets \"{own_folder}\" is no full path"
 msgstr "Mappen för arken \"{own_folder}\" är ingen fullständig sökväg"
 
 #: chrono_thumbnails/core/sheetname.py:155
@@ -1999,8 +2000,9 @@ msgstr "arkets namn"
 
 #: chrono_thumbnails/core/sheetname.py:233
 msgid ""
-"a video by web address is saved in Your folder (Output folder, Settings) or "
-"in the \"Internet\" folder of the settings folder, and neither is set"
+"a video by web address is saved in The folder for the sheets (Files, "
+"Settings) or in the \"Internet\" folder of the settings folder, and neither "
+"is set"
 msgstr ""
 "en video från en webbadress sparas i Mappen för arken (Filer, Inställningar) "
 "eller i mappen \"Internet\" i inställningsmappen, och ingen av dem är angiven"
@@ -2032,7 +2034,7 @@ msgid "the size of the video is unknown"
 msgstr "videons storlek är okänd"
 
 #: chrono_thumbnails/core/simplegrid.py:133
-msgid "X Tiles and Y Tiles must be at least 1"
+msgid "Columns and Rows must be at least 1"
 msgstr "Kolumner och Rader måste vara minst 1"
 
 #: chrono_thumbnails/core/simplegrid.py:141
@@ -2049,11 +2051,7 @@ msgstr ""
 "videon"
 
 #: chrono_thumbnails/core/specialgrid.py:25
-msgid ""
-"One line per row of cells: # is a small tile, . an empty cell, and a letter "
-"or digit filling a rectangle of cells is one larger tile (AA over AA is a "
-"tile of 2 x 2 cells). / also ends a row; spaces are left out. The frames "
-"fill the tiles in the order of the Timeline Flow"
+msgid "One line per row of cells: # is a small tile, . an empty cell, and a letter or digit filling a rectangle of cells is one larger tile (AA over AA is a tile of 2 x 2 cells). / also ends a row; spaces are left out. The frames fill the tiles in the order of the Order setting (Moments)"
 msgstr ""
 "En rad per cellrad: # är en liten ruta, . en tom cell, och en bokstav eller "
 "siffra som fyller en rektangel av celler är en större ruta (AA över AA är en "
@@ -2117,13 +2115,13 @@ msgstr ""
 
 #: chrono_thumbnails/core/timeline.py:69
 #, python-brace-format
-msgid "the specific timestep must be above 0 seconds, not {step_seconds}"
+msgid "with Frames: one every, the seconds must be above 0, not {step_seconds}"
 msgstr ""
 "vid Bildrutor: en var måste antalet sekunder vara över 0, inte {step_seconds}"
 
 #: chrono_thumbnails/core/timeline.py:71
 #, python-brace-format
-msgid "Randomize must be from 0 percent, not {randomize_percent}"
+msgid "Move each frame must be from 0 percent, not {randomize_percent}"
 msgstr ""
 "Flytta varje bildruta slumpmässigt måste vara från 0 procent, inte "
 "{randomize_percent}"
@@ -2134,17 +2132,17 @@ msgid "the {value} value of {name} must be above 0, not {factor}"
 msgstr "{value}-värdet för {name} måste vara över 0, inte {factor}"
 
 #: chrono_thumbnails/core/timeline.py:207
-msgid "only the specific timestep asks for a number of places"
+msgid "only Frames: one every asks for a number of places"
 msgstr "bara Bildrutor: en var frågar efter ett antal platser"
 
 #: chrono_thumbnails/core/timeline.py:213
 #, python-brace-format
-msgid "a specific timestep of {step_seconds} seconds gives too many frames"
+msgid "with Frames: one every {step_seconds} seconds there are too many frames"
 msgstr ""
 "vid Bildrutor: en var {step_seconds} sekunder blir det för många bildrutor"
 
 #: chrono_thumbnails/core/timeline.py:232
-msgid "only a specific timestep gives the positions without a number of places"
+msgid "only Frames: one every gives the positions without a number of places"
 msgstr "bara Bildrutor: en var ger positionerna utan ett antal platser"
 
 #: chrono_thumbnails/core/videoinfo.py:155
@@ -2342,7 +2340,7 @@ msgstr "{name} kunde inte läsa filen: {reason}"
 msgid "{name} could not read the file"
 msgstr "{name} kunde inte läsa filen"
 
-#: chrono_thumbnails/engine/updates.py:54
+#: chrono_thumbnails/engine/updates.py:56
 #: chrono_thumbnails/ui/updatewindows.py:39
 msgid ""
 "This copy was not installed with an installer, so it can't be updated here."
@@ -2350,42 +2348,42 @@ msgstr ""
 "Den här kopian installerades inte med ett installationsprogram, så den kan "
 "inte uppdateras här."
 
-#: chrono_thumbnails/engine/updates.py:55
+#: chrono_thumbnails/engine/updates.py:57
 msgid ""
 "The update was damaged on the way, so it was removed. Please try again later."
 msgstr ""
 "Uppdateringen skadades på vägen och togs därför bort. Försök igen senare."
 
-#: chrono_thumbnails/engine/updates.py:56
+#: chrono_thumbnails/engine/updates.py:58
 #, python-brace-format
 msgid "The update could not be saved in {folder}: {reason}"
 msgstr "Uppdateringen kunde inte sparas i {folder}: {reason}"
 
-#: chrono_thumbnails/engine/updates.py:57
+#: chrono_thumbnails/engine/updates.py:59
 #, python-brace-format
 msgid "Chrono Thumbnails {version} is no longer on GitHub."
 msgstr "Chrono Thumbnails {version} finns inte längre på GitHub."
 
-#: chrono_thumbnails/engine/updates.py:58
+#: chrono_thumbnails/engine/updates.py:60
 msgid "The update has changed since it was checked, so it was not installed."
 msgstr ""
 "Uppdateringen har ändrats sedan den kontrollerades och installerades därför "
 "inte."
 
-#: chrono_thumbnails/engine/updates.py:59
+#: chrono_thumbnails/engine/updates.py:61
 #, python-brace-format
 msgid "The update could not be read: {reason}"
 msgstr "Uppdateringen kunde inte läsas: {reason}"
 
-#: chrono_thumbnails/engine/updates.py:60
+#: chrono_thumbnails/engine/updates.py:62
 msgid "This is not an update of Chrono Thumbnails for this computer."
 msgstr "Det här är ingen uppdatering av Chrono Thumbnails för den här datorn."
 
-#: chrono_thumbnails/engine/updates.py:61
+#: chrono_thumbnails/engine/updates.py:63
 msgid "The system's software installer could not install the update."
 msgstr "Systemets programinstallerare kunde inte installera uppdateringen."
 
-#: chrono_thumbnails/engine/updates.py:62
+#: chrono_thumbnails/engine/updates.py:64
 #, python-brace-format
 msgid "The system's software installer could not install the update: {reason}"
 msgstr ""
@@ -2401,7 +2399,7 @@ msgstr "arket {path} kunde inte läsas ({errorString})"
 msgid ""
 "the combined picture of {width} x {height} pixels is too large for a JPEG "
 "file, which holds at most {JPEG_LARGEST_SIDE} pixels a side; choose PNG "
-"(Environment) or fewer sheets in pack"
+"(File type, Files) or fewer Sheets per picture"
 msgstr ""
 "den sammanslagna bilden på {width} x {height} pixlar är för stor för en JPEG-"
 "fil, som rymmer högst {JPEG_LARGEST_SIDE} pixlar per sida; välj PNG (Filtyp, "
@@ -3185,8 +3183,8 @@ msgstr ""
 #: chrono_thumbnails/ui/sheetjob.py:286
 #, python-brace-format
 msgid ""
-"a specific timestep of {step_seconds} seconds gives too many frames for "
-"Extend the matrix"
+"with Frames: one every {step_seconds} seconds there are too many frames for "
+"When they do not fit: make the grid larger"
 msgstr ""
 "vid Bildrutor: en var {step_seconds} sekunder blir det för många bildrutor "
 "för När de inte ryms: gör rutnätet större"
@@ -3201,7 +3199,7 @@ msgstr "arket kunde inte sparas i {parent} ({errorString})"
 #, python-brace-format
 msgid ""
 "the sheet took longer than the Longest time for one sheet ({text} seconds, "
-"Environment), so this video was stopped"
+"Program), so this video was stopped"
 msgstr ""
 "arket tog längre tid än Längsta tid för ett ark ({text} sekunder, Program), "
 "så den här videon stoppades"
