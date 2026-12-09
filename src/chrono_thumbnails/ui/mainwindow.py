@@ -8,14 +8,14 @@ from collections.abc import Callable
 from enum import Enum
 from datetime import datetime
 from pathlib import Path
-from typing import override
+from typing import cast, override
 
 from PySide6.QtCore import QByteArray, QEvent, QItemSelectionModel, QObject, QPointF, QRect, QSize, Qt, QUrl
 from PySide6.QtGui import (QColor, QIcon, QKeySequence, QShortcut, QCloseEvent, QDragEnterEvent, QDragLeaveEvent, QDropEvent, QPainter,
                            QPalette, QPixmap, QPolygonF)
 from PySide6.QtSvg import QSvgRenderer
-from PySide6.QtWidgets import (QAbstractItemView, QApplication, QCheckBox, QComboBox, QGridLayout, QGroupBox, QHBoxLayout, QHeaderView, QInputDialog, QLabel,
-                               QMainWindow, QMessageBox, QProgressBar, QProxyStyle, QPushButton, QSpinBox, QStyle, QStyleFactory, QStyleOption,
+from PySide6.QtWidgets import (QAbstractItemView, QApplication, QBoxLayout, QCheckBox, QComboBox, QGridLayout, QGroupBox, QHBoxLayout, QHeaderView, QInputDialog, QLabel,
+                               QMainWindow, QMessageBox, QProgressBar, QProxyStyle, QPushButton, QSizePolicy, QSpacerItem, QSpinBox, QStyle, QStyleFactory, QStyleOption,
                                QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget)
 
 from chrono_thumbnails.config.fields import GENERAL, LAYOUT
@@ -33,14 +33,18 @@ from chrono_thumbnails.ui.colours import apply_colours, faded, readable_on
 from chrono_thumbnails.ui.combine import combine_sheets
 from chrono_thumbnails.ui.ownwindows import DropsDown, ask_folder_and_subfolders, ask_lines, ask_open_file, ask_open_files, ask_save_file
 from chrono_thumbnails.ui.runner import BackgroundRun
+from chrono_thumbnails.ui.programscale import program_scale, scaled_size, when_scaled
+from chrono_thumbnails.ui.scaledsizes import add_scaled_spacing
+from chrono_thumbnails.ui.scaledstyle import ScaledStyle
 from chrono_thumbnails.ui.settingswindow import SettingsWindow
 from chrono_thumbnails.ui.sheet import clock
 from chrono_thumbnails.ui.sheetjob import SheetResult, make_sheet, not_yet_working, read_source
 
 # --- Version ------------------------------------------------------------
-__version__ = "mainwindow.py 2.0.116"
+__version__ = "mainwindow.py 2.0.118"
 
 # --- Version history ----------------------------------------------------
+# v2.0.118: The window keeps its size while its contents follow the UI scaling: air, margins, columns, rows and signs (D-031)
 # v2.0.116: The Settings button and Ctrl+S open the Settings window on General, the cogwheel on Layout (D-030)
 # v2.0.115: A cogwheel just right of the profile opens the Settings window, as the Settings button does (D-018 item 18)
 # v2.0.100: The left column is gone: one Settings button under Clear All opens the one Settings window; Ctrl+S opens it (D-029)
@@ -141,9 +145,12 @@ def centred_bar(bar: QProgressBar) -> QProgressBar:
     bar, and drawn by PlainProgressText, without the white or the shadow Windows gives it past the middle."""
     bar.setAlignment(Qt.AlignmentFlag.AlignCenter)
     if not _plain_progress_text:  # around the style in use: without one Qt takes the system's native style (Windows: light only)
-        style = QApplication.style()  # the program's own layer over Fusion has no name of its own: the name of the style under it (D-030)
-        name = style.baseStyle().name() if isinstance(style, QProxyStyle) else style.name()
-        _plain_progress_text.append(PlainProgressText(QStyleFactory.create(name)))
+        style = QApplication.style()  # the program's own scaled layer over Fusion: a scaled layer of the bar's own (D-030, D-031)
+        if isinstance(style, ScaledStyle):
+            under: QStyle = ScaledStyle(QStyleFactory.create(style.baseStyle().name()))
+        else:
+            under = cast(QStyle, QStyleFactory.create(style.name()))
+        _plain_progress_text.append(PlainProgressText(under))
     bar.setStyle(_plain_progress_text[0])
     return bar
 
@@ -221,6 +228,21 @@ def cogwheel_icon(colour: QColor, size: int = 16, sharpness: float = 1.0) -> QIc
     return QIcon(pixmap)
 
 
+def _button_air(layout: QBoxLayout, halves: int, across: bool) -> None:
+    """Air between two sets of buttons, so many halves of a button's height, at every UI scaling (D-031)."""
+    spacer = QSpacerItem(0, 0)
+    layout.addSpacerItem(spacer)
+
+    def apply() -> None:
+        room = QPushButton().sizeHint().height() * halves // 2
+        spacer.changeSize(room if across else 0, 0 if across else room,
+                          QSizePolicy.Policy.Fixed if across else QSizePolicy.Policy.Minimum,
+                          QSizePolicy.Policy.Minimum if across else QSizePolicy.Policy.Fixed)
+        layout.invalidate()
+
+    when_scaled(layout, apply)
+
+
 class SortBy(Enum):
     """The two sorts of the file list (D-018 item 12)."""
 
@@ -284,9 +306,11 @@ class MainWindow(QMainWindow):
                REMOVE: metrics.horizontalAdvance(REMOVE_MARK) + 20}
         saved = self.settings.item_columns
         for column, width in own.items():
-            self.queue.setColumnWidth(column, saved[column] if saved else width)
+            self.queue.setColumnWidth(column, scaled_size(saved[column]) if saved else width)
         self._fitting = False
         self._row_height = QProgressBar().sizeHint().height()  # every row as high as a row with its progress bar
+        self._scale_was = program_scale()
+        when_scaled(self, self._rescaled)  # the window keeps its size; what is in it follows the UI scaling (D-031)
         header.sectionResized.connect(self.fit_columns)
         self.queue.viewport().installEventFilter(self)
         self.top_button = QPushButton()  # the four move buttons stand above the list, left of the two sorts (D-018 item 15)
@@ -326,15 +350,19 @@ class MainWindow(QMainWindow):
             for button in group:
                 list_buttons.addWidget(button)
             if number < len(groups):
-                list_buttons.addSpacing(QPushButton().sizeHint().height() // 2)  # a little air between the groups
-        list_buttons.addSpacing(QPushButton().sizeHint().height() * 3 // 2)  # Settings is no list button: more air above it (D-029)
+                _button_air(list_buttons, 1, across=False)  # a little air between the groups
+        _button_air(list_buttons, 3, across=False)  # Settings is no list button: more air above it (D-029)
         list_buttons.addWidget(self.settings_button)
         list_buttons.addStretch()
         self.items_box = QGroupBox()
         items_layout = QGridLayout(self.items_box)  # the progress bar shares the list's column, so both have the same width
-        style = self.items_box.style()  # the margins of a layout inside a window; only the top one changes
-        items_layout.setContentsMargins(style.pixelMetric(QStyle.PixelMetric.PM_LayoutLeftMargin), 0,  # the box keeps a title's space free already
-                                        style.pixelMetric(QStyle.PixelMetric.PM_LayoutRightMargin), style.pixelMetric(QStyle.PixelMetric.PM_LayoutBottomMargin))
+        def box_margins() -> None:  # the margins of a layout inside a window; only the top one changes
+            style = self.items_box.style()  # the box keeps a title's space free already
+            items_layout.setContentsMargins(style.pixelMetric(QStyle.PixelMetric.PM_LayoutLeftMargin), 0,
+                                            style.pixelMetric(QStyle.PixelMetric.PM_LayoutRightMargin),
+                                            style.pixelMetric(QStyle.PixelMetric.PM_LayoutBottomMargin))
+
+        when_scaled(items_layout, box_margins)
         self.sort_name_button = QPushButton()  # the two sorts of the list, small, at the right edge above it (D-018 item 12)
         self.sort_date_button = QPushButton()
         for button in (self.sort_name_button, self.sort_date_button):
@@ -345,19 +373,23 @@ class MainWindow(QMainWindow):
         self._sort: tuple[SortBy, bool] | None = None  # the sort in use and whether it goes up; None: the order they were added in
         self.profile_box = DropsDown()  # the profile of the run stands above the list, at the left (D-018 item 16)
         self.profile_box.setToolTip("The profile used for every video in the run")
-        self.profile_box.setMinimumWidth(2 * self.profile_box.sizeHint().width())  # twice as wide as it needs (D-018 item 16)
+        when_scaled(self.profile_box, lambda: self.profile_box.setMinimumWidth(2 * self.profile_box.sizeHint().width()))  # twice as wide as it needs (D-018 item 16)
         items_line = QHBoxLayout()
         items_line.setContentsMargins(0, 0, 0, 0)
         items_line.addWidget(QLabel("Profile:"))
         items_line.addWidget(self.profile_box)
-        height = self.profile_box.sizeHint().height()  # as tall as the profile beside it, and square
-        self.cogwheel_button.setFixedSize(height, height)
-        self.cogwheel_button.setIconSize(QSize(height * 2 // 3, height * 2 // 3))
+
+        def cogwheel_size() -> None:  # as tall as the profile beside it, and square
+            height = self.profile_box.sizeHint().height()
+            self.cogwheel_button.setFixedSize(height, height)
+            self.cogwheel_button.setIconSize(QSize(height * 2 // 3, height * 2 // 3))
+
+        when_scaled(self.cogwheel_button, cogwheel_size)
         items_line.addWidget(self.cogwheel_button)
         items_line.addStretch()
         for button in (self.top_button, self.up_button, self.down_button, self.bottom_button):
             items_line.addWidget(button)
-        items_line.addSpacing(16)  # the move buttons and the sorts are two sets: a gap tells them apart
+        add_scaled_spacing(items_line, 16)  # the move buttons and the sorts are two sets: a gap tells them apart
         self.sort_label = QLabel("Sort:")  # what the two buttons beside it are for (D-018 item 15)
         items_line.addWidget(self.sort_label)
         items_line.addWidget(self.sort_name_button)
@@ -374,7 +406,7 @@ class MainWindow(QMainWindow):
         self.parallel_box.setToolTip("How many videos are worked on at the same time")
         for widget in (self.add_folders_button, self.add_files_button, self.add_url_button):
             bottom.addWidget(widget)
-        bottom.addSpacing(QPushButton().sizeHint().height())  # the videos and the list files are two sets, with air between them
+        _button_air(bottom, 2, across=True)  # the videos and the list files are two sets, with air between them
         for widget in (self.import_list_button, self.export_list_button):
             bottom.addWidget(widget)
         bottom.addStretch()
@@ -641,6 +673,23 @@ class MainWindow(QMainWindow):
         self.show_sort_buttons()
         self.update_buttons()
 
+    def _rescaled(self) -> None:
+        """Another UI scaling: the window keeps its size, the columns of the list grow or shrink with the scale, the rows take the
+        height of a row with its progress bar again, and the signs are drawn at their new size (D-031)."""
+        ratio = program_scale() / self._scale_was
+        self._scale_was = program_scale()
+        self._row_height = QProgressBar().sizeHint().height()
+        if ratio != 1:
+            self._fitting = True
+            for column in (MARK, LENGTH, SIZE, REMOVE):
+                self.queue.setColumnWidth(column, round(self.queue.columnWidth(column) * ratio))
+            self._fitting = False
+            self.fit_columns()
+            self.show_move_buttons()
+            for item in self.queue_items():
+                item.setSizeHint(SIZE, QSize(0, self._row_height))
+            self.queue.doItemsLayout()
+
     def show_move_buttons(self) -> None:
         """The four move buttons get their sign in the window's own text colour, so they follow a change of light or dark
         windows; a button that cannot be used gets its sign in the window's greyed text colour, so a button that is off also
@@ -651,7 +700,8 @@ class MainWindow(QMainWindow):
         sharpness = self.devicePixelRatioF()
         for button, (upwards, to_end) in ((self.top_button, (True, True)), (self.up_button, (True, False)),
                                           (self.down_button, (False, False)), (self.bottom_button, (False, True))):
-            button.setIcon(move_icon(upwards, to_end, on_colour if button.isEnabled() else off_colour, sharpness=sharpness))
+            button.setIcon(move_icon(upwards, to_end, on_colour if button.isEnabled() else off_colour, scaled_size(14), sharpness))
+            button.setIconSize(QSize(scaled_size(14), scaled_size(14)))
         cogwheel = self.cogwheel_button  # the cogwheel too: in the text colour, greyed when it is off (D-018 item 18)
         cogwheel.setIcon(cogwheel_icon(on_colour if cogwheel.isEnabled() else off_colour, cogwheel.iconSize().width(), sharpness))
 
@@ -1156,7 +1206,8 @@ class MainWindow(QMainWindow):
         self.settings.last_profile = self.profile_box.currentText()
         self.settings.parallel_videos = self.parallel_box.value()
         self.settings.main_window_geometry = bytes(self.saveGeometry().toBase64().data()).decode()
-        self.settings.item_columns = [self.queue.columnWidth(column) for column in range(self.queue.columnCount())]
+        # kept at 100 %, so another UI scaling opens them as wide for its text (D-031)
+        self.settings.item_columns = [round(self.queue.columnWidth(column) * 100 / program_scale()) for column in range(self.queue.columnCount())]
         try:
             save_settings(self.settings)
         except OSError:

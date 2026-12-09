@@ -35,3 +35,4 @@ through a Proceed. A changed decision keeps its number; its older wording moves 
 | [D-028](decisions/D-028.md) | The block a sheet carries behind its picture |
 | [D-029](decisions/D-029.md) | One Settings window |
 | [D-030](decisions/D-030.md) | The General section and the theme |
+| [D-031](decisions/D-031.md) | UI Scaling |

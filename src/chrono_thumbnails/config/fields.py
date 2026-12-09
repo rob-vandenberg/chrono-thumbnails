@@ -10,9 +10,10 @@ from chrono_thumbnails.core.videonames import DEFAULT_EXTENSIONS
 from chrono_thumbnails.core.specialgrid import LAYOUT_HELP, PRESETS
 
 # --- Version ------------------------------------------------------------
-__version__ = "fields.py 2.0.116"
+__version__ = "fields.py 2.0.118"
 
 # --- Version history ----------------------------------------------------
+# v2.0.118: UI Scaling on General, under Theme: a slider from 50 to 200 % (D-031)
 # v2.0.116: The General page, first in the Settings window, holds Theme: the colour_scheme field that was Colours on Program (D-030)
 # v2.0.112: "When they do not fit:" in the place of "When they do not fit the grid:", so Moments fits in 500 pixels (the owner)
 # v2.0.106: The header's default font is Noto Sans Mono (the owner)
@@ -110,6 +111,7 @@ RADIO, RADIO_DOWN, MENU = "radio", "radio_down", "menu"  # a choice as radio but
 EXTENSIONS = "extensions"  # a text of the video extensions, edited in a window of tick boxes (D-017)
 TEMPLATE = "template"  # a text of several lines with the clickable variables below it (D-020)
 PICTURE = "picture"  # a layout of the Mosaic: a text of several lines in a fixed-width font (D-023)
+SLIDER = "slider"  # a number on a slider with its percentage beside it: the UI scaling (D-031)
 PRESET = "preset"  # the number of a preset of the Mosaic, shown with its picture (D-023)
 
 
@@ -385,6 +387,8 @@ def _fields() -> list[Field]:
         Field("colour_scheme", GENERAL, "Theme", "", C, "system",  # the key and values of Colours, so every choice made stays (D-030)
               choices=(("light", "Light"), ("dark", "Dark"), ("system", "Follow the system")), style=RADIO_DOWN, called="Theme",
               hover="Light or dark windows; Follow the system switches along with the system"),
+        Field("ui_scale", GENERAL, "UI Scaling", "", I, 100, style=SLIDER, called="UI Scaling",  # 50 to 200 %, steps of 5 (D-031)
+              hover="How large every window of the program is drawn: its text, buttons, boxes and spacing"),
         Field("video_extensions", PROGRAM, "Videos", "Video Extensions", T, DEFAULT_EXTENSIONS, style=EXTENSIONS,
               hover="The extensions a file must have to count as a video, for Add Folders, Add Files and a drop on the window; "
                     "the button opens the list to tick them"),

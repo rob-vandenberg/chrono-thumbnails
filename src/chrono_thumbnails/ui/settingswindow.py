@@ -7,8 +7,8 @@ import threading
 from pathlib import Path
 from typing import override
 
-from PySide6.QtCore import QByteArray, QEvent, QObject, QPoint, QSize, Qt, QTimer
-from PySide6.QtGui import QAction, QGuiApplication, QKeyEvent, QPalette, QPixmap, QShowEvent
+from PySide6.QtCore import QByteArray, QEvent, QMargins, QObject, QPoint, QSize, QSizeF, Qt, QTimer
+from PySide6.QtGui import QAction, QGuiApplication, QKeyEvent, QPalette, QPixmap, QResizeEvent, QShowEvent
 from PySide6.QtWidgets import (QDialog, QFrame, QGridLayout, QHBoxLayout, QLabel, QMenu, QMessageBox, QPushButton, QScrollArea, QSizePolicy, QStackedWidget,
                                QStyle, QToolButton, QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget)
 
@@ -19,6 +19,10 @@ from chrono_thumbnails.config.settings import Settings, save_settings
 from chrono_thumbnails.core.videonames import KNOWN_EXTENSIONS
 from chrono_thumbnails.core.webaddress import Video
 from chrono_thumbnails.ui.colours import apply_colours, button_icon
+from chrono_thumbnails.ui.programscale import program_scale, scaled_size, set_program_scale, usable_scale, when_scaled
+from chrono_thumbnails.ui.scaledsizes import (LARGEST_PART_OF_SCREEN, add_scaled_spacing, set_scaled_fixed_width, set_scaled_margins, set_scaled_minimum_width,
+                                              set_scaled_spacing)
+from chrono_thumbnails.ui.scaledstyle import scale_factor
 from chrono_thumbnails.ui.optionwindows import FieldEditor, group_box, groups_of, show_idle, show_what_applies
 from chrono_thumbnails.ui.ownwindows import DropsDown, ask_open_file, ask_save_file, ask_text
 from chrono_thumbnails.ui.runner import BackgroundRun
@@ -27,9 +31,10 @@ from chrono_thumbnails.ui.sketchpane import (HANDLE_WIDTH, LEAST_WIDTH, OWN_WIDT
                                              draw_dots, draw_info)
 
 # --- Version ------------------------------------------------------------
-__version__ = "settingswindow.py 2.0.117"
+__version__ = "settingswindow.py 2.0.118"
 
 # --- Version history ----------------------------------------------------
+# v2.0.118: UI Scaling on General, shown at once and put back by Cancel as Theme is; the window scales with it (D-031)
 # v2.0.117: Up from Layout reaches General; Apply is grey while nothing differs from what was last kept (the owner)
 # v2.0.116: General first in the sidebar, above Profiles, with Theme; the window opens on the page it is asked for (D-030)
 # v2.0.113: The page place is at least 515 pixels wide, so Mosaic fits (the owner)
@@ -60,6 +65,17 @@ LEAST_HEIGHT = 580  # the window with its title bar and frame (the owner, 2.0.10
 # as wide as the page place, the sidebar and the open pane need (2.0.105)
 
 
+AT_ONCE: tuple[str, ...] = ("colour_scheme", "ui_scale")  # the settings every window shows the moment they change (D-030, D-031)
+
+
+def show_at_once(key: str, value: FieldValue) -> None:
+    """Theme and UI Scaling show in every window the moment they change; Cancel puts back the ones in use before."""
+    if key == "colour_scheme":
+        apply_colours(str(value))
+    elif key == "ui_scale":
+        set_program_scale(usable_scale(value))
+
+
 class PreviewDialog(QDialog):
     """The real sheet of one video, made with the settings as they stand."""
 
@@ -80,7 +96,7 @@ class PreviewDialog(QDialog):
         layout.addWidget(details)
         layout.addWidget(scroll)
         layout.addWidget(close, alignment=Qt.AlignmentFlag.AlignRight)
-        self.resize(min(1600, sheet.image.width() + 40), min(1000, sheet.image.height() + 100))
+        self.resize(min(scaled_size(1600), sheet.image.width() + scaled_size(40)), min(scaled_size(1000), sheet.image.height() + scaled_size(100)))
 
 
 def _tool(text: str, tip: str) -> QToolButton:
@@ -144,17 +160,17 @@ class SettingsWindow(QDialog):
             self.pages[page] = self._page(page)
             holder = QWidget()
             holding = QVBoxLayout(holder)
-            holding.setContentsMargins(0, 0, EDGE, 0)  # the window's margin on the right, which the profile pages give to the strip
+            set_scaled_margins(holding, QMargins(0, 0, EDGE, 0))  # the window's margin on the right, which the profile pages give to the strip
             shared = _scrolling(self.pages[page])
             self.page_places.append(shared)
             holding.addWidget(shared)
             self.shared_stack.addWidget(holder)
         for place in self.page_places:
-            place.setMinimumWidth(PAGE_WIDTH)
+            set_scaled_minimum_width(place, PAGE_WIDTH)
 
         # the profile row (D-029)
         self.names = DropsDown()
-        self.names.setMinimumWidth(200)
+        set_scaled_minimum_width(self.names, 200)
         self.names.setToolTip("The profile the pages under Profiles show and change")
         self.new_button = _tool("+", "New profile, with the defaults")
         self.rename_button = _tool("✎", "Rename the profile")
@@ -170,8 +186,8 @@ class SettingsWindow(QDialog):
         for action in (self.save_as_action, self.import_action, self.export_action):
             self.more_menu.addAction(action)
         row = QHBoxLayout()
-        row.setContentsMargins(0, 0, EDGE, 0)
-        row.setSpacing(BETWEEN_BUTTONS)
+        set_scaled_margins(row, QMargins(0, 0, EDGE, 0))
+        set_scaled_spacing(row, BETWEEN_BUTTONS)
         row.addWidget(QLabel("Profile:"))
         row.addWidget(self.names)
         for button in (self.new_button, self.rename_button, self.delete_button):
@@ -182,7 +198,7 @@ class SettingsWindow(QDialog):
 
         # the drawing pane and its handle (D-029)
         self.pane = SketchPane(settings.sketch_seconds, settings.sketch_shape)
-        self.pane.setMinimumWidth(LEAST_WIDTH)
+        set_scaled_minimum_width(self.pane, LEAST_WIDTH)
         self.splitter = PaneSplitter()
         self.splitter.addWidget(self.profile_stack)
         self.splitter.addWidget(self.pane)
@@ -192,7 +208,7 @@ class SettingsWindow(QDialog):
         self.splitter.setStretchFactor(1, 1)  # or at its least (the owner, 2.0.105)
         self.strip = ClosedPaneStrip()
         self.margin = QWidget()
-        self.margin.setFixedWidth(STRIP_WIDTH)
+        set_scaled_fixed_width(self.margin, STRIP_WIDTH)
         work = QHBoxLayout()
         work.setContentsMargins(0, 0, 0, 0)
         work.setSpacing(0)
@@ -202,7 +218,7 @@ class SettingsWindow(QDialog):
         profile_area = QWidget()
         area = QVBoxLayout(profile_area)
         area.setContentsMargins(0, 0, 0, 0)
-        area.setSpacing(EDGE)
+        set_scaled_spacing(area, EDGE)
         area.addLayout(row)
         area.addLayout(work, 1)
 
@@ -214,7 +230,7 @@ class SettingsWindow(QDialog):
         self.defaults_button = QPushButton("Restore Defaults")
         self.message = QLabel()
         self.message.setWordWrap(True)
-        self.message.setFixedHeight(MESSAGE_LINES * self.message.fontMetrics().lineSpacing())
+        when_scaled(self.message, lambda: self.message.setFixedHeight(MESSAGE_LINES * self.message.fontMetrics().lineSpacing()))
         self.message.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Fixed)
         self.ok_button = QPushButton("OK")
         self.apply_button = QPushButton("Apply")
@@ -222,18 +238,22 @@ class SettingsWindow(QDialog):
         self.ok_button.setDefault(True)
         self.show_button_icons()
         bottom = QHBoxLayout()
-        bottom.setContentsMargins(0, 0, EDGE, 0)
-        bottom.setSpacing(BETWEEN_BUTTONS)
+        set_scaled_margins(bottom, QMargins(0, 0, EDGE, 0))
+        set_scaled_spacing(bottom, BETWEEN_BUTTONS)
         bottom.addWidget(self.defaults_button, 0, Qt.AlignmentFlag.AlignBottom)
-        bottom.addSpacing(EDGE)
+        add_scaled_spacing(bottom, EDGE)
         bottom.addWidget(self.message, 1, Qt.AlignmentFlag.AlignVCenter)
         for button in (self.ok_button, self.apply_button, self.cancel_button):
             bottom.addWidget(button, 0, Qt.AlignmentFlag.AlignBottom)
 
         layout = QGridLayout(self)  # the sidebar beside the pages only: it ends level with them, above the buttons (2.0.101)
-        layout.setContentsMargins(EDGE, EDGE, 0, EDGE)  # the right margin is the pages' own, so the closed pane's strip can lie in it
-        layout.setHorizontalSpacing(BESIDE_SIDEBAR)
-        layout.setVerticalSpacing(ABOVE_BUTTONS)
+        set_scaled_margins(layout, QMargins(EDGE, EDGE, 0, EDGE))  # the right margin is the pages' own, so the closed pane's strip can lie in it
+
+        def spaced() -> None:
+            layout.setHorizontalSpacing(scaled_size(BESIDE_SIDEBAR))
+            layout.setVerticalSpacing(scaled_size(ABOVE_BUTTONS))
+
+        when_scaled(layout, spaced)
         layout.addWidget(self.sidebar, 0, 0)
         layout.addWidget(self.area, 0, 1)
         layout.addLayout(bottom, 1, 1)
@@ -255,7 +275,7 @@ class SettingsWindow(QDialog):
         self.info_button.toggled.connect(self.info_toggled)
         self.splitter.splitterMoved.connect(self.handle_moved)
         self.splitter.let_go.connect(self.handle_let_go)
-        self.strip.clicked.connect(lambda: self.open_pane(self.settings.sketch_width or OWN_WIDTH))
+        self.strip.clicked.connect(lambda: self.open_pane(self.pane_width()))
         self.strip.dragged.connect(self.strip_dragged)
         self.strip.drag_ended.connect(self.strip_let_go)
         self.pane.sample_changed.connect(self.sample_changed)
@@ -270,12 +290,37 @@ class SettingsWindow(QDialog):
                 editor.show(settings.program.values[key])
         self.fill_names(chosen)
         self.say("\n".join(settings.problems))
-        self.sidebar.setFixedWidth(SIDEBAR_WIDTH)
+        set_scaled_fixed_width(self.sidebar, SIDEBAR_WIDTH)
         self.sidebar.setCurrentItem(self.items.get(opening, self.items[PROFILE_PAGES[0]]))
         if settings.sketch_open:
-            self.open_pane(settings.sketch_width or OWN_WIDTH)
+            self.open_pane(self.pane_width())
         else:
             self.close_pane()
+        self._scale_was = program_scale()
+        self._closing = False  # Cancel puts the scale back while the window closes: then it takes its size at once (D-031)
+        when_scaled(self, self._rescaled)
+
+    def _rescaled(self) -> None:
+        """Another UI scaling while the window is open: the window grows or shrinks with it, as every window but the main window
+        does, and stays on its screen; the pane keeps its width at 100 % (D-031)."""
+        ratio = program_scale() / self._scale_was
+        self._scale_was = program_scale()
+        if ratio == 1 or not self.isVisible() or self.isMaximized():
+            return
+        wanted = QSize(round(self.width() * ratio), round(self.height() * ratio))
+        if self._closing:  # its place is kept right after this, as large as it is at the scale that stays
+            self.resize(wanted)
+            return
+
+        def fit() -> None:  # after every part has measured itself in the new scale
+            self._sizes(False)
+            screen = (QSizeF(self.screen().availableGeometry().size()) * LARGEST_PART_OF_SCREEN).toSize()
+            self.resize(wanted.boundedTo(screen))
+            if self.pane.isVisible():
+                self.open_pane(self.pane_width())
+            self._wide_enough()
+
+        QTimer.singleShot(0, self, fit)
 
     @override
     def eventFilter(self, watched: QObject, event: QEvent) -> bool:
@@ -322,7 +367,7 @@ class SettingsWindow(QDialog):
         widget = QWidget()
         column = QVBoxLayout(widget)
         column.setContentsMargins(0, 0, 0, 0)
-        column.setSpacing(EDGE)
+        set_scaled_spacing(column, EDGE)
         for box in boxes.values():
             column.addWidget(box)
         column.addStretch(1)  # the groups keep their own height; the room left over stays below them
@@ -343,8 +388,7 @@ class SettingsWindow(QDialog):
             except ValueError:
                 self.say("This value cannot be used; the setting keeps its previous value.")
                 return
-            if key == "colour_scheme":
-                apply_colours(str(value))  # at once; Cancel puts it back
+            show_at_once(key, value)  # Cancel puts it back
         elif self.profile is not None:
             self.profile.set(key, value)
             self.changed.add(self.profile.name)
@@ -581,7 +625,7 @@ class SettingsWindow(QDialog):
         self.pane.show()
         self._wide_enough()
         total = max(1, sum(self.splitter.sizes()) or self.splitter.width())
-        width = max(LEAST_WIDTH, min(width, total - self.profile_stack.minimumWidth()))  # the page keeps its least width
+        width = max(scaled_size(LEAST_WIDTH), min(width, total - self.profile_stack.minimumWidth()))  # the page keeps its least width
         self.splitter.setSizes([max(1, total - width), width])
         self.info_button.blockSignals(True)
         self.info_button.setChecked(True)
@@ -604,11 +648,11 @@ class SettingsWindow(QDialog):
     def _fit_the_screen(self) -> None:
         """The page place at least PAGE_WIDTH pixels wide; on a screen too narrow for the window that needs, it gives up exactly what is
         missing and scrolls sideways, so the window is never wider than the screen (the owner, Q209)."""
-        rest = EDGE + SIDEBAR_WIDTH + BESIDE_SIDEBAR + STRIP_WIDTH  # margins, sidebar and the strip or the shared pages' margin
+        rest = scaled_size(EDGE + SIDEBAR_WIDTH + BESIDE_SIDEBAR + STRIP_WIDTH)  # margins, sidebar and the strip or the pages' margin
         if self.pane.isVisibleTo(self) and self.area.currentIndex() == 0:
-            rest += HANDLE_WIDTH + LEAST_WIDTH
+            rest += scaled_size(HANDLE_WIDTH + LEAST_WIDTH)
         room = available_width(self) - self.frame_size().width()
-        least = max(0, min(PAGE_WIDTH, room - rest))
+        least = max(0, min(scaled_size(PAGE_WIDTH), room - rest))
         for place in self.page_places:
             place.setMinimumWidth(least)
         layout = self.layout()
@@ -627,9 +671,13 @@ class SettingsWindow(QDialog):
         self.info_button.blockSignals(False)
         self.settings.sketch_open = False
 
+    def pane_width(self) -> int:
+        """The pane's width as it was left, kept at 100 %, at the scale in use; the first time its own width (D-031)."""
+        return scaled_size(self.settings.sketch_width or OWN_WIDTH)
+
     def info_toggled(self, checked: bool) -> None:
         if checked:
-            self.open_pane(self.settings.sketch_width or OWN_WIDTH)
+            self.open_pane(self.pane_width())
         else:
             self.close_pane()
 
@@ -638,7 +686,7 @@ class SettingsWindow(QDialog):
         again when the mouse goes back; it closes when the handle is let go there (the owner, 2.0.109)."""
         width = self.splitter.sizes()[1]
         if width > 0:
-            self.settings.sketch_width = width
+            self.settings.sketch_width = round(width / scale_factor())  # kept at 100 %, so another scale opens it as wide (D-031)
 
     def handle_let_go(self) -> None:
         if self.pane.isVisible() and self.splitter.sizes()[1] <= 0:
@@ -653,12 +701,12 @@ class SettingsWindow(QDialog):
     def strip_let_go(self) -> None:
         if not self.pane.isVisible():
             return
-        if self.splitter.sizes()[1] < LEAST_WIDTH:
+        if self.splitter.sizes()[1] < scaled_size(LEAST_WIDTH):
             self.close_pane()
         else:
             self.strip.hide()
             self.margin.show()
-            self.settings.sketch_width = self.splitter.sizes()[1]
+            self.settings.sketch_width = round(self.splitter.sizes()[1] / scale_factor())
 
     def sample_changed(self) -> None:
         self.settings.sketch_seconds = self.pane.seconds()
@@ -729,8 +777,7 @@ class SettingsWindow(QDialog):
                 continue
             if shared:
                 self.settings.program.set(spec.key, spec.default)
-                if spec.key == "colour_scheme":
-                    apply_colours(str(spec.default))
+                show_at_once(spec.key, spec.default)
             elif self.profile is not None:
                 self.profile.set(spec.key, spec.default)
                 self.changed.add(self.profile.name)
@@ -776,15 +823,25 @@ class SettingsWindow(QDialog):
     def reject(self) -> None:
         """Cancel, and the window's cross: nothing changed since the last Apply is kept; the colours go back at once (D-029)."""
         if self.settings.program.values != self.kept_program:
-            shown = self.settings.program.values.get("colour_scheme")
+            self._closing = True
+            shown = dict(self.settings.program.values)
             self.settings.program.values = dict(self.kept_program)
-            if shown != self.kept_program.get("colour_scheme"):
-                apply_colours(str(self.kept_program.get("colour_scheme", "system")))
+            for key in AT_ONCE:
+                if shown.get(key) != self.kept_program.get(key):
+                    show_at_once(key, self.kept_program.get(key, BY_KEY[key].default))
         self.changed.clear()
         self.keep_place()
         super().reject()
 
     # --- place and closing --------------------------------------------------------------------------------------------------------
+
+    @override
+    def resizeEvent(self, event: QResizeEvent) -> None:
+        """Qt may widen the window to a least width after the page place gave way to a narrow screen, or after a larger UI
+        scaling: then it fits the screen again and stands on it, one turn later, when Qt is done (D-031)."""
+        super().resizeEvent(event)
+        if self.isVisible() and not self.isMaximized() and self.frameGeometry().width() > self.screen().availableGeometry().width():
+            QTimer.singleShot(0, self, self._wide_enough)
 
     @override
     def showEvent(self, event: QShowEvent) -> None:
@@ -797,7 +854,7 @@ class SettingsWindow(QDialog):
             self.restoreGeometry(QByteArray.fromBase64(kept.encode()))
         QTimer.singleShot(0, self, lambda: self._sizes(not kept))  # one turn later, when the frame around it is known
         if self.settings.sketch_open:
-            QTimer.singleShot(0, self, lambda: self.open_pane(self.settings.sketch_width or OWN_WIDTH))
+            QTimer.singleShot(0, self, lambda: self.open_pane(self.pane_width()))
 
     def frame_size(self) -> QSize:
         """The title bar and the frame the system puts around the window; when it does not know them yet, the title bar the
@@ -813,9 +870,9 @@ class SettingsWindow(QDialog):
         height. A page that does not fit scrolls in its own place."""
         frame = self.frame_size()
         self._fit_the_screen()
-        self.setMinimumHeight(LEAST_HEIGHT - frame.height())
+        self.setMinimumHeight(scaled_size(LEAST_HEIGHT) - frame.height())  # the window's contents scale, its frame is the system's (D-031)
         if first:
-            self.resize(1, LEAST_HEIGHT - frame.height())  # Qt keeps it at its least width
+            self.resize(1, scaled_size(LEAST_HEIGHT) - frame.height())  # Qt keeps it at its least width
 
     def keep_place(self) -> None:
         """Where the window stood and the state of the drawing pane are kept (D-017); a settings file that held values this

@@ -1,0 +1,176 @@
+"""UI Scaling (D-031): the slider on General, when the scale applies, Cancel, what grows and what keeps its size."""
+from collections.abc import Iterator
+
+import pytest
+from PySide6.QtCore import QPoint, QPointF, Qt
+from PySide6.QtGui import QWheelEvent
+from PySide6.QtWidgets import QApplication, QPushButton, QSlider
+from pytestqt.qtbot import QtBot
+
+from chrono_thumbnails.config.fields import GENERAL
+from chrono_thumbnails.config.profile import Profile, save_profile
+from chrono_thumbnails.config.settings import load_settings, save_settings
+from chrono_thumbnails.ui import scaledstyle
+from chrono_thumbnails.ui.mainwindow import MainWindow
+from chrono_thumbnails.ui.programscale import program_scale, scaled_size, set_program_scale, usable_scale
+from chrono_thumbnails.ui.settingswindow import SettingsWindow
+
+# --- Version ------------------------------------------------------------
+__version__ = "test_ui_scaling.py 2.0.118"
+
+# --- Version history ----------------------------------------------------
+# v2.0.118: Initial release (D-031)
+
+
+@pytest.fixture(autouse=True)
+def scaled_style(qtbot: QtBot) -> Iterator[None]:
+    """Every test runs with the program's own scaled style and ends at 100 %, whatever it did."""
+    application = QApplication.instance()
+    assert isinstance(application, QApplication)
+    earlier = application.style().name()
+    scaledstyle.use_fusion(application, "linux")
+    try:
+        yield
+    finally:
+        set_program_scale(100)
+        application.setStyle(earlier)
+
+
+def general_window(qtbot: QtBot) -> SettingsWindow:
+    save_profile(Profile("A"))
+    window = SettingsWindow("A", load_settings(), None, GENERAL)
+    qtbot.addWidget(window)
+    return window
+
+
+def test_the_slider_runs_from_50_to_200_in_steps_of_5_with_a_mark_every_25(qtbot: QtBot) -> None:
+    # APPLICATION-REQUIREMENTS 5.1
+    window = general_window(qtbot)
+    slider = window.pages[GENERAL].findChild(QSlider)
+    assert isinstance(slider, QSlider)
+    assert (slider.minimum(), slider.maximum(), slider.singleStep(), slider.tickInterval(), slider.value()) == (50, 200, 5, 25, 100)
+    slider.setValue(133)
+    assert slider.value() == 135  # on a step
+
+
+def test_the_scale_applies_when_the_slider_is_let_go_and_cancel_puts_it_back(qtbot: QtBot) -> None:
+    # the owner: at once when the mouse button is let go, not while it is dragged; Cancel puts the scale in use before back
+    window = general_window(qtbot)
+    slider = window.pages[GENERAL].findChild(QSlider)
+    assert isinstance(slider, QSlider)
+    slider.setSliderDown(True)
+    slider.setValue(150)
+    assert program_scale() == 100  # still dragged
+    slider.setSliderDown(False)
+    slider.sliderReleased.emit()
+    assert program_scale() == 150 and window.apply_button.isEnabled()
+    window.reject()
+    assert program_scale() == 100 and load_settings().program.values["ui_scale"] == 100
+
+
+def test_the_keyboard_applies_the_scale_at_once_and_ok_keeps_it(qtbot: QtBot) -> None:
+    window = general_window(qtbot)
+    slider = window.pages[GENERAL].findChild(QSlider)
+    assert isinstance(slider, QSlider)
+    slider.setValue(120)  # as an arrow key moves it
+    assert program_scale() == 120
+    window.ok_button.click()
+    assert load_settings().program.values["ui_scale"] == 120
+
+
+def test_sizes_and_the_font_follow_the_scale(qtbot: QtBot) -> None:
+    # D-031: never the font alone; a button, a margin and the words all grow together
+    button = QPushButton("Words")
+    qtbot.addWidget(button)
+    font_at_100, height_at_100 = QApplication.font().pixelSize(), button.sizeHint().height()
+    words_at_100 = button.fontMetrics().height()
+    set_program_scale(200)
+    assert scaled_size(12) == 24 and scaled_size(0) == 0 and scaled_size(0.2) == 1
+    QApplication.processEvents()
+    assert button.fontMetrics().height() > 1.6 * words_at_100
+    assert button.sizeHint().height() > 1.6 * height_at_100
+    set_program_scale(100)
+    QApplication.processEvents()
+    assert button.sizeHint().height() == height_at_100 and QApplication.font().pixelSize() == font_at_100
+
+
+def test_the_main_window_keeps_its_size_and_the_settings_window_follows_the_scale(qtbot: QtBot) -> None:
+    # the owner: the main window keeps its size, only its contents scale; every other window scales in size too
+    main = MainWindow()
+    qtbot.addWidget(main)
+    main.resize(900, 600)
+    main.show()
+    qtbot.waitExposed(main)
+    window = general_window(qtbot)
+    window.show()
+    qtbot.waitExposed(window)
+    qtbot.waitUntil(lambda: window.width() > 0)
+    main_size, settings_width = main.size(), window.width()
+    set_program_scale(60)  # smaller: the offscreen screen of the tests is too narrow to show a larger one
+    qtbot.waitUntil(lambda: window.width() < settings_width * 0.7, timeout=3000)
+    assert main.size() == main_size
+    window.reject()
+    main.close()
+
+
+@pytest.mark.parametrize(("stored", "used"), [(100, 100), (150, 150), (57, 55), (500, 100), (10, 100), ("big", 100), (None, 100), (True, 100)])
+def test_a_stored_scale_that_cannot_be_used_gives_100(stored: object, used: int) -> None:
+    # D-031: a whole number from 50 to 200, on a step; anything else gives 100
+    assert usable_scale(stored) == used
+
+
+def test_the_stored_scale_is_read_back_from_the_settings_file(qtbot: QtBot) -> None:
+    settings = load_settings()
+    settings.program.set("ui_scale", 175)
+    save_settings(settings)
+    assert usable_scale(load_settings().program.values.get("ui_scale")) == 175
+
+
+def test_cancel_keeps_the_settings_window_as_large_as_at_the_scale_put_back(qtbot: QtBot) -> None:
+    # a reviewer of 2.0.118: Cancel saved the window at the size of the scale it took back, so it opened at that size next time
+    window = general_window(qtbot)
+    window.show()
+    qtbot.waitExposed(window)
+    qtbot.wait(20)  # the window takes its first size one turn after it shows (as settings_window in the Settings tests)
+    width = window.width()
+    slider = window.pages[GENERAL].findChild(QSlider)
+    assert isinstance(slider, QSlider)
+    slider.setValue(60)
+    qtbot.waitUntil(lambda: window.width() < width * 0.7, timeout=3000)
+    window.reject()
+    again = SettingsWindow("A", load_settings(), None, GENERAL)
+    qtbot.addWidget(again)
+    again.show()
+    qtbot.waitExposed(again)
+    qtbot.wait(20)
+    assert abs(again.width() - width) <= 2
+    again.reject()
+
+
+def test_a_stored_scale_that_cannot_be_used_shows_100_on_the_slider(qtbot: QtBot) -> None:
+    # a reviewer of 2.0.118: 500 in the file ran the program at 100 % while the slider said 200 %
+    settings = load_settings()
+    settings.program.values["ui_scale"] = 500
+    save_settings(settings)
+    window = general_window(qtbot)
+    slider = window.pages[GENERAL].findChild(QSlider)
+    assert isinstance(slider, QSlider) and slider.value() == 100
+
+
+def test_the_wheel_over_the_slider_scrolls_the_page_until_the_slider_is_chosen(qtbot: QtBot) -> None:
+    # a reviewer of 2.0.118: scrolling the page past the slider rescaled the whole program
+    window = general_window(qtbot)
+    window.show()
+    qtbot.waitExposed(window)
+    slider = window.pages[GENERAL].findChild(QSlider)
+    assert isinstance(slider, QSlider)
+    middle = QPointF(slider.rect().center())
+    wheel = QWheelEvent(middle, slider.mapToGlobal(middle), QPoint(0, 0), QPoint(0, 120), Qt.MouseButton.NoButton,
+                        Qt.KeyboardModifier.NoModifier, Qt.ScrollPhase.NoScrollPhase, False)
+    QApplication.sendEvent(slider, wheel)
+    assert slider.value() == 100 and program_scale() == 100
+    slider.setFocus()
+    QApplication.sendEvent(slider, QWheelEvent(middle, slider.mapToGlobal(middle), QPoint(0, 0), QPoint(0, 120), Qt.MouseButton.NoButton,
+                                               Qt.KeyboardModifier.NoModifier, Qt.ScrollPhase.NoScrollPhase, False))
+    assert slider.value() != 100
+    window.reject()

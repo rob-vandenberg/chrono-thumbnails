@@ -14,7 +14,7 @@ from chrono_thumbnails.config.profile import Profile, file_of, list_profiles, lo
 from chrono_thumbnails.config.settings import Settings, load_settings, save_settings
 from chrono_thumbnails.core.headertext import DEFAULT_TEMPLATE, VARIABLES
 from chrono_thumbnails.core.specialgrid import PRESETS, layout_picture
-from chrono_thumbnails.ui import colours, mainwindow, settingswindow
+from chrono_thumbnails.ui import colours, mainwindow, scaledstyle, settingswindow
 from chrono_thumbnails.ui.bundledfonts import register_bundled_fonts
 from chrono_thumbnails.ui.mainwindow import MainWindow
 from chrono_thumbnails.ui.settingswindow import PAGE_WIDTH, PROFILES, SettingsWindow
@@ -779,7 +779,7 @@ def test_general_shows_theme_as_three_round_buttons_with_the_choice_kept(qtbot: 
     window = settings_window(qtbot, settings=load_settings(), shown=True)
     window.sidebar.setCurrentItem(window.items[GENERAL])
     page = window.pages[GENERAL]
-    assert [box.title() for box in page.findChildren(QGroupBox)] == ["Theme"]
+    assert [box.title() for box in page.findChildren(QGroupBox)] == ["Theme", "UI Scaling"]
     buttons = page.findChildren(QRadioButton)
     assert [button.text() for button in buttons] == ["Light", "Dark", "Follow the system"]
     assert [button.isChecked() for button in buttons] == [False, True, False]
@@ -1018,9 +1018,9 @@ def test_fusion_with_the_own_icons_is_the_style_on_every_system(qtbot: QtBot) ->
     assert isinstance(application, QApplication)
     earlier = application.style().name()
     try:
-        colours.use_fusion(application, "linux")
+        scaledstyle.use_fusion(application, "linux")
         style = application.style()
-        assert isinstance(style, colours.OwnIcons) and style.baseStyle().name().lower() == "fusion"
+        assert isinstance(style, scaledstyle.ScaledStyle) and style.baseStyle().name().lower() == "fusion"
     finally:
         application.setStyle(earlier)
 
@@ -1031,7 +1031,7 @@ def test_on_linux_ok_apply_and_cancel_carry_the_own_icons_of_the_theme_and_on_wi
     assert isinstance(application, QApplication)
     earlier_style, earlier_palette = application.style().name(), QApplication.palette()
     try:
-        colours.use_fusion(application, "linux")
+        scaledstyle.use_fusion(application, "linux")
         pictures: list[QImage] = []
         for theme in ("light", "dark"):
             colours.apply_colours(theme)
@@ -1042,7 +1042,7 @@ def test_on_linux_ok_apply_and_cancel_carry_the_own_icons_of_the_theme_and_on_wi
             assert window.ok_button.icon().pixmap(QSize(16, 16)).toImage() == window.apply_button.icon().pixmap(QSize(16, 16)).toImage()
             window.reject()
         assert pictures[0] != pictures[1]  # the tick of the dark set is not the tick of the light set
-        colours.use_fusion(application, "win32")
+        scaledstyle.use_fusion(application, "win32")
         window = settings_window(qtbot)
         assert all(button.icon().isNull() for button in (window.ok_button, window.apply_button, window.cancel_button))
         window.reject()
@@ -1059,11 +1059,11 @@ def test_the_progress_bar_is_drawn_by_fusion_under_the_own_layer(qtbot: QtBot, m
     earlier = application.style().name()
     monkeypatch.setattr(mainwindow, "_plain_progress_text", [])
     try:
-        colours.use_fusion(application, "win32")
+        scaledstyle.use_fusion(application, "win32")
         bar = mainwindow.centred_bar(QProgressBar())
         qtbot.addWidget(bar)
         style = bar.style()
-        assert isinstance(style, mainwindow.PlainProgressText) and style.baseStyle().name().lower() == "fusion"
+        assert isinstance(style, mainwindow.PlainProgressText) and isinstance(style.baseStyle(), scaledstyle.ScaledStyle)
     finally:
         application.setStyle(earlier)
 

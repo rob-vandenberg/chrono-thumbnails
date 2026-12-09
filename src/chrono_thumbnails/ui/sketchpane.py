@@ -15,18 +15,21 @@ from chrono_thumbnails.config.profile import Profile
 from chrono_thumbnails.core.autogrid import GridError, sheet_size
 from chrono_thumbnails.core.videoinfo import VideoInfo
 from chrono_thumbnails.ui.ownwindows import DropsDown
+from chrono_thumbnails.ui.programscale import scaled_size, when_scaled
+from chrono_thumbnails.ui.scaledsizes import set_scaled_fixed_width, set_scaled_spacing
 from chrono_thumbnails.ui.sheet import grid_top_of, header_font
 from chrono_thumbnails.ui.sheetjob import SheetPlan, plan_for_info
 
 # --- Version ------------------------------------------------------------
-__version__ = "sketchpane.py 2.0.109"
+__version__ = "sketchpane.py 2.0.118"
 
 # --- Version history ----------------------------------------------------
+# v2.0.118: Its spacing, handle, strip and round buttons follow the UI scaling; the widths here are at 100 % (D-031)
 # v2.0.109: The splitter says when its handle is let go, so a pane dragged shut can be dragged open again before that
 # v2.0.103: The preview says how far it is, and why it failed, right of its button (the owner)
 # v2.0.100: Initial (D-029)
 
-HANDLE_WIDTH = 8  # pixels the mouse can take the handle by; it is drawn as five dots only
+HANDLE_WIDTH = 8  # pixels at 100 %, the mouse can take the handle by; it is drawn as five dots only
 STRIP_WIDTH = 12  # the closed pane's strip lies in the window's margin, which is this wide (APPLICATION-REQUIREMENTS 2.5)
 LEAST_WIDTH = 240  # dragged narrower than this, the pane closes
 OWN_WIDTH = 320  # its width the first time it opens
@@ -98,7 +101,7 @@ class SheetSketch(QWidget):
 
     @override
     def sizeHint(self) -> QSize:
-        return QSize(OWN_WIDTH, 240)
+        return QSize(scaled_size(OWN_WIDTH), scaled_size(240))
 
     @override
     def paintEvent(self, event: QPaintEvent) -> None:
@@ -188,7 +191,7 @@ class SketchPane(QWidget):
         self.shape.setCurrentText(shape if shape in SHAPES else "16:9")
         self.shape.setToolTip("The shape of the video the drawing is made for")
         sample = QHBoxLayout()
-        sample.setSpacing(6)
+        set_scaled_spacing(sample, 6)
         sample.addWidget(QLabel("A video of"))
         sample.addWidget(self.length)
         sample.addWidget(self.shape)
@@ -201,12 +204,12 @@ class SketchPane(QWidget):
         self.progress = QLabel()  # how far the preview is, or why it could not be made (2.0.103, the owner)
         self.progress.setWordWrap(True)
         previewing = QHBoxLayout()
-        previewing.setSpacing(6)
+        set_scaled_spacing(previewing, 6)
         previewing.addWidget(self.preview_button, 0, Qt.AlignmentFlag.AlignTop)
         previewing.addWidget(self.progress, 1)
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
-        layout.setSpacing(6)
+        set_scaled_spacing(layout, 6)
         layout.addLayout(sample)
         layout.addWidget(self.sketch)
         layout.addWidget(self.summary)
@@ -267,7 +270,7 @@ class PaneSplitter(QSplitter):
 
     def __init__(self) -> None:
         super().__init__(Qt.Orientation.Horizontal)
-        self.setHandleWidth(HANDLE_WIDTH)
+        when_scaled(self, lambda: self.setHandleWidth(scaled_size(HANDLE_WIDTH)))
         self.setChildrenCollapsible(False)
 
     @override
@@ -285,7 +288,7 @@ class ClosedPaneStrip(QWidget):
 
     def __init__(self) -> None:
         super().__init__()
-        self.setFixedWidth(STRIP_WIDTH)
+        set_scaled_fixed_width(self, STRIP_WIDTH)
         self.setMouseTracking(True)
         self.setCursor(Qt.CursorShape.SplitHCursor)
         self.setToolTip("Drawing")
@@ -352,8 +355,7 @@ class RoundButton(QAbstractButton):
         self._draw = draw
         self.setToolTip(tip)
         self.setCursor(Qt.CursorShape.PointingHandCursor)
-        side = self.fontMetrics().height() + 10
-        self.setFixedSize(side, side)
+        when_scaled(self, lambda: self.setFixedSize(self.fontMetrics().height() + scaled_size(10), self.fontMetrics().height() + scaled_size(10)))
 
     @override
     def sizeHint(self) -> QSize:

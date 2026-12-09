@@ -4,14 +4,17 @@ import sys
 from PySide6.QtWidgets import QApplication
 
 from chrono_thumbnails.ui.bundledfonts import register_bundled_fonts
-from chrono_thumbnails.ui.colours import use_fusion
+from chrono_thumbnails.config.settings import load_settings
+from chrono_thumbnails.ui.programscale import set_program_scale, usable_scale
+from chrono_thumbnails.ui.scaledstyle import use_fusion
 from chrono_thumbnails.ui.mainwindow import MainWindow
 from chrono_thumbnails.ui.singlecopy import SingleCopy, socket_name, tell_running_copy
 
 # --- Version ------------------------------------------------------------
-__version__ = "app.py 2.0.116"
+__version__ = "app.py 2.0.118"
 
 # --- Version history ----------------------------------------------------
+# v2.0.118: The scaled style, and the stored UI scaling in use before the first window (D-031)
 # v2.0.116: Fusion on Linux too, as on Windows (D-030)
 # v1.0.75: No display name: only the main window's title carries the program's name and version (D-017)
 # v0.0.54: On Windows the Fusion style, which can draw dark windows (D-017)
@@ -37,6 +40,7 @@ def main() -> int:
     if tell_running_copy(socket_name()):
         return 0  # the running Chrono Thumbnails comes to the front instead
     register_bundled_fonts()
+    set_program_scale(usable_scale(load_settings().program.values.get("ui_scale")))  # before the first window (D-031)
     window = MainWindow()
     single_copy = SingleCopy(socket_name(), window.come_forward, application)
     window.show()

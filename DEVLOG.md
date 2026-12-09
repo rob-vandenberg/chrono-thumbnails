@@ -711,3 +711,15 @@ program's own layer, which has no name of its own. The package check also checks
 
 The owner found that Up on Layout stopped there: Profiles sends the choice back to Layout. Up on Layout now goes to General.
 Apply is grey while nothing differs from what was last kept, compared value by value (D-030 items 7 and 8).
+
+## 2.0.118 (2026-12-09): step 2 of Settings > General, UI Scaling
+
+Chrono IP Scanner's program_scale, scaled_style and scaled_sizes translated to Python, with Chrono FTP's port of exact_font, and
+the outlines and button icons of 2.0.116 moved into the one scaled style (D-031). The UI Scaling slider on General applies when
+it is let go; Cancel puts it back. Every fixed size of the Settings window, the drawing pane, the field editors and the main
+window follows the scale; the pane's width and the list's columns are kept at 100 %. Measured at all 31 scales in both themes.
+The reviewers found that Cancel kept the Settings window's place at the size of the scale it took back; it now takes its size
+first. The Settings test that failed now and then (P1) failed every time after the scaling tests: Qt widened the window past
+its screen after it had been fitted. The window now fits its screen again whenever it grows past it.
+The second round found that the slider showed 200 % for a damaged stored 500 while the program ran at 100 %, and that the mouse
+wheel over the slider rescaled the program while the page was scrolled; both fixed.

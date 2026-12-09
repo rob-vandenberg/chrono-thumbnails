@@ -5,18 +5,17 @@ The program draws with Qt's Fusion style on Windows and Linux alike, as Chrono I
 itself (D-030): the Windows style draws only light (0.0.53), and on Linux the desktop's own style and colours would follow the desktop's
 theme instead of the program's."""
 
-import sys
 from pathlib import Path
-from typing import override
 
 from PySide6.QtCore import QRect, QRectF, Qt
 from PySide6.QtGui import QColor, QGuiApplication, QIcon, QPainter, QPalette
-from PySide6.QtWidgets import QAbstractButton, QApplication, QProxyStyle, QStyle, QStyleFactory, QStyleHintReturn, QStyleOption, QWidget
+from PySide6.QtWidgets import QAbstractButton, QApplication, QStyle, QStyleOption
 
 # --- Version ------------------------------------------------------------
-__version__ = "colours.py 2.0.116"
+__version__ = "colours.py 2.0.118"
 
 # --- Version history ----------------------------------------------------
+# v2.0.118: The layer over Fusion moved into the scaled style (scaledstyle.py, D-031); the icons and outlines stay here
 # v2.0.116: Fusion and the program's own light and dark colours on Linux too, as on Windows (D-030)
 # v0.0.72: faded and readable_on: the colours of something switched off, for a part the window\'s own style does not draw (D-018
 #          item 12)
@@ -92,39 +91,6 @@ def outline_indicator(element: QStyle.PrimitiveElement, option: QStyleOption, pa
     else:
         painter.drawRoundedRect(outline, 2, 2)
     painter.restore()
-
-
-class OwnIcons(QProxyStyle):
-    """Fusion with the program's own outline of tick boxes and round buttons, and its own icons on OK, Apply, Yes, Cancel, No and
-    Close. On Linux the buttons of every window carry
-    them; on Windows no button carries an icon, as Windows does itself (the owner, D-030)."""
-
-    def __init__(self, base: QStyle | None, platform: str = sys.platform) -> None:
-        super().__init__(base)
-        self.with_icons = platform != "win32"
-
-    @override
-    def standardIcon(self, standardIcon: QStyle.StandardPixmap, option: QStyleOption | None = None, widget: QWidget | None = None) -> QIcon:
-        name = OWN_ICONS.get(standardIcon)
-        return own_icon(name) if name is not None else super().standardIcon(standardIcon, option, widget)
-
-    @override
-    def drawPrimitive(self, element: QStyle.PrimitiveElement, option: QStyleOption, painter: QPainter, widget: QWidget | None = None) -> None:
-        super().drawPrimitive(element, option, painter, widget)
-        outline_indicator(element, option, painter)
-
-    @override
-    def styleHint(self, hint: QStyle.StyleHint, option: QStyleOption | None = None, widget: QWidget | None = None,
-                  returnData: QStyleHintReturn | None = None) -> int:
-        if hint == QStyle.StyleHint.SH_DialogButtonBox_ButtonsHaveIcons:
-            return int(self.with_icons)
-        return super().styleHint(hint, option, widget, returnData)
-
-
-def use_fusion(application: QApplication, platform: str = sys.platform) -> None:
-    """At the start, before any window: the style that draws light and dark in the program's own colours, on every system, with the
-    program's own button icons (D-030)."""
-    application.setStyle(OwnIcons(QStyleFactory.create("Fusion"), platform))
 
 
 def button_icon(button: QAbstractButton, which: QStyle.StandardPixmap) -> None:

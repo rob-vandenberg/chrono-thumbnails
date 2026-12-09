@@ -5,24 +5,28 @@ import math
 from collections.abc import Callable
 from typing import override
 
-from PySide6.QtCore import QSize, Qt
-from PySide6.QtGui import QAction, QColor, QFont, QFontMetrics, QResizeEvent, QTextDocument
+from PySide6.QtCore import QMargins, QSize, Qt
+from PySide6.QtGui import QAction, QColor, QFont, QResizeEvent, QTextDocument, QWheelEvent
 from PySide6.QtWidgets import (QButtonGroup, QCheckBox, QComboBox, QDialog, QDialogButtonBox, QDoubleSpinBox, QGridLayout, QGroupBox,
                                QHBoxLayout, QLabel, QLineEdit, QMenu, QPlainTextEdit, QPushButton, QPlainTextDocumentLayout, QRadioButton,
-                               QSizePolicy, QSpinBox, QStyle, QStyleOptionComboBox, QVBoxLayout, QWidget)
+                               QSizePolicy, QSlider, QSpinBox, QStyle, QStyleOptionComboBox, QVBoxLayout, QWidget)
 
 from chrono_thumbnails.config.applies import idle_fields, idle_options
-from chrono_thumbnails.config.fields import (EXTENSIONS, HEADER_FONT, MENU, PICTURE, PRESET, RADIO, RADIO_DOWN, TEMPLATE, TYPE, Field,
+from chrono_thumbnails.config.fields import (EXTENSIONS, HEADER_FONT, MENU, PICTURE, PRESET, RADIO, RADIO_DOWN, SLIDER, TEMPLATE, TYPE, Field,
                                              FieldValue, Kind)
 from chrono_thumbnails.core.headertext import VARIABLES
+from chrono_thumbnails.ui.programscale import LARGEST_SCALE, SCALE_STEP, SMALLEST_SCALE, scaled_size, usable_scale, when_scaled
+from chrono_thumbnails.ui.scaledsizes import (add_scaled_spacing, set_scaled_fixed_width, set_scaled_margins, set_scaled_maximum_width,
+                                              set_scaled_minimum_width, set_scaled_spacing)
 from chrono_thumbnails.core.specialgrid import PRESETS, layout_picture
 from chrono_thumbnails.core.videonames import DEFAULT_EXTENSIONS, KNOWN_EXTENSIONS, chosen_extensions, extensions_text
 from chrono_thumbnails.ui.ownwindows import PICTURES, DropsDown, ask_colour, ask_open_file, own_font_window
 
 # --- Version ------------------------------------------------------------
-__version__ = "optionwindows.py 2.0.111"
+__version__ = "optionwindows.py 2.0.118"
 
 # --- Version history ----------------------------------------------------
+# v2.0.118: A number on a slider with its percentage beside it, kept when the slider is let go (D-031)
 # v2.0.111: Every list is as wide as the choice it shows, not its longest entry, also a choice the program shows; opened, it
 #           shows every entry in full (the owner)
 # v2.0.110: The header variables stand at the top and are only as high as their lines at their width (the owner)
@@ -70,7 +74,7 @@ COLOUR_WIDTH = 60  # pixels, every [Color] button (the owner, 2.0.109)
 class ColourButton(QPushButton):
     def __init__(self, on_change: Callable[[str], None]) -> None:
         super().__init__("Color")
-        self.setFixedWidth(COLOUR_WIDTH)
+        set_scaled_fixed_width(self, COLOUR_WIDTH)
         self._colour = "#000000"
         self._on_change = on_change
         self.clicked.connect(self.choose)
@@ -90,6 +94,25 @@ class ColourButton(QPushButton):
         if chosen.isValid():
             self.set_colour(chosen.name())
             self._on_change(self._colour)
+
+
+SLIDER_LEAST, SLIDER_MOST, SLIDER_STEP, SLIDER_MARKS = SMALLEST_SCALE, LARGEST_SCALE, SCALE_STEP, 25  # the UI scaling (APPLICATION-REQUIREMENTS 5.1)
+
+
+class ScaleSlider(QSlider):
+    """The UI scaling's slider: the mouse wheel moves it only once it has been clicked or reached by Tab; else the wheel scrolls the
+    page, so scrolling past it never rescales the whole program (a reviewer of 2.0.118)."""
+
+    def __init__(self, orientation: Qt.Orientation) -> None:
+        super().__init__(orientation)
+        self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
+
+    @override
+    def wheelEvent(self, event: QWheelEvent) -> None:
+        if self.window().focusWidget() is self:  # chosen in its window
+            super().wheelEvent(event)
+        else:
+            event.ignore()  # the page around it scrolls
 
 
 class FieldEditor:
@@ -129,6 +152,8 @@ class FieldEditor:
                 self.widget, self._show = box, show_bool
             case Kind.INT if spec.style == PRESET:
                 self.widget, self._show = self._preset(changed)
+            case Kind.INT if spec.style == SLIDER:
+                self.widget, self._show = self._slider(changed)
             case Kind.INT:
                 spin = QSpinBox()
                 spin.setRange(-WIDE, WIDE)
@@ -208,14 +233,14 @@ class FieldEditor:
         row = QWidget()
         layout: QHBoxLayout | QVBoxLayout = QVBoxLayout(row) if spec.style == RADIO_DOWN else QHBoxLayout(row)
         layout.setContentsMargins(0, 0, 0, 0)
-        layout.setSpacing(2 if spec.style == RADIO_DOWN else 12)
+        set_scaled_spacing(layout, 2 if spec.style == RADIO_DOWN else 12)
         group = QButtonGroup(row)
         buttons = self.options
         for value, text in spec.choices:
             radio = QRadioButton(text)
             group.addButton(radio)
             line = QHBoxLayout()
-            line.setSpacing(6)
+            set_scaled_spacing(line, 6)
             line.addWidget(radio)
             if spec.style == RADIO_DOWN:
                 line.addStretch()
@@ -235,6 +260,43 @@ class FieldEditor:
             buttons.get(str(value), buttons[spec.choices[0][0]]).setChecked(True)
 
         return row, show_radio
+
+    @staticmethod
+    def _slider(changed: Callable[[FieldValue], None]) -> tuple[QWidget, Callable[[FieldValue], None]]:
+        """The UI scaling as Chrono IP Scanner shows it: a slider from 50 to 200 % with a mark at every 25 %, in steps of 5, and the
+        percentage beside it, which follows the slider while it is dragged. The value is kept when the slider is let go, or at once
+        when it moves by the keyboard or a click beside the handle: while it is dragged nothing is scaled, as the slider would move
+        away from under the pointer (D-031)."""
+        row = QWidget()
+        layout = QHBoxLayout(row)
+        layout.setContentsMargins(0, 0, 0, 0)
+        slider = ScaleSlider(Qt.Orientation.Horizontal)
+        slider.setRange(SLIDER_LEAST, SLIDER_MOST)
+        slider.setTickInterval(SLIDER_MARKS)
+        slider.setTickPosition(QSlider.TickPosition.TicksAbove)
+        slider.setSingleStep(SLIDER_STEP)
+        slider.setPageStep(SLIDER_MARKS)
+        percent = QLabel()
+        layout.addWidget(slider, 1)
+        layout.addWidget(percent)
+
+        def moved(value: int) -> None:
+            on_step = (value + SLIDER_STEP // 2) // SLIDER_STEP * SLIDER_STEP
+            if on_step != value:
+                slider.setValue(on_step)  # comes back here with the value on a step
+                return
+            percent.setText(f"{value}%")
+            if not slider.isSliderDown():
+                changed(value)
+
+        slider.valueChanged.connect(moved)
+        slider.sliderReleased.connect(lambda: changed(slider.value()))
+
+        def show_slider(value: FieldValue) -> None:
+            slider.setValue(usable_scale(value))  # a stored value it cannot use shows the 100 % in use, not the nearest end
+            percent.setText(f"{slider.value()}%")
+
+        return row, show_slider
 
     @staticmethod
     def _menu(spec: Field, changed: Callable[[FieldValue], None]) -> tuple[QWidget, Callable[[FieldValue], None]]:
@@ -303,7 +365,7 @@ class FieldEditor:
         layout.setContentsMargins(0, 0, 0, 0)
         spin = QSpinBox()
         spin.setRange(-WIDE, WIDE)  # no limit of the program's own: a number without a preset fails its video with a message (D-007)
-        spin.setMaximumWidth(NUMBER_WIDTH)
+        set_scaled_maximum_width(spin, NUMBER_WIDTH)
         picture = QLabel()
         picture.setFont(_fixed_font())
         picture.setTextFormat(Qt.TextFormat.PlainText)
@@ -332,9 +394,8 @@ class FieldEditor:
         text.setLineWrapMode(QPlainTextEdit.LineWrapMode.NoWrap)  # a line of the box is a row of cells
         font = _fixed_font()
         text.setFont(font)
-        metrics = QFontMetrics(font)
         frame = 2 * (text.frameWidth() + int(text.document().documentMargin()))
-        text.setMinimumWidth(metrics.horizontalAdvance("#" * PICTURE_COLUMNS) + frame)
+        when_scaled(text, lambda: text.setMinimumWidth(text.fontMetrics().horizontalAdvance("#" * PICTURE_COLUMNS) + frame))
         text.textChanged.connect(lambda: changed(text.toPlainText()))
 
         def show_picture(value: FieldValue) -> None:
@@ -373,7 +434,7 @@ class FieldEditor:
         text = LinesBox()
         text.setTabChangesFocus(True)
         text.setLineWrapMode(QPlainTextEdit.LineWrapMode.NoWrap)  # a line of the box is a line of the header
-        text.setMinimumWidth(TEMPLATE_WIDTH)
+        set_scaled_minimum_width(text, TEMPLATE_WIDTH)
         typing_font = QFont(EDITING_FONT)
         typing_font.setStyleHint(QFont.StyleHint.Monospace)  # a stand-in is fixed-width too
         text.setFont(typing_font)  # fixed-width as the default header font, so what lines up here lines up on the sheet
@@ -382,18 +443,18 @@ class FieldEditor:
         def fit_the_text() -> None:
             """It asks for the room its lines need, never less than its own height, and can give way down to its least (2.0.102)."""
             text.setMinimumHeight(room_for_lines(text, TEMPLATE_LEAST_LINES))
-            text.wanted = max(TEMPLATE_HEIGHT, room_for_lines(text, max(2, text.blockCount())))
+            text.wanted = max(scaled_size(TEMPLATE_HEIGHT), room_for_lines(text, max(2, text.blockCount())))
             text.updateGeometry()
 
-        fit_the_text()
+        when_scaled(text, fit_the_text)
         links = [f'<a href="{number}" style="text-decoration:none">{variable}</a>' for number, (variable, _) in enumerate(VARIABLES)]
         variables = WrappingLabel(" ".join(links))  # they wrap with the width, so they never set the page's width (the owner, 2.0.108)
-        variables.setMinimumWidth(max(variables.fontMetrics().horizontalAdvance(variable) for variable, _ in VARIABLES))  # Qt's
+        when_scaled(variables, lambda: variables.setMinimumWidth(max(variables.fontMetrics().horizontalAdvance(variable) for variable, _ in VARIABLES)))  # Qt's
         # own guess for a wrapping text is far wider: as narrow as its longest variable, the rest goes onto more lines
         variables.setTextFormat(Qt.TextFormat.RichText)
         variables.setTextInteractionFlags(Qt.TextInteractionFlag.LinksAccessibleByMouse)
         legend = QHBoxLayout()
-        legend.setSpacing(6)
+        set_scaled_spacing(legend, 6)
         legend.addWidget(QLabel("Variables:"), 0, Qt.AlignmentFlag.AlignTop)
         legend.addWidget(variables, 1)
         layout.addWidget(text)
@@ -542,10 +603,13 @@ def _as_wide_as_its_choice(combo: QComboBox) -> Callable[[], None]:
     def fit() -> None:
         combo.setFixedWidth(_combo_width(combo, combo.currentText()))
     texts = [combo.itemText(index) for index in range(combo.count())]
-    longest = max((_combo_width(combo, text) for text in texts), default=0)
-    combo.view().setMinimumWidth(longest)
+
+    def fit_all() -> None:  # again at every UI scaling (D-031)
+        combo.view().setMinimumWidth(max((_combo_width(combo, text) for text in texts), default=0))
+        fit()
+
     combo.currentIndexChanged.connect(fit)
-    fit()
+    when_scaled(combo, fit_all)
     return fit
 
 
@@ -553,11 +617,11 @@ def _compact(editor: FieldEditor) -> None:
     """The widget keeps the size of its content, as in the reference program; a field of a later version is greyed out."""
     widget = editor.widget
     if isinstance(widget, (QSpinBox, QDoubleSpinBox)):
-        widget.setMaximumWidth(NUMBER_WIDTH)
+        set_scaled_maximum_width(widget, NUMBER_WIDTH)
     elif isinstance(widget, QComboBox):
         editor.fit = _as_wide_as_its_choice(widget)
     for line in [widget] if isinstance(widget, QLineEdit) else widget.findChildren(QLineEdit):
-        line.setMaximumWidth(TEXT_WIDTH)
+        set_scaled_maximum_width(line, TEXT_WIDTH)
     widget.setEnabled(editor.spec.takes_effect)
 
 
@@ -567,8 +631,8 @@ def group_box(title: str, specs: list[Field], editors: dict[str, FieldEditor], o
     of its answer (D-029). A field of a later version is greyed out and says so in its hover text."""
     box = QGroupBox("" if title in UNTITLED else title)
     lines = QVBoxLayout(box)
-    lines.setSpacing(6)
-    lines.setContentsMargins(12, 6, 12, 12)
+    set_scaled_spacing(lines, 6)
+    set_scaled_margins(lines, QMargins(12, 6, 12, 12))
     line: QHBoxLayout | None = None
     for spec in specs:
         if not spec.shown:
@@ -585,13 +649,18 @@ def group_box(title: str, specs: list[Field], editors: dict[str, FieldEditor], o
             if line is not None:
                 line.addStretch()
             line = QHBoxLayout()
-            line.setSpacing(6)
+            set_scaled_spacing(line, 6)
             if spec.key in INDENTED:
-                line.addSpacing(INDENT)
+                add_scaled_spacing(line, INDENT)
             lines.addLayout(line)
         if spec.style == TEMPLATE and line is not None:  # the group's title names it; the box takes the whole width and the room left
             line.addWidget(editor.widget, 1)
             lines.setStretchFactor(line, 1)
+            line = None
+            continue
+        if spec.style == SLIDER and line is not None:  # the group's title names it; the slider takes the whole width (D-031)
+            editor.widget.setToolTip(editor.hover)
+            line.addWidget(editor.widget, 1)
             line = None
             continue
         words: list[QWidget] = []
@@ -613,7 +682,7 @@ def group_box(title: str, specs: list[Field], editors: dict[str, FieldEditor], o
             words.append(editor.label)
         if spec.style == PICTURE and line is not None and editor.label is not None:  # its name above the box (the owner, 2.0.109)
             column = QVBoxLayout()
-            column.setSpacing(6)
+            set_scaled_spacing(column, 6)
             column.addWidget(editor.label)
             column.addWidget(editor.widget)
             line.addLayout(column)

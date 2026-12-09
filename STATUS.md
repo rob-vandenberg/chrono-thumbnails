@@ -1,7 +1,9 @@
 # Status
 
 ## Now
-Version 2.0.117 lets the Up arrow go from Layout to General in the Settings sidebar, and greys Apply while nothing is pending. Version 2.0.116 is step 1 of Settings > General: General stands first in the Settings window and holds Theme (Light, Dark,
+Version 2.0.118 is step 2 of Settings > General: UI Scaling, a slider from 50 to 200 % under Theme. The whole program scales,
+not only its text, the moment the slider is let go; the main window keeps its size, every other window scales with it, and
+Cancel puts the scale back. Version 2.0.117 lets the Up arrow go from Layout to General in the Settings sidebar, and greys Apply while nothing is pending. Version 2.0.116 is step 1 of Settings > General: General stands first in the Settings window and holds Theme (Light, Dark,
 Follow the system), which was Colours on the Program page. Linux draws with Fusion and the program's own colours too, and its
 buttons carry the program's own OK, Cancel and Close icons; the Settings button opens General, the cogwheel Layout. Version 2.0.115 puts a cogwheel just right of the Profile list of the main window; a click opens the Settings window,
 as the Settings button does. Version 2.0.114 checks in every test of the packages that Noto Sans Mono and its licence are installed, and shows the
