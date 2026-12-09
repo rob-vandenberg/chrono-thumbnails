@@ -25,9 +25,10 @@ from chrono_thumbnails.ui.settingswindow import SettingsWindow
 from tests.conftest import VideoSamples
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_ownwindows.py 2.0.125"
+__version__ = "test_ui_ownwindows.py 3.0.130"
 
 # --- Version history ----------------------------------------------------
+# v3.0.130: Every file window and Add URL is given the key of its place (D-034)
 # v2.0.125: A file window shows only the name of a file type
 # v2.0.104: A file window can be made narrower than its list of file types
 # v2.0.100: The tests of the smaller option windows and the Profiles, Environment and Settings windows go with them; those that
@@ -83,10 +84,10 @@ def test_the_font_and_file_windows_are_the_programs_own(qtbot: QtBot, monkeypatc
     assert fonts[0].testOption(QFontDialog.FontDialogOption.DontUseNativeDialog)
     assert fonts[0].windowTitle() == "Choose font" and fonts[0].parent() is window
     files = catch(monkeypatch, QFileDialog)
-    ask_open_file(inside, "Choose", "", "All files (*)")
-    ownwindows.ask_open_files(inside, "Choose", "", "All files (*)")
-    ownwindows.ask_folder(inside, "Choose", "")
-    ownwindows.ask_save_file(inside, "Save", "name.json", "Profiles (*.json)", "json")
+    ask_open_file(inside, "Choose", "", "All files (*)", "one")
+    ownwindows.ask_open_files(inside, "Choose", "", "All files (*)", "several")
+    ownwindows.ask_folder(inside, "Choose", "", "folder")
+    ownwindows.ask_save_file(inside, "Save", "name.json", "Profiles (*.json)", "saving", "json")
     assert len(files) == 4 and all(isinstance(asked, QFileDialog) for asked in files)
     for asked in files:
         assert isinstance(asked, QFileDialog)
@@ -111,7 +112,7 @@ def test_the_windows_that_ask_for_text_are_half_again_as_wide(qtbot: QtBot, monk
     inside = QPushButton(window)
     asked = catch(monkeypatch, QInputDialog)
     ask_text(inside, "New profile", "Profile name:", "Default")
-    ask_lines(inside, "Add URL", "Web addresses of videos, one per line:")
+    ask_lines(inside, "Add URL", "Web addresses of videos, one per line:", "add_url")
     assert len(asked) == 2 and all(one.parent() is window for one in asked)
     one_line, several_lines = asked
     assert isinstance(one_line, QInputDialog) and isinstance(several_lines, QInputDialog)
@@ -219,7 +220,7 @@ def test_what_is_typed_in_a_text_window_comes_back(qtbot: QtBot) -> None:
     name, accepted = ask_text(window, "New profile", "Profile name:", "Default")
     assert (name, accepted) == ("Holiday", True)  # what was typed, not the name it opened with
     type_in_it("https://example.com/clip.mp4")
-    lines, accepted = ask_lines(window, "Add URL", "Web addresses:")
+    lines, accepted = ask_lines(window, "Add URL", "Web addresses:", "add_url")
     assert (lines, accepted) == ("https://example.com/clip.mp4", True)
 
     def leave_it() -> None:
@@ -388,8 +389,8 @@ def test_the_video_extensions_window_hangs_from_its_window(qtbot: QtBot, monkeyp
 def test_a_file_window_can_be_made_narrower_than_its_list_of_file_types(qtbot: QtBot) -> None:
     # 2.0.104, the owner: the "Files of type" text of all video extensions made the window as wide as that text
     patterns = " ".join(f"*.{extension}" for extension in sorted(KNOWN_EXTENSIONS))
-    short = ownwindows._file_window(None, "Preview a video", "", "Videos (*.mp4);;All files (*)")
-    long = ownwindows._file_window(None, "Preview a video", "", f"Videos ({patterns});;All files (*)")
+    short = ownwindows._file_window(None, "Preview a video", "", "Videos (*.mp4);;All files (*)", "preview_video")
+    long = ownwindows._file_window(None, "Preview a video", "", f"Videos ({patterns});;All files (*)", "preview_video")
     for dialog in (short, long):
         qtbot.addWidget(dialog)
     room = long.fontMetrics().horizontalAdvance("x" * ownwindows.FILE_TYPE_CHARACTERS)
@@ -400,7 +401,7 @@ def test_a_file_window_can_be_made_narrower_than_its_list_of_file_types(qtbot: Q
 def test_a_file_window_shows_only_the_name_of_a_file_type(qtbot: QtBot) -> None:
     # 2.0.125, the owner: "Files of type" listed every video pattern on one long line
     patterns = " ".join(f"*.{extension}" for extension in sorted(KNOWN_EXTENSIONS))
-    dialog = ownwindows._file_window(None, "Add videos", "", f"Videos ({patterns});;All files (*)")
+    dialog = ownwindows._file_window(None, "Add videos", "", f"Videos ({patterns});;All files (*)", "add_videos")
     qtbot.addWidget(dialog)
     types = dialog.findChild(QComboBox, "fileTypeCombo")
     assert types is not None

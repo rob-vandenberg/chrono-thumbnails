@@ -14,7 +14,7 @@ from chrono_thumbnails.config.profile import Profile, file_of, list_profiles, lo
 from chrono_thumbnails.config.settings import Settings, load_settings, save_settings
 from chrono_thumbnails.core.headertext import DEFAULT_TEMPLATE, VARIABLES
 from chrono_thumbnails.core.specialgrid import PRESETS, layout_picture
-from chrono_thumbnails.ui import colours, mainwindow, scaledstyle, settingswindow
+from chrono_thumbnails.ui import colours, mainwindow, ownwindows, scaledstyle, settingswindow
 from chrono_thumbnails.ui.bundledfonts import register_bundled_fonts
 from chrono_thumbnails.ui.mainwindow import MainWindow
 from chrono_thumbnails.ui.settingswindow import PAGE_WIDTH, PROFILES, SettingsWindow
@@ -24,9 +24,10 @@ from tests.ui.test_ui_sheet import fast_profile
 from tests.ui.test_ui_windows import Answers
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_settingswindow.py 2.0.121"
+__version__ = "test_ui_settingswindow.py 3.0.130"
 
 # --- Version history ----------------------------------------------------
+# v3.0.130: The Settings window's place under its fixed key; messages answered where the program shows them all (D-034)
 # v2.0.121: Language stands first on General (D-033)
 # v2.0.120: General also holds Check for updates and Factory reset (D-032)
 # v2.0.117: Up from Layout reaches General; Apply is grey while nothing is pending
@@ -411,7 +412,7 @@ def test_the_window_keeps_its_place_and_a_settings_file_with_problems_is_never_w
     window = settings_window(qtbot, settings=settings, shown=True)
     window.resize(QSize(1300, 800))
     window.cancel_button.click()
-    kept = load_settings().window_places.get(settingswindow.TITLE)
+    kept = load_settings().window_places.get(settingswindow.PLACE)
     assert kept  # written at once
     restored: list[bytes] = []
 
@@ -429,7 +430,7 @@ def test_the_window_keeps_its_place_and_a_settings_file_with_problems_is_never_w
     troubled.problems.append("Settings: something had an unusable value; it is back at its default")
     third = settings_window(qtbot, settings=troubled, shown=True)
     third.cancel_button.click()
-    assert troubled.window_places.get(settingswindow.TITLE) and written == []
+    assert troubled.window_places.get(settingswindow.PLACE) and written == []
 
 
 # --- the drawing pane ---------------------------------------------------------------------------------------------------------------
@@ -824,7 +825,7 @@ def test_enter_means_ok_whichever_button_has_the_focus(qtbot: QtBot, monkeypatch
     def say_no(*arguments: object, **keywords: object) -> QMessageBox.StandardButton:
         return QMessageBox.StandardButton.No
 
-    monkeypatch.setattr(QMessageBox, "question", say_no)
+    monkeypatch.setattr(ownwindows, "_message", say_no)
     window.defaults_button.setFocus()
     qtbot.keyClick(window.defaults_button, Qt.Key.Key_Return)
     assert pressed == ["OK"]

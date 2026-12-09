@@ -21,12 +21,14 @@ from chrono_thumbnails.ui.scaledsizes import (add_scaled_spacing, set_scaled_fix
                                               set_scaled_minimum_width, set_scaled_spacing)
 from chrono_thumbnails.core.specialgrid import PRESETS, layout_picture
 from chrono_thumbnails.core.videonames import DEFAULT_EXTENSIONS, KNOWN_EXTENSIONS, chosen_extensions, extensions_text
+from chrono_thumbnails.ui.windowplace import fixed_dialog
 from chrono_thumbnails.ui.ownwindows import PICTURES, DropsDown, ask_colour, ask_open_file, own_font_window
 
 # --- Version ------------------------------------------------------------
-__version__ = "optionwindows.py 2.0.121"
+__version__ = "optionwindows.py 3.0.130"
 
 # --- Version history ----------------------------------------------------
+# v3.0.130: Choose image keeps its own place; Video Extensions is a dialog box of a fixed size (D-034)
 # v2.0.121: Every field's words and hover text in the chosen language (D-033)
 # v2.0.118: A number on a slider with its percentage beside it, kept when the slider is let go (D-031)
 # v2.0.111: Every list is as wide as the choice it shows, not its longest entry, also a choice the program shows; opened, it
@@ -491,7 +493,7 @@ class FieldEditor:
         return field, show_template
 
     def _browse(self, line: QLineEdit) -> None:
-        name = ask_open_file(self.widget, _("Choose image"), line.text(), _(PICTURES))
+        name = ask_open_file(self.widget, _("Choose image"), line.text(), _(PICTURES), "choose_image")
         if name:
             line.setText(name)
 
@@ -740,6 +742,7 @@ class ExtensionsWindow(QDialog):
         buttons.accepted.connect(self.accept)
         buttons.rejected.connect(self.reject)
         layout.addWidget(buttons)
+        fixed_dialog(self)  # a dialog box: 32 tick boxes always fit (D-034)
 
     def text(self) -> str:
         """The ticked extensions, as the field keeps them; none ticked means every extension the program knows (D-017)."""

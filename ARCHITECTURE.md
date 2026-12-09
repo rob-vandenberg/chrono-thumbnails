@@ -62,6 +62,8 @@ A module imports only from its own layer or a lower one; only `ui` imports PySid
 | `ui/settingswindow.py` | The one Settings window: the sidebar, the profile row with its actions, the pages, the bottom row, the preview (D-029, D-027) |
 | `ui/sketchpane.py` | The drawing pane: the sheet of a profile as numbered rectangles for a sample video, its handle and its closed strip (D-029) |
 | `ui/optionwindows.py` | The widget of every field kind, the groups of the pages, the greying of what does not apply, the Video Extensions window (D-015, D-029) |
+| `ui/ownwindows.py` | The colour, font, file, folder and text windows of the program itself, and every message and question (D-017, D-034) |
+| `ui/windowplace.py` | Where a window opens: a window keeps its size and place under a fixed key and opens centred on the main window the first time; a dialog box has a fixed size and opens centred on the main window (D-034) |
 | `ui/singlecopy.py` | One copy at a time: a second start brings the running copy to the front (D-019) |
 | `ui/bundledfonts.py` | The fonts that come with the program, in `ui/fonts/`: Roboto Mono, the header's default (D-020) |
 | `ui/languageswitch.py` | A change of language shows at once: every text from `_()` is set again, Qt's own words too (D-033) |

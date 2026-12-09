@@ -7,16 +7,18 @@ import sys
 from dataclasses import dataclass
 from typing import Protocol
 
-from PySide6.QtWidgets import QApplication, QMessageBox
+from PySide6.QtWidgets import QApplication
 
 from chrono_thumbnails.engine.factoryreset import FactoryResetFailed, delete_all_settings
 from chrono_thumbnails.engine.updates import Downloaded, UpdateFailed, restart, restart_command, start_setup
 from chrono_thumbnails.core.language import N_, _
+from chrono_thumbnails.ui.ownwindows import warn
 
 # --- Version ------------------------------------------------------------
-__version__ = "leaving.py 2.0.121"
+__version__ = "leaving.py 3.0.130"
 
 # --- Version history ----------------------------------------------------
+# v3.0.130: Its warnings are dialog boxes of a fixed size (D-034)
 # v2.0.121: Every text in the chosen language (D-033)
 # v2.0.120: Initial release (D-032)
 
@@ -63,7 +65,7 @@ def after_the_windows() -> None:
         try:
             delete_all_settings()
         except FactoryResetFailed as error:
-            QMessageBox.warning(None, _(NOT_RESET_TITLE), _(NOT_RESET_TEXT).format(path=str(error.path), reason=error.reason))
+            warn(None, _(NOT_RESET_TITLE), _(NOT_RESET_TEXT).format(path=str(error.path), reason=error.reason))
             started_again = False
     if started_again:
         try:
@@ -72,7 +74,7 @@ def after_the_windows() -> None:
             else:
                 restart(restart_command())
         except (UpdateFailed, OSError) as error:
-            QMessageBox.warning(None, _(NOT_RESET_TITLE) if LEAVING.factory_reset else _("Update"), _(NOT_STARTED_TEXT).format(reason=str(error)))
+            warn(None, _(NOT_RESET_TITLE) if LEAVING.factory_reset else _("Update"), _(NOT_STARTED_TEXT).format(reason=str(error)))
     end_the_process()
 
 

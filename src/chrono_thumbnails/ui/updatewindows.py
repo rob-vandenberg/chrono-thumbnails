@@ -18,13 +18,16 @@ from chrono_thumbnails.config.fields import UPDATES_DAILY
 from chrono_thumbnails.engine import updates
 from chrono_thumbnails.engine.releases import DownloadInterrupted, DownloadStopped, GitHubBusy, GitHubUnreachable, UpdateFailed
 from chrono_thumbnails.ui.leaving import leave
+from chrono_thumbnails.ui.ownwindows import ask_yes_no
+from chrono_thumbnails.ui.windowplace import fixed_dialog
 from chrono_thumbnails.ui.scaledsizes import set_scaled_margins, set_scaled_minimum_width, set_scaled_spacing
 from chrono_thumbnails.core.language import N_, _
 
 # --- Version ------------------------------------------------------------
-__version__ = "updatewindows.py 2.0.121"
+__version__ = "updatewindows.py 3.0.130"
 
 # --- Version history ----------------------------------------------------
+# v3.0.130: Update available and its question are dialog boxes of a fixed size, centred on the main window (D-034)
 # v2.0.121: Every text in the chosen language (D-033)
 # v2.0.120: Initial release, after Chrono FTP 1.0.71's update windows, with Update, Skip this update and Later (D-032, Q228)
 
@@ -244,6 +247,7 @@ class UpdateWindow(QDialog):
         self._downloaded.connect(self._install)
         self._installed.connect(self._start_again)
         self._failed.connect(self._show_failure)
+        fixed_dialog(self)  # a dialog box: its size follows what it shows, never the person's hand (D-034)
 
     def skip(self) -> None:
         try:
@@ -254,9 +258,7 @@ class UpdateWindow(QDialog):
 
     def update_now(self) -> None:
         if self.main_window is not None and self.main_window.running():
-            asked = QMessageBox.question(self, _(AVAILABLE_TITLE), _(BUSY_TEXT), QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-                                         QMessageBox.StandardButton.No)
-            if asked != QMessageBox.StandardButton.Yes:
+            if not ask_yes_no(self, _(AVAILABLE_TITLE), _(BUSY_TEXT), QMessageBox.StandardButton.No):
                 return
         self.working = True
         for button in (self.update_button, self.skip_button, self.later_button):

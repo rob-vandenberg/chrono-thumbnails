@@ -791,3 +791,14 @@ and the like; the window goes down to 380 px there. The owner also found the Set
 in view: the window took the translated words of a row for its page, so in every language but English only General opened, and
 Restore Defaults and the Moments drawing missed their page too. Each row now keeps its page as data. Tests: the names without
 patterns, and every sidebar row in Dutch; both fail on 2.0.124.
+
+
+## 3.0.130 (2026-12-09): Every window remembers its place; every dialog box is fixed
+Step 1 of changelist 3.0.130 (autonomous mode). The owner's screenshot of 2.0.125: the file window did not remember its place. Every
+window where the person works (the eight file windows, Choose font, Add URL and the Preview) now keeps its size and place in
+settings.json under a fixed key of its own and opens there again; the first time, or when its place is on no screen, centred on the
+main window. The Settings window keeps its place under the fixed key settings_window instead of its title; the place under the old
+key is read once. Every dialog box (Video Extensions, Colour, New and Rename profile, Update available, every message and question)
+has a fixed size, no maximize button, and opens centred on the main window. Qt's message boxes shrink to their text inside their own
+showEvent, so the helper centres again at each size taken while showing. Choose font has one way to open; it now hides the scaled
+copies of a font too. New helper ui/windowplace.py; tests in tests/ui/test_ui_windowplace.py (22), failing on 2.0.125.

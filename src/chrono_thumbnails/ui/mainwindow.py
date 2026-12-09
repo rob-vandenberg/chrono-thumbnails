@@ -33,7 +33,8 @@ from chrono_thumbnails.engine.probe import probe_video
 from chrono_thumbnails.ui.colours import apply_colours, faded, readable_on
 from chrono_thumbnails.ui import languageswitch
 from chrono_thumbnails.ui.combine import combine_sheets
-from chrono_thumbnails.ui.ownwindows import DropsDown, ask_folder_and_subfolders, ask_lines, ask_open_file, ask_open_files, ask_save_file
+from chrono_thumbnails.ui.ownwindows import DropsDown, ask_folder_and_subfolders, ask_lines, ask_open_file, ask_open_files, ask_save_file, tell
+from chrono_thumbnails.ui.windowplace import fixed_dialog
 from chrono_thumbnails.ui.runner import BackgroundRun
 from chrono_thumbnails.ui.programscale import program_scale, scaled_size, when_scaled
 from chrono_thumbnails.ui.scaledsizes import add_scaled_spacing
@@ -44,9 +45,10 @@ from chrono_thumbnails.ui.updatewindows import Updates, choice_or_daily
 from chrono_thumbnails.ui.sheetjob import SheetResult, make_sheet, not_yet_working, read_source
 
 # --- Version ------------------------------------------------------------
-__version__ = "mainwindow.py 2.0.121"
+__version__ = "mainwindow.py 3.0.130"
 
 # --- Version history ----------------------------------------------------
+# v3.0.130: Each file window and Add URL keeps its own place; every message and the Stop question are dialog boxes of a fixed size (D-034)
 # v2.0.121: Every text in the chosen language (D-033)
 # v2.0.120: stop_for_leaving: an update or a factory reset stops a busy run without a question (D-032)
 # v2.0.118: The window keeps its size while its contents follow the UI scaling: air, margins, columns, rows and signs (D-031)
@@ -485,7 +487,7 @@ class MainWindow(QMainWindow):
     # --- the queue ----------------------------------------------------------------------------------------------------------------
 
     def ask_folders(self) -> None:
-        folder, subfolders = ask_folder_and_subfolders(self, _("Add a folder"), self.settings.last_folder, self.settings.include_subfolders)
+        folder, subfolders = ask_folder_and_subfolders(self, _("Add a folder"), self.settings.last_folder, self.settings.include_subfolders, "add_folder")
         if folder:  # a window left without a folder changes nothing, the tick box included (D-018 item 16)
             self.settings.include_subfolders = subfolders  # said in that window, kept for the next time
             try:
@@ -498,14 +500,14 @@ class MainWindow(QMainWindow):
 
     def ask_files(self) -> None:
         patterns = " ".join(f"*{suffix}" for suffix in sorted(self.video_extensions()))
-        files = ask_open_files(self, _("Add videos"), self.settings.last_folder, _('Videos ({patterns});;All files (*)').format(patterns=patterns))
+        files = ask_open_files(self, _("Add videos"), self.settings.last_folder, _('Videos ({patterns});;All files (*)').format(patterns=patterns), "add_videos")
         if files:
             self.settings.last_folder = str(Path(files[0]).parent)
             self.add_videos([Path(name) for name in files if is_video_name(Path(name), self.video_extensions())], [])  # a file that is no video is left out silently (D-014)
 
     def ask_urls(self) -> None:
         """Add URL: one or more web addresses, one per line (D-027); a line that is no web address is named under the list."""
-        text, accepted = ask_lines(self, _("Add URL"), _("Web addresses of videos, one per line (http, https, ftp, …):"))
+        text, accepted = ask_lines(self, _("Add URL"), _("Web addresses of videos, one per line (http, https, ftp, …):"), "add_url")
         if not accepted:
             return
         lines = [line.strip() for line in text.splitlines() if line.strip()]
@@ -628,7 +630,7 @@ class MainWindow(QMainWindow):
         """Export List: every video of the list, one full path or web address per line, in a text file the person chooses, as the
         reference program writes it (D-018 item 13)."""
         start = str(Path(self.settings.last_folder) / "videos.txt") if self.settings.last_folder else "videos.txt"
-        name = ask_save_file(self, _("Export the list of videos"), start, _(LIST_FILES))
+        name = ask_save_file(self, _("Export the list of videos"), start, _(LIST_FILES), "export_list")
         if not name:
             return
         try:  # surrogateescape: a file name that is no proper text on this system is written as it stands
@@ -642,7 +644,7 @@ class MainWindow(QMainWindow):
     def import_list(self) -> None:
         """Import List: the videos of a list file are added to the list, as the reference program does; ones that are already in
         it are left out (D-018 item 13)."""
-        name = ask_open_file(self, _("Import a list of videos"), self.settings.last_folder, _(LIST_FILES))
+        name = ask_open_file(self, _("Import a list of videos"), self.settings.last_folder, _(LIST_FILES), "import_list")
         if not name:
             return
         try:  # utf-8-sig: a list written on Windows often starts with a byte order mark
@@ -962,7 +964,7 @@ class MainWindow(QMainWindow):
         program = ProgramSettings(dict(self.settings.program.values))  # a copy: the run keeps its settings while the window may change them
         later = not_yet_working(profile, program)
         if later:
-            QMessageBox.information(self, _("Not available yet"),
+            tell(self, _("Not available yet"),
                                     _("These settings take effect in a later version:\n\n{settings}\n\nChoose other settings in Profiles or "
                                       "Settings to make sheets now.").format(settings="\n".join(later)))
             return
@@ -1165,6 +1167,7 @@ class MainWindow(QMainWindow):
         go_on = question.addButton(_("Continue processing"), QMessageBox.ButtonRole.RejectRole)
         question.setDefaultButton(go_on)  # Esc and the question's own cross answer with this one, so a stray key throws nothing away
         question.setEscapeButton(go_on)
+        fixed_dialog(question)
         self._asking = True  # a run that takes over while the question stands starts held as well
         try:
             question.exec()

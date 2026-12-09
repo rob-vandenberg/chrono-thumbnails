@@ -9,12 +9,13 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from PySide6.QtGui import QFont, QFontDatabase, QFontInfo, QFontMetricsF
-from PySide6.QtWidgets import QApplication, QFontDialog, QListView, QWidget
+from PySide6.QtWidgets import QApplication, QFontDialog, QListView
 
 # --- Version ------------------------------------------------------------
-__version__ = "exactfont.py 2.0.118"
+__version__ = "exactfont.py 3.0.130"
 
 # --- Version history ----------------------------------------------------
+# v3.0.130: One font window, the program's own: choose_font, which nothing called, is gone (D-034)
 # v2.0.118: Initial release, Chrono FTP's exactfont.py 0.0.65 for Chrono Thumbnails' own fonts (D-031)
 
 FONT_FOLDER: Path = Path(__file__).resolve().parent / "fonts"  # the fonts that come with the program (bundledfonts)
@@ -200,15 +201,6 @@ def hide_exact_fonts(dialog: QFontDialog) -> None:
 
     hide()
     model.modelReset.connect(hide)
-
-
-def choose_font(parent: QWidget | None, font: QFont, title: str, monospaced: bool = False) -> QFont | None:
-    """Asks the person for a font, starting from this one. None when it was cancelled."""
-    dialog = QFontDialog(font, parent)
-    dialog.setWindowTitle(title)
-    dialog.setOption(QFontDialog.FontDialogOption.MonospacedFonts, monospaced)
-    hide_exact_fonts(dialog)
-    return dialog.selectedFont() if dialog.exec() == QFontDialog.DialogCode.Accepted else None
 
 
 def start_new_exact_fonts() -> None:

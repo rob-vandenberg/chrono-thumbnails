@@ -13,7 +13,7 @@ from chrono_thumbnails.config.profile import Profile, list_profiles, save_profil
 from chrono_thumbnails.config.settings import ProgramSettings, Settings, load_settings, save_settings
 from chrono_thumbnails.engine.jobs import Cancelled
 from chrono_thumbnails.core.programversion import program_version
-from chrono_thumbnails.ui import colours, mainwindow, optionwindows, sheetjob
+from chrono_thumbnails.ui import colours, mainwindow, optionwindows, ownwindows, sheetjob
 from chrono_thumbnails.ui.app import name_the_application
 from chrono_thumbnails.ui.colours import faded, readable_on
 from chrono_thumbnails.ui.mainwindow import MainWindow
@@ -26,9 +26,10 @@ from tests.conftest import VideoSamples
 from tests.ui.test_ui_sheet import fast_profile
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_windows.py 2.0.116"
+__version__ = "test_ui_windows.py 3.0.130"
 
 # --- Version history ----------------------------------------------------
+# v3.0.130: Messages are answered where the program shows them all (D-034)
 # v2.0.116: The program's own light and dark colours on every system, not only on Windows (D-030)
 # v2.0.106: The default header font is Noto Sans Mono (the owner)
 # v2.0.101: The measure of the lines of a text box is tested with three lines of its own
@@ -94,16 +95,12 @@ class Answers:
         self.shown: list[str] = []
         self.answer = answer
 
-        def information(parent: QWidget | None, title: str, text: str) -> QMessageBox.StandardButton:
+        def message(icon: QMessageBox.Icon, parent: QWidget | None, title: str, text: str, buttons: QMessageBox.StandardButton,
+                    default: QMessageBox.StandardButton) -> QMessageBox.StandardButton:
             self.shown.append(text)
-            return QMessageBox.StandardButton.Ok
+            return QMessageBox.StandardButton.Ok if buttons == QMessageBox.StandardButton.Ok else self.answer
 
-        def question(parent: QWidget | None, title: str, text: str, buttons: object = None) -> QMessageBox.StandardButton:
-            self.shown.append(text)
-            return self.answer
-
-        monkeypatch.setattr(QMessageBox, "information", information)
-        monkeypatch.setattr(QMessageBox, "question", question)
+        monkeypatch.setattr(ownwindows, "_message", message)  # every message and question of the program goes through it (D-034)
 
 
 _question_watch = [0]  # which test is watching for a question; a watch of a test that is over never answers anything again

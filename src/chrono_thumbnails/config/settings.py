@@ -12,9 +12,10 @@ from chrono_thumbnails.config.profile import FieldValues, checked, config_folder
 from chrono_thumbnails.core.language import _
 
 # --- Version ------------------------------------------------------------
-__version__ = "settings.py 2.0.121"
+__version__ = "settings.py 3.0.130"
 
 # --- Version history ----------------------------------------------------
+# v3.0.130: A window's place is kept by a fixed key of its own, never its title (D-034)
 # v2.0.121: Every text in the chosen language (D-033)
 # v2.0.100: Every setting of the program under "program"; the old "environment" part is still read; the sheets that exist as
 #           two choices, by the old rule; the drawing pane of the Settings window keeps its state (D-029)
@@ -49,7 +50,7 @@ class Settings:
     profile_window_geometry: str = ""  # editor_window_geometry before 0.0.29, kept unread: the window opens once at its natural size
     profile_window_layout: int = 0  # the layout of the profile window that size belongs to; a size of another layout is not used
     item_columns: list[int] = field(default_factory=list)  # the widths of the item list's columns; empty gives the program's own
-    window_places: dict[str, str] = field(default_factory=dict)  # where each window stood and how large it was, by its title (D-017)
+    window_places: dict[str, str] = field(default_factory=dict)  # where each window stood and how large it was, by a fixed key of its own (D-017, D-034)
     sketch_open: bool = True  # the drawing pane of the Settings window is open (D-029)
     sketch_width: int = 0  # its width in pixels; 0 gives its own
     sketch_seconds: int = 5400  # the length of the video it draws for, in seconds
