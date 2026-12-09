@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # --- Version ------------------------------------------------------------
-# package-check.sh 2.0.116
+# package-check.sh 2.0.120
 
 # --- Version history ----------------------------------------------------
+# v2.0.120: jeepney, which installs an update, is in the program (D-032)
 # v2.0.116: The program's own OK, Cancel and Close icons, light and dark, are in the installed package
 # v2.0.115: The cogwheel beside the profile is in the installed package
 # v2.0.114: Initial release: Noto Sans Mono, the default font of the header, and its licence are in the installed package
@@ -18,3 +19,5 @@ for file in cogwheel.svg ok-light.svg ok-dark.svg cancel-light.svg cancel-dark.s
     [[ -s "$ICONS/$file" ]] || { echo "package-check: $ICONS/$file is missing."; exit 1; }
 done
 echo "package-check: Noto Sans Mono, regular and bold, its licence, the cogwheel and the button icons are in the program folder."
+grep -q -a "jeepney.io.blocking" /opt/chrono-thumbnails/chrono-thumbnails || { echo "package-check: jeepney, which installs an update, is not in the program."; exit 1; }
+echo "package-check: jeepney, which installs an update, is in the program."

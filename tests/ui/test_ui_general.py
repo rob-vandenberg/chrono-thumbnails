@@ -1,0 +1,319 @@
+"""Settings > General, step 3 (D-032): Check for updates with Check now, the window that offers an update with Update, Skip this update
+and Later, Factory reset, and the end of the program for an update or a factory reset."""
+import os
+import subprocess
+import sys
+import time
+from collections.abc import Iterator
+from pathlib import Path
+
+import pytest
+from PySide6.QtCore import QTimer
+from PySide6.QtWidgets import QApplication, QComboBox, QMessageBox, QPushButton
+from pytestqt.qtbot import QtBot
+
+from chrono_thumbnails.config.fields import GENERAL, UPDATES_DAILY
+from chrono_thumbnails.config.profile import Profile, config_folder, save_profile
+from chrono_thumbnails.config.settings import load_settings
+from chrono_thumbnails.engine import updates
+from chrono_thumbnails.engine.factoryreset import FactoryResetFailed, delete_all_settings
+from chrono_thumbnails.engine.releases import GitHubUnreachable
+from chrono_thumbnails.ui import leaving, updatewindows
+from chrono_thumbnails.ui.settingswindow import FACTORY_RESET_BUTTON, SettingsWindow
+from chrono_thumbnails.ui.updatewindows import UpdateWindow, Updates, choice_or_daily
+
+# --- Version ------------------------------------------------------------
+__version__ = "test_ui_general.py 2.0.120"
+
+# --- Version history ----------------------------------------------------
+# v2.0.120: Initial release (D-032, Q223, Q228)
+
+FOUND = updates.UpdateCheck(updates.AVAILABLE, "2.0.120", "2.0.121", "https://github.com/rob-vandenberg/chrono-thumbnails/releases/tag/2.0.121",
+                            "chrono-thumbnails-2.0.121-amd64.deb", 1000)
+
+
+@pytest.fixture(autouse=True)
+def nothing_leaves() -> Iterator[None]:
+    """No test really ends anything: what leaving asked for is put back after each test."""
+    yield
+    leaving.LEAVING.asked = False
+    leaving.LEAVING.factory_reset = False
+    leaving.LEAVING.setup = None
+
+
+class FakeMainWindow:
+    def __init__(self, busy: bool = False) -> None:
+        self.busy = busy
+        self.stopped = 0
+
+    def isVisible(self) -> bool:  # noqa: N802 - Qt's name
+        return True
+
+    def running(self) -> bool:
+        return self.busy
+
+    def stop_for_leaving(self) -> None:
+        self.stopped += 1
+
+
+def general_window(qtbot: QtBot) -> SettingsWindow:
+    save_profile(Profile("A"))
+    window = SettingsWindow("A", load_settings(), None, GENERAL)
+    qtbot.addWidget(window)
+    return window
+
+
+def answer_the_next_box(button_text: str) -> None:
+    """The next message box that opens is answered with the button of this text."""
+
+    def answer() -> None:
+        box = QApplication.activeModalWidget()
+        if isinstance(box, QMessageBox):
+            for button in box.buttons():
+                if button.text().replace("&", "") == button_text and isinstance(button, QPushButton):
+                    button.click()
+                    return
+            box.reject()
+
+    QTimer.singleShot(0, answer)
+
+
+def test_check_for_updates_is_a_list_of_daily_weekly_monthly_and_off_with_daily_first(qtbot: QtBot) -> None:
+    window = general_window(qtbot)
+    box = window.editors["update_check"].widget
+    assert isinstance(box, QComboBox)
+    assert [box.itemText(index) for index in range(box.count())] == ["Daily", "Weekly", "Monthly", "Off"]
+    assert box.currentText() == "Daily"
+    assert window.check_now_button.text() == "Check now"
+
+
+@pytest.mark.parametrize(("stored", "used"), [("weekly", "weekly"), ("off", "off"), ("hourly", UPDATES_DAILY), (7, UPDATES_DAILY), (None, UPDATES_DAILY)])
+def test_a_stored_choice_that_is_none_of_the_four_counts_as_daily(stored: object, used: str) -> None:
+    assert choice_or_daily(stored) == used
+
+
+@pytest.mark.parametrize(("outcome", "said"), [
+    (updates.UpdateCheck(updates.CURRENT, "2.0.120"), "You have the newest version, 2.0.120."),
+    (updates.UpdateCheck(updates.NOT_INSTALLED, "2.0.120"), updatewindows.NOT_INSTALLED_TEXT),
+    (GitHubUnreachable("no network"), updatewindows.COULD_NOT_REACH_TEXT),
+])
+def test_check_now_says_beside_it_what_it_found(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch, outcome: object, said: str) -> None:
+    def check(by_hand: bool) -> updates.UpdateCheck:
+        assert by_hand  # Check now always checks, even when the setting is Off
+        if isinstance(outcome, Exception):
+            raise outcome
+        assert isinstance(outcome, updates.UpdateCheck)
+        return outcome
+
+    monkeypatch.setattr(updates, "check", check)
+    window = general_window(qtbot)
+    window.check_now_button.click()
+    assert window.check_answer.text() == updatewindows.CHECKING_TEXT
+    qtbot.waitUntil(lambda: window.check_answer.text() == said, timeout=3000)
+
+
+def test_the_automatic_check_stays_silent_when_it_fails_and_is_not_made_when_off(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch) -> None:
+    asked: list[bool] = []
+
+    def check(by_hand: bool) -> updates.UpdateCheck:
+        asked.append(by_hand)
+        raise GitHubUnreachable("no network")
+
+    monkeypatch.setattr(updates, "check", check)
+    said: list[str] = []
+    off = Updates(FakeMainWindow(), lambda: "off")
+    off.answered.connect(said.append)
+    off.automatic()
+    assert asked == []
+    daily = Updates(FakeMainWindow(), lambda: UPDATES_DAILY)
+    daily.answered.connect(said.append)
+    daily.automatic()
+    qtbot.waitUntil(lambda: asked == [False] and not daily.checking, timeout=3000)
+    assert said == []
+
+
+def test_the_offer_has_update_skip_this_update_and_later_with_update_as_default(qtbot: QtBot) -> None:
+    window = UpdateWindow(FOUND, FakeMainWindow())
+    qtbot.addWidget(window)
+    window.show()
+    shown = [button.text() for button in (window.update_button, window.skip_button, window.later_button) if button.isVisible()]
+    assert shown == ["Update", "Skip this update", "Later"] and window.update_button.isDefault()
+    assert "2.0.121 is available. You have 2.0.120" in window.message.text()
+    window.later_button.click()
+    assert not window.isVisible() and updates.read_state().skipped == ""  # Later only closes the window (Q228)
+
+
+def test_skip_this_update_is_kept_so_the_automatic_check_does_not_offer_it_again(qtbot: QtBot) -> None:
+    window = UpdateWindow(FOUND, FakeMainWindow())
+    qtbot.addWidget(window)
+    window.show()
+    window.skip_button.click()
+    assert updates.read_state().skipped == "2.0.121" and not window.isVisible()
+
+
+def test_update_during_a_run_asks_first_and_no_starts_nothing(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch) -> None:
+    fetched: list[str] = []
+
+    def fetch(version: str, *_rest: object) -> None:
+        fetched.append(version)
+
+    monkeypatch.setattr(updates, "fetch", fetch)
+    window = UpdateWindow(FOUND, FakeMainWindow(busy=True))
+    qtbot.addWidget(window)
+    window.show()
+    answer_the_next_box("No")
+    window.update_button.click()
+    assert fetched == [] and window.update_button.isVisible()
+
+
+def test_update_downloads_installs_and_leaves_to_start_again_without_asking_more(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch,
+                                                                                  tmp_path: Path) -> None:
+    downloaded = updates.Downloaded(str(tmp_path / "chrono-thumbnails-2.0.121-amd64.deb"), "2.0.121", "0" * 64)
+    installed: list[object] = []
+
+    def fetch(*_arguments: object) -> updates.Downloaded:
+        return downloaded
+
+    monkeypatch.setattr(updates, "fetch", fetch)
+    monkeypatch.setattr(updates, "install_package", installed.append)
+    monkeypatch.setattr(updatewindows.sys, "platform", "linux")
+    left: list[object] = []
+
+    def leave(main_window: object, **_options: object) -> None:
+        left.append(main_window)
+
+    monkeypatch.setattr(updatewindows, "leave", leave)
+    main_window = FakeMainWindow()
+    window = UpdateWindow(FOUND, main_window)
+    qtbot.addWidget(window)
+    window.show()
+    window.update_button.click()
+    qtbot.waitUntil(lambda: left == [main_window], timeout=3000)
+    assert installed == [downloaded]
+
+
+def test_delete_all_settings_deletes_the_settings_folder_and_nothing_else(tmp_path: Path) -> None:
+    folder = tmp_path / "chrono-thumbnails"
+    (folder / "profiles").mkdir(parents=True)
+    (folder / "settings.json").write_text("{}", "utf-8")
+    (folder / "profiles" / "A.json").write_text("{}", "utf-8")
+    beside = tmp_path / "keep.txt"
+    beside.write_text("mine", "utf-8")
+    delete_all_settings(folder)
+    assert not folder.exists() and beside.read_text("utf-8") == "mine"
+    delete_all_settings(folder)  # a folder that is not there is already reset
+    with pytest.raises(FactoryResetFailed):
+        delete_all_settings(tmp_path)  # never a folder of another name
+
+
+def test_factory_reset_asks_first_and_cancel_deletes_nothing(qtbot: QtBot) -> None:
+    window = general_window(qtbot)
+    assert window.factory_reset_button.text() == FACTORY_RESET_BUTTON
+    answer_the_next_box("Cancel")
+    window.factory_reset_button.click()
+    assert not leaving.LEAVING.asked and config_folder().exists()
+
+
+def test_factory_reset_deletes_every_setting_and_starts_the_program_again_once(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch) -> None:
+    window = general_window(qtbot)
+    assert (config_folder() / "profiles").exists()
+    started: list[list[str]] = []
+    ended: list[bool] = []
+
+    def restart(command: list[str]) -> None:
+        started.append(command)
+
+    monkeypatch.setattr(leaving, "restart", restart)
+    monkeypatch.setattr(leaving, "end_the_process", lambda: ended.append(True))
+    exits: list[int] = []
+    monkeypatch.setattr(leaving.QApplication, "exit", exits.append)  # the test's own Qt keeps running for the tests after it
+    answer_the_next_box("Delete")
+    window.factory_reset_button.click()
+    assert leaving.LEAVING.asked and leaving.LEAVING.factory_reset and exits == [0]
+    leaving.after_the_windows()  # what main() does once the event loop has ended
+    assert not config_folder().exists() and len(started) == 1 and ended == [True]
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="the waiter of Linux, /bin/sh")
+def test_a_program_with_a_busy_thread_and_a_window_that_refuses_to_close_still_ends_and_starts_again(tmp_path: Path) -> None:
+    # the owner: Denon Remote now and then did not end, so its new copy never started; this copy has a worker busy with a video and
+    # a window that asks a question, as the main window does during a run, and still ends and starts the new copy (D-032)
+    marker = tmp_path / "started again"
+    program = tmp_path / "old_copy.py"
+    program.write_text(f"""
+import threading, time, sys
+from concurrent.futures import ThreadPoolExecutor
+from PySide6.QtCore import QTimer
+from PySide6.QtWidgets import QApplication, QWidget
+from chrono_thumbnails.ui import leaving
+
+class Refuses(QWidget):
+    def closeEvent(self, event):
+        event.ignore()  # as the question of Stop during a run
+
+application = QApplication(sys.argv)
+window = Refuses()
+window.show()
+pool = ThreadPoolExecutor(max_workers=1)
+pool.submit(time.sleep, 120)  # a video still being made: Python waits for it before it ends
+threading.Thread(target=time.sleep, args=(120,)).start()  # and a thread that is not a daemon
+leaving.restart_command = lambda: [sys.executable, "-c", "open({str(marker)!r}, 'w').write('yes')"]
+QTimer.singleShot(200, lambda: leaving.leave(None))
+application.exec()
+leaving.after_the_windows()
+""", "utf-8")
+    environment = dict(os.environ, QT_QPA_PLATFORM="offscreen")
+    old = subprocess.Popen([sys.executable, str(program)], env=environment, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    try:
+        old.wait(timeout=15)
+    finally:
+        if old.poll() is None:
+            old.kill()
+    deadline = time.monotonic() + 10
+    while not marker.exists() and time.monotonic() < deadline:
+        time.sleep(0.1)
+    assert old.returncode == 0 and marker.read_text("utf-8") == "yes"
+
+
+def test_check_now_while_the_automatic_check_runs_still_answers(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch) -> None:
+    # a reviewer of 2.0.120: the click said nothing while the automatic check was going
+    def check(by_hand: bool) -> updates.UpdateCheck:
+        assert by_hand
+        return updates.UpdateCheck(updates.CURRENT, "2.0.120")
+
+    monkeypatch.setattr(updates, "check", check)
+    said: list[str] = []
+    checks = Updates(FakeMainWindow(), lambda: UPDATES_DAILY)
+    checks.answered.connect(said.append)
+    checks.checking = True  # the automatic check is under way
+    checks.check_now()
+    assert said == [updatewindows.CHECKING_TEXT]
+    checks._on_checked(updates.UpdateCheck(updates.CURRENT, "2.0.120"), False)  # the automatic check ends  # noqa: SLF001
+    qtbot.waitUntil(lambda: said[-1] == "You have the newest version, 2.0.120.", timeout=3000)
+
+
+def test_an_offer_found_by_check_now_stands_on_the_settings_window_so_it_can_be_used(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch) -> None:
+    # a reviewer of 2.0.120: under a Settings window opened with exec(), the offer could not be clicked
+    window = general_window(qtbot)
+    monkeypatch.setattr(updatewindows.QApplication, "activeModalWidget", lambda: window)
+    checks = Updates(FakeMainWindow(), lambda: UPDATES_DAILY)
+    checks._on_checked(FOUND, True)  # noqa: SLF001
+    assert checks.window is not None and checks.window.parentWidget() is window
+    checks.window.later_button.click()
+
+
+def test_a_failure_of_any_kind_during_the_install_shows_close_and_the_install_cannot_be_closed_halfway(qtbot: QtBot,
+                                                                                                     monkeypatch: pytest.MonkeyPatch) -> None:
+    # a reviewer of 2.0.120: an unexpected error left the window without buttons; closed while installing, the restart was lost
+    window = UpdateWindow(FOUND, FakeMainWindow())
+    qtbot.addWidget(window)
+    window.show()
+    window.installing = True
+    window.reject()
+    window.close()
+    assert window.isVisible()
+    window._show_failure(RuntimeError("the system's installer went away"))  # noqa: SLF001
+    assert window.close_button.isVisible() and not window.installing
+    window.close_button.click()
+    assert not window.isVisible()
+

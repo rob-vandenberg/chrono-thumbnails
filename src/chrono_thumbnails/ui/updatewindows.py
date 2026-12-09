@@ -1,0 +1,355 @@
+"""Updates of Chrono Thumbnails in the window (D-032, the application requirements, section 7): the automatic check, Check now on
+Settings > General, and the window that offers a newer version. [Update] downloads it, installs it and starts the new version without
+asking anything more (the owner); [Skip this update] is not offered again by the automatic check; [Later] closes the window (Q228).
+The work itself is the engine's (engine/updates.py), done on a thread of its own so the window never stalls."""
+import html
+import sys
+import threading
+import time
+from collections.abc import Callable
+from pathlib import Path
+from typing import Protocol, override
+
+from PySide6.QtCore import QMargins, QObject, QStandardPaths, Qt, QTimer, Signal
+from PySide6.QtGui import QCloseEvent
+from PySide6.QtWidgets import QApplication, QDialog, QHBoxLayout, QLabel, QMessageBox, QProgressBar, QPushButton, QVBoxLayout, QWidget
+
+from chrono_thumbnails.config.fields import UPDATES_DAILY
+from chrono_thumbnails.engine import updates
+from chrono_thumbnails.engine.releases import DownloadInterrupted, DownloadStopped, GitHubBusy, GitHubUnreachable, UpdateFailed
+from chrono_thumbnails.ui.leaving import leave
+from chrono_thumbnails.ui.scaledsizes import set_scaled_margins, set_scaled_minimum_width, set_scaled_spacing
+
+# --- Version ------------------------------------------------------------
+__version__ = "updatewindows.py 2.0.120"
+
+# --- Version history ----------------------------------------------------
+# v2.0.120: Initial release, after Chrono FTP 1.0.71's update windows, with Update, Skip this update and Later (D-032, Q228)
+
+WINDOW_WIDTH: int = 460  # the text of the window wraps at this width, at 100 %
+FIRST_CHECK_MILLISECONDS: int = 10_000  # the automatic check runs shortly after the start
+CHECK_EVERY_MILLISECONDS: int = 3_600_000  # and then every hour while the program runs
+MEGABYTE: int = 1024 * 1024
+
+CHECKING_TEXT: str = "Checking…"
+CURRENT_TEXT: str = "You have the newest version, {running}."
+FOUND_TEXT: str = "Chrono Thumbnails {version} is available."
+NOT_INSTALLED_TEXT: str = "This copy was not installed with an installer, so it can't be updated here."
+COULD_NOT_REACH_TEXT: str = "GitHub could not be reached. Try again later."
+GITHUB_BUSY_TEXT: str = "GitHub did not answer the question. Try again later."
+AVAILABLE_TITLE: str = "Update available"
+AVAILABLE_TEXT: str = "Chrono Thumbnails {version} is available. You have {running}."
+WHAT_IS_NEW_TEXT: str = "What is new in Chrono Thumbnails {version} (on GitHub)"
+UPDATE_TEXT: str = "Update"
+SKIP_TEXT: str = "Skip this update"
+LATER_TEXT: str = "Later"
+STOP_TEXT: str = "Stop"
+CLOSE_TEXT: str = "Close"
+BUSY_TEXT: str = "Thumbnails are being made. The update stops this run and starts Chrono Thumbnails again. Go on?"
+DOWNLOADING_TEXT: str = "Downloading the update…"
+DOWNLOADING_SIZE_TEXT: str = "Downloading the update… {done:,} of {total:,} MB"
+INSTALLING_TEXT: str = "Installing the update… your system may ask for its password."
+INTERRUPTED_TEXT: str = "The download was interrupted. Try again later."
+NOT_DOWNLOADED_TEXT: str = "The update could not be downloaded. Try again later."
+
+
+class MainWindowPart(Protocol):
+    """The part of the main window the updates need."""
+
+    def isVisible(self) -> bool: ...  # noqa: N802 - Qt's name
+
+    def running(self) -> bool: ...
+
+    def stop_for_leaving(self) -> None: ...
+
+
+def downloads_folder() -> Path:
+    found = QStandardPaths.writableLocation(QStandardPaths.StandardLocation.DownloadLocation)
+    return Path(found) if found else Path.home() / "Downloads"
+
+
+def answer_of(error: Exception) -> str:
+    """The calm words for a check or a download that failed (OR-4)."""
+    if isinstance(error, DownloadInterrupted):
+        return INTERRUPTED_TEXT
+    if isinstance(error, GitHubUnreachable):
+        return COULD_NOT_REACH_TEXT
+    if isinstance(error, GitHubBusy):
+        return GITHUB_BUSY_TEXT
+    if isinstance(error, updates.UpdateProblem):
+        return str(error)
+    return NOT_DOWNLOADED_TEXT
+
+
+class Updates(QObject):
+    """The checks of the whole program: the automatic one, shortly after the start and then every hour when the interval chosen has
+    passed since GitHub last answered, and Check now, which always checks. A failed automatic check stays silent."""
+
+    answered = Signal(str)  # the words beside Check now
+    _checked = Signal(object, bool)  # from the thread: what the check found, and whether it was asked for by hand
+    _failed = Signal(object, bool)
+
+    def __init__(self, main_window: MainWindowPart | None, choice: Callable[[], str], parent: QObject | None = None) -> None:
+        super().__init__(parent)
+        self.main_window = main_window
+        self.choice = choice  # the setting Check for updates as it stands
+        self.checking = False
+        self.asked_by_hand = False  # Check now while the automatic check was still going: it checks once that one is done
+        self.window: UpdateWindow | None = None
+        self._checked.connect(self._on_checked)
+        self._failed.connect(self._on_failed)
+        self.timer = QTimer(self)
+        self.timer.timeout.connect(self.automatic)
+
+    def start(self) -> None:
+        QTimer.singleShot(FIRST_CHECK_MILLISECONDS, self, self.automatic)
+        self.timer.start(CHECK_EVERY_MILLISECONDS)
+
+    def automatic(self) -> None:
+        if self.checking or self.window is not None or not updates.due(self.choice(), time.time(), updates.read_state()):
+            return
+        self._check(by_hand=False)
+
+    def check_now(self) -> None:
+        self.answered.emit(CHECKING_TEXT)
+        if self.checking:
+            self.asked_by_hand = True  # never a click that says nothing (a reviewer of 2.0.120)
+            return
+        self._check(by_hand=True)
+
+    def _then_by_hand(self) -> None:
+        if not self.asked_by_hand:
+            return
+        self.asked_by_hand = False
+        if self.window is not None:
+            self.answered.emit(FOUND_TEXT.format(version=self.window.found.version))
+        else:
+            self._check(by_hand=True)
+
+    def _check(self, by_hand: bool) -> None:
+        self.checking = True
+
+        def work() -> None:
+            try:
+                found = updates.check(by_hand)
+            except Exception as error:  # noqa: BLE001 - whatever it is, the check ends and says so when asked by hand (OR-4)
+                self._failed.emit(error, by_hand)
+                return
+            self._checked.emit(found, by_hand)
+
+        threading.Thread(target=work, name="update-check", daemon=True).start()
+
+    def _on_checked(self, found: object, by_hand: bool) -> None:
+        self.checking = False
+        if not isinstance(found, updates.UpdateCheck):
+            return
+        if found.outcome == updates.AVAILABLE:
+            if by_hand:
+                self.answered.emit(FOUND_TEXT.format(version=found.version))
+            self._offer(found, by_hand)
+        elif by_hand:
+            self.answered.emit(NOT_INSTALLED_TEXT if found.outcome == updates.NOT_INSTALLED else CURRENT_TEXT.format(running=found.running))
+        self._then_by_hand()
+
+    def _on_failed(self, error: object, by_hand: bool) -> None:
+        self.checking = False
+        if by_hand and isinstance(error, Exception):
+            self.answered.emit(answer_of(error))
+        self._then_by_hand()
+
+    def _offer(self, found: updates.UpdateCheck, by_hand: bool) -> None:
+        """The window waits until the main window is on the screen; offered by the automatic check, it never takes the keyboard."""
+        if self.window is not None:
+            self.window.raise_()
+            return
+        if self.main_window is not None and not self.main_window.isVisible():
+            QTimer.singleShot(1000, self, lambda: self._offer(found, by_hand))
+            return
+        # a child of an open Settings window, so it can be used while Settings is open (a reviewer of 2.0.120)
+        modal = QApplication.activeModalWidget()
+        self.window = UpdateWindow(found, self.main_window, modal if modal is not None else None)
+        self.window.finished.connect(self._window_closed)
+        self.window.destroyed.connect(self._window_gone)
+        if not by_hand:
+            self.window.setAttribute(Qt.WidgetAttribute.WA_ShowWithoutActivating)
+        self.window.show()
+
+    def _window_closed(self) -> None:
+        if self.window is not None:
+            self.window.deleteLater()
+        self.window = None
+
+    def _window_gone(self) -> None:
+        self.window = None  # it went with the Settings window it stood on
+
+
+class UpdateWindow(QDialog):
+    """Update available: the version, the link to what is new, and [Update], [Skip this update] and [Later]. After [Update] it shows
+    the download with [Stop], then the install, and the program starts again by itself."""
+
+    _progress = Signal(int, int)
+    _downloaded = Signal(object)
+    _installed = Signal(object)
+    _failed = Signal(object)
+
+    def __init__(self, found: updates.UpdateCheck, main_window: MainWindowPart | None, parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self.found = found
+        self.main_window = main_window
+        self.stopping = threading.Event()
+        self.interrupt: Callable[[], None] | None = None  # breaks off the connection of a download at once
+        self.installing = False
+        self.working = False
+        self.setWindowTitle(AVAILABLE_TITLE)
+        column = QVBoxLayout(self)
+        set_scaled_margins(column, QMargins(12, 12, 12, 12))
+        set_scaled_spacing(column, 12)
+        self.message = QLabel(AVAILABLE_TEXT.format(version=found.version, running=found.running))
+        self.message.setTextFormat(Qt.TextFormat.PlainText)
+        self.message.setWordWrap(True)
+        set_scaled_minimum_width(self.message, WINDOW_WIDTH)
+        column.addWidget(self.message)
+        self.notes = QLabel(f'<a href="{html.escape(found.page, quote=True)}">'
+                            f"{html.escape(WHAT_IS_NEW_TEXT.format(version=found.version))}</a>")
+        self.notes.setTextFormat(Qt.TextFormat.RichText)
+        self.notes.setOpenExternalLinks(found.page.startswith("https://github.com/"))  # a release page only ever on GitHub
+        self.notes.setVisible(bool(found.page))
+        column.addWidget(self.notes)
+        self.bar = QProgressBar()
+        self.bar.setVisible(False)
+        column.addWidget(self.bar)
+        row = QHBoxLayout()
+        set_scaled_spacing(row, 6)
+        row.addStretch(1)
+        self.update_button = QPushButton(UPDATE_TEXT)
+        self.skip_button = QPushButton(SKIP_TEXT)
+        self.later_button = QPushButton(LATER_TEXT)
+        self.stop_button = QPushButton(STOP_TEXT)
+        self.close_button = QPushButton(CLOSE_TEXT)
+        for button in (self.update_button, self.skip_button, self.later_button, self.stop_button, self.close_button):
+            button.setAutoDefault(False)
+            row.addWidget(button)
+        self.update_button.setDefault(True)
+        self.stop_button.setVisible(False)
+        self.close_button.setVisible(False)
+        column.addLayout(row)
+        self.update_button.clicked.connect(self.update_now)
+        self.skip_button.clicked.connect(self.skip)
+        self.later_button.clicked.connect(self.reject)
+        self.stop_button.clicked.connect(self.stop)
+        self.close_button.clicked.connect(self.reject)
+        self._progress.connect(self._show_progress)
+        self._downloaded.connect(self._install)
+        self._installed.connect(self._start_again)
+        self._failed.connect(self._show_failure)
+
+    def skip(self) -> None:
+        try:
+            updates.skip(self.found.version)
+        except OSError:
+            pass  # not kept: the automatic check offers it once more, which harms nothing
+        self.reject()
+
+    def update_now(self) -> None:
+        if self.main_window is not None and self.main_window.running():
+            asked = QMessageBox.question(self, AVAILABLE_TITLE, BUSY_TEXT, QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+                                         QMessageBox.StandardButton.No)
+            if asked != QMessageBox.StandardButton.Yes:
+                return
+        self.working = True
+        for button in (self.update_button, self.skip_button, self.later_button):
+            button.setVisible(False)
+        self.stop_button.setVisible(True)
+        self.message.setText(DOWNLOADING_TEXT)
+        self.bar.setRange(0, 0)
+        self.bar.setVisible(True)
+        version = self.found.version
+
+        def work() -> None:
+            try:
+                downloaded = updates.fetch(version, downloads_folder(), self._progress.emit, self.stopping.is_set, self._opened)
+            except DownloadStopped:
+                self._failed.emit(None)
+                return
+            except Exception as error:  # noqa: BLE001 - whatever it is, the window says so and offers Close (OR-4)
+                self._failed.emit(error)
+                return
+            self._downloaded.emit(downloaded)
+
+        threading.Thread(target=work, name="update-download", daemon=True).start()
+
+    def _opened(self, interrupt: Callable[[], None]) -> None:
+        self.interrupt = interrupt
+        if self.stopping.is_set():
+            interrupt()
+
+    def stop(self) -> None:
+        """The download stops at once and removes what it saved (the engine does)."""
+        self.stopping.set()
+        if self.interrupt is not None:
+            self.interrupt()
+
+    def _show_progress(self, done: int, total: int) -> None:
+        if total > 0:
+            self.bar.setRange(0, total)
+            self.bar.setValue(done)
+            self.message.setText(DOWNLOADING_SIZE_TEXT.format(done=done // MEGABYTE, total=max(1, total // MEGABYTE)))
+
+    def _install(self, downloaded: object) -> None:
+        if not isinstance(downloaded, updates.Downloaded):
+            return
+        self.stop_button.setVisible(False)
+        if sys.platform == "win32":  # the setup runs once this program has ended, and opens it again
+            self.working = False
+            leave(self.main_window, setup=downloaded)
+            return
+        self.message.setText(INSTALLING_TEXT)
+        self.bar.setRange(0, 0)
+        self.installing = True  # the window stays until the system's installer is done, so the restart is never lost
+
+        def work() -> None:
+            try:
+                updates.install_package(downloaded)
+            except Exception as error:  # noqa: BLE001 - whatever it is, the window says so and offers Close (OR-4)
+                self._failed.emit(error)
+                return
+            self._installed.emit(downloaded)
+
+        threading.Thread(target=work, name="update-install", daemon=True).start()
+
+    def _start_again(self, _downloaded: object) -> None:
+        self.working = False
+        self.installing = False
+        leave(self.main_window)
+
+    def _show_failure(self, error: object) -> None:
+        self.working = False
+        self.installing = False
+        self.bar.setVisible(False)
+        self.stop_button.setVisible(False)
+        self.close_button.setVisible(True)
+        self.close_button.setDefault(True)
+        if error is None:  # stopped by the person: nothing to say, the window closes
+            self.reject()
+            return
+        self.message.setText(answer_of(error) if isinstance(error, Exception) else NOT_DOWNLOADED_TEXT)
+
+    @override
+    def closeEvent(self, event: QCloseEvent) -> None:
+        if self.installing:
+            event.ignore()
+            return
+        self.stop()  # a download still going stops and removes what it saved
+        super().closeEvent(event)
+
+    @override
+    def reject(self) -> None:
+        if self.installing:
+            return
+        self.stop()
+        super().reject()
+
+
+def choice_or_daily(value: object) -> str:
+    """The setting as the checks use it; a value that is not one of its choices counts as Daily, the first one (OR-4)."""
+    return value if isinstance(value, str) and value in updates.INTERVAL_SECONDS or value == "off" else UPDATES_DAILY

@@ -36,3 +36,4 @@ through a Proceed. A changed decision keeps its number; its older wording moves 
 | [D-029](decisions/D-029.md) | One Settings window |
 | [D-030](decisions/D-030.md) | The General section and the theme |
 | [D-031](decisions/D-031.md) | UI Scaling |
+| [D-032](decisions/D-032.md) | Check for updates and Factory reset |

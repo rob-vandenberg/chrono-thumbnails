@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # --- Version ------------------------------------------------------------
-# build_in_container.sh 0.0.51
+# build_in_container.sh 2.0.120
 # --- Version history ----------------------------------------------------
+# v2.0.120: jeepney in the program, which installs an update (D-032)
 # v0.0.51: Initial: runs inside the builder image started by build_linux.sh (D-021)
 #
 # /src is the project (read only), /out receives the program folder, /cache keeps what was fetched once between builds
@@ -33,6 +34,7 @@ cd /work
     --include-qt-plugins=sensible \
     --include-package=chrono_thumbnails \
     --include-package-data=chrono_thumbnails \
+    --include-package=jeepney \
     --include-distribution-metadata=chrono-thumbnails \
     --output-dir=/out \
     --output-filename=chrono-thumbnails \

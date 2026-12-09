@@ -5,11 +5,11 @@ top of the profile pages chooses the profile those pages edit and holds its acti
 of the profile at once, as numbered rectangles. OK and Apply keep every change of every page and every profile; Cancel keeps none."""
 import threading
 from pathlib import Path
-from typing import override
+from typing import Protocol, override, runtime_checkable
 
 from PySide6.QtCore import QByteArray, QEvent, QMargins, QObject, QPoint, QSize, QSizeF, Qt, QTimer
 from PySide6.QtGui import QAction, QGuiApplication, QKeyEvent, QPalette, QPixmap, QResizeEvent, QScreen, QShowEvent
-from PySide6.QtWidgets import (QDialog, QFrame, QGridLayout, QHBoxLayout, QLabel, QMenu, QMessageBox, QPushButton, QScrollArea, QSizePolicy, QStackedWidget,
+from PySide6.QtWidgets import (QDialog, QFrame, QGridLayout, QGroupBox, QHBoxLayout, QLabel, QMenu, QMessageBox, QPushButton, QScrollArea, QSizePolicy, QStackedWidget,
                                QStyle, QToolButton, QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget)
 
 from chrono_thumbnails.config.fields import BY_KEY, FIELDS, GENERAL, MATRIX_GROUPS, MOMENTS, PROFILE_PAGES, SHARED_PAGES, FieldValue
@@ -19,6 +19,7 @@ from chrono_thumbnails.config.settings import Settings, save_settings
 from chrono_thumbnails.core.videonames import KNOWN_EXTENSIONS
 from chrono_thumbnails.core.webaddress import Video
 from chrono_thumbnails.ui.colours import apply_colours, button_icon
+from chrono_thumbnails.ui.leaving import leave
 from chrono_thumbnails.ui.programscale import program_scale, scaled_size, set_program_scale, usable_scale, when_scaled
 from chrono_thumbnails.ui.scaledsizes import (LARGEST_PART_OF_SCREEN, add_scaled_spacing, set_scaled_fixed_width, set_scaled_margins, set_scaled_minimum_width,
                                               set_scaled_spacing)
@@ -27,13 +28,15 @@ from chrono_thumbnails.ui.optionwindows import FieldEditor, group_box, groups_of
 from chrono_thumbnails.ui.ownwindows import DropsDown, ask_open_file, ask_save_file, ask_text
 from chrono_thumbnails.ui.runner import BackgroundRun
 from chrono_thumbnails.ui.sheetjob import Sheet, make_sheet_image, not_yet_working
+from chrono_thumbnails.ui.updatewindows import Updates, choice_or_daily
 from chrono_thumbnails.ui.sketchpane import (HANDLE_WIDTH, LEAST_WIDTH, OWN_WIDTH, STRIP_WIDTH, ClosedPaneStrip, PaneSplitter, RoundButton, SketchPane,
                                              draw_dots, draw_info)
 
 # --- Version ------------------------------------------------------------
-__version__ = "settingswindow.py 2.0.119"
+__version__ = "settingswindow.py 2.0.120"
 
 # --- Version history ----------------------------------------------------
+# v2.0.120: Check now beside Check for updates, and Factory reset, on General (D-032)
 # v2.0.119: The least height gives way to the screen, and a window grown past the screen's bottom moves up onto it (Q227)
 # v2.0.118: UI Scaling on General, shown at once and put back by Cancel as Theme is; the window scales with it (D-031)
 # v2.0.117: Up from Layout reaches General; Apply is grey while nothing differs from what was last kept (the owner)
@@ -64,6 +67,26 @@ SIDEBAR_WIDTH = 160  # pixels at 100 % scaling (the owner, 2.0.101)
 PAGE_WIDTH = 515  # the place of a page is never narrower, at 100 % scaling; the window's least width follows (the owner, 2.0.113)
 LEAST_HEIGHT = 580  # the window with its title bar and frame (the owner, 2.0.101); the first time it opens this high, and
 # as wide as the page place, the sidebar and the open pane need (2.0.105)
+
+
+UPDATES_GROUP = "Check for updates"  # its group on General (D-032)
+CHECK_NOW_TEXT = "Check now"
+FACTORY_RESET = "Factory reset"
+FACTORY_RESET_BUTTON = "Delete all settings"
+FACTORY_RESET_HOVER = "Deletes every profile, every setting and every window size and position, and starts the program again"
+FACTORY_RESET_TEXT = ("Every profile, every setting and every window size and position of Chrono Thumbnails will be deleted. This "
+                      "cannot be undone. Chrono Thumbnails then starts again as it was when it was first installed.")
+FACTORY_RESET_BUSY = "\n\nThumbnails are being made: this run will be stopped."
+FACTORY_RESET_DELETE = "Delete"
+
+
+@runtime_checkable
+class LeavesWhileRunning(Protocol):
+    """The main window as the factory reset and the updates see it (D-032)."""
+
+    def running(self) -> bool: ...
+
+    def stop_for_leaving(self) -> None: ...
 
 
 AT_ONCE: tuple[str, ...] = ("colour_scheme", "ui_scale")  # the settings every window shows the moment they change (D-030, D-031)
@@ -114,6 +137,10 @@ class SettingsWindow(QDialog):
         super().__init__(parent)
         self.setWindowTitle(TITLE)
         self.settings = settings
+        # Check now asks the main window's checks, so an update found offers itself once; alone (as in a test) it has its own (D-032)
+        updates = getattr(parent, "updates", None)
+        self.updates: Updates = updates if isinstance(updates, Updates) else Updates(
+            None, lambda: choice_or_daily(self.settings.program.values.get("update_check")), self)
         self.followed: str | None = chosen  # the main window's profile under its current name; None once it is deleted
         self.kept_program: dict[str, FieldValue] = dict(settings.program.values)  # as at the last Apply, for Cancel
         self.working: dict[str, Profile] = {}  # every profile visited, with its changes not yet kept
@@ -365,6 +392,9 @@ class SettingsWindow(QDialog):
                 self.matrix_boxes[mode] = holder
                 self.matrix_stack.addWidget(holder)
             boxes[types[0]] = self.matrix_stack
+        if page == GENERAL:
+            self._check_now(boxes)
+            boxes[FACTORY_RESET] = self._factory_reset_box()
         widget = QWidget()
         column = QVBoxLayout(widget)
         column.setContentsMargins(0, 0, 0, 0)
@@ -373,6 +403,57 @@ class SettingsWindow(QDialog):
             column.addWidget(box)
         column.addStretch(1)  # the groups keep their own height; the room left over stays below them
         return widget
+
+    def _check_now(self, boxes: dict[str, QWidget]) -> None:
+        """[Check now] after the list of Check for updates, and the answer of the check beside it (D-032)."""
+        box = boxes.get(UPDATES_GROUP)
+        editor = self.editors.get("update_check")
+        lines = box.layout() if box is not None else None
+        if editor is None or lines is None:
+            return
+        for index in range(lines.count()):
+            item = lines.itemAt(index)
+            line = item.layout() if item is not None else None
+            if isinstance(line, QHBoxLayout) and line.indexOf(editor.widget) >= 0:
+                self.check_now_button = QPushButton(CHECK_NOW_TEXT)
+                self.check_now_button.setAutoDefault(False)
+                self.check_now_button.clicked.connect(self.updates.check_now)
+                self.check_answer = QLabel("")
+                self.check_answer.setTextFormat(Qt.TextFormat.PlainText)
+                self.check_answer.setWordWrap(True)
+                place = line.indexOf(editor.widget) + 1
+                line.insertWidget(place, self.check_now_button)
+                line.insertWidget(place + 1, self.check_answer, 1)
+                self.updates.answered.connect(self.check_answer.setText)
+                return
+
+    def _factory_reset_box(self) -> QWidget:
+        """Factory reset under its own heading, as on Chrono IP Scanner's General page (D-032)."""
+        box = QGroupBox(FACTORY_RESET)
+        line = QHBoxLayout(box)
+        set_scaled_margins(line, QMargins(12, 6, 12, 12))
+        self.factory_reset_button = QPushButton(FACTORY_RESET_BUTTON)
+        self.factory_reset_button.setAutoDefault(False)
+        self.factory_reset_button.setToolTip(FACTORY_RESET_HOVER)
+        self.factory_reset_button.clicked.connect(self.factory_reset)
+        line.addWidget(self.factory_reset_button)
+        line.addStretch(1)
+        return box
+
+    def factory_reset(self) -> None:
+        """A warning first, with Cancel as the default; Delete deletes every setting and starts the program again (the owner, Q223)."""
+        main_window = self.parentWidget()
+        busy = isinstance(main_window, LeavesWhileRunning) and main_window.running()
+        warning = QMessageBox(QMessageBox.Icon.Warning, FACTORY_RESET, FACTORY_RESET_TEXT + (FACTORY_RESET_BUSY if busy else ""),
+                              QMessageBox.StandardButton.NoButton, self)
+        delete = warning.addButton(FACTORY_RESET_DELETE, QMessageBox.ButtonRole.DestructiveRole)
+        cancel = warning.addButton(QMessageBox.StandardButton.Cancel)
+        warning.setDefaultButton(cancel)
+        warning.setEscapeButton(cancel)
+        warning.exec()
+        if warning.clickedButton() is not delete:
+            return
+        leave(main_window if isinstance(main_window, LeavesWhileRunning) else None, factory_reset=True)
 
     # --- the values ---------------------------------------------------------------------------------------------------------------
 

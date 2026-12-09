@@ -734,3 +734,16 @@ show the same lines.
 The reviewers found the frame's right line of a group box a pixel outside the box at 170 % (it is now kept inside), a tick box in a
 group box's title drawn with the scaled dots per inch (the group box is drawn as before), and a window moved to a lower screen that
 kept the least height of the taller one (it now fits the new screen).
+
+## 2.0.120 (2026-12-09): Check for updates and Factory reset on Settings > General
+
+Step 3 of the General section (D-032). Chrono FTP 1.0.71's update engine is taken over as `engine/releases.py` and `engine/updates.py`;
+`ui/updatewindows.py` offers an update with Update, Skip this update and Later (Q228), and Update downloads, installs and restarts by
+itself. Factory reset deletes the settings folder and starts again (Q223). The owner reported that Denon Remote now and then did not end
+on Restart; every Chrono program waits for the old copy the same way, so the fault is a copy that does not end. `ui/leaving.py` ends the
+program without asking any window and ends the process at once; a test runs an old copy with a busy worker and a window that refuses
+to close in a process of its own and sees it end and the new copy start. jeepney is in the Linux package and checked there.
+The first reviewer round found an offer from Check now that could not be clicked under the Settings window (it now stands on it), a
+window left without buttons by an unexpected error in the download or the install (any error now shows Close), a window that could
+be closed while the system's installer asked for the password, which lost the restart (it now stays until the install is done), and
+a Check now during the automatic check that said nothing (it now says Checking and checks once that one is done).

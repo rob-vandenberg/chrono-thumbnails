@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "chrono-thumbnails"
-version = "2.0.119"
+version = "2.0.120"
 description = "An open-source program for Linux that makes thumbnail sheets of video files, the grid chosen per video."
 readme = "README.md"
 requires-python = ">=3.14"
@@ -12,6 +12,7 @@ license = "AGPL-3.0-only"
 license-files = ["LICENSE"]
 dependencies = [
     "PySide6>=6.12",
+    "jeepney>=0.9; sys_platform == 'linux'",  # the system's software installer installs an update (D-032)
 ]
 
 [project.optional-dependencies]

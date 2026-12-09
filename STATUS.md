@@ -1,7 +1,9 @@
 # Status
 
 ## Now
-Version 2.0.119 fixes what the owner found in 2.0.118: at scales like 135 and 170 % every line falls on a whole pixel again, and the
+Version 2.0.120 is step 3 of Settings > General: Check for updates (Daily, Weekly, Monthly or Off, and Check now) with an update
+that downloads, installs and starts the new version by itself, and Factory reset, which deletes every setting and starts the program
+again. Version 2.0.119 fixes what the owner found in 2.0.118: at scales like 135 and 170 % every line falls on a whole pixel again, and the
 Settings window never grows taller than its screen, so its buttons stay on it. Version 2.0.118 is step 2 of Settings > General: UI Scaling, a slider from 50 to 200 % under Theme. The whole program scales,
 not only its text, the moment the slider is let go; the main window keeps its size, every other window scales with it, and
 Cancel puts the scale back. Version 2.0.117 lets the Up arrow go from Layout to General in the Settings sidebar, and greys Apply while nothing is pending. Version 2.0.116 is step 1 of Settings > General: General stands first in the Settings window and holds Theme (Light, Dark,

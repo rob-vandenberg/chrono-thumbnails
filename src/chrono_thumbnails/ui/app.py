@@ -7,13 +7,15 @@ from chrono_thumbnails.ui.bundledfonts import register_bundled_fonts
 from chrono_thumbnails.config.settings import load_settings
 from chrono_thumbnails.ui.programscale import set_program_scale, usable_scale
 from chrono_thumbnails.ui.scaledstyle import use_fusion
+from chrono_thumbnails.ui.leaving import after_the_windows
 from chrono_thumbnails.ui.mainwindow import MainWindow
 from chrono_thumbnails.ui.singlecopy import SingleCopy, socket_name, tell_running_copy
 
 # --- Version ------------------------------------------------------------
-__version__ = "app.py 2.0.118"
+__version__ = "app.py 2.0.120"
 
 # --- Version history ----------------------------------------------------
+# v2.0.120: After an update or a factory reset the program starts again and its process ends at once (D-032)
 # v2.0.118: The scaled style, and the stored UI scaling in use before the first window (D-031)
 # v2.0.116: Fusion on Linux too, as on Windows (D-030)
 # v1.0.75: No display name: only the main window's title carries the program's name and version (D-017)
@@ -44,8 +46,10 @@ def main() -> int:
     window = MainWindow()
     single_copy = SingleCopy(socket_name(), window.come_forward, application)
     window.show()
+    window.updates.start()  # the automatic check for updates; never in a test, which builds its own windows (D-032)
     result = application.exec()
     single_copy.close()
+    after_the_windows()  # an update or a factory reset: start again, and end the process at once (D-032)
     return result
 
 

@@ -64,6 +64,8 @@ Name: "{autodesktop}\Chrono Thumbnails"; Filename: "{app}\chrono-thumbnails.exe"
 
 [Run]
 Filename: "{app}\chrono-thumbnails.exe"; Description: "{cm:LaunchProgram,Chrono Thumbnails}"; Flags: nowait postinstall skipifsilent
+; After an update the setup runs silently and opens Chrono Thumbnails again (D-032)
+Filename: "{app}\chrono-thumbnails.exe"; Flags: nowait runasoriginaluser; Check: WizardSilent
 
 [Code]
 { True when a folder of the PATH (the machine's and the person's) holds the program. }

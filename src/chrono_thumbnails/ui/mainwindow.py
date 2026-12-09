@@ -38,12 +38,14 @@ from chrono_thumbnails.ui.scaledsizes import add_scaled_spacing
 from chrono_thumbnails.ui.scaledstyle import ScaledStyle
 from chrono_thumbnails.ui.settingswindow import SettingsWindow
 from chrono_thumbnails.ui.sheet import clock
+from chrono_thumbnails.ui.updatewindows import Updates, choice_or_daily
 from chrono_thumbnails.ui.sheetjob import SheetResult, make_sheet, not_yet_working, read_source
 
 # --- Version ------------------------------------------------------------
-__version__ = "mainwindow.py 2.0.118"
+__version__ = "mainwindow.py 2.0.120"
 
 # --- Version history ----------------------------------------------------
+# v2.0.120: stop_for_leaving: an update or a factory reset stops a busy run without a question (D-032)
 # v2.0.118: The window keeps its size while its contents follow the UI scaling: air, margins, columns, rows and signs (D-031)
 # v2.0.116: The Settings button and Ctrl+S open the Settings window on General, the cogwheel on Layout (D-030)
 # v2.0.115: A cogwheel just right of the profile opens the Settings window, as the Settings button does (D-018 item 18)
@@ -255,6 +257,8 @@ class MainWindow(QMainWindow):
         super().__init__()
         self.setWindowTitle(program_title())  # the same as the display name, so the system adds nothing to it
         self.settings: Settings = load_settings()
+        # the automatic check for updates, shortly after the start and then every hour (D-032); started once the window shows
+        self.updates = Updates(self, lambda: choice_or_daily(self.settings.program.values.get("update_check")), self)
         apply_colours(self.settings.program.text("colour_scheme"))  # the saved choice of light or dark windows (D-017)
         self._run: BackgroundRun | None = None
         self._asking = False  # the Stop question stands: a run that takes over meanwhile starts held (D-018 item 15)
@@ -1184,6 +1188,13 @@ class MainWindow(QMainWindow):
         self.activateWindow()
 
     # --- closing ------------------------------------------------------------------------------------------------------------------
+
+    def stop_for_leaving(self) -> None:
+        """An update or a factory reset ends the program (D-032): a busy run is stopped without the question of Stop, its ffmpeg
+        processes with it, and the window closes as it always does, keeping its places and settings."""
+        if self._run is not None:
+            self._run.cancel()
+        self.close()
 
     @override
     def closeEvent(self, event: QCloseEvent) -> None:

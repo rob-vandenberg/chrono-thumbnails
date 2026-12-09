@@ -40,6 +40,9 @@ A module imports only from its own layer or a lower one; only `ui` imports PySid
 | `engine/orphans.py` | Delete orphan Screenlists: the pictures in Your folder whose video is gone (D-026 item 10) |
 | `engine/sheetfiles.py` | The naming rules from the settings, the folders made, a free name taken, Skip, the video's date and time on the sheet (D-026) |
 | `engine/jobs.py` | Several videos at the same time, each failure alone, cancel |
+| `engine/releases.py` | GitHub's list of releases and the download of one installer, checked and capped (D-032) |
+| `engine/updates.py` | How this copy was installed, the newest version for it, the download's fingerprint, the install and the restart (D-032) |
+| `engine/factoryreset.py` | Deletes the settings folder and nothing else (D-032) |
 | `core/autogrid.py` | The Automatic grid (D-003) and the size of the sheet (D-006) |
 | `core/simplegrid.py` | The Simple matrix: X by Y tiles, the height options and the Non-16:9 Adjustments (D-022) |
 | `core/specialgrid.py` | The Special matrix: the presets, the picture text of the own sets, the places of the tiles of every grid (D-023) |
@@ -60,6 +63,8 @@ A module imports only from its own layer or a lower one; only `ui` imports PySid
 | `ui/optionwindows.py` | The widget of every field kind, the groups of the pages, the greying of what does not apply, the Video Extensions window (D-015, D-029) |
 | `ui/singlecopy.py` | One copy at a time: a second start brings the running copy to the front (D-019) |
 | `ui/bundledfonts.py` | The fonts that come with the program, in `ui/fonts/`: Roboto Mono, the header's default (D-020) |
+| `ui/updatewindows.py` | The automatic check, Check now, and the Update available window with Update, Skip this update and Later (D-032) |
+| `ui/leaving.py` | The end of the program for an update or a factory reset: nothing can keep it running; then the restart (D-032) |
 | `ui/app.py` | Starts the program (`chrono-thumbnails`); a second start ends at once (D-019); registers the fonts that come with it |
 
 ## 4. Packaging
