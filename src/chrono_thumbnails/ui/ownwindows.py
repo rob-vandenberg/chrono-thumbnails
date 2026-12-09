@@ -11,9 +11,10 @@ from PySide6.QtWidgets import (QCheckBox, QComboBox, QColorDialog, QDialog, QFil
 from chrono_thumbnails.core.language import N_, _
 
 # --- Version ------------------------------------------------------------
-__version__ = "ownwindows.py 2.0.121"
+__version__ = "ownwindows.py 2.0.125"
 
 # --- Version history ----------------------------------------------------
+# v2.0.125: A file window shows only the name of a file type, and can be made narrow on Windows too (the owner)
 # v2.0.121: Every text in the chosen language (D-033)
 # v2.0.104: A file window can be made narrower than its list of file types (the owner)
 # v1.0.76: The Add Folders window asks about the subfolders itself (D-018 item 16)
@@ -59,12 +60,15 @@ FILE_TYPE_CHARACTERS = 20  # the "Files of type" list asks for room for this man
 
 
 def _file_window(parent: QWidget | None, title: str, start: str, filters: str) -> QFileDialog:
-    dialog = QFileDialog(own_window(parent), title, start, filters)
+    dialog = QFileDialog(own_window(parent), title, start)  # without its file types: on Windows Qt measures the list as they come
     dialog.setOption(QFileDialog.Option.DontUseNativeDialog)
+    dialog.setOption(QFileDialog.Option.HideNameFilterDetails)  # "Videos", not every pattern behind it (2.0.125, the owner)
     types = dialog.findChild(QComboBox, "fileTypeCombo")  # Qt's own name for the "Files of type" list of its file window
     if types is not None:  # it asks for room for a few words, not for its longest entry, so the window can be made narrow
         types.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
         types.setMinimumContentsLength(FILE_TYPE_CHARACTERS)
+    if filters:  # only now, so the list is measured by the room asked above, never by its longest entry (2.0.125)
+        dialog.setNameFilter(filters)
     return dialog
 
 

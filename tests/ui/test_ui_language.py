@@ -9,7 +9,7 @@ from PySide6.QtWidgets import QApplication, QComboBox, QFileDialog, QLabel
 from pytestqt.qtbot import QtBot
 
 from chrono_thumbnails.config.applies import DENSE
-from chrono_thumbnails.config.fields import GENERAL
+from chrono_thumbnails.config.fields import GENERAL, PROFILE_PAGES, SHARED_PAGES
 from chrono_thumbnails.config.profile import Profile, save_profile
 from chrono_thumbnails.config.settings import load_settings
 from chrono_thumbnails.core import language
@@ -22,9 +22,10 @@ from chrono_thumbnails.ui.settingswindow import SettingsWindow
 from tests.test_language import write_mo
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_language.py 2.0.121"
+__version__ = "test_ui_language.py 2.0.125"
 
 # --- Version history ----------------------------------------------------
+# v2.0.125: Every page of the Settings window opens from its sidebar row in another language
 # v2.0.121: Initial release (D-033)
 
 DUTCH: dict[str, str | tuple[str, ...]] = {"Settings": "Instellingen", "Start": "Beginnen", "Language": "Taal", "General": "Algemeen"}
@@ -114,6 +115,20 @@ def test_japanese_has_a_font_on_every_computer() -> None:
         assert font_id >= 0 and "Noto Sans JP" in QFontDatabase.applicationFontFamilies(font_id)
     assert japanese_font_when_missing() in (None, "Noto Sans JP")
     assert QFontDatabase.families(QFontDatabase.WritingSystem.Japanese)  # after it, there is always one
+
+
+def test_every_sidebar_row_opens_its_own_page_in_another_language(qtbot: QtBot, dutch_at_hand: Path) -> None:
+    # 2.0.125, the owner: in Dutch "Indeling" was lit but General stayed in view, as the window took the row's words for its page
+    pages = (*PROFILE_PAGES, *SHARED_PAGES)
+    write_mo(dutch_at_hand / "nl.mo", {**DUTCH, **{page: f"NL {page}" for page in pages}})
+    _main, settings = windows(qtbot)
+    pick(settings, "nl")
+    settings.show()
+    for page in pages:
+        settings.sidebar.setCurrentItem(settings.items[page])
+        row = settings.sidebar.currentItem()
+        assert row is not None and row.text(0) == f"NL {page}"  # it shows the Dutch words
+        assert settings.page() == page and settings.pages[page].isVisible()
 
 
 def test_the_sort_buttons_of_the_main_window_change_with_the_language(qtbot: QtBot, dutch_at_hand: Path) -> None:

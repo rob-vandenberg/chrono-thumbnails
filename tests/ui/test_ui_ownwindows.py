@@ -25,9 +25,10 @@ from chrono_thumbnails.ui.settingswindow import SettingsWindow
 from tests.conftest import VideoSamples
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_ownwindows.py 2.0.104"
+__version__ = "test_ui_ownwindows.py 2.0.125"
 
 # --- Version history ----------------------------------------------------
+# v2.0.125: A file window shows only the name of a file type
 # v2.0.104: A file window can be made narrower than its list of file types
 # v2.0.100: The tests of the smaller option windows and the Profiles, Environment and Settings windows go with them; those that
 #           still hold check the one Settings window (D-029)
@@ -395,3 +396,13 @@ def test_a_file_window_can_be_made_narrower_than_its_list_of_file_types(qtbot: Q
     assert long.sizeHint().width() <= short.sizeHint().width() + room
     assert long.minimumSizeHint().width() <= short.minimumSizeHint().width() + room
 
+
+def test_a_file_window_shows_only_the_name_of_a_file_type(qtbot: QtBot) -> None:
+    # 2.0.125, the owner: "Files of type" listed every video pattern on one long line
+    patterns = " ".join(f"*.{extension}" for extension in sorted(KNOWN_EXTENSIONS))
+    dialog = ownwindows._file_window(None, "Add videos", "", f"Videos ({patterns});;All files (*)")
+    qtbot.addWidget(dialog)
+    types = dialog.findChild(QComboBox, "fileTypeCombo")
+    assert types is not None
+    assert [types.itemText(index) for index in range(types.count())] == ["Videos", "All files"]
+    assert dialog.selectedNameFilter() == f"Videos ({patterns})"  # the window still shows only the videos

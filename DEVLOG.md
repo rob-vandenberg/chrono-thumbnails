@@ -781,3 +781,13 @@ The owner found the Dutch file window still showing "Look in:" and "Files of typ
 only the old words without it. The program's own translations/qt/qtfix_<code>.ts give the two words, Qt's own wording with a shortcut
 letter, and are loaded after Qt's own file so Qt asks them first. A test opens the file window in every language.
 
+
+## 2.0.125 (2026-12-09): "Files of type" shows only the name; every Settings page opens in every language
+The owner: on Windows the Add videos window listed every video pattern after "Files of type" and could not be made narrower than
+that line; the fix of 2.0.104 worked on Linux only. Cause, measured on the Windows twin's desktop: given its file types when it is
+made, Qt's file window measures the list at once (1173 px) and keeps that after the size policy changes, so the window could not go
+below 1403 px. The file types now come after the policy, and QFileDialog's HideNameFilterDetails shows only "Videos", "All files"
+and the like; the window goes down to 380 px there. The owner also found the Settings sidebar showing "Indeling" lit with General
+in view: the window took the translated words of a row for its page, so in every language but English only General opened, and
+Restore Defaults and the Moments drawing missed their page too. Each row now keeps its page as data. Tests: the names without
+patterns, and every sidebar row in Dutch; both fail on 2.0.124.

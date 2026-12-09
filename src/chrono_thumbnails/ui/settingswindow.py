@@ -35,9 +35,10 @@ from chrono_thumbnails.ui.sketchpane import (HANDLE_WIDTH, LEAST_WIDTH, OWN_WIDT
                                              draw_dots, draw_info)
 
 # --- Version ------------------------------------------------------------
-__version__ = "settingswindow.py 2.0.121"
+__version__ = "settingswindow.py 2.0.125"
 
 # --- Version history ----------------------------------------------------
+# v2.0.125: A sidebar row is known by its page, not by its translated words, so every page opens in every language
 # v2.0.121: Language first on General, shown at once and put back by Cancel; every text in the chosen language (D-033)
 # v2.0.120: Check now beside Check for updates, and Factory reset, on General (D-032)
 # v2.0.119: The least height gives way to the screen, and a window grown past the screen's bottom moves up onto it (Q227)
@@ -61,6 +62,7 @@ __version__ = "settingswindow.py 2.0.121"
 
 TITLE = N_("Settings")
 PROFILES = N_("Profiles")  # the sidebar item above the five parts of a profile; a click on it shows the first part (D-029)
+PAGE_ROLE = Qt.ItemDataRole.UserRole  # where a sidebar row keeps the page it opens: its words change with the language (2.0.125)
 EDGE = 12  # between the window's edge and what is in it (APPLICATION-REQUIREMENTS 2.5)
 BESIDE_SIDEBAR = 18  # between the sidebar and the page
 ABOVE_BUTTONS = 24  # above the row of buttons at the bottom
@@ -178,6 +180,8 @@ class SettingsWindow(QDialog):
             if page != GENERAL:
                 self.items[page] = QTreeWidgetItem([_(page)])
                 self.sidebar.addTopLevelItem(self.items[page])
+        for page, item in self.items.items():  # a row is known by its page, never by the words it shows (2.0.125)
+            item.setData(0, PAGE_ROLE, page)
         self.sidebar.expandAll()
 
         # the pages
@@ -507,7 +511,7 @@ class SettingsWindow(QDialog):
 
     def page(self) -> str:
         item = self.sidebar.currentItem()
-        return item.text(0) if item is not None else PROFILE_PAGES[0]
+        return str(item.data(0, PAGE_ROLE)) if item is not None else PROFILE_PAGES[0]
 
     def item_chosen(self, item: QTreeWidgetItem | None, previous: QTreeWidgetItem | None) -> None:
         if item is None:
@@ -515,7 +519,7 @@ class SettingsWindow(QDialog):
         if item is self.items[PROFILES]:  # Profiles shows its first part, which is lit (D-029)
             QTimer.singleShot(0, self, lambda: self.sidebar.setCurrentItem(self.items[PROFILE_PAGES[0]]))
             return
-        page = item.text(0)
+        page = str(item.data(0, PAGE_ROLE))
         if page in PROFILE_PAGES:
             self.area.setCurrentIndex(0)
             self.profile_stack.setCurrentWidget(self.scrolls[page])

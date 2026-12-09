@@ -1,6 +1,7 @@
 # Status
 
 ## Now
+Version 2.0.125 shows only the name of a file type after "Files of type" (for example "Videos"), lets the file window be made narrow on Windows too, and opens every page of the Settings window from its sidebar row in every language, not only in English.
 Version 2.0.124 shows the file window's "Look in" and "Files of type" in the chosen language too.
 Version 2.0.123 gives Qt -nograb, so an open dropdown never takes the keyboard of the desktop, and its messages name today's labels.
 Version 2.0.122 makes Chrono Thumbnails start again on Windows after Factory reset; before, it closed and did not come back.
