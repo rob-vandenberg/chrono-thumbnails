@@ -1,7 +1,9 @@
 # Status
 
 ## Now
-Version 2.0.115 puts a cogwheel just right of the Profile list of the main window; a click opens the Settings window,
+Version 2.0.116 is step 1 of Settings > General: General stands first in the Settings window and holds Theme (Light, Dark,
+Follow the system), which was Colours on the Program page. Linux draws with Fusion and the program's own colours too, and its
+buttons carry the program's own OK, Cancel and Close icons; the Settings button opens General, the cogwheel Layout. Version 2.0.115 puts a cogwheel just right of the Profile list of the main window; a click opens the Settings window,
 as the Settings button does. Version 2.0.114 checks in every test of the packages that Noto Sans Mono and its licence are installed, and shows the
 Settings window as it is now in the pictures of README.md. Version 2.0.113 makes the page place at least 515 pixels wide, so Mosaic fits without a scroll bar. Version 2.0.112 shortens "When they do not fit the grid:" on the Moments page to "When they do not fit:", so the page fits
 in 500 pixels with its longest choice. Version 2.0.111 makes every dropdown list of the Settings window as wide as the choice it shows, not its longest entry;

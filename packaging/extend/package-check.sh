@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # --- Version ------------------------------------------------------------
-# package-check.sh 2.0.115
+# package-check.sh 2.0.116
 
 # --- Version history ----------------------------------------------------
+# v2.0.116: The program's own OK, Cancel and Close icons, light and dark, are in the installed package
 # v2.0.115: The cogwheel beside the profile is in the installed package
 # v2.0.114: Initial release: Noto Sans Mono, the default font of the header, and its licence are in the installed package
 
@@ -12,6 +13,8 @@ FONTS=/opt/chrono-thumbnails/chrono_thumbnails/ui/fonts
 for file in NotoSansMono-Regular.ttf NotoSansMono-Bold.ttf OFL-NotoSansMono.txt; do
     [[ -s "$FONTS/$file" ]] || { echo "package-check: $FONTS/$file is missing."; exit 1; }
 done
-COGWHEEL=/opt/chrono-thumbnails/chrono_thumbnails/ui/resources/icons/cogwheel.svg
-[[ -s "$COGWHEEL" ]] || { echo "package-check: $COGWHEEL is missing."; exit 1; }
-echo "package-check: Noto Sans Mono, regular and bold, its licence and the cogwheel are in the program folder."
+ICONS=/opt/chrono-thumbnails/chrono_thumbnails/ui/resources/icons
+for file in cogwheel.svg ok-light.svg ok-dark.svg cancel-light.svg cancel-dark.svg close-light.svg close-dark.svg; do
+    [[ -s "$ICONS/$file" ]] || { echo "package-check: $ICONS/$file is missing."; exit 1; }
+done
+echo "package-check: Noto Sans Mono, regular and bold, its licence, the cogwheel and the button icons are in the program folder."

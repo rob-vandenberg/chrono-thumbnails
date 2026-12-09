@@ -34,3 +34,4 @@ through a Proceed. A changed decision keeps its number; its older wording moves 
 | [D-027](decisions/D-027.md) | Frame files, the combined picture, web addresses and profile files |
 | [D-028](decisions/D-028.md) | The block a sheet carries behind its picture |
 | [D-029](decisions/D-029.md) | One Settings window |
+| [D-030](decisions/D-030.md) | The General section and the theme |

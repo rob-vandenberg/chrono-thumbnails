@@ -10,9 +10,10 @@ from chrono_thumbnails.core.videonames import DEFAULT_EXTENSIONS
 from chrono_thumbnails.core.specialgrid import LAYOUT_HELP, PRESETS
 
 # --- Version ------------------------------------------------------------
-__version__ = "fields.py 2.0.112"
+__version__ = "fields.py 2.0.116"
 
 # --- Version history ----------------------------------------------------
+# v2.0.116: The General page, first in the Settings window, holds Theme: the colour_scheme field that was Colours on Program (D-030)
 # v2.0.112: "When they do not fit:" in the place of "When they do not fit the grid:", so Moments fits in 500 pixels (the owner)
 # v2.0.106: The header's default font is Noto Sans Mono (the owner)
 # v2.0.100: The pages, groups and words of the one Settings window; the tile height, the frames that do not fit and the sheets
@@ -114,9 +115,9 @@ PRESET = "preset"  # the number of a preset of the Mosaic, shown with its pictur
 
 # The pages of the Settings window (D-029): five belong to a profile, in the order a sheet is made; three are the same for every profile
 LAYOUT, MOMENTS, TILES, HEADER, BACKGROUND = "Layout", "Moments", "Tiles", "Header", "Background"
-FILES, EXTRA_FILES, PROGRAM = "Files", "Extra files", "Program"
+GENERAL, FILES, EXTRA_FILES, PROGRAM = "General", "Files", "Extra files", "Program"
 PROFILE_PAGES: tuple[str, ...] = (LAYOUT, MOMENTS, TILES, HEADER, BACKGROUND)
-SHARED_PAGES: tuple[str, ...] = (FILES, EXTRA_FILES, PROGRAM)
+SHARED_PAGES: tuple[str, ...] = (GENERAL, FILES, EXTRA_FILES, PROGRAM)  # General stands first, above Profiles; the others below (D-030)
 TYPE = "Type"  # the group of the layout type; it shows no title (D-029)
 SHEET = "Sheet"  # the group every layout type uses: the sheet size, the gaps and the margin (D-015)
 AUTOMATIC, SIMPLE, SPECIAL = "Automatic", "Fixed", "Mosaic"  # the group of each layout type (D-015, D-029)
@@ -381,8 +382,8 @@ def _fields() -> list[Field]:
               hover="All: every sheet of the run in one picture; a number: a picture per so many sheets, numbered "
                     "(_Holiday.all_pack.0001.jpg)"),
 
-        Field("colour_scheme", PROGRAM, "Settings", "Colours", C, "system",
-              choices=(("system", "Follow the system"), ("light", "Light"), ("dark", "Dark")),
+        Field("colour_scheme", GENERAL, "Theme", "", C, "system",  # the key and values of Colours, so every choice made stays (D-030)
+              choices=(("light", "Light"), ("dark", "Dark"), ("system", "Follow the system")), style=RADIO_DOWN, called="Theme",
               hover="Light or dark windows; Follow the system switches along with the system"),
         Field("video_extensions", PROGRAM, "Videos", "Video Extensions", T, DEFAULT_EXTENSIONS, style=EXTENSIONS,
               hover="The extensions a file must have to count as a video, for Add Folders, Add Files and a drop on the window; "
@@ -395,6 +396,6 @@ def _fields() -> list[Field]:
 
 FIELDS: tuple[Field, ...] = tuple(_mark_program(_fields()))
 BY_KEY: dict[str, Field] = {field.key: field for field in FIELDS}
-TABS: tuple[str, ...] = (*PROFILE_PAGES, *SHARED_PAGES)  # the pages, in the order of the Settings window (D-029)
+TABS: tuple[str, ...] = (GENERAL, *PROFILE_PAGES, *SHARED_PAGES[1:])  # the pages, in the order of the Settings window (D-029, D-030)
 PROFILE_FIELDS: tuple[Field, ...] = tuple(field for field in FIELDS if not field.program)
 PROGRAM_FIELDS: tuple[Field, ...] = tuple(field for field in FIELDS if field.program)

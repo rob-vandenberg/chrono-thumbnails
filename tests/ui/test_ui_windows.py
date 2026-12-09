@@ -26,9 +26,10 @@ from tests.conftest import VideoSamples
 from tests.ui.test_ui_sheet import fast_profile
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_windows.py 2.0.106"
+__version__ = "test_ui_windows.py 2.0.116"
 
 # --- Version history ----------------------------------------------------
+# v2.0.116: The program's own light and dark colours on every system, not only on Windows (D-030)
 # v2.0.106: The default header font is Noto Sans Mono (the owner)
 # v2.0.101: The measure of the lines of a text box is tested with three lines of its own
 # v2.0.100: The tests of the Profiles, Environment and Settings windows go with them; those that still hold check the one Settings
@@ -246,19 +247,19 @@ def test_apply_colours_asks_qt_for_the_scheme(qtbot: QtBot, monkeypatch: pytest.
     assert asked == [Qt.ColorScheme.Light, Qt.ColorScheme.Dark, Qt.ColorScheme.Unknown, Qt.ColorScheme.Unknown]
 
 
-def test_on_windows_fusion_gets_the_light_or_dark_colours_from_the_program(qtbot: QtBot) -> None:
-    # D-017 (0.0.54): the Windows style draws only light; on Windows Fusion is used and the program gives it the colours
+def test_fusion_gets_the_light_or_dark_colours_from_the_program(qtbot: QtBot) -> None:
+    # D-017 (0.0.54), D-030 (2.0.116): Fusion on every system, and the program gives it the colours
     application = QApplication.instance()
     assert isinstance(application, QApplication)
     earlier = QApplication.palette()
     try:
-        colours.apply_colours("dark", "win32")
+        colours.apply_colours("dark")
         assert QApplication.palette().color(QPalette.ColorRole.Window).lightness() < 80
         assert QApplication.palette().color(QPalette.ColorRole.Text).lightness() > 180
-        colours.apply_colours("light", "win32")
+        colours.apply_colours("light")
         assert QApplication.palette().color(QPalette.ColorRole.Window).lightness() > 180
     finally:
-        colours.apply_colours("system", "linux")
+        colours.apply_colours("system")
         QApplication.setPalette(earlier)
 
 

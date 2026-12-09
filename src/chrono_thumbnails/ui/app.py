@@ -4,14 +4,15 @@ import sys
 from PySide6.QtWidgets import QApplication
 
 from chrono_thumbnails.ui.bundledfonts import register_bundled_fonts
-from chrono_thumbnails.ui.colours import use_fusion_on_windows
+from chrono_thumbnails.ui.colours import use_fusion
 from chrono_thumbnails.ui.mainwindow import MainWindow
 from chrono_thumbnails.ui.singlecopy import SingleCopy, socket_name, tell_running_copy
 
 # --- Version ------------------------------------------------------------
-__version__ = "app.py 1.0.75"
+__version__ = "app.py 2.0.116"
 
 # --- Version history ----------------------------------------------------
+# v2.0.116: Fusion on Linux too, as on Windows (D-030)
 # v1.0.75: No display name: only the main window's title carries the program's name and version (D-017)
 # v0.0.54: On Windows the Fusion style, which can draw dark windows (D-017)
 # v0.0.40: The display name holds the version, so the title bar shows the name once
@@ -32,7 +33,7 @@ def name_the_application(application: QApplication) -> None:
 def main() -> int:
     application = QApplication(sys.argv)
     name_the_application(application)
-    use_fusion_on_windows(application)  # the Windows style draws only light (D-017)
+    use_fusion(application)  # on Windows and Linux alike: the program's own light and dark (D-017, D-030)
     if tell_running_copy(socket_name()):
         return 0  # the running Chrono Thumbnails comes to the front instead
     register_bundled_fonts()

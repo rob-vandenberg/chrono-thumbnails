@@ -1,23 +1,24 @@
-"""The one Settings window (decision D-029): a sidebar of nine fixed items on the left, the page on the right. Profiles holds the five
-parts of a profile, in the order a sheet is made; Files, Extra files and Program are the same for every profile. The profile row at the
+"""The one Settings window (decision D-029): a sidebar of ten fixed items on the left, the page on the right. General comes first
+(D-030); Profiles holds the five parts of a profile, in the order a sheet is made; General, Files, Extra files and Program are the same
+for every profile. The profile row at the
 top of the profile pages chooses the profile those pages edit and holds its actions; the drawing pane at their right shows the sheet
 of the profile at once, as numbered rectangles. OK and Apply keep every change of every page and every profile; Cancel keeps none."""
 import threading
 from pathlib import Path
 from typing import override
 
-from PySide6.QtCore import QByteArray, QPoint, QSize, Qt, QTimer
+from PySide6.QtCore import QByteArray, QEvent, QPoint, QSize, Qt, QTimer
 from PySide6.QtGui import QAction, QGuiApplication, QPalette, QPixmap, QShowEvent
 from PySide6.QtWidgets import (QDialog, QFrame, QGridLayout, QHBoxLayout, QLabel, QMenu, QMessageBox, QPushButton, QScrollArea, QSizePolicy, QStackedWidget,
                                QStyle, QToolButton, QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget)
 
-from chrono_thumbnails.config.fields import BY_KEY, FIELDS, MATRIX_GROUPS, MOMENTS, PROFILE_PAGES, SHARED_PAGES, FieldValue
+from chrono_thumbnails.config.fields import BY_KEY, FIELDS, GENERAL, MATRIX_GROUPS, MOMENTS, PROFILE_PAGES, SHARED_PAGES, FieldValue
 from chrono_thumbnails.config.profile import (SUFFIX, Profile, ProfileFileError, delete_profile, export_profile, file_of, import_profile,
                                                list_profiles, load_profile, rename_profile, save_profile, valid_name)
 from chrono_thumbnails.config.settings import Settings, save_settings
 from chrono_thumbnails.core.videonames import KNOWN_EXTENSIONS
 from chrono_thumbnails.core.webaddress import Video
-from chrono_thumbnails.ui.colours import apply_colours
+from chrono_thumbnails.ui.colours import apply_colours, button_icon
 from chrono_thumbnails.ui.optionwindows import FieldEditor, group_box, groups_of, show_idle, show_what_applies
 from chrono_thumbnails.ui.ownwindows import DropsDown, ask_open_file, ask_save_file, ask_text
 from chrono_thumbnails.ui.runner import BackgroundRun
@@ -26,9 +27,10 @@ from chrono_thumbnails.ui.sketchpane import (HANDLE_WIDTH, LEAST_WIDTH, OWN_WIDT
                                              draw_dots, draw_info)
 
 # --- Version ------------------------------------------------------------
-__version__ = "settingswindow.py 2.0.113"
+__version__ = "settingswindow.py 2.0.116"
 
 # --- Version history ----------------------------------------------------
+# v2.0.116: General first in the sidebar, above Profiles, with Theme; the window opens on the page it is asked for (D-030)
 # v2.0.113: The page place is at least 515 pixels wide, so Mosaic fits (the owner)
 # v2.0.109: A pane dragged shut opens again while the mouse is held and closes when it is let go; the page place at least
 #           500 pixels wide (the owner)
@@ -71,6 +73,7 @@ class PreviewDialog(QDialog):
         details = QLabel(f"Grid {grid.columns} x {grid.rows}, thumbnails {grid.thumbnail_width} x {grid.thumbnail_height}, "
                          f"sheet {sheet.image.width()} x {sheet.image.height()} pixels")
         close = QPushButton("Close")
+        button_icon(close, QStyle.StandardPixmap.SP_DialogCloseButton)  # on Linux the program's own icon, on Windows none (D-030)
         close.clicked.connect(self.accept)
         layout = QVBoxLayout(self)
         layout.addWidget(details)
@@ -88,7 +91,8 @@ def _tool(text: str, tip: str) -> QToolButton:
 
 
 class SettingsWindow(QDialog):
-    def __init__(self, chosen: str, settings: Settings, parent: QWidget | None = None) -> None:
+    def __init__(self, chosen: str, settings: Settings, parent: QWidget | None = None, opening: str = PROFILE_PAGES[0]) -> None:
+        """Opens on the page named by opening: the Settings button opens General, the cogwheel Layout (D-030)."""
         super().__init__(parent)
         self.setWindowTitle(TITLE)
         self.settings = settings
@@ -103,21 +107,23 @@ class SettingsWindow(QDialog):
         self._placed = False
         self.editors: dict[str, FieldEditor] = {}
 
-        # the sidebar: nine fixed items, always open, one click each (D-029)
+        # the sidebar: ten fixed items, always open, one click each (D-029); General first, above Profiles (D-030)
         self.sidebar = QTreeWidget()
         self.sidebar.setHeaderHidden(True)
         self.sidebar.setRootIsDecorated(False)
         self.sidebar.setItemsExpandable(False)
         self.sidebar.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Expanding)
-        self.items: dict[str, QTreeWidgetItem] = {}
+        self.items: dict[str, QTreeWidgetItem] = {GENERAL: QTreeWidgetItem([GENERAL])}
+        self.sidebar.addTopLevelItem(self.items[GENERAL])
         top = QTreeWidgetItem([PROFILES])
         self.sidebar.addTopLevelItem(top)
         self.items[PROFILES] = top
         for page in PROFILE_PAGES:
             self.items[page] = QTreeWidgetItem(top, [page])
         for page in SHARED_PAGES:
-            self.items[page] = QTreeWidgetItem([page])
-            self.sidebar.addTopLevelItem(self.items[page])
+            if page != GENERAL:
+                self.items[page] = QTreeWidgetItem([page])
+                self.sidebar.addTopLevelItem(self.items[page])
         self.sidebar.expandAll()
 
         # the pages
@@ -212,6 +218,7 @@ class SettingsWindow(QDialog):
         self.apply_button = QPushButton("Apply")
         self.cancel_button = QPushButton("Cancel")
         self.ok_button.setDefault(True)
+        self.show_button_icons()
         bottom = QHBoxLayout()
         bottom.setContentsMargins(0, 0, EDGE, 0)
         bottom.setSpacing(BETWEEN_BUTTONS)
@@ -261,11 +268,24 @@ class SettingsWindow(QDialog):
         self.fill_names(chosen)
         self.say("\n".join(settings.problems))
         self.sidebar.setFixedWidth(SIDEBAR_WIDTH)
-        self.sidebar.setCurrentItem(self.items[PROFILE_PAGES[0]])
+        self.sidebar.setCurrentItem(self.items.get(opening, self.items[PROFILE_PAGES[0]]))
         if settings.sketch_open:
             self.open_pane(settings.sketch_width or OWN_WIDTH)
         else:
             self.close_pane()
+
+    def show_button_icons(self) -> None:
+        """OK and Apply the tick, Cancel the stop sign: on Linux the program's own, in the theme of the windows; on Windows none (D-030)."""
+        for button, which in ((self.ok_button, QStyle.StandardPixmap.SP_DialogOkButton),
+                              (self.apply_button, QStyle.StandardPixmap.SP_DialogApplyButton),
+                              (self.cancel_button, QStyle.StandardPixmap.SP_DialogCancelButton)):
+            button_icon(button, which)
+
+    @override
+    def changeEvent(self, event: QEvent) -> None:
+        super().changeEvent(event)
+        if event.type() is QEvent.Type.PaletteChange:
+            self.show_button_icons()  # another theme: the icons of the other set (D-030)
 
     # --- building -----------------------------------------------------------------------------------------------------------------
 

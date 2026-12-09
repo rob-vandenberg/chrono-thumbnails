@@ -698,3 +698,11 @@ that had both Incremental filenames and Prevent collisions on keeps 0 for preven
 The owner asked for a cogwheel just right of the Profile list that opens the Settings window, exactly as the Settings button.
 The cogwheel is a new one-colour picture, `src/chrono_thumbnails/ui/resources/icons/cogwheel.svg`, which the program paints in
 the window's text colour, greyed while a run goes (D-018 item 18). The package check also checks that the picture is installed.
+
+## 2.0.116 (2026-12-09): step 1 of Settings > General, the theme
+
+General is the first section of the Settings window and holds Theme, the field that was Colours on Program, as three round
+buttons (D-030). Fusion draws on Linux too, with the program's own colours, outlines of tick boxes and round buttons from
+Chrono IP Scanner, and on Linux the program's own OK, Cancel and Close icons from Chrono IP Scanner's light and dark sets. The
+Settings button and Ctrl+S open General, the cogwheel Layout. The progress bar's style is now made from the style under the
+program's own layer, which has no name of its own. The package check also checks the six icons.

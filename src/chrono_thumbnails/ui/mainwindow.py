@@ -18,6 +18,7 @@ from PySide6.QtWidgets import (QAbstractItemView, QApplication, QCheckBox, QComb
                                QMainWindow, QMessageBox, QProgressBar, QProxyStyle, QPushButton, QSpinBox, QStyle, QStyleFactory, QStyleOption,
                                QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget)
 
+from chrono_thumbnails.config.fields import GENERAL, LAYOUT
 from chrono_thumbnails.config.profile import Profile, list_profiles, load_profile, save_profile
 from chrono_thumbnails.config.settings import ProgramSettings, Settings, load_settings, save_settings
 from chrono_thumbnails.core.programversion import program_version
@@ -37,9 +38,10 @@ from chrono_thumbnails.ui.sheet import clock
 from chrono_thumbnails.ui.sheetjob import SheetResult, make_sheet, not_yet_working, read_source
 
 # --- Version ------------------------------------------------------------
-__version__ = "mainwindow.py 2.0.115"
+__version__ = "mainwindow.py 2.0.116"
 
 # --- Version history ----------------------------------------------------
+# v2.0.116: The Settings button and Ctrl+S open the Settings window on General, the cogwheel on Layout (D-030)
 # v2.0.115: A cogwheel just right of the profile opens the Settings window, as the Settings button does (D-018 item 18)
 # v2.0.100: The left column is gone: one Settings button under Clear All opens the one Settings window; Ctrl+S opens it (D-029)
 # v1.0.77: The sort line goes off with an empty list, and a move button that is off shows its sign greyed (D-018 item 15)
@@ -139,7 +141,9 @@ def centred_bar(bar: QProgressBar) -> QProgressBar:
     bar, and drawn by PlainProgressText, without the white or the shadow Windows gives it past the middle."""
     bar.setAlignment(Qt.AlignmentFlag.AlignCenter)
     if not _plain_progress_text:  # around the style in use: without one Qt takes the system's native style (Windows: light only)
-        _plain_progress_text.append(PlainProgressText(QStyleFactory.create(QApplication.style().name())))
+        style = QApplication.style()  # the program's own layer over Fusion has no name of its own: the name of the style under it (D-030)
+        name = style.baseStyle().name() if isinstance(style, QProxyStyle) else style.name()
+        _plain_progress_text.append(PlainProgressText(QStyleFactory.create(name)))
     bar.setStyle(_plain_progress_text[0])
     return bar
 
@@ -398,8 +402,8 @@ class MainWindow(QMainWindow):
         self.up_button.clicked.connect(lambda: self.move_selected(-1))
         self.down_button.clicked.connect(lambda: self.move_selected(1))
         self.bottom_button.clicked.connect(lambda: self.move_to_end(upwards=False))
-        self.settings_button.clicked.connect(lambda: self.edit_settings())
-        self.cogwheel_button.clicked.connect(lambda: self.edit_settings())
+        self.settings_button.clicked.connect(lambda: self.edit_settings(GENERAL))
+        self.cogwheel_button.clicked.connect(lambda: self.edit_settings(LAYOUT))  # the profile's own pages (D-030)
         self.start_button.clicked.connect(self.start)
         self.stop_button.clicked.connect(self.stop)
         self.queue.itemSelectionChanged.connect(self.update_buttons)
@@ -430,10 +434,10 @@ class MainWindow(QMainWindow):
         if chosen in names:
             self.profile_box.setCurrentText(chosen)
 
-    def edit_settings(self) -> None:
-        """The one Settings window (D-029): it opens on the profile chosen here; that choice stays and follows a rename, and a
-        deleted one gives the first."""
-        window = SettingsWindow(self.profile_box.currentText(), self.settings, self)
+    def edit_settings(self, opening: str = GENERAL) -> None:
+        """The one Settings window (D-029): it opens on the page asked for (D-030) and on the profile chosen here; that choice stays
+        and follows a rename, and a deleted one gives the first."""
+        window = SettingsWindow(self.profile_box.currentText(), self.settings, self, opening)
         window.exec()
         self.fill_profiles(window.followed or "")
         window.deleteLater()

@@ -4,17 +4,17 @@ from pathlib import Path
 
 import pytest
 from PySide6.QtCore import QByteArray, QPoint, QSize, Qt
-from PySide6.QtGui import QFontMetrics, QShortcut
-from PySide6.QtWidgets import QComboBox, QGroupBox, QLabel, QMessageBox, QPlainTextEdit, QPushButton, QSpinBox, QWidget
+from PySide6.QtGui import QFontMetrics, QImage, QShortcut
+from PySide6.QtWidgets import QApplication, QComboBox, QGroupBox, QLabel, QMessageBox, QPlainTextEdit, QProgressBar, QPushButton, QRadioButton, QSpinBox, QWidget
 from pytestqt.qtbot import QtBot
 
 from chrono_thumbnails.config.applies import STEP
-from chrono_thumbnails.config.fields import BY_KEY, FIELDS, PROFILE_PAGES, SHARED_PAGES
+from chrono_thumbnails.config.fields import BY_KEY, FIELDS, GENERAL, LAYOUT, PROFILE_PAGES, SHARED_PAGES
 from chrono_thumbnails.config.profile import Profile, file_of, list_profiles, load_profile, save_profile
-from chrono_thumbnails.config.settings import Settings, load_settings
+from chrono_thumbnails.config.settings import Settings, load_settings, save_settings
 from chrono_thumbnails.core.headertext import DEFAULT_TEMPLATE, VARIABLES
 from chrono_thumbnails.core.specialgrid import PRESETS, layout_picture
-from chrono_thumbnails.ui import mainwindow, settingswindow
+from chrono_thumbnails.ui import colours, mainwindow, settingswindow
 from chrono_thumbnails.ui.bundledfonts import register_bundled_fonts
 from chrono_thumbnails.ui.mainwindow import MainWindow
 from chrono_thumbnails.ui.settingswindow import PAGE_WIDTH, PROFILES, SettingsWindow
@@ -24,9 +24,10 @@ from tests.ui.test_ui_sheet import fast_profile
 from tests.ui.test_ui_windows import Answers
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_settingswindow.py 2.0.115"
+__version__ = "test_ui_settingswindow.py 2.0.116"
 
 # --- Version history ----------------------------------------------------
+# v2.0.116: General first with Theme as round buttons; Settings opens on General, the cogwheel on Layout; the own button icons
 # v2.0.115: The cogwheel beside the profile opens the Settings window and is off during a run
 # v2.0.114: The Moments test is named after the least page place, not 500
 # v2.0.113: The page place 515
@@ -77,11 +78,11 @@ def typed(monkeypatch: pytest.MonkeyPatch, *names: str) -> None:
 # --- the sidebar and the pages ----------------------------------------------------------------------------------------------------
 
 
-def test_the_sidebar_holds_nine_fixed_items_and_one_click_shows_a_page(qtbot: QtBot) -> None:
-    # D-029: Profiles with its five parts indented under it, then Files, Extra files and Program; always open
+def test_the_sidebar_holds_ten_fixed_items_and_one_click_shows_a_page(qtbot: QtBot) -> None:
+    # D-029: Profiles with its five parts indented under it, then Files, Extra files and Program; always open. D-030: General first
     window = settings_window(qtbot, shown=True)
     top = [window.sidebar.topLevelItem(index) for index in range(window.sidebar.topLevelItemCount())]
-    assert [item.text(0) for item in top if item is not None] == [PROFILES, *SHARED_PAGES]
+    assert [item.text(0) for item in top if item is not None] == [GENERAL, PROFILES, *SHARED_PAGES[1:]]
     profiles = window.items[PROFILES]
     children = [profiles.child(index) for index in range(profiles.childCount())]
     assert [item.text(0) for item in children if item is not None] == list(PROFILE_PAGES)
@@ -341,13 +342,13 @@ def test_apply_keeps_and_stays_and_cancel_keeps_nothing_since(qtbot: QtBot) -> N
 
 
 def test_cancel_puts_the_colours_back_at_once(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch) -> None:
-    # D-017 (0.0.52): Colours shows at once; D-029: Cancel puts it back
+    # D-017 (0.0.52): Colours shows at once; D-029: Cancel puts it back; D-030: a click on Dark, on General
     applied: list[str] = []
     monkeypatch.setattr(settingswindow, "apply_colours", applied.append)
     window = settings_window(qtbot)
     colours = window.editors["colour_scheme"]
-    assert [text for _, text in colours.spec.choices] == ["Follow the system", "Light", "Dark"]
-    window.field_changed("colour_scheme", "dark")
+    assert [text for _, text in colours.spec.choices] == ["Light", "Dark", "Follow the system"]
+    colours.options["dark"].click()
     assert applied == ["dark"]
     window.reject()
     assert applied == ["dark", "system"] and load_settings().program.text("colour_scheme") == "system"
@@ -750,6 +751,41 @@ def test_the_cogwheel_beside_the_profile_opens_the_settings_window(qtbot: QtBot,
     assert opened == ["Settings"]
 
 
+def test_settings_and_ctrl_s_open_on_general_and_the_cogwheel_on_layout(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch) -> None:
+    # D-030, the owner: the Settings button opens the program's own settings, the cogwheel the profile's
+    main = MainWindow()
+    qtbot.addWidget(main)
+    opened: list[str] = []
+
+    def record(window: SettingsWindow) -> int:
+        opened.append(window.page())
+        return 0
+
+    monkeypatch.setattr(SettingsWindow, "exec", record)
+    main.settings_button.click()
+    keys = {shortcut.key().toString(): shortcut for shortcut in main.findChildren(QShortcut)}
+    keys["Ctrl+S"].activated.emit()
+    main.cogwheel_button.click()
+    assert opened == [GENERAL, GENERAL, LAYOUT]
+
+
+def test_general_shows_theme_as_three_round_buttons_with_the_choice_kept(qtbot: QtBot) -> None:
+    # D-030: Theme, the field that was Colours on Program, keeps its key and values, so a choice made before stays
+    assert BY_KEY["colour_scheme"].tab == GENERAL and BY_KEY["colour_scheme"].program
+    settings = load_settings()
+    settings.program.set("colour_scheme", "dark")
+    save_settings(settings)
+    window = settings_window(qtbot, settings=load_settings(), shown=True)
+    window.sidebar.setCurrentItem(window.items[GENERAL])
+    page = window.pages[GENERAL]
+    assert [box.title() for box in page.findChildren(QGroupBox)] == ["Theme"]
+    buttons = page.findChildren(QRadioButton)
+    assert [button.text() for button in buttons] == ["Light", "Dark", "Follow the system"]
+    assert [button.isChecked() for button in buttons] == [False, True, False]
+    assert all(button.isVisible() for button in buttons)
+    assert not [spec for spec in FIELDS if spec.tab == "Program" and spec.key == "colour_scheme"]
+
+
 def test_the_cogwheel_is_off_and_grey_during_a_run(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch) -> None:
     # 2.0.115, the owner: off during a run, as the Settings button
     main = MainWindow()
@@ -970,3 +1006,62 @@ def test_moments_fits_in_the_least_page_place_with_the_longest_choice(qtbot: QtB
     qtbot.waitUntil(lambda: window.profile_stack.width() == PAGE_WIDTH and window.pages["Moments"].isVisible())
     assert window.pages["Moments"].minimumSizeHint().width() <= scroll.viewport().width()
     qtbot.waitUntil(lambda: scroll.horizontalScrollBar().maximum() == 0)
+
+
+# --- 2.0.116 ----------------------------------------------------------------------------------------------------------------------
+
+
+def test_fusion_with_the_own_icons_is_the_style_on_every_system(qtbot: QtBot) -> None:
+    # D-030 (Q221): Fusion on Linux too, as on Windows, with the program's own icons and outlines on top
+    application = QApplication.instance()
+    assert isinstance(application, QApplication)
+    earlier = application.style().name()
+    try:
+        colours.use_fusion(application, "linux")
+        style = application.style()
+        assert isinstance(style, colours.OwnIcons) and style.baseStyle().name().lower() == "fusion"
+    finally:
+        application.setStyle(earlier)
+
+
+def test_on_linux_ok_apply_and_cancel_carry_the_own_icons_of_the_theme_and_on_windows_none(qtbot: QtBot) -> None:
+    # D-030 (Q226): on Linux the buttons have icons, from the program's own light and dark sets; on Windows not
+    application = QApplication.instance()
+    assert isinstance(application, QApplication)
+    earlier_style, earlier_palette = application.style().name(), QApplication.palette()
+    try:
+        colours.use_fusion(application, "linux")
+        pictures: list[QImage] = []
+        for theme in ("light", "dark"):
+            colours.apply_colours(theme)
+            window = settings_window(qtbot)
+            for button in (window.ok_button, window.apply_button, window.cancel_button):
+                assert not button.icon().isNull()
+            pictures.append(window.ok_button.icon().pixmap(QSize(16, 16)).toImage())
+            assert window.ok_button.icon().pixmap(QSize(16, 16)).toImage() == window.apply_button.icon().pixmap(QSize(16, 16)).toImage()
+            window.reject()
+        assert pictures[0] != pictures[1]  # the tick of the dark set is not the tick of the light set
+        colours.use_fusion(application, "win32")
+        window = settings_window(qtbot)
+        assert all(button.icon().isNull() for button in (window.ok_button, window.apply_button, window.cancel_button))
+        window.reject()
+    finally:
+        application.setStyle(earlier_style)
+        colours.apply_colours("system")
+        QApplication.setPalette(earlier_palette)
+
+
+def test_the_progress_bar_is_drawn_by_fusion_under_the_own_layer(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch) -> None:
+    # D-030: the own layer over Fusion has no name; the bar's style is made from the style under it, never Windows' light-only one
+    application = QApplication.instance()
+    assert isinstance(application, QApplication)
+    earlier = application.style().name()
+    monkeypatch.setattr(mainwindow, "_plain_progress_text", [])
+    try:
+        colours.use_fusion(application, "win32")
+        bar = mainwindow.centred_bar(QProgressBar())
+        qtbot.addWidget(bar)
+        style = bar.style()
+        assert isinstance(style, mainwindow.PlainProgressText) and style.baseStyle().name().lower() == "fusion"
+    finally:
+        application.setStyle(earlier)

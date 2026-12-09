@@ -1,18 +1,23 @@
 """Light or dark windows (D-017): the Colours setting asks Qt for a colour scheme, so every window, title bar and dialog follows;
 "Follow the system" gives the choice back to the system, and the program then switches along when the system switches.
 
-On Windows the Windows style draws only light, whatever is asked (0.0.53); there the program uses Qt's Fusion style, as Chrono Mail
-does, and gives it the light or dark colours itself. Linux draws both with its own style."""
-import sys
+The program draws with Qt's Fusion style on Windows and Linux alike, as Chrono IP Scanner does, and gives it the light or dark colours
+itself (D-030): the Windows style draws only light (0.0.53), and on Linux the desktop's own style and colours would follow the desktop's
+theme instead of the program's."""
 
-from PySide6.QtCore import Qt
-from PySide6.QtGui import QColor, QGuiApplication, QPalette
-from PySide6.QtWidgets import QApplication
+import sys
+from pathlib import Path
+from typing import override
+
+from PySide6.QtCore import QRect, QRectF, Qt
+from PySide6.QtGui import QColor, QGuiApplication, QIcon, QPainter, QPalette
+from PySide6.QtWidgets import QAbstractButton, QApplication, QProxyStyle, QStyle, QStyleFactory, QStyleHintReturn, QStyleOption, QWidget
 
 # --- Version ------------------------------------------------------------
-__version__ = "colours.py 0.0.72"
+__version__ = "colours.py 2.0.116"
 
 # --- Version history ----------------------------------------------------
+# v2.0.116: Fusion and the program's own light and dark colours on Linux too, as on Windows (D-030)
 # v0.0.72: faded and readable_on: the colours of something switched off, for a part the window\'s own style does not draw (D-018
 #          item 12)
 # v0.0.54: On Windows Fusion with the light or dark colours set by the program, which follows the system when asked
@@ -42,33 +47,113 @@ def dark_palette() -> QPalette:
     return palette
 
 
-def use_fusion_on_windows(application: QApplication, platform: str = sys.platform) -> None:
-    """At the start, before any window: on Windows the style that can draw dark."""
-    if platform == "win32":
-        application.setStyle("Fusion")
+ICONS: Path = Path(__file__).parent / "resources" / "icons"
+OWN_ICONS: dict[QStyle.StandardPixmap, str] = {  # the buttons of every window and message, as Chrono IP Scanner gives them (D-030)
+    QStyle.StandardPixmap.SP_DialogOkButton: "ok", QStyle.StandardPixmap.SP_DialogYesButton: "ok",
+    QStyle.StandardPixmap.SP_DialogApplyButton: "ok", QStyle.StandardPixmap.SP_DialogCancelButton: "cancel",
+    QStyle.StandardPixmap.SP_DialogNoButton: "cancel", QStyle.StandardPixmap.SP_DialogCloseButton: "close"}
 
 
-def _paint(platform: str) -> None:
-    if platform != "win32":
-        return  # the system's own style draws light and dark
+def is_dark() -> bool:
+    """Whether the windows are dark now: their own colour tells, whatever chose it."""
+    return QApplication.palette().color(QPalette.ColorRole.Window).lightness() < 128
+
+
+def own_icon(name: str) -> QIcon:
+    """One of the program's own button icons, in the set of the windows' theme now, never the desktop's icon theme: the desktop's are
+    coloured for the desktop's theme and cannot be seen on a window of the other theme (D-030)."""
+    return QIcon(str(ICONS / f"{name}-{'dark' if is_dark() else 'light'}.svg"))
+
+
+INDICATORS = (QStyle.PrimitiveElement.PE_IndicatorRadioButton, QStyle.PrimitiveElement.PE_IndicatorCheckBox,
+              QStyle.PrimitiveElement.PE_IndicatorItemViewItemCheck)
+
+
+def outline_indicator(element: QStyle.PrimitiveElement, option: QStyleOption, painter: QPainter) -> None:
+    """Chrono IP Scanner's outline of a tick box and a round button (D-030). Fusion outlines them darker than the window, which cannot
+    be seen on a dark one; and it picks its outline by the desktop's colour scheme, not by the program's colours, so on a desktop that
+    reports dark a box of the light theme is outlined so light that it cannot be seen on white. Both get an outline of the program's own."""
+    colours: QPalette = option.palette  # pyrefly: ignore[bad-assignment]  (the stubs give the attribute no type)
+    dark_window = colours.window().color().lightness() <= 127
+    dark_desktop = QGuiApplication.styleHints().colorScheme() == Qt.ColorScheme.Dark
+    if element not in INDICATORS or (not dark_window and not dark_desktop):
+        return
+    colour = QColor(colours.text().color())
+    state: QStyle.StateFlag = option.state  # pyrefly: ignore[bad-assignment]  (the stubs give the attribute no type)
+    colour.setAlphaF(0.5 if state & QStyle.StateFlag.State_Enabled else 0.25)
+    painter.save()
+    painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+    painter.setBrush(Qt.BrushStyle.NoBrush)
+    painter.setPen(colour)
+    place: QRect = option.rect  # pyrefly: ignore[bad-assignment]  (the stubs give the attribute no type)
+    outline = QRectF(place).adjusted(0.5, 0.5, -0.5, -0.5)
+    if element == QStyle.PrimitiveElement.PE_IndicatorRadioButton:
+        painter.drawEllipse(outline)
+    else:
+        painter.drawRoundedRect(outline, 2, 2)
+    painter.restore()
+
+
+class OwnIcons(QProxyStyle):
+    """Fusion with the program's own outline of tick boxes and round buttons, and its own icons on OK, Apply, Yes, Cancel, No and
+    Close. On Linux the buttons of every window carry
+    them; on Windows no button carries an icon, as Windows does itself (the owner, D-030)."""
+
+    def __init__(self, base: QStyle | None, platform: str = sys.platform) -> None:
+        super().__init__(base)
+        self.with_icons = platform != "win32"
+
+    @override
+    def standardIcon(self, standardIcon: QStyle.StandardPixmap, option: QStyleOption | None = None, widget: QWidget | None = None) -> QIcon:
+        name = OWN_ICONS.get(standardIcon)
+        return own_icon(name) if name is not None else super().standardIcon(standardIcon, option, widget)
+
+    @override
+    def drawPrimitive(self, element: QStyle.PrimitiveElement, option: QStyleOption, painter: QPainter, widget: QWidget | None = None) -> None:
+        super().drawPrimitive(element, option, painter, widget)
+        outline_indicator(element, option, painter)
+
+    @override
+    def styleHint(self, hint: QStyle.StyleHint, option: QStyleOption | None = None, widget: QWidget | None = None,
+                  returnData: QStyleHintReturn | None = None) -> int:
+        if hint == QStyle.StyleHint.SH_DialogButtonBox_ButtonsHaveIcons:
+            return int(self.with_icons)
+        return super().styleHint(hint, option, widget, returnData)
+
+
+def use_fusion(application: QApplication, platform: str = sys.platform) -> None:
+    """At the start, before any window: the style that draws light and dark in the program's own colours, on every system, with the
+    program's own button icons (D-030)."""
+    application.setStyle(OwnIcons(QStyleFactory.create("Fusion"), platform))
+
+
+def button_icon(button: QAbstractButton, which: QStyle.StandardPixmap) -> None:
+    """A button the program makes itself gets the icon its kind has in the style: on Linux the program's own, on Windows none (D-030).
+    Called again when the theme changes, so the icon follows."""
+    style = QApplication.style()
+    with_icons = bool(style.styleHint(QStyle.StyleHint.SH_DialogButtonBox_ButtonsHaveIcons))
+    button.setIcon(style.standardIcon(which) if with_icons else QIcon())
+
+
+def _paint() -> None:
     choice = _chosen[0]
     dark = choice == "dark" or (choice not in SCHEMES and QGuiApplication.styleHints().colorScheme() == Qt.ColorScheme.Dark)
     QApplication.setPalette(dark_palette() if dark else QApplication.style().standardPalette())
 
 
-def apply_colours(choice: str, platform: str = sys.platform) -> None:
+def apply_colours(choice: str) -> None:
     """Applies at once to every open window; an unknown value follows the system."""
     _chosen[0] = choice
     hints = QGuiApplication.styleHints()
     hints.setColorScheme(SCHEMES.get(choice, Qt.ColorScheme.Unknown))
-    if platform == "win32" and not _following[0]:
+    if not _following[0]:
         _following[0] = True
 
         def system_switched(scheme: Qt.ColorScheme) -> None:  # matters with "Follow the system"
-            _paint(platform)
+            _paint()
 
         hints.colorSchemeChanged.connect(system_switched)
-    _paint(platform)
+    _paint()
 
 
 def faded(colour: QColor) -> QColor:
