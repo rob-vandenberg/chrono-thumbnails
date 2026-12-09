@@ -706,3 +706,8 @@ buttons (D-030). Fusion draws on Linux too, with the program's own colours, outl
 Chrono IP Scanner, and on Linux the program's own OK, Cancel and Close icons from Chrono IP Scanner's light and dark sets. The
 Settings button and Ctrl+S open General, the cogwheel Layout. The progress bar's style is now made from the style under the
 program's own layer, which has no name of its own. The package check also checks the six icons.
+
+## 2.0.117 (2026-12-09): Up to General, and Apply only with changes
+
+The owner found that Up on Layout stopped there: Profiles sends the choice back to Layout. Up on Layout now goes to General.
+Apply is grey while nothing differs from what was last kept, compared value by value (D-030 items 7 and 8).

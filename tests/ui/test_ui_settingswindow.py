@@ -24,9 +24,10 @@ from tests.ui.test_ui_sheet import fast_profile
 from tests.ui.test_ui_windows import Answers
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_settingswindow.py 2.0.116"
+__version__ = "test_ui_settingswindow.py 2.0.117"
 
 # --- Version history ----------------------------------------------------
+# v2.0.117: Up from Layout reaches General; Apply is grey while nothing is pending
 # v2.0.116: General first with Theme as round buttons; Settings opens on General, the cogwheel on Layout; the own button icons
 # v2.0.115: The cogwheel beside the profile opens the Settings window and is off during a run
 # v2.0.114: The Moments test is named after the least page place, not 500
@@ -1065,3 +1066,39 @@ def test_the_progress_bar_is_drawn_by_fusion_under_the_own_layer(qtbot: QtBot, m
         assert isinstance(style, mainwindow.PlainProgressText) and style.baseStyle().name().lower() == "fusion"
     finally:
         application.setStyle(earlier)
+
+
+# --- 2.0.117 ----------------------------------------------------------------------------------------------------------------------
+
+
+def test_the_arrow_keys_pass_profiles_both_ways_between_general_and_layout(qtbot: QtBot) -> None:
+    # 2.0.117, the owner: Up from Layout stopped on Profiles, which sends the choice on to Layout
+    window = settings_window(qtbot, shown=True)
+    window.sidebar.setFocus()
+    assert window.page() == LAYOUT
+    qtbot.keyClick(window.sidebar, Qt.Key.Key_Up)
+    qtbot.waitUntil(lambda: window.page() == GENERAL, timeout=2000)
+    qtbot.keyClick(window.sidebar, Qt.Key.Key_Down)
+    qtbot.waitUntil(lambda: window.page() == LAYOUT, timeout=2000)
+    window.sidebar.setCurrentItem(window.items[PROFILES])  # a click on Profiles still shows Layout
+    qtbot.waitUntil(lambda: window.page() == LAYOUT, timeout=2000)
+
+
+def test_apply_is_grey_while_nothing_differs_from_what_was_kept(qtbot: QtBot) -> None:
+    # 2.0.117, the owner: Apply is greyed out with no changes pending
+    save_profile(Profile("B"))
+    window = settings_window(qtbot)
+    assert not window.apply_button.isEnabled()
+    window.field_changed("colour_scheme", "dark")  # a setting of the program
+    assert window.apply_button.isEnabled()
+    window.field_changed("colour_scheme", "system")  # put back: no change
+    assert not window.apply_button.isEnabled()
+    window.field_changed("gap_width", 9)  # a value of the profile shown
+    assert window.apply_button.isEnabled()
+    window.names.setCurrentText("B")  # another profile: the change of A is still pending
+    assert window.apply_button.isEnabled()
+    window.apply_button.click()
+    assert not window.apply_button.isEnabled() and load_profile("A").profile.values["gap_width"] == 9
+    window.field_changed("gap_width", 7)
+    window.field_changed("gap_width", load_profile("B").profile.values["gap_width"])  # put back on B
+    assert not window.apply_button.isEnabled()

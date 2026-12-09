@@ -7,8 +7,8 @@ import threading
 from pathlib import Path
 from typing import override
 
-from PySide6.QtCore import QByteArray, QEvent, QPoint, QSize, Qt, QTimer
-from PySide6.QtGui import QAction, QGuiApplication, QPalette, QPixmap, QShowEvent
+from PySide6.QtCore import QByteArray, QEvent, QObject, QPoint, QSize, Qt, QTimer
+from PySide6.QtGui import QAction, QGuiApplication, QKeyEvent, QPalette, QPixmap, QShowEvent
 from PySide6.QtWidgets import (QDialog, QFrame, QGridLayout, QHBoxLayout, QLabel, QMenu, QMessageBox, QPushButton, QScrollArea, QSizePolicy, QStackedWidget,
                                QStyle, QToolButton, QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget)
 
@@ -27,9 +27,10 @@ from chrono_thumbnails.ui.sketchpane import (HANDLE_WIDTH, LEAST_WIDTH, OWN_WIDT
                                              draw_dots, draw_info)
 
 # --- Version ------------------------------------------------------------
-__version__ = "settingswindow.py 2.0.116"
+__version__ = "settingswindow.py 2.0.117"
 
 # --- Version history ----------------------------------------------------
+# v2.0.117: Up from Layout reaches General; Apply is grey while nothing differs from what was last kept (the owner)
 # v2.0.116: General first in the sidebar, above Profiles, with Theme; the window opens on the page it is asked for (D-030)
 # v2.0.113: The page place is at least 515 pixels wide, so Mosaic fits (the owner)
 # v2.0.109: A pane dragged shut opens again while the mouse is held and closes when it is let go; the page place at least
@@ -101,6 +102,7 @@ class SettingsWindow(QDialog):
         self.working: dict[str, Profile] = {}  # every profile visited, with its changes not yet kept
         self.load_problems: dict[str, str] = {}
         self.changed: set[str] = set()  # the profiles with changes that OK or Apply writes
+        self.kept_values: dict[str, dict[str, FieldValue]] = {}  # each visited profile as last written, so Apply knows what differs
         self.profile: Profile | None = None
         self._preview: BackgroundRun | None = None
         self.last_preview: PreviewDialog | None = None
@@ -241,6 +243,7 @@ class SettingsWindow(QDialog):
         layout.setColumnStretch(1, 1)
 
         self.sidebar.currentItemChanged.connect(self.item_chosen)
+        self.sidebar.installEventFilter(self)  # Up from Layout (2.0.117)
         self.names.currentTextChanged.connect(self.switch_to)
         self.new_button.clicked.connect(self.new_profile)
         self.rename_button.clicked.connect(self.rename_current)
@@ -273,6 +276,17 @@ class SettingsWindow(QDialog):
             self.open_pane(settings.sketch_width or OWN_WIDTH)
         else:
             self.close_pane()
+
+    @override
+    def eventFilter(self, watched: QObject, event: QEvent) -> bool:
+        """Up on Layout goes to General: Profiles above it sends the choice straight back to Layout, so the key would never pass it
+        (the owner, 2.0.117). Down from General passes Profiles by itself."""
+        if (watched is self.sidebar and event.type() == QEvent.Type.KeyPress and isinstance(event, QKeyEvent)
+                and event.key() == Qt.Key.Key_Up and event.modifiers() == Qt.KeyboardModifier.NoModifier
+                and self.sidebar.currentItem() is self.items[PROFILE_PAGES[0]]):
+            self.sidebar.setCurrentItem(self.items[GENERAL])
+            return True
+        return super().eventFilter(watched, event)
 
     def show_button_icons(self) -> None:
         """OK and Apply the tick, Cancel the stop sign: on Linux the program's own, in the theme of the windows; on Windows none (D-030)."""
@@ -397,6 +411,7 @@ class SettingsWindow(QDialog):
         if name not in self.working:
             loaded = load_profile(name)
             self.working[name] = loaded.profile
+            self.kept_values[name] = dict(loaded.profile.values)
             self.load_problems[name] = "\n".join(loaded.problems)
         self.profile = self.working[name]
         for key, editor in self.editors.items():
@@ -434,6 +449,7 @@ class SettingsWindow(QDialog):
             QMessageBox.information(self, title, f"The profile could not be saved ({_reason(error)}).")
             return False
         self.working[profile.name] = profile
+        self.kept_values[profile.name] = dict(profile.values)
         self.fill_names(profile.name)
         return True
 
@@ -450,7 +466,9 @@ class SettingsWindow(QDialog):
         name = self.ask_name("Save the profile as", f"{original} copy")
         if name is not None and self._create(self.profile.copy(name), "Save the profile as"):
             self.working.pop(original, None)
+            self.kept_values.pop(original, None)
             self.changed.discard(original)
+            self.update_buttons()
 
     def rename_current(self) -> None:
         if self.profile is None:
@@ -467,6 +485,8 @@ class SettingsWindow(QDialog):
         profile = self.working.pop(old)
         profile.name = name
         self.working[name] = profile
+        if old in self.kept_values:
+            self.kept_values[name] = self.kept_values.pop(old)
         self.load_problems[name] = self.load_problems.pop(old, "")
         if old in self.changed:
             self.changed.discard(old)
@@ -488,6 +508,7 @@ class SettingsWindow(QDialog):
             QMessageBox.information(self, "Delete profile", f"The profile could not be deleted ({_reason(error)}).")
             return
         self.working.pop(name, None)
+        self.kept_values.pop(name, None)
         self.changed.discard(name)
         if self.followed == name:
             self.followed = None
@@ -540,6 +561,14 @@ class SettingsWindow(QDialog):
         self.delete_button.setEnabled(has and self.names.count() > 1)
         self.delete_button.setToolTip("Delete the profile" if self.names.count() > 1 else "The last profile cannot be deleted")
         self.pane.preview_button.setEnabled(has and self._preview is None)
+        self.apply_button.setEnabled(self.pending())
+
+    def pending(self) -> bool:
+        """Whether anything differs from what was last kept: a setting of the program, or a value of a visited profile. A change put
+        back to the value it had is no change (the owner, 2.0.117)."""
+        if self.settings.program.values != self.kept_program:
+            return True
+        return any(name in self.working and self.working[name].values != self.kept_values.get(name) for name in self.changed)
 
     # --- the drawing pane ---------------------------------------------------------------------------------------------------------
 
@@ -723,6 +752,7 @@ class SettingsWindow(QDialog):
                 failed.append(f"The profile {name} could not be saved ({_reason(error)}).")
                 continue
             self.changed.discard(name)
+            self.kept_values[name] = dict(profile.values)
             self.load_problems[name] = ""
         try:
             save_settings(self.settings)
@@ -732,6 +762,7 @@ class SettingsWindow(QDialog):
             self.settings.problems.clear()  # the whole file was written with usable values: the load problems are over
             self.kept_program = dict(self.settings.program.values)
         self.say("\n".join(failed))
+        self.update_buttons()
         if failed:
             QMessageBox.information(self, TITLE, "\n".join(failed))
         return not failed
