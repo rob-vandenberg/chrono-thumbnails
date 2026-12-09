@@ -29,9 +29,10 @@ from chrono_thumbnails.ui.windowplace import fixed_dialog
 from chrono_thumbnails.ui.ownwindows import PICTURES, DropsDown, ask_colour, ask_open_file, own_font_window
 
 # --- Version ------------------------------------------------------------
-__version__ = "optionwindows.py 3.0.132"
+__version__ = "optionwindows.py 3.0.134"
 
 # --- Version history ----------------------------------------------------
+# v3.0.134: Check for updates is 100 wide, wider only where its words need it; the language list shows 20 rows before it scrolls (the owner)
 # v3.0.132: _words_of: the words of one field on its line (D-034)
 # v3.0.131: A list measures its entries as they read, also after a change of language; the Color button as wide as its word needs, at least 60; a stored choice never shown as another; the header text box takes the height of the profile shown (D-034)
 # v3.0.130: Choose image keeps its own place; Video Extensions is a dialog box of a fixed size (D-034)
@@ -198,6 +199,7 @@ class FieldEditor:
                 self.widget, self._show = self._menu(spec, changed)
             case Kind.CHOICE:
                 combo = DropsDown()  # it opens under its box unless the screen has no room (D-017)
+                combo.setMaxVisibleItems(ROWS.get(spec.key, combo.maxVisibleItems()))
                 for value, text in spec.choices:
                     combo.addItem(_(text), value)
 
@@ -599,6 +601,8 @@ def show_idle(editors: dict[str, "FieldEditor"], current: Current) -> None:
 
 NUMBER_WIDTH = 80  # pixels: a number box is as wide as its number, not as its column
 TEXT_WIDTH = 170
+LEAST_WIDTHS = {"update_check": 100}  # pixels at 100 %: these lists are as wide as this, wider only where their words need it (the owner, 3.0.134)
+ROWS = {"language": 20}  # the rows these lists show before they scroll; every other list shows Qt's 10 (the owner, 3.0.134)
 TEMPLATE_WIDTH = 260  # pixels: the narrowest the header text box gets
 TEMPLATE_HEIGHT = 120  # pixels: the header text box where there is room; more lines make it taller while there is room (2.0.102)
 TEMPLATE_LEAST_LINES = 2  # the header text box gives way down to this many lines; below that the page scrolls (2.0.102)
@@ -639,6 +643,20 @@ def _as_wide_as_its_choice(combo: QComboBox) -> Callable[[], None]:
     return fit
 
 
+def _at_least_as_wide_as(combo: QComboBox, least: int) -> Callable[[], None]:
+    """The list is this many pixels wide at 100 %, scaled, and wider only where its widest entry in the language in use needs it;
+    it keeps that width whatever its choice (the owner, 3.0.134)."""
+    def fit() -> None:
+        texts = [combo.itemText(index) for index in range(combo.count())]
+        widest = max((_combo_width(combo, text) for text in texts), default=0)
+        combo.view().setMinimumWidth(widest)
+        combo.setFixedWidth(max(scaled_size(least), widest))
+
+    when_scaled(combo, fit)
+    _FitsAgain(combo, fit)
+    return fit
+
+
 class _FitsAgain(QObject):
     """Runs fit after every change of language for as long as its list lives: a slot of an object that goes with the list is let
     go with it, where a bare function would be called on a list that is gone."""
@@ -659,7 +677,8 @@ def _compact(editor: FieldEditor) -> None:
     if isinstance(widget, (QSpinBox, QDoubleSpinBox)):
         set_scaled_maximum_width(widget, NUMBER_WIDTH)
     elif isinstance(widget, QComboBox):
-        editor.fit = _as_wide_as_its_choice(widget)
+        least = LEAST_WIDTHS.get(editor.spec.key)
+        editor.fit = _as_wide_as_its_choice(widget) if least is None else _at_least_as_wide_as(widget, least)
     for line in [widget] if isinstance(widget, QLineEdit) else widget.findChildren(QLineEdit):
         set_scaled_maximum_width(line, TEXT_WIDTH)
     widget.setEnabled(editor.spec.takes_effect)

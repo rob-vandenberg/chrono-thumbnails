@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Chrono Thumbnails\n"
 "Report-Msgid-Bugs-To: https://github.com/rob-vandenberg/chrono-thumbnails/issues\n"
-"POT-Creation-Date: 2026-12-09 14:39+0100\n"
+"POT-Creation-Date: 2026-12-09 16:20+0100\n"
 "PO-Revision-Date: 2026-12-09 12:00+0100\n"
 "Last-Translator: Chrono Thumbnails\n"
 "Language-Team: Chrono Thumbnails\n"
@@ -17,1591 +17,1593 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-#: chrono_thumbnails/config/applies.py:41
+#: chrono_thumbnails/config/applies.py:47
 msgid "Only with one frame every so many seconds"
 msgstr "「数秒ごとに1フレーム」のときのみ"
 
-#: chrono_thumbnails/config/applies.py:43
+#: chrono_thumbnails/config/applies.py:49
 msgid "The video's own size sets the width too"
 msgstr "動画自体のサイズが幅も決めます"
 
-#: chrono_thumbnails/config/applies.py:44
+#: chrono_thumbnails/config/applies.py:50
 msgid "Only with a fixed tile height"
 msgstr "タイルの高さが「固定」のときのみ"
 
-#: chrono_thumbnails/config/applies.py:45
+#: chrono_thumbnails/config/applies.py:51
 msgid "Only with a tile height of 16:9"
 msgstr "タイルの高さが「16:9」のときのみ"
 
-#: chrono_thumbnails/config/applies.py:46
+#: chrono_thumbnails/config/applies.py:52
 msgid "Only with a tile height from the video's shape"
 msgstr "タイルの高さが「動画の形から」のときのみ"
 
-#: chrono_thumbnails/config/applies.py:47
+#: chrono_thumbnails/config/applies.py:53
 msgid "Only when Use is Preset"
 msgstr "「使用」が「プリセット」のときのみ"
 
-#: chrono_thumbnails/config/applies.py:48
+#: chrono_thumbnails/config/applies.py:54
 msgid "Only when Use is Construction Set"
 msgstr "「使用」が「コンストラクションセット」のときのみ"
 
-#: chrono_thumbnails/config/applies.py:49
+#: chrono_thumbnails/config/applies.py:55
 msgid "Only when Use is Slot 1"
 msgstr "「使用」が「スロット 1」のときのみ"
 
-#: chrono_thumbnails/config/applies.py:50
+#: chrono_thumbnails/config/applies.py:56
 msgid "Only when Use is Slot 2"
 msgstr "「使用」が「スロット 2」のときのみ"
 
-#: chrono_thumbnails/config/applies.py:51
+#: chrono_thumbnails/config/applies.py:57
 msgid "Only when Use is Slot 3"
 msgstr "「使用」が「スロット 3」のときのみ"
 
-#: chrono_thumbnails/config/applies.py:55
+#: chrono_thumbnails/config/applies.py:61
 msgid "Does nothing with one frame every so many seconds: the steps decide where the last frame falls"
 msgstr "数秒ごとに1フレームのときは何も起こりません。最後のフレームの位置はステップで決まります"
 
-#: chrono_thumbnails/config/applies.py:56
+#: chrono_thumbnails/config/applies.py:62
 msgid "Only with Skip the first on"
 msgstr "「最初をスキップ」がオンのときのみ"
 
-#: chrono_thumbnails/config/applies.py:57
+#: chrono_thumbnails/config/applies.py:63
 msgid "Only with Skip the last on"
 msgstr "「最後をスキップ」がオンのときのみ"
 
-#: chrono_thumbnails/config/applies.py:58
+#: chrono_thumbnails/config/applies.py:64
 msgid "Only with Move each frame by chance on"
 msgstr "「各フレームをランダムにずらす」がオンのときのみ"
 
-#: chrono_thumbnails/config/applies.py:60
+#: chrono_thumbnails/config/applies.py:66
 msgid "Only with Count the first on"
 msgstr "「最初を別に数える」がオンのときのみ"
 
-#: chrono_thumbnails/config/applies.py:62
+#: chrono_thumbnails/config/applies.py:68
 msgid "Only with Count the last on"
 msgstr "「最後を別に数える」がオンのときのみ"
 
-#: chrono_thumbnails/config/applies.py:63
+#: chrono_thumbnails/config/applies.py:69
 msgid "Only with White border on"
 msgstr "「白い枠」がオンのときのみ"
 
-#: chrono_thumbnails/config/applies.py:64
+#: chrono_thumbnails/config/applies.py:70
 msgid "Only with Outline on"
 msgstr "「輪郭線」がオンのときのみ"
 
-#: chrono_thumbnails/config/applies.py:65
+#: chrono_thumbnails/config/applies.py:71
 msgid "Only with Drop shadow on"
 msgstr "「ドロップシャドウ」がオンのときのみ"
 
-#: chrono_thumbnails/config/applies.py:66
+#: chrono_thumbnails/config/applies.py:72
 msgid "Only with Cut corners on"
 msgstr "「角を切る」がオンのときのみ"
 
-#: chrono_thumbnails/config/applies.py:68
+#: chrono_thumbnails/config/applies.py:74
 msgid "Only with Show the time on"
 msgstr "「時刻を表示」がオンのときのみ"
 
-#: chrono_thumbnails/config/applies.py:69
+#: chrono_thumbnails/config/applies.py:75
 msgid "Only with Show the time and Contour on"
 msgstr "「時刻を表示」と「縁取り」がオンのときのみ"
 
-#: chrono_thumbnails/config/applies.py:70
+#: chrono_thumbnails/config/applies.py:76
 msgid "Only with Your background on"
 msgstr "「独自の背景」がオンのときのみ"
 
-#: chrono_thumbnails/config/applies.py:72
+#: chrono_thumbnails/config/applies.py:78
 msgid "Only with Watermark on"
 msgstr "「透かし」がオンのときのみ"
 
-#: chrono_thumbnails/config/applies.py:74
+#: chrono_thumbnails/config/applies.py:80
 msgid "Only with Your background or Watermark on"
 msgstr "「独自の背景」または「透かし」がオンのときのみ"
 
-#: chrono_thumbnails/config/applies.py:75
+#: chrono_thumbnails/config/applies.py:81
 msgid "Only with A line around the whole sheet on"
 msgstr "「シート全体を囲む線」がオンのときのみ"
 
-#: chrono_thumbnails/config/applies.py:76
+#: chrono_thumbnails/config/applies.py:82
 msgid "Only when the sheets are saved in this folder"
 msgstr "シートを「このフォルダー」に保存するときのみ"
 
-#: chrono_thumbnails/config/applies.py:77
+#: chrono_thumbnails/config/applies.py:83
 msgid "Only with Add a suffix on"
 msgstr "「接尾辞を付ける」がオンのときのみ"
 
-#: chrono_thumbnails/config/applies.py:78
+#: chrono_thumbnails/config/applies.py:84
 msgid "Only with the file type JPG"
 msgstr "ファイル形式が JPG のときのみ"
 
-#: chrono_thumbnails/config/applies.py:80
+#: chrono_thumbnails/config/applies.py:86
 msgid "Only with Also save each frame as a picture on"
 msgstr "「各フレームも画像として保存」がオンのときのみ"
 
-#: chrono_thumbnails/config/applies.py:81
+#: chrono_thumbnails/config/applies.py:87
 msgid "Only with Also put all sheets of a run in one picture on"
 msgstr "「実行のすべてのシートを1枚の画像にまとめる」がオンのときのみ"
 
-#: chrono_thumbnails/config/applies.py:90
+#: chrono_thumbnails/config/applies.py:96
 msgid "Only with one frame every so many seconds, and for a Mosaic only when the frames that do not fit make the grid larger or more sheets"
 msgstr "「数秒ごとに1フレーム」のときのみ。モザイクでは、収まらないフレームでグリッドが大きくなるか、シートが増えるときのみ"
 
-#: chrono_thumbnails/config/applies.py:97
+#: chrono_thumbnails/config/applies.py:103
 msgid "Does nothing while the videos whose sheets exist are skipped"
 msgstr "シートがある動画をスキップしている間は何も起こりません"
 
-#: chrono_thumbnails/config/fields.py:102
-#: chrono_thumbnails/config/fields.py:106
+#: chrono_thumbnails/config/fields.py:134
+#: chrono_thumbnails/config/fields.py:138
 msgid "Bottom Left"
 msgstr "左下"
 
-#: chrono_thumbnails/config/fields.py:102
-#: chrono_thumbnails/config/fields.py:105
+#: chrono_thumbnails/config/fields.py:134
+#: chrono_thumbnails/config/fields.py:137
 msgid "Bottom Right"
 msgstr "右下"
 
-#: chrono_thumbnails/config/fields.py:102
-#: chrono_thumbnails/config/fields.py:105
+#: chrono_thumbnails/config/fields.py:134
+#: chrono_thumbnails/config/fields.py:137
 msgid "Top Left"
 msgstr "左上"
 
-#: chrono_thumbnails/config/fields.py:102
-#: chrono_thumbnails/config/fields.py:105
+#: chrono_thumbnails/config/fields.py:134
+#: chrono_thumbnails/config/fields.py:137
 msgid "Top Right"
 msgstr "右上"
 
-#: chrono_thumbnails/config/fields.py:103
-#: chrono_thumbnails/config/fields.py:104
-#: chrono_thumbnails/config/fields.py:300
+#: chrono_thumbnails/config/fields.py:135
+#: chrono_thumbnails/config/fields.py:136
+#: chrono_thumbnails/config/fields.py:332
 msgid "%"
 msgstr "%"
 
-#: chrono_thumbnails/config/fields.py:103
+#: chrono_thumbnails/config/fields.py:135
 msgid "sec"
 msgstr "秒"
 
-#: chrono_thumbnails/config/fields.py:104
-#: chrono_thumbnails/config/fields.py:208
+#: chrono_thumbnails/config/fields.py:136
+#: chrono_thumbnails/config/fields.py:240
 msgid "seconds"
 msgstr "秒"
 
-#: chrono_thumbnails/config/fields.py:106
+#: chrono_thumbnails/config/fields.py:138
 msgid "TL + BR"
 msgstr "左上 + 右下"
 
-#: chrono_thumbnails/config/fields.py:106
+#: chrono_thumbnails/config/fields.py:138
 msgid "TR + BL"
 msgstr "右上 + 左下"
 
-#: chrono_thumbnails/config/fields.py:108
+#: chrono_thumbnails/config/fields.py:140
 msgid "1 min"
 msgstr "1分"
 
-#: chrono_thumbnails/config/fields.py:108
+#: chrono_thumbnails/config/fields.py:140
 msgid "1.5 min"
 msgstr "1.5分"
 
-#: chrono_thumbnails/config/fields.py:108
+#: chrono_thumbnails/config/fields.py:140
 msgid "15 sec"
 msgstr "15秒"
 
-#: chrono_thumbnails/config/fields.py:108
+#: chrono_thumbnails/config/fields.py:140
 msgid "2 min"
 msgstr "2分"
 
-#: chrono_thumbnails/config/fields.py:108
+#: chrono_thumbnails/config/fields.py:140
 msgid "30 sec"
 msgstr "30秒"
 
-#: chrono_thumbnails/config/fields.py:108
+#: chrono_thumbnails/config/fields.py:140
 msgid "45 sec"
 msgstr "45秒"
 
-#: chrono_thumbnails/config/fields.py:109
+#: chrono_thumbnails/config/fields.py:141
 msgid "10 min"
 msgstr "10分"
 
-#: chrono_thumbnails/config/fields.py:109
+#: chrono_thumbnails/config/fields.py:141
 msgid "3 min"
 msgstr "3分"
 
-#: chrono_thumbnails/config/fields.py:109
+#: chrono_thumbnails/config/fields.py:141
 msgid "4 min"
 msgstr "4分"
 
-#: chrono_thumbnails/config/fields.py:109
+#: chrono_thumbnails/config/fields.py:141
 msgid "5 min"
 msgstr "5分"
 
-#: chrono_thumbnails/config/fields.py:109
+#: chrono_thumbnails/config/fields.py:141
 msgid "7 min"
 msgstr "7分"
 
-#: chrono_thumbnails/config/fields.py:109
+#: chrono_thumbnails/config/fields.py:141
 msgid "9 min"
 msgstr "9分"
 
-#: chrono_thumbnails/config/fields.py:110
+#: chrono_thumbnails/config/fields.py:142
 msgid "12 min"
 msgstr "12分"
 
-#: chrono_thumbnails/config/fields.py:110
+#: chrono_thumbnails/config/fields.py:142
 msgid "15 min"
 msgstr "15分"
 
-#: chrono_thumbnails/config/fields.py:110
+#: chrono_thumbnails/config/fields.py:142
 msgid "20 min"
 msgstr "20分"
 
-#: chrono_thumbnails/config/fields.py:111
+#: chrono_thumbnails/config/fields.py:143
 msgid "denser"
 msgstr "より細かく"
 
-#: chrono_thumbnails/config/fields.py:111
+#: chrono_thumbnails/config/fields.py:143
 msgid "every"
 msgstr "ごとに"
 
-#: chrono_thumbnails/config/fields.py:111
+#: chrono_thumbnails/config/fields.py:143
 msgid "rarer"
 msgstr "より粗く"
 
-#: chrono_thumbnails/config/fields.py:126
+#: chrono_thumbnails/config/fields.py:158
 msgid "Background"
 msgstr "背景"
 
-#: chrono_thumbnails/config/fields.py:126
+#: chrono_thumbnails/config/fields.py:158
 msgid "Header"
 msgstr "ヘッダー"
 
-#: chrono_thumbnails/config/fields.py:126
+#: chrono_thumbnails/config/fields.py:158
 msgid "Layout"
 msgstr "レイアウト"
 
-#: chrono_thumbnails/config/fields.py:126
+#: chrono_thumbnails/config/fields.py:158
 msgid "Moments"
 msgstr "時点"
 
-#: chrono_thumbnails/config/fields.py:126
+#: chrono_thumbnails/config/fields.py:158
 msgid "Tiles"
 msgstr "タイル"
 
-#: chrono_thumbnails/config/fields.py:127
+#: chrono_thumbnails/config/fields.py:159
 msgid "Extra files"
 msgstr "追加ファイル"
 
-#: chrono_thumbnails/config/fields.py:127
+#: chrono_thumbnails/config/fields.py:159
 msgid "Files"
 msgstr "ファイル"
 
-#: chrono_thumbnails/config/fields.py:127
+#: chrono_thumbnails/config/fields.py:159
 msgid "General"
 msgstr "全般"
 
-#: chrono_thumbnails/config/fields.py:127
+#: chrono_thumbnails/config/fields.py:159
 msgid "Program"
 msgstr "プログラム"
 
-#: chrono_thumbnails/config/fields.py:130
+#: chrono_thumbnails/config/fields.py:162
 msgid "Type"
 msgstr "種類"
 
-#: chrono_thumbnails/config/fields.py:131
+#: chrono_thumbnails/config/fields.py:163
 msgid "Sheet"
 msgstr "シート"
 
-#: chrono_thumbnails/config/fields.py:132
-#: chrono_thumbnails/config/fields.py:151
+#: chrono_thumbnails/config/fields.py:164
+#: chrono_thumbnails/config/fields.py:183
 msgid "Automatic"
 msgstr "自動"
 
-#: chrono_thumbnails/config/fields.py:132
-#: chrono_thumbnails/config/fields.py:151
+#: chrono_thumbnails/config/fields.py:164
+#: chrono_thumbnails/config/fields.py:183
 msgid "Fixed"
 msgstr "固定"
 
-#: chrono_thumbnails/config/fields.py:132
-#: chrono_thumbnails/config/fields.py:151
+#: chrono_thumbnails/config/fields.py:164
+#: chrono_thumbnails/config/fields.py:183
 msgid "Mosaic"
 msgstr "モザイク"
 
-#: chrono_thumbnails/config/fields.py:134
-#: chrono_thumbnails/config/fields.py:306
+#: chrono_thumbnails/config/fields.py:166
+#: chrono_thumbnails/config/fields.py:338
 msgid "Header font"
 msgstr "ヘッダーのフォント"
 
-#: chrono_thumbnails/config/fields.py:134
-#: chrono_thumbnails/config/fields.py:303
+#: chrono_thumbnails/config/fields.py:166
+#: chrono_thumbnails/config/fields.py:335
 msgid "Header text"
 msgstr "ヘッダーのテキスト"
 
-#: chrono_thumbnails/config/fields.py:135
+#: chrono_thumbnails/config/fields.py:167
 msgid "Look"
 msgstr "外観"
 
-#: chrono_thumbnails/config/fields.py:135
+#: chrono_thumbnails/config/fields.py:167
 msgid "Time on each tile"
 msgstr "各タイルの時刻"
 
-#: chrono_thumbnails/config/fields.py:145
+#: chrono_thumbnails/config/fields.py:177
 msgid "Frames"
 msgstr "フレーム"
 
-#: chrono_thumbnails/config/fields.py:145
+#: chrono_thumbnails/config/fields.py:177
 msgid "Intro and outro"
 msgstr "イントロとアウトロ"
 
-#: chrono_thumbnails/config/fields.py:145
+#: chrono_thumbnails/config/fields.py:177
 msgid "Order and choice"
 msgstr "順序と選択"
 
-#: chrono_thumbnails/config/fields.py:145
+#: chrono_thumbnails/config/fields.py:177
 msgid "Start and end"
 msgstr "開始と終了"
 
-#: chrono_thumbnails/config/fields.py:146
+#: chrono_thumbnails/config/fields.py:178
 msgid "Background and watermark"
 msgstr "背景と透かし"
 
-#: chrono_thumbnails/config/fields.py:146
+#: chrono_thumbnails/config/fields.py:178
 msgid "Sheet border"
 msgstr "シートの枠線"
 
-#: chrono_thumbnails/config/fields.py:147
-#: chrono_thumbnails/ui/mainwindow.py:302
+#: chrono_thumbnails/config/fields.py:179
+#: chrono_thumbnails/ui/mainwindow.py:335
 msgid "File"
 msgstr "ファイル"
 
-#: chrono_thumbnails/config/fields.py:147
-#: chrono_thumbnails/config/fields.py:351
-#: chrono_thumbnails/ui/mainwindow.py:258
+#: chrono_thumbnails/config/fields.py:179
+#: chrono_thumbnails/config/fields.py:383
+#: chrono_thumbnails/ui/mainwindow.py:291
 msgid "Name"
 msgstr "名前"
 
-#: chrono_thumbnails/config/fields.py:147
+#: chrono_thumbnails/config/fields.py:179
 msgid "Sheets that are already there"
 msgstr "既にあるシート"
 
-#: chrono_thumbnails/config/fields.py:147
+#: chrono_thumbnails/config/fields.py:179
 msgid "Where"
 msgstr "保存先"
 
-#: chrono_thumbnails/config/fields.py:148
+#: chrono_thumbnails/config/fields.py:180
 msgid "Each frame as a picture"
 msgstr "各フレームの画像"
 
-#: chrono_thumbnails/config/fields.py:148
+#: chrono_thumbnails/config/fields.py:180
 msgid "One picture"
 msgstr "1枚の画像"
 
-#: chrono_thumbnails/config/fields.py:150
+#: chrono_thumbnails/config/fields.py:182
 msgid "Type:"
 msgstr "種類:"
 
-#: chrono_thumbnails/config/fields.py:152
+#: chrono_thumbnails/config/fields.py:184
 msgid "Automatic works out the grid per video from its length and shape; Fixed uses the columns and rows below; Mosaic uses a preset or a layout of your own. The group under the sheet size holds the settings of the type you choose"
 msgstr "「自動」は動画ごとに長さと形からグリッドを決めます。「固定」は下の列数と行数を使います。「モザイク」はプリセットまたは独自のレイアウトを使います。シートサイズの下のグループに、選んだ種類の設定があります"
 
-#: chrono_thumbnails/config/fields.py:154
+#: chrono_thumbnails/config/fields.py:186
 msgid "Layout type"
 msgstr "レイアウトの種類"
 
-#: chrono_thumbnails/config/fields.py:155
+#: chrono_thumbnails/config/fields.py:187
 msgid "Sheet size, at most"
 msgstr "シートサイズ (最大)"
 
-#: chrono_thumbnails/config/fields.py:156
+#: chrono_thumbnails/config/fields.py:188
 msgid "The largest width and height of the sheet in pixels; Automatic takes their shape as the shape to aim for"
 msgstr "シートの最大の幅と高さ (ピクセル)。「自動」ではこの比率を目標の形とします"
 
-#: chrono_thumbnails/config/fields.py:157
+#: chrono_thumbnails/config/fields.py:189
 msgid "Largest sheet width"
 msgstr "シートの最大幅"
 
-#: chrono_thumbnails/config/fields.py:158
+#: chrono_thumbnails/config/fields.py:190
 msgid "Largest sheet height"
 msgstr "シートの最大高さ"
 
-#: chrono_thumbnails/config/fields.py:158
+#: chrono_thumbnails/config/fields.py:190
 msgid "x"
 msgstr "x"
 
-#: chrono_thumbnails/config/fields.py:159
+#: chrono_thumbnails/config/fields.py:191
 msgid "Gap across"
 msgstr "横の間隔"
 
-#: chrono_thumbnails/config/fields.py:159
+#: chrono_thumbnails/config/fields.py:191
 msgid "Gaps"
 msgstr "間隔"
 
-#: chrono_thumbnails/config/fields.py:159
+#: chrono_thumbnails/config/fields.py:191
 msgid "across"
 msgstr "横"
 
-#: chrono_thumbnails/config/fields.py:160
+#: chrono_thumbnails/config/fields.py:192
 msgid "Gap down"
 msgstr "縦の間隔"
 
-#: chrono_thumbnails/config/fields.py:160
+#: chrono_thumbnails/config/fields.py:192
 msgid "down"
 msgstr "縦"
 
-#: chrono_thumbnails/config/fields.py:161
+#: chrono_thumbnails/config/fields.py:193
 msgid "Around the whole sheet"
 msgstr "シート全体の周り"
 
-#: chrono_thumbnails/config/fields.py:161
+#: chrono_thumbnails/config/fields.py:193
 msgid "Margin"
 msgstr "余白"
 
-#: chrono_thumbnails/config/fields.py:163
+#: chrono_thumbnails/config/fields.py:195
 msgid "Longest time between frames"
 msgstr "フレーム間の最長時間"
 
-#: chrono_thumbnails/config/fields.py:163
+#: chrono_thumbnails/config/fields.py:195
 msgid "s"
 msgstr "秒"
 
-#: chrono_thumbnails/config/fields.py:164
-#: chrono_thumbnails/core/autogrid.py:145
-#: chrono_thumbnails/core/autogrid.py:148
+#: chrono_thumbnails/config/fields.py:196
+#: chrono_thumbnails/core/autogrid.py:160
+#: chrono_thumbnails/core/autogrid.py:163
 msgid "Fewest rows for a square video"
 msgstr "正方形の動画の最少行数"
 
-#: chrono_thumbnails/config/fields.py:164
+#: chrono_thumbnails/config/fields.py:196
 msgid "Rows for a square video:"
 msgstr "正方形の動画の行数:"
 
-#: chrono_thumbnails/config/fields.py:165
+#: chrono_thumbnails/config/fields.py:197
 msgid "The rows of the smallest grid for a square video; other shapes get this times the square root of their shape: 3 gives 5x4 for 16:9 and 8x2 for 9:16"
 msgstr "正方形の動画での最小グリッドの行数。他の形では、この値に形の平方根を掛けます。3 なら 16:9 で 5x4、9:16 で 8x2 になります"
 
-#: chrono_thumbnails/config/fields.py:167
-#: chrono_thumbnails/core/autogrid.py:147
+#: chrono_thumbnails/config/fields.py:199
+#: chrono_thumbnails/core/autogrid.py:162
 msgid "Most rows for a square video"
 msgstr "正方形の動画の最多行数"
 
-#: chrono_thumbnails/config/fields.py:167
+#: chrono_thumbnails/config/fields.py:199
 msgid "to"
 msgstr "～"
 
-#: chrono_thumbnails/config/fields.py:168
+#: chrono_thumbnails/config/fields.py:200
 msgid "The rows of the largest grid for a square video, the same way: 9 gives 15x12 for 16:9; a longer video gets its frames further apart"
 msgstr "正方形の動画での最大グリッドの行数で、同じ方法です。9 なら 16:9 で 15x12 になります。長い動画ほどフレームの間隔が広がります"
 
-#: chrono_thumbnails/config/fields.py:170
+#: chrono_thumbnails/config/fields.py:202
 msgid "% empty"
 msgstr "% 以上"
 
-#: chrono_thumbnails/config/fields.py:170
+#: chrono_thumbnails/config/fields.py:202
 msgid "Add a column when a tile would stay at least"
 msgstr "列を追加する条件: タイルの空きが"
 
-#: chrono_thumbnails/config/fields.py:171
+#: chrono_thumbnails/config/fields.py:203
 msgid "When at least this share of a tile's width would stay empty, a column more is taken and the tiles get a bit smaller"
 msgstr "タイルの幅のこの割合以上が空いてしまうときは、列を1つ増やし、タイルを少し小さくします"
 
-#: chrono_thumbnails/config/fields.py:173
+#: chrono_thumbnails/config/fields.py:205
 msgid "Columns"
 msgstr "列"
 
-#: chrono_thumbnails/config/fields.py:174
+#: chrono_thumbnails/config/fields.py:206
 msgid "Rows"
 msgstr "行"
 
-#: chrono_thumbnails/config/fields.py:175
-#: chrono_thumbnails/core/simplegrid.py:143
-#: chrono_thumbnails/core/simplegrid.py:152
+#: chrono_thumbnails/config/fields.py:207
+#: chrono_thumbnails/core/simplegrid.py:135
+#: chrono_thumbnails/core/simplegrid.py:144
 msgid "Tile width"
 msgstr "タイルの幅"
 
-#: chrono_thumbnails/config/fields.py:176
+#: chrono_thumbnails/config/fields.py:208
 msgid "Tile height:"
 msgstr "タイルの高さ:"
 
-#: chrono_thumbnails/config/fields.py:177
+#: chrono_thumbnails/config/fields.py:209
 msgid "as large as fits the sheet"
 msgstr "シートに収まる最大"
 
-#: chrono_thumbnails/config/fields.py:177
+#: chrono_thumbnails/config/fields.py:209
 msgid "from the video's shape"
 msgstr "動画の形から"
 
-#: chrono_thumbnails/config/fields.py:177
+#: chrono_thumbnails/config/fields.py:209
 msgid "the video's own size"
 msgstr "動画自体のサイズ"
 
-#: chrono_thumbnails/config/fields.py:178
+#: chrono_thumbnails/config/fields.py:210
 msgid "16:9 with bars in"
 msgstr "16:9 (帯付き)"
 
-#: chrono_thumbnails/config/fields.py:178
+#: chrono_thumbnails/config/fields.py:210
 msgid "fixed"
 msgstr "固定"
 
-#: chrono_thumbnails/config/fields.py:179
+#: chrono_thumbnails/config/fields.py:211
 msgid "From the video's shape: the height follows the tile width. The video's own size: the tiles at the video's size, the width too. As large as fits the sheet: the tiles as large as fits the sheet size, at the video's shape; with one frame every so many seconds only the width is filled. 16:9: the tile is the width by 9 / 16 of it, the frame keeps its shape inside it with bars around it. Fixed: the frame is stretched to this height"
 msgstr "動画の形から: 高さはタイルの幅に従います。動画自体のサイズ: タイルは動画のサイズで、幅も同じです。シートに収まる最大: 動画の形のまま、シートサイズに収まる最大のタイルにします。数秒ごとに1フレームのときは幅だけを満たします。16:9: タイルは幅とその 9 / 16 の高さで、フレームは形を保ったまま周りに帯が付きます。固定: フレームをこの高さに引き伸ばします"
 
-#: chrono_thumbnails/config/fields.py:182
+#: chrono_thumbnails/config/fields.py:214
 msgid "Tile height"
 msgstr "タイルの高さ"
 
-#: chrono_thumbnails/config/fields.py:183
+#: chrono_thumbnails/config/fields.py:215
 msgid "black"
 msgstr "黒"
 
-#: chrono_thumbnails/config/fields.py:183
+#: chrono_thumbnails/config/fields.py:215
 msgid "the background colour"
 msgstr "背景色"
 
-#: chrono_thumbnails/config/fields.py:184
+#: chrono_thumbnails/config/fields.py:216
 msgid "Bars in"
 msgstr "帯の色"
 
-#: chrono_thumbnails/config/fields.py:184
+#: chrono_thumbnails/config/fields.py:216
 msgid "The bars around the frame: black, or the background colour of the Background page"
 msgstr "フレームの周りの帯: 黒、または「背景」ページの背景色です"
 
-#: chrono_thumbnails/config/fields.py:185
+#: chrono_thumbnails/config/fields.py:217
 msgid "Fixed tile height"
 msgstr "タイルの固定高さ"
 
-#: chrono_thumbnails/config/fields.py:185
-#: chrono_thumbnails/config/fields.py:269
+#: chrono_thumbnails/config/fields.py:217
+#: chrono_thumbnails/config/fields.py:301
 msgid "px"
 msgstr "px"
 
-#: chrono_thumbnails/config/fields.py:186
+#: chrono_thumbnails/config/fields.py:218
 msgid "Swap width and height for vertical videos"
 msgstr "縦向きの動画では幅と高さを入れ替える"
 
-#: chrono_thumbnails/config/fields.py:187
+#: chrono_thumbnails/config/fields.py:219
 msgid "Tile width 400 gives 224x400 instead of 400x224 for a vertical video"
 msgstr "タイルの幅が 400 のとき、縦向きの動画は 400x224 ではなく 224x400 になります"
 
-#: chrono_thumbnails/config/fields.py:188
+#: chrono_thumbnails/config/fields.py:220
 msgid "Fit the columns and rows to the sheet's shape"
 msgstr "列と行をシートの形に合わせる"
 
-#: chrono_thumbnails/config/fields.py:189
+#: chrono_thumbnails/config/fields.py:221
 msgid "For videos that are not 16:9: the columns x rows tiles are laid out in the columns and rows whose sheet comes closest to the shape of the sheet size"
 msgstr "16:9 以外の動画向け: 列 x 行 のタイルを、シートの形がシートサイズの形に最も近くなる列数と行数に並べ替えます"
 
-#: chrono_thumbnails/config/fields.py:192
+#: chrono_thumbnails/config/fields.py:224
 msgid "Use"
 msgstr "使用"
 
-#: chrono_thumbnails/config/fields.py:193
-#: chrono_thumbnails/config/fields.py:198
+#: chrono_thumbnails/config/fields.py:225
+#: chrono_thumbnails/config/fields.py:230
 msgid "Construction Set"
 msgstr "コンストラクションセット"
 
-#: chrono_thumbnails/config/fields.py:193
-#: chrono_thumbnails/config/fields.py:196
+#: chrono_thumbnails/config/fields.py:225
+#: chrono_thumbnails/config/fields.py:228
 msgid "Preset"
 msgstr "プリセット"
 
-#: chrono_thumbnails/config/fields.py:193
-#: chrono_thumbnails/config/fields.py:199
+#: chrono_thumbnails/config/fields.py:225
+#: chrono_thumbnails/config/fields.py:231
 msgid "Slot 1"
 msgstr "スロット 1"
 
-#: chrono_thumbnails/config/fields.py:193
-#: chrono_thumbnails/config/fields.py:200
+#: chrono_thumbnails/config/fields.py:225
+#: chrono_thumbnails/config/fields.py:232
 msgid "Slot 2"
 msgstr "スロット 2"
 
-#: chrono_thumbnails/config/fields.py:194
-#: chrono_thumbnails/config/fields.py:201
+#: chrono_thumbnails/config/fields.py:226
+#: chrono_thumbnails/config/fields.py:233
 msgid "Slot 3"
 msgstr "スロット 3"
 
-#: chrono_thumbnails/config/fields.py:194
+#: chrono_thumbnails/config/fields.py:226
 msgid "The layout of the Mosaic: the preset below, or one of your own layouts"
 msgstr "モザイクのレイアウト: 下のプリセット、または独自のレイアウトのひとつ"
 
-#: chrono_thumbnails/config/fields.py:195
+#: chrono_thumbnails/config/fields.py:227
 msgid "Mosaic, use"
 msgstr "モザイク、使用"
 
-#: chrono_thumbnails/config/fields.py:197
+#: chrono_thumbnails/config/fields.py:229
 msgid "The presets 1 to 30; # is a small tile, a letter a larger one"
 msgstr "プリセット 1～30。# は小さいタイル、文字は大きいタイルです"
 
-#: chrono_thumbnails/config/fields.py:203
+#: chrono_thumbnails/config/fields.py:235
 msgid "Frames:"
 msgstr "フレーム:"
 
-#: chrono_thumbnails/config/fields.py:203
+#: chrono_thumbnails/config/fields.py:235
 msgid "one every"
 msgstr "1フレームごと"
 
-#: chrono_thumbnails/config/fields.py:203
+#: chrono_thumbnails/config/fields.py:235
 msgid "spread evenly"
 msgstr "均等に配置"
 
-#: chrono_thumbnails/config/fields.py:204
+#: chrono_thumbnails/config/fields.py:236
 msgid "One frame every so many seconds"
 msgstr "数秒ごとに1フレーム"
 
-#: chrono_thumbnails/config/fields.py:205
+#: chrono_thumbnails/config/fields.py:237
 msgid "Spread evenly: the grid decides how many frames, spread over the video. One every so many seconds: the first frame at the end of Skip the first with Take the very first frame, else one step in; steps past the end of the video are not taken, so places may stay empty"
 msgstr "均等に配置: フレーム数はグリッドで決まり、動画全体に均等に配置されます。数秒ごとに1フレーム: 最初のフレームは、「最初のフレームを取る」がオンなら「最初をスキップ」の終わりに、オフなら1ステップ後に置かれます。動画の終わりを過ぎるステップは取らないので、空きが残ることがあります"
 
-#: chrono_thumbnails/config/fields.py:208
+#: chrono_thumbnails/config/fields.py:240
 msgid "Seconds between frames"
 msgstr "フレーム間の秒数"
 
-#: chrono_thumbnails/config/fields.py:209
+#: chrono_thumbnails/config/fields.py:241
 msgid "When they do not fit:"
 msgstr "収まらないとき:"
 
-#: chrono_thumbnails/config/fields.py:210
+#: chrono_thumbnails/config/fields.py:242
 msgid "leave out what does not fit"
 msgstr "収まらない分は省く"
 
-#: chrono_thumbnails/config/fields.py:210
+#: chrono_thumbnails/config/fields.py:242
 msgid "make the grid larger"
 msgstr "グリッドを大きくする"
 
-#: chrono_thumbnails/config/fields.py:210
+#: chrono_thumbnails/config/fields.py:242
 msgid "several sheets"
 msgstr "複数のシート"
 
-#: chrono_thumbnails/config/fields.py:211
+#: chrono_thumbnails/config/fields.py:243
 msgid "several sheets plus one with all frames"
 msgstr "複数のシートと全フレームの1枚"
 
-#: chrono_thumbnails/config/fields.py:212
+#: chrono_thumbnails/config/fields.py:244
 msgid "Leave out: the frames that do not fit are not taken; a Fixed grid loses rows when the frames do not fill them. Larger: Automatic picks a larger grid, Fixed adds rows; a Mosaic cannot grow, its tiles take the first frames. Several sheets: sheets of the profile's grid (clip.mp4_multi.0001.jpg), each with its stamp [001 / 003] in a corner; plus one with all frames: also the one sheet that holds every frame, under the plain name"
 msgstr "省く: 収まらないフレームは取りません。固定グリッドは、フレームで埋まらない行を失います。大きくする: 「自動」はより大きなグリッドを選び、「固定」は行を追加します。モザイクは大きくできないので、タイルは最初のフレームを取ります。複数のシート: プロファイルのグリッドのシート (clip.mp4_multi.0001.jpg) で、それぞれ隅にスタンプ [001 / 003] が付きます。全フレームの1枚を加える: すべてのフレームを含む1枚も、通常の名前で作ります"
 
-#: chrono_thumbnails/config/fields.py:216
+#: chrono_thumbnails/config/fields.py:248
 msgid "When they do not fit"
 msgstr "収まらないとき"
 
-#: chrono_thumbnails/config/fields.py:217
+#: chrono_thumbnails/config/fields.py:249
 msgid "Skip the first"
 msgstr "最初をスキップ"
 
-#: chrono_thumbnails/config/fields.py:218
+#: chrono_thumbnails/config/fields.py:250
 #: chrono_thumbnails/core/positions.py:40
 msgid "Skip the first, %"
 msgstr "最初をスキップ、%"
 
-#: chrono_thumbnails/config/fields.py:219
+#: chrono_thumbnails/config/fields.py:251
 #: chrono_thumbnails/core/positions.py:40
 msgid "Skip the first, seconds"
 msgstr "最初をスキップ、秒"
 
-#: chrono_thumbnails/config/fields.py:220
+#: chrono_thumbnails/config/fields.py:252
 msgid "Skip the first, the unit"
 msgstr "最初をスキップ、単位"
 
-#: chrono_thumbnails/config/fields.py:221
+#: chrono_thumbnails/config/fields.py:253
 msgid "Skip the last"
 msgstr "最後をスキップ"
 
-#: chrono_thumbnails/config/fields.py:222
+#: chrono_thumbnails/config/fields.py:254
 #: chrono_thumbnails/core/positions.py:41
 msgid "Skip the last, %"
 msgstr "最後をスキップ、%"
 
-#: chrono_thumbnails/config/fields.py:223
+#: chrono_thumbnails/config/fields.py:255
 #: chrono_thumbnails/core/positions.py:41
 msgid "Skip the last, seconds"
 msgstr "最後をスキップ、秒"
 
-#: chrono_thumbnails/config/fields.py:224
+#: chrono_thumbnails/config/fields.py:256
 msgid "Skip the last, the unit"
 msgstr "最後をスキップ、単位"
 
-#: chrono_thumbnails/config/fields.py:225
+#: chrono_thumbnails/config/fields.py:257
 msgid "Take the very first frame"
 msgstr "最初のフレームを取る"
 
-#: chrono_thumbnails/config/fields.py:226
+#: chrono_thumbnails/config/fields.py:258
 msgid "The first frame sits at the start of the video, or at the end of Skip the first when that is on; off, the first frame sits one step in. The step itself follows from this box and Take the very last frame: with both on the part between the skips is divided by the frames less one, with one of them by the frames, with neither by one more"
 msgstr "最初のフレームは動画の先頭に置かれます。「最初をスキップ」がオンならその終わりに置かれます。オフのときは1ステップ後に置かれます。ステップ自体は、このボックスと「最後のフレームを取る」で決まります。両方オンなら、スキップの間の部分をフレーム数 - 1 で割り、片方だけならフレーム数で割り、どちらもオフならフレーム数 + 1 で割ります"
 
-#: chrono_thumbnails/config/fields.py:229
+#: chrono_thumbnails/config/fields.py:261
 msgid "Take the very last frame"
 msgstr "最後のフレームを取る"
 
-#: chrono_thumbnails/config/fields.py:230
+#: chrono_thumbnails/config/fields.py:262
 msgid "The last frame sits at the end of the video, or at the start of Skip the last when that is on"
 msgstr "最後のフレームは動画の終わりに置かれます。「最後をスキップ」がオンならその始まりに置かれます"
 
-#: chrono_thumbnails/config/fields.py:231
+#: chrono_thumbnails/config/fields.py:263
 msgid "Order:"
 msgstr "順序:"
 
-#: chrono_thumbnails/config/fields.py:232
+#: chrono_thumbnails/config/fields.py:264
 msgid "column by column"
 msgstr "列ごと"
 
-#: chrono_thumbnails/config/fields.py:232
+#: chrono_thumbnails/config/fields.py:264
 msgid "row by row"
 msgstr "行ごと"
 
-#: chrono_thumbnails/config/fields.py:232
+#: chrono_thumbnails/config/fields.py:264
 msgid "shuffled"
 msgstr "シャッフル"
 
-#: chrono_thumbnails/config/fields.py:233
+#: chrono_thumbnails/config/fields.py:265
 msgid "Order"
 msgstr "順序"
 
-#: chrono_thumbnails/config/fields.py:234
+#: chrono_thumbnails/config/fields.py:266
 msgid "The order in which the frames fill the tiles, for every layout type: column by column goes by the left edges of the tiles, then their tops; shuffled gives the same video the same order every time"
 msgstr "フレームがタイルを埋める順序で、すべてのレイアウトの種類に共通です。列ごとはタイルの左端、次に上端の順に進みます。シャッフルは同じ動画なら毎回同じ順序になります"
 
-#: chrono_thumbnails/config/fields.py:236
+#: chrono_thumbnails/config/fields.py:268
 msgid "Move each frame by chance, at most"
 msgstr "各フレームをランダムにずらす (最大)"
 
-#: chrono_thumbnails/config/fields.py:237
+#: chrono_thumbnails/config/fields.py:269
 msgid "Each step between two frames is stretched or shortened by chance, by up to half this share of the step, so the frames shift along the video; every run draws again"
 msgstr "2つのフレームの間の各ステップが、ステップのこの割合の半分までランダムに伸び縮みし、フレームが動画に沿ってずれます。実行のたびに抽選し直します"
 
-#: chrono_thumbnails/config/fields.py:238
+#: chrono_thumbnails/config/fields.py:270
 msgid "Move each frame by chance"
 msgstr "各フレームをランダムにずらす"
 
-#: chrono_thumbnails/config/fields.py:239
+#: chrono_thumbnails/config/fields.py:271
 msgid "% of the step"
 msgstr "% (ステップの)"
 
-#: chrono_thumbnails/config/fields.py:239 chrono_thumbnails/core/timeline.py:82
+#: chrono_thumbnails/config/fields.py:271 chrono_thumbnails/core/timeline.py:82
 msgid "Move each frame, %"
 msgstr "各フレームをずらす、%"
 
-#: chrono_thumbnails/config/fields.py:240
+#: chrono_thumbnails/config/fields.py:272
 msgid "Try another frame when a frame is of one colour"
 msgstr "フレームが単色のときは別のフレームを試す"
 
-#: chrono_thumbnails/config/fields.py:241
+#: chrono_thumbnails/config/fields.py:273
 msgid "A frame of one colour (black, white or any other) is replaced by the frame from the middle of the step to the next frame; when that one is of one colour too, the frame stays"
 msgstr "単色 (黒、白、その他) のフレームは、次のフレームまでのステップの中間のフレームに置き換えます。それも単色なら、元のフレームのままです"
 
-#: chrono_thumbnails/config/fields.py:243
+#: chrono_thumbnails/config/fields.py:275
 msgid "Count the first"
 msgstr "最初を別に数える"
 
-#: chrono_thumbnails/config/fields.py:244
+#: chrono_thumbnails/config/fields.py:276
 msgid "The first part of the video gets its own step between the frames. \"rarer\" always counts, and the middle then takes the frames the intro no longer uses; \"denser\" and \"every\" count only with one frame every so many seconds, and for a Mosaic only when the frames that do not fit make the grid larger or more sheets"
 msgstr "動画の最初の部分に、フレーム間の独自のステップを使います。「より粗く」は常に有効で、イントロが使わなくなったフレームを中間部分が取ります。「より細かく」と「ごとに」は、数秒ごとに1フレームのときのみ有効で、モザイクでは収まらないフレームでグリッドが大きくなるか、シートが増えるときのみ有効です"
 
-#: chrono_thumbnails/config/fields.py:247 chrono_thumbnails/core/timeline.py:70
+#: chrono_thumbnails/config/fields.py:279 chrono_thumbnails/core/timeline.py:70
 msgid "Intro, %"
 msgstr "イントロ、%"
 
-#: chrono_thumbnails/config/fields.py:248 chrono_thumbnails/core/timeline.py:70
+#: chrono_thumbnails/config/fields.py:280 chrono_thumbnails/core/timeline.py:70
 msgid "Intro, seconds"
 msgstr "イントロ、秒"
 
-#: chrono_thumbnails/config/fields.py:249
+#: chrono_thumbnails/config/fields.py:281
 msgid "Intro, the unit"
 msgstr "イントロ、単位"
 
-#: chrono_thumbnails/config/fields.py:249
+#: chrono_thumbnails/config/fields.py:281
 msgid "as intro"
 msgstr "をイントロとして"
 
-#: chrono_thumbnails/config/fields.py:250
+#: chrono_thumbnails/config/fields.py:282
 msgid "Intro, the answer"
 msgstr "イントロ、選択"
 
-#: chrono_thumbnails/config/fields.py:250
-#: chrono_thumbnails/config/fields.py:262
+#: chrono_thumbnails/config/fields.py:282
+#: chrono_thumbnails/config/fields.py:294
 msgid "and take frames"
 msgstr "フレームを取る:"
 
-#: chrono_thumbnails/config/fields.py:251 chrono_thumbnails/core/timeline.py:71
+#: chrono_thumbnails/config/fields.py:283 chrono_thumbnails/core/timeline.py:71
 msgid "Intro, denser"
 msgstr "イントロ、より細かく"
 
-#: chrono_thumbnails/config/fields.py:252 chrono_thumbnails/core/timeline.py:71
+#: chrono_thumbnails/config/fields.py:284 chrono_thumbnails/core/timeline.py:71
 msgid "Intro, rarer"
 msgstr "イントロ、より粗く"
 
-#: chrono_thumbnails/config/fields.py:253 chrono_thumbnails/core/timeline.py:72
+#: chrono_thumbnails/config/fields.py:285 chrono_thumbnails/core/timeline.py:72
 msgid "Intro, every"
 msgstr "イントロ、ごとに"
 
-#: chrono_thumbnails/config/fields.py:254
+#: chrono_thumbnails/config/fields.py:286
 msgid "Count the last"
 msgstr "最後を別に数える"
 
-#: chrono_thumbnails/config/fields.py:255
+#: chrono_thumbnails/config/fields.py:287
 msgid "The last part of the video gets its own step between the frames, from the frame whose next one would fall in it. \"rarer\" always counts, and the middle then takes the frames the outro no longer uses; \"denser\" and \"every\" count only with one frame every so many seconds, and for a Mosaic only when the frames that do not fit make the grid larger or more sheets"
 msgstr "動画の最後の部分に、フレーム間の独自のステップを使います。次のフレームがその部分に入るフレームから始まります。「より粗く」は常に有効で、アウトロが使わなくなったフレームを中間部分が取ります。「より細かく」と「ごとに」は、数秒ごとに1フレームのときのみ有効で、モザイクでは収まらないフレームでグリッドが大きくなるか、シートが増えるときのみ有効です"
 
-#: chrono_thumbnails/config/fields.py:259 chrono_thumbnails/core/timeline.py:73
+#: chrono_thumbnails/config/fields.py:291 chrono_thumbnails/core/timeline.py:73
 msgid "Outro, %"
 msgstr "アウトロ、%"
 
-#: chrono_thumbnails/config/fields.py:260 chrono_thumbnails/core/timeline.py:73
+#: chrono_thumbnails/config/fields.py:292 chrono_thumbnails/core/timeline.py:73
 msgid "Outro, seconds"
 msgstr "アウトロ、秒"
 
-#: chrono_thumbnails/config/fields.py:261
+#: chrono_thumbnails/config/fields.py:293
 msgid "Outro, the unit"
 msgstr "アウトロ、単位"
 
-#: chrono_thumbnails/config/fields.py:261
+#: chrono_thumbnails/config/fields.py:293
 msgid "as outro"
 msgstr "をアウトロとして"
 
-#: chrono_thumbnails/config/fields.py:262
+#: chrono_thumbnails/config/fields.py:294
 msgid "Outro, the answer"
 msgstr "アウトロ、選択"
 
-#: chrono_thumbnails/config/fields.py:263 chrono_thumbnails/core/timeline.py:74
+#: chrono_thumbnails/config/fields.py:295 chrono_thumbnails/core/timeline.py:74
 msgid "Outro, denser"
 msgstr "アウトロ、より細かく"
 
-#: chrono_thumbnails/config/fields.py:264 chrono_thumbnails/core/timeline.py:74
+#: chrono_thumbnails/config/fields.py:296 chrono_thumbnails/core/timeline.py:74
 msgid "Outro, rarer"
 msgstr "アウトロ、より粗く"
 
-#: chrono_thumbnails/config/fields.py:265 chrono_thumbnails/core/timeline.py:75
+#: chrono_thumbnails/config/fields.py:297 chrono_thumbnails/core/timeline.py:75
 msgid "Outro, every"
 msgstr "アウトロ、ごとに"
 
-#: chrono_thumbnails/config/fields.py:267
+#: chrono_thumbnails/config/fields.py:299
 msgid "White border"
 msgstr "白い枠"
 
-#: chrono_thumbnails/config/fields.py:268
+#: chrono_thumbnails/config/fields.py:300
 msgid "A white band of this many pixels around the frame of each tile: the frame is that much smaller than its tile"
 msgstr "各タイルのフレームの周りに付けるこのピクセル数の白い帯です。フレームはその分だけタイルより小さくなります"
 
-#: chrono_thumbnails/config/fields.py:269
+#: chrono_thumbnails/config/fields.py:301
 msgid "White border width"
 msgstr "白い枠の幅"
 
-#: chrono_thumbnails/config/fields.py:270
+#: chrono_thumbnails/config/fields.py:302
 msgid "Outline"
 msgstr "輪郭線"
 
-#: chrono_thumbnails/config/fields.py:271
+#: chrono_thumbnails/config/fields.py:303
 msgid "A line of the outline width in pixels at the very edge of each tile, inside the tile"
 msgstr "各タイルの縁のすぐ内側に引く、輪郭線の幅 (ピクセル) の線です"
 
-#: chrono_thumbnails/config/fields.py:272
-#: chrono_thumbnails/config/fields.py:276
-#: chrono_thumbnails/config/fields.py:293
-#: chrono_thumbnails/config/fields.py:296
-#: chrono_thumbnails/config/fields.py:309
-#: chrono_thumbnails/config/fields.py:331
-#: chrono_thumbnails/ui/optionwindows.py:103
-#: chrono_thumbnails/ui/ownwindows.py:48
+#: chrono_thumbnails/config/fields.py:304
+#: chrono_thumbnails/config/fields.py:308
+#: chrono_thumbnails/config/fields.py:325
+#: chrono_thumbnails/config/fields.py:328
+#: chrono_thumbnails/config/fields.py:341
+#: chrono_thumbnails/config/fields.py:363
+#: chrono_thumbnails/ui/optionwindows.py:112
+#: chrono_thumbnails/ui/ownwindows.py:49
 msgid "Colour"
 msgstr "色"
 
-#: chrono_thumbnails/config/fields.py:272
+#: chrono_thumbnails/config/fields.py:304
 msgid "Outline colour"
 msgstr "輪郭線の色"
 
-#: chrono_thumbnails/config/fields.py:273
+#: chrono_thumbnails/config/fields.py:305
 msgid "Outline width"
 msgstr "輪郭線の幅"
 
-#: chrono_thumbnails/config/fields.py:273
-#: chrono_thumbnails/config/fields.py:297
+#: chrono_thumbnails/config/fields.py:305
+#: chrono_thumbnails/config/fields.py:329
 msgid "Width"
 msgstr "幅"
 
-#: chrono_thumbnails/config/fields.py:274
+#: chrono_thumbnails/config/fields.py:306
 msgid "Drop shadow"
 msgstr "ドロップシャドウ"
 
-#: chrono_thumbnails/config/fields.py:275
+#: chrono_thumbnails/config/fields.py:307
 msgid "The tile's shape in the shadow colour behind each tile, moved the offset in pixels to the bottom right"
 msgstr "各タイルの後ろに、影の色でタイルの形を、オフセット (ピクセル) だけ右下にずらして描きます"
 
-#: chrono_thumbnails/config/fields.py:276
+#: chrono_thumbnails/config/fields.py:308
 msgid "Shadow colour"
 msgstr "影の色"
 
-#: chrono_thumbnails/config/fields.py:277
+#: chrono_thumbnails/config/fields.py:309
 msgid "All around"
 msgstr "全周"
 
-#: chrono_thumbnails/config/fields.py:278
+#: chrono_thumbnails/config/fields.py:310
 msgid "The shadow lies around the whole tile, the offset wide on every side, instead of to the bottom right"
 msgstr "影を右下ではなく、タイルの全周に、オフセットの幅で付けます"
 
-#: chrono_thumbnails/config/fields.py:279
-#: chrono_thumbnails/config/fields.py:325
+#: chrono_thumbnails/config/fields.py:311
+#: chrono_thumbnails/config/fields.py:357
 msgid "0 is invisible, 100 is solid"
 msgstr "0 は透明、100 は不透明"
 
-#: chrono_thumbnails/config/fields.py:279
-#: chrono_thumbnails/config/fields.py:299
-#: chrono_thumbnails/config/fields.py:325
+#: chrono_thumbnails/config/fields.py:311
+#: chrono_thumbnails/config/fields.py:331
+#: chrono_thumbnails/config/fields.py:357
 msgid "Opacity"
 msgstr "不透明度"
 
-#: chrono_thumbnails/config/fields.py:279
+#: chrono_thumbnails/config/fields.py:311
 msgid "Shadow opacity"
 msgstr "影の不透明度"
 
-#: chrono_thumbnails/config/fields.py:280
+#: chrono_thumbnails/config/fields.py:312
 msgid "Offset"
 msgstr "オフセット"
 
-#: chrono_thumbnails/config/fields.py:280
+#: chrono_thumbnails/config/fields.py:312
 msgid "Shadow offset"
 msgstr "影のオフセット"
 
-#: chrono_thumbnails/config/fields.py:281
+#: chrono_thumbnails/config/fields.py:313
 msgid "Cut corners"
 msgstr "角を切る"
 
-#: chrono_thumbnails/config/fields.py:282
+#: chrono_thumbnails/config/fields.py:314
 msgid "A corner of each tile is cut off straight, like the folded corner of a page, as big as a fifth of the tile's height; the background shows in the cut"
 msgstr "各タイルの角を、ページの折り角のようにまっすぐ切り落とします。大きさはタイルの高さの5分の1で、切り口には背景が見えます"
 
-#: chrono_thumbnails/config/fields.py:284
+#: chrono_thumbnails/config/fields.py:316
 msgid "Which corners"
 msgstr "切る角"
 
-#: chrono_thumbnails/config/fields.py:285
+#: chrono_thumbnails/config/fields.py:317
 msgid "Which corners are cut: one of the four, or two opposite ones"
 msgstr "切る角: 4つのうちの1つ、または向かい合う2つ"
 
-#: chrono_thumbnails/config/fields.py:286
+#: chrono_thumbnails/config/fields.py:318
 msgid "Grey scale"
 msgstr "グレースケール"
 
-#: chrono_thumbnails/config/fields.py:286
+#: chrono_thumbnails/config/fields.py:318
 msgid "The frames in grey; the time keeps its colour"
 msgstr "フレームをグレーにします。時刻の色は変わりません"
 
-#: chrono_thumbnails/config/fields.py:288
+#: chrono_thumbnails/config/fields.py:320
 msgid "Show the time (00:00:00)"
 msgstr "時刻を表示 (00:00:00)"
 
-#: chrono_thumbnails/config/fields.py:289
-#: chrono_thumbnails/config/fields.py:305
-#: chrono_thumbnails/ui/optionwindows.py:343
-#: chrono_thumbnails/ui/ownwindows.py:63
+#: chrono_thumbnails/config/fields.py:321
+#: chrono_thumbnails/config/fields.py:337
+#: chrono_thumbnails/ui/optionwindows.py:352
+#: chrono_thumbnails/ui/ownwindows.py:64
 msgid "Choose font"
 msgstr "フォントを選択"
 
-#: chrono_thumbnails/config/fields.py:290
+#: chrono_thumbnails/config/fields.py:322
 msgid "The largest font size; a wider time gets a smaller font"
 msgstr "最大のフォントサイズ。時刻が長いとフォントは小さくなります"
 
-#: chrono_thumbnails/config/fields.py:290
+#: chrono_thumbnails/config/fields.py:322
 msgid "Time font"
 msgstr "時刻のフォント"
 
-#: chrono_thumbnails/config/fields.py:291
-#: chrono_thumbnails/config/fields.py:307
+#: chrono_thumbnails/config/fields.py:323
+#: chrono_thumbnails/config/fields.py:339
 msgid "Font size"
 msgstr "フォントサイズ"
 
-#: chrono_thumbnails/config/fields.py:291
+#: chrono_thumbnails/config/fields.py:323
 msgid "Time font size"
 msgstr "時刻のフォントサイズ"
 
-#: chrono_thumbnails/config/fields.py:292
-#: chrono_thumbnails/config/fields.py:308
+#: chrono_thumbnails/config/fields.py:324
+#: chrono_thumbnails/config/fields.py:340
 msgid "Bold"
 msgstr "太字"
 
-#: chrono_thumbnails/config/fields.py:292
+#: chrono_thumbnails/config/fields.py:324
 msgid "Time bold"
 msgstr "時刻の太字"
 
-#: chrono_thumbnails/config/fields.py:293
+#: chrono_thumbnails/config/fields.py:325
 msgid "Time colour"
 msgstr "時刻の色"
 
-#: chrono_thumbnails/config/fields.py:294
 #: chrono_thumbnails/config/fields.py:326
+#: chrono_thumbnails/config/fields.py:358
 msgid "Corner"
 msgstr "隅"
 
-#: chrono_thumbnails/config/fields.py:294
+#: chrono_thumbnails/config/fields.py:326
 msgid "Time corner"
 msgstr "時刻の隅"
 
-#: chrono_thumbnails/config/fields.py:295
+#: chrono_thumbnails/config/fields.py:327
 msgid "Contour"
 msgstr "縁取り"
 
-#: chrono_thumbnails/config/fields.py:296
+#: chrono_thumbnails/config/fields.py:328
 msgid "Contour colour"
 msgstr "縁取りの色"
 
-#: chrono_thumbnails/config/fields.py:298
+#: chrono_thumbnails/config/fields.py:330
 msgid "Contour 1"
 msgstr "縁取り 1"
 
-#: chrono_thumbnails/config/fields.py:298
+#: chrono_thumbnails/config/fields.py:330
 msgid "Contour 2"
 msgstr "縁取り 2"
 
-#: chrono_thumbnails/config/fields.py:298
+#: chrono_thumbnails/config/fields.py:330
 msgid "Contour 3"
 msgstr "縁取り 3"
 
-#: chrono_thumbnails/config/fields.py:298
+#: chrono_thumbnails/config/fields.py:330
 msgid "Contour width"
 msgstr "縁取りの幅"
 
-#: chrono_thumbnails/config/fields.py:299
+#: chrono_thumbnails/config/fields.py:331
 msgid "Time opacity"
 msgstr "時刻の不透明度"
 
-#: chrono_thumbnails/config/fields.py:300
+#: chrono_thumbnails/config/fields.py:332
 msgid "Widest share of the tile"
 msgstr "タイルに対する最大の割合"
 
-#: chrono_thumbnails/config/fields.py:301
+#: chrono_thumbnails/config/fields.py:333
 msgid "A wider time gets a smaller font"
 msgstr "時刻が長いとフォントは小さくなります"
 
-#: chrono_thumbnails/config/fields.py:304
+#: chrono_thumbnails/config/fields.py:336
 msgid "Each line is a line of the header; a click on a variable in the list puts it where the cursor is. Empty: no header"
 msgstr "各行がヘッダーの1行になります。リストの変数をクリックすると、カーソルの位置に入ります。空のとき: ヘッダーなし"
 
-#: chrono_thumbnails/config/fields.py:307
+#: chrono_thumbnails/config/fields.py:339
 msgid "Header font size"
 msgstr "ヘッダーのフォントサイズ"
 
-#: chrono_thumbnails/config/fields.py:308
+#: chrono_thumbnails/config/fields.py:340
 msgid "Header bold"
 msgstr "ヘッダーの太字"
 
-#: chrono_thumbnails/config/fields.py:309
+#: chrono_thumbnails/config/fields.py:341
 msgid "Header colour"
 msgstr "ヘッダーの色"
 
-#: chrono_thumbnails/config/fields.py:310
+#: chrono_thumbnails/config/fields.py:342
 msgid "Header position"
 msgstr "ヘッダーの位置"
 
-#: chrono_thumbnails/config/fields.py:310
+#: chrono_thumbnails/config/fields.py:342
 msgid "Position"
 msgstr "位置"
 
-#: chrono_thumbnails/config/fields.py:311
+#: chrono_thumbnails/config/fields.py:343
 msgid "Separate thousands by spaces (2 324 MB)"
 msgstr "千の位をスペースで区切る (2 324 MB)"
 
-#: chrono_thumbnails/config/fields.py:312
+#: chrono_thumbnails/config/fields.py:344
 msgid "The file size in the header in bytes, MB and GB"
 msgstr "ヘッダーのファイルサイズをバイト、MB、GB で表示します"
 
-#: chrono_thumbnails/config/fields.py:314
+#: chrono_thumbnails/config/fields.py:346
 msgid "Background colour"
 msgstr "背景色"
 
-#: chrono_thumbnails/config/fields.py:315
+#: chrono_thumbnails/config/fields.py:347
 msgid "Your background"
 msgstr "独自の背景"
 
-#: chrono_thumbnails/config/fields.py:316
+#: chrono_thumbnails/config/fields.py:348
 msgid "The picture behind the tiles and the header, centred: a larger picture is scaled down to cover the sheet, a smaller one keeps its size unless Zoom in pictures smaller than their room is on"
 msgstr "タイルとヘッダーの後ろに中央揃えで置く画像です。大きい画像はシートを覆うまで縮小され、小さい画像は「領域より小さい画像を拡大」がオンでない限りそのままのサイズです"
 
-#: chrono_thumbnails/config/fields.py:318
+#: chrono_thumbnails/config/fields.py:350
 msgid "Background picture"
 msgstr "背景画像"
 
-#: chrono_thumbnails/config/fields.py:319
+#: chrono_thumbnails/config/fields.py:351
 msgid "Watermark"
 msgstr "透かし"
 
-#: chrono_thumbnails/config/fields.py:320
+#: chrono_thumbnails/config/fields.py:352
 msgid "The picture over the whole sheet in the chosen corner, inside the margin: a larger picture is scaled down to fit, a smaller one keeps its size unless Zoom in pictures smaller than their room is on"
 msgstr "シート全体の上の、余白の内側の選んだ隅に置く画像です。大きい画像は収まるまで縮小され、小さい画像は「領域より小さい画像を拡大」がオンでない限りそのままのサイズです"
 
-#: chrono_thumbnails/config/fields.py:322
+#: chrono_thumbnails/config/fields.py:354
 msgid "Watermark picture"
 msgstr "透かし画像"
 
-#: chrono_thumbnails/config/fields.py:323
+#: chrono_thumbnails/config/fields.py:355
 msgid "Transparent colour"
 msgstr "透明にする色"
 
-#: chrono_thumbnails/config/fields.py:324
+#: chrono_thumbnails/config/fields.py:356
 msgid "Pixels of exactly this colour become transparent; the picture's own transparency is kept too"
 msgstr "この色と全く同じピクセルが透明になります。画像自体の透明度も保たれます"
 
-#: chrono_thumbnails/config/fields.py:325
+#: chrono_thumbnails/config/fields.py:357
 msgid "Watermark opacity"
 msgstr "透かしの不透明度"
 
-#: chrono_thumbnails/config/fields.py:326
+#: chrono_thumbnails/config/fields.py:358
 msgid "Watermark corner"
 msgstr "透かしの隅"
 
-#: chrono_thumbnails/config/fields.py:327
+#: chrono_thumbnails/config/fields.py:359
 msgid "Zoom in pictures smaller than their room"
 msgstr "領域より小さい画像を拡大"
 
-#: chrono_thumbnails/config/fields.py:328
+#: chrono_thumbnails/config/fields.py:360
 msgid "Your background and the watermark: a picture smaller than its room is scaled up to fill it"
 msgstr "独自の背景と透かし: 領域より小さい画像を、領域を満たすまで拡大します"
 
-#: chrono_thumbnails/config/fields.py:329
+#: chrono_thumbnails/config/fields.py:361
 msgid "A line around the whole sheet"
 msgstr "シート全体を囲む線"
 
-#: chrono_thumbnails/config/fields.py:330
+#: chrono_thumbnails/config/fields.py:362
 msgid "A line of one pixel in this colour around the whole sheet, at its very edge"
 msgstr "シートの縁に、この色で幅1ピクセルの線を引きます"
 
-#: chrono_thumbnails/config/fields.py:331
+#: chrono_thumbnails/config/fields.py:363
 msgid "Sheet border colour"
 msgstr "シートの枠線の色"
 
-#: chrono_thumbnails/config/fields.py:333
+#: chrono_thumbnails/config/fields.py:365
 msgid "Save sheets:"
 msgstr "シートの保存先:"
 
-#: chrono_thumbnails/config/fields.py:333
+#: chrono_thumbnails/config/fields.py:365
 msgid "in this folder"
 msgstr "このフォルダー"
 
-#: chrono_thumbnails/config/fields.py:333
+#: chrono_thumbnails/config/fields.py:365
 msgid "next to each video"
 msgstr "各動画の隣"
 
-#: chrono_thumbnails/config/fields.py:334
+#: chrono_thumbnails/config/fields.py:366
 msgid "Save sheets in this folder"
 msgstr "シートをこのフォルダーに保存"
 
-#: chrono_thumbnails/config/fields.py:335
+#: chrono_thumbnails/config/fields.py:367
 msgid "Next to each video, or every sheet in one folder; the folder is made when it is missing"
 msgstr "各動画の隣、またはすべてのシートを1つのフォルダーに保存します。フォルダーがなければ作成されます"
 
-#: chrono_thumbnails/config/fields.py:336
+#: chrono_thumbnails/config/fields.py:368
 msgid "The folder for the sheets"
 msgstr "シートのフォルダー"
 
-#: chrono_thumbnails/config/fields.py:337
+#: chrono_thumbnails/config/fields.py:369
 msgid "Keep the folder structure"
 msgstr "フォルダー構造を保つ"
 
-#: chrono_thumbnails/config/fields.py:338
+#: chrono_thumbnails/config/fields.py:370
 msgid "The video's own folders are made again inside the folder, from the disk or share the video sits on, so videos of the same name from different folders keep their sheets apart"
 msgstr "動画があるディスクまたは共有からのフォルダーを、このフォルダー内に再現します。そのため、異なるフォルダーの同名の動画でもシートが混ざりません"
 
-#: chrono_thumbnails/config/fields.py:340
+#: chrono_thumbnails/config/fields.py:372
 msgid "Delete sheets whose video is gone"
 msgstr "動画がなくなったシートを削除"
 
-#: chrono_thumbnails/config/fields.py:341
+#: chrono_thumbnails/config/fields.py:373
 msgid "At Start every picture in the folder whose video has gone is deleted; a picture is kept while its video's folder cannot be reached, and one that holds no video is never touched"
 msgstr "開始時に、フォルダー内で動画がなくなったすべての画像を削除します。動画のフォルダーにアクセスできない間は画像を残し、動画のない画像には一切触れません"
 
-#: chrono_thumbnails/config/fields.py:343
+#: chrono_thumbnails/config/fields.py:375
 msgid "A folder for each video"
 msgstr "動画ごとにフォルダーを作る"
 
-#: chrono_thumbnails/config/fields.py:344
+#: chrono_thumbnails/config/fields.py:376
 msgid "Each video's sheets go to a folder of their own, named after the sheet (clip.mp4); when a file of that name is there already, after the video without its extension, and otherwise clip.mp4_folder"
 msgstr "各動画のシートを専用のフォルダーに入れ、フォルダー名はシートの名前 (clip.mp4) にします。同名のファイルが既にあるときは拡張子なしの動画名にし、それもだめなら clip.mp4_folder にします"
 
-#: chrono_thumbnails/config/fields.py:346
+#: chrono_thumbnails/config/fields.py:378
 msgid "A new folder for each run"
 msgstr "実行ごとに新しいフォルダーを作る"
 
-#: chrono_thumbnails/config/fields.py:347
+#: chrono_thumbnails/config/fields.py:379
 msgid "Each Start puts its sheets in a new folder Run_000001, counting up from the numbers already in that folder"
 msgstr "開始のたびに、シートを新しいフォルダー Run_000001 に入れます。番号は、そのフォルダーに既にある番号から順に増えます"
 
-#: chrono_thumbnails/config/fields.py:348
+#: chrono_thumbnails/config/fields.py:380
 msgid "Name:"
 msgstr "名前:"
 
-#: chrono_thumbnails/config/fields.py:349
+#: chrono_thumbnails/config/fields.py:381
 msgid "both"
 msgstr "両方"
 
-#: chrono_thumbnails/config/fields.py:349
+#: chrono_thumbnails/config/fields.py:381
 msgid "the folder's name with a number"
 msgstr "フォルダー名と番号"
 
-#: chrono_thumbnails/config/fields.py:349
+#: chrono_thumbnails/config/fields.py:381
 msgid "the video's name"
 msgstr "動画の名前"
 
-#: chrono_thumbnails/config/fields.py:350
+#: chrono_thumbnails/config/fields.py:382
 msgid "The video's name: clip.mp4.jpg; the folder's name with a number: the name of the video's folder with a number per sheet in that folder (Holiday_0001.jpg); both: Holiday_clip.mp4.jpg"
 msgstr "動画の名前: clip.mp4.jpg。フォルダー名と番号: 動画のフォルダー名に、そのフォルダー内のシートごとの番号を付けます (Holiday_0001.jpg)。両方: Holiday_clip.mp4.jpg"
 
-#: chrono_thumbnails/config/fields.py:352
+#: chrono_thumbnails/config/fields.py:384
 msgid "Remove the video extension"
 msgstr "動画の拡張子を除く"
 
-#: chrono_thumbnails/config/fields.py:353
+#: chrono_thumbnails/config/fields.py:385
 msgid "Add a suffix"
 msgstr "接尾辞を付ける"
 
-#: chrono_thumbnails/config/fields.py:354
+#: chrono_thumbnails/config/fields.py:386
 msgid "The text is added to the name just before the extension, exactly as typed (clip.mp4_sheet.jpg)"
 msgstr "入力したとおりのテキストを、拡張子の直前に名前へ追加します (clip.mp4_sheet.jpg)"
 
-#: chrono_thumbnails/config/fields.py:355
+#: chrono_thumbnails/config/fields.py:387
 msgid "Suffix"
 msgstr "接尾辞"
 
-#: chrono_thumbnails/config/fields.py:356
+#: chrono_thumbnails/config/fields.py:388
 msgid "Videos whose sheets exist:"
 msgstr "シートがある動画:"
 
-#: chrono_thumbnails/config/fields.py:356
+#: chrono_thumbnails/config/fields.py:388
 msgid "make them again"
 msgstr "再作成する"
 
-#: chrono_thumbnails/config/fields.py:356
+#: chrono_thumbnails/config/fields.py:388
 msgid "skip them"
 msgstr "スキップする"
 
-#: chrono_thumbnails/config/fields.py:357
+#: chrono_thumbnails/config/fields.py:389
 msgid "Skip them: a video is skipped when every file it would make is there already; only the names are looked at, not what is in the files"
 msgstr "スキップする: 作成するすべてのファイルが既にある動画は飛ばします。見るのは名前だけで、ファイルの中身は見ません"
 
-#: chrono_thumbnails/config/fields.py:358
+#: chrono_thumbnails/config/fields.py:390
 msgid "Videos whose sheets exist"
 msgstr "シートがある動画"
 
-#: chrono_thumbnails/config/fields.py:359
+#: chrono_thumbnails/config/fields.py:391
 msgid "When the name is taken:"
 msgstr "名前が使われているとき:"
 
-#: chrono_thumbnails/config/fields.py:360
+#: chrono_thumbnails/config/fields.py:392
 msgid "add a number if it is another video's sheet"
 msgstr "他の動画のシートなら番号を付ける"
 
-#: chrono_thumbnails/config/fields.py:360
+#: chrono_thumbnails/config/fields.py:392
 msgid "write over it"
 msgstr "上書きする"
 
-#: chrono_thumbnails/config/fields.py:361
+#: chrono_thumbnails/config/fields.py:393
 msgid "always add a number"
 msgstr "常に番号を付ける"
 
-#: chrono_thumbnails/config/fields.py:362
+#: chrono_thumbnails/config/fields.py:394
 msgid "Write over it: the file is replaced. Another video's sheet: the first free number is added (clip.mp4_(COPY_0001).jpg), a sheet of this video itself is made again. Always: a sheet never replaces a file, the next run gets the next number"
 msgstr "上書きする: ファイルを置き換えます。他の動画のシート: 最初の空き番号を付けます (clip.mp4_(COPY_0001).jpg)。この動画自身のシートは作り直します。常に: シートはファイルを置き換えず、次の実行では次の番号になります"
 
-#: chrono_thumbnails/config/fields.py:364
+#: chrono_thumbnails/config/fields.py:396
 msgid "When the name is taken"
 msgstr "名前が使われているとき"
 
-#: chrono_thumbnails/config/fields.py:365
+#: chrono_thumbnails/config/fields.py:397
 msgid "File type"
 msgstr "ファイル形式"
 
-#: chrono_thumbnails/config/fields.py:366
+#: chrono_thumbnails/config/fields.py:398
 msgid "BMP"
 msgstr "BMP"
 
-#: chrono_thumbnails/config/fields.py:366
+#: chrono_thumbnails/config/fields.py:398
 msgid "JPG"
 msgstr "JPG"
 
-#: chrono_thumbnails/config/fields.py:366
+#: chrono_thumbnails/config/fields.py:398
 msgid "PNG"
 msgstr "PNG"
 
-#: chrono_thumbnails/config/fields.py:366
+#: chrono_thumbnails/config/fields.py:398
 msgid "TIFF"
 msgstr "TIFF"
 
-#: chrono_thumbnails/config/fields.py:367
+#: chrono_thumbnails/config/fields.py:399
 msgid "The file type of the sheets, the frame files and the combined picture; BMP and TIFF files are many times larger than JPG"
 msgstr "シート、フレームのファイル、まとめた画像のファイル形式です。BMP と TIFF のファイルは JPG の何倍も大きくなります"
 
-#: chrono_thumbnails/config/fields.py:369
+#: chrono_thumbnails/config/fields.py:401
 msgid "JPEG quality"
 msgstr "JPEG の画質"
 
-#: chrono_thumbnails/config/fields.py:369
+#: chrono_thumbnails/config/fields.py:401
 msgid "Quality"
 msgstr "画質"
 
-#: chrono_thumbnails/config/fields.py:370
+#: chrono_thumbnails/config/fields.py:402
 msgid "Give the files the video's date and time"
 msgstr "ファイルに動画の日時を付ける"
 
-#: chrono_thumbnails/config/fields.py:371
+#: chrono_thumbnails/config/fields.py:403
 msgid "The sheet gets the date and time of the video's last change"
 msgstr "シートに動画の最終更新日時を付けます"
 
-#: chrono_thumbnails/config/fields.py:373
+#: chrono_thumbnails/config/fields.py:405
 msgid "Also save each frame as a picture"
 msgstr "各フレームも画像として保存"
 
-#: chrono_thumbnails/config/fields.py:374
+#: chrono_thumbnails/config/fields.py:406
 msgid "Each frame of a sheet is also saved as a picture of its own next to the sheet, named after it with the frame's number from 0000: clip.mp4.0002.jpg"
 msgstr "シートの各フレームを、シートの隣に個別の画像としても保存します。名前はシートの名前に 0000 から始まるフレーム番号を付けたものです: clip.mp4.0002.jpg"
 
-#: chrono_thumbnails/config/fields.py:376
+#: chrono_thumbnails/config/fields.py:408
 msgid "With the tile effects"
 msgstr "タイルの効果を付ける"
 
-#: chrono_thumbnails/config/fields.py:377
+#: chrono_thumbnails/config/fields.py:409
 msgid "Each frame file gets the tile effects and the time of the profile, as its tile on the sheet; the shadow lies outside the tile and is left out"
 msgstr "各フレームのファイルに、シート上のタイルと同じように、プロファイルのタイルの効果と時刻を付けます。影はタイルの外側にあるため省かれます"
 
-#: chrono_thumbnails/config/fields.py:379
+#: chrono_thumbnails/config/fields.py:411
 msgid "With the watermark"
 msgstr "透かしを付ける"
 
-#: chrono_thumbnails/config/fields.py:380
+#: chrono_thumbnails/config/fields.py:412
 msgid "Each frame file gets the profile's watermark, when it is on, in its corner"
 msgstr "オンのとき、各フレームのファイルの隅にプロファイルの透かしを付けます"
 
-#: chrono_thumbnails/config/fields.py:381
+#: chrono_thumbnails/config/fields.py:413
 msgid "At the video's own size"
 msgstr "動画自体のサイズで"
 
-#: chrono_thumbnails/config/fields.py:382
+#: chrono_thumbnails/config/fields.py:414
 msgid "Each frame file at the video's own size instead of the size of its tile"
 msgstr "各フレームのファイルを、タイルのサイズではなく動画自体のサイズにします"
 
-#: chrono_thumbnails/config/fields.py:383
+#: chrono_thumbnails/config/fields.py:415
 msgid "The time in the name"
 msgstr "名前に時刻を入れる"
 
-#: chrono_thumbnails/config/fields.py:384
+#: chrono_thumbnails/config/fields.py:416
 msgid "The frame's time is added to the name of each frame file: clip.mp4.0002 - 00-01-05.jpg"
 msgstr "各フレームのファイル名にフレームの時刻を追加します: clip.mp4.0002 - 00-01-05.jpg"
 
-#: chrono_thumbnails/config/fields.py:385
+#: chrono_thumbnails/config/fields.py:417
 msgid "Also put all sheets of a run in one picture"
 msgstr "実行のすべてのシートを1枚の画像にまとめる"
 
-#: chrono_thumbnails/config/fields.py:386
+#: chrono_thumbnails/config/fields.py:418
 msgid "After a run, the sheets it made are put in one picture, named after the folder the first video is in (_Holiday.all.jpg), in the folder of the first sheet"
 msgstr "実行後、作成したシートを1枚の画像にまとめます。名前は最初の動画があるフォルダー名にし (_Holiday.all.jpg)、最初のシートのフォルダーに保存します"
 
-#: chrono_thumbnails/config/fields.py:388
+#: chrono_thumbnails/config/fields.py:420
 msgid "Side by side"
 msgstr "横に並べる"
 
-#: chrono_thumbnails/config/fields.py:389
+#: chrono_thumbnails/config/fields.py:421
 msgid "The sheets side by side in one row; otherwise one under the other"
 msgstr "シートを1列に横に並べます。オフのときは縦に積みます"
 
-#: chrono_thumbnails/config/fields.py:390
+#: chrono_thumbnails/config/fields.py:422
 msgid "Sheets per picture"
 msgstr "1枚あたりのシート数"
 
-#: chrono_thumbnails/config/fields.py:391
+#: chrono_thumbnails/config/fields.py:423
 msgid "All: every sheet of the run in one picture; a number: a picture per so many sheets, numbered (_Holiday.all_pack.0001.jpg)"
 msgstr "すべて: 実行のすべてのシートを1枚に。数字: その枚数ごとに1枚の画像にし、番号を付けます (_Holiday.all_pack.0001.jpg)"
 
-#: chrono_thumbnails/config/fields.py:394
+#: chrono_thumbnails/config/fields.py:426
 msgid "Language"
 msgstr "言語"
 
-#: chrono_thumbnails/config/fields.py:395
+#: chrono_thumbnails/config/fields.py:427
 msgid "The language of every window of the program"
 msgstr "プログラムのすべてのウィンドウの言語"
 
-#: chrono_thumbnails/config/fields.py:396
-#: chrono_thumbnails/config/fields.py:397
+#: chrono_thumbnails/config/fields.py:428
+#: chrono_thumbnails/config/fields.py:429
 msgid "Theme"
 msgstr "テーマ"
 
-#: chrono_thumbnails/config/fields.py:397
+#: chrono_thumbnails/config/fields.py:429
 msgid "Dark"
 msgstr "ダーク"
 
-#: chrono_thumbnails/config/fields.py:397
+#: chrono_thumbnails/config/fields.py:429
 msgid "Follow the system"
 msgstr "システムに従う"
 
-#: chrono_thumbnails/config/fields.py:397
+#: chrono_thumbnails/config/fields.py:429
 msgid "Light"
 msgstr "ライト"
 
-#: chrono_thumbnails/config/fields.py:398
+#: chrono_thumbnails/config/fields.py:430
 msgid "Light or dark windows; Follow the system switches along with the system"
 msgstr "明るいウィンドウまたは暗いウィンドウ。「システムに従う」はシステムの切り替えに合わせます"
 
-#: chrono_thumbnails/config/fields.py:399
+#: chrono_thumbnails/config/fields.py:431
 msgid "UI Scaling"
 msgstr "UI の拡大率"
 
-#: chrono_thumbnails/config/fields.py:400
+#: chrono_thumbnails/config/fields.py:432
 msgid "How large every window of the program is drawn: its text, buttons, boxes and spacing"
 msgstr "プログラムのすべてのウィンドウを描画する大きさ: テキスト、ボタン、ボックス、間隔"
 
-#: chrono_thumbnails/config/fields.py:401
-#: chrono_thumbnails/config/fields.py:403
-#: chrono_thumbnails/ui/settingswindow.py:84
+#: chrono_thumbnails/config/fields.py:433
+#: chrono_thumbnails/config/fields.py:435
+#: chrono_thumbnails/ui/settingswindow.py:94
 msgid "Check for updates"
 msgstr "更新の確認"
 
-#: chrono_thumbnails/config/fields.py:402
+#: chrono_thumbnails/config/fields.py:434
 msgid "Daily"
 msgstr "毎日"
 
-#: chrono_thumbnails/config/fields.py:402
+#: chrono_thumbnails/config/fields.py:434
 msgid "Monthly"
 msgstr "毎月"
 
-#: chrono_thumbnails/config/fields.py:402
-msgid "Off"
-msgstr "オフ"
+#: chrono_thumbnails/config/fields.py:434
+msgid "Never"
+msgstr "しない"
 
-#: chrono_thumbnails/config/fields.py:402
+#: chrono_thumbnails/config/fields.py:434
 msgid "Weekly"
 msgstr "毎週"
 
-#: chrono_thumbnails/config/fields.py:403
+#: chrono_thumbnails/config/fields.py:435
 msgid "How often the program asks GitHub for a newer version; Check now asks at once"
 msgstr "プログラムが GitHub に新しいバージョンを問い合わせる頻度。「今すぐ確認」はすぐに問い合わせます"
 
-#: chrono_thumbnails/config/fields.py:404
-#: chrono_thumbnails/ui/optionwindows.py:732
+#: chrono_thumbnails/config/fields.py:436
+#: chrono_thumbnails/ui/optionwindows.py:766
 msgid "Video Extensions"
 msgstr "動画の拡張子"
 
-#: chrono_thumbnails/config/fields.py:404
+#: chrono_thumbnails/config/fields.py:436
 msgid "Videos"
 msgstr "動画"
 
-#: chrono_thumbnails/config/fields.py:405
+#: chrono_thumbnails/config/fields.py:437
 msgid "The extensions a file must have to count as a video, for Add Folders, Add Files and a drop on the window; the button opens the list to tick them"
 msgstr "フォルダーの追加、ファイルの追加、ウィンドウへのドロップで、動画として扱うファイルの拡張子です。ボタンでリストを開いて選択します"
 
-#: chrono_thumbnails/config/fields.py:407
+#: chrono_thumbnails/config/fields.py:439
 msgid "Longest time for one sheet"
 msgstr "1枚のシートの最長時間"
 
-#: chrono_thumbnails/config/fields.py:407
+#: chrono_thumbnails/config/fields.py:439
 msgid "Timeouts"
 msgstr "タイムアウト"
 
-#: chrono_thumbnails/config/fields.py:408
+#: chrono_thumbnails/config/fields.py:440
 msgid "A video whose sheet takes longer than this is stopped and fails with a message; the run goes on with the next video. One call to ffprobe or ffmpeg keeps its own limit of 60 seconds"
 msgstr "シートの作成がこれより長くかかる動画は停止され、メッセージ付きで失敗します。実行は次の動画に進みます。ffprobe または ffmpeg の1回の呼び出しには、別に 60 秒の制限があります"
 
-#: chrono_thumbnails/config/profile.py:95
+#: chrono_thumbnails/config/profile.py:99
 #, python-brace-format
 msgid "{key} is no field here"
 msgstr "{key} はここでは項目ではありません"
 
-#: chrono_thumbnails/config/profile.py:98
+#: chrono_thumbnails/config/profile.py:102
 msgid "{value!r} does not fit the field {key}"
 msgstr "{value!r} は項目 {key} に合いません"
 
-#: chrono_thumbnails/config/profile.py:142
+#: chrono_thumbnails/config/profile.py:154
 #, python-brace-format
 msgid "{name}: the profile file is damaged; every value is back at its default"
 msgstr "{name}: プロファイルのファイルが壊れています。すべての値が既定値に戻りました"
 
-#: chrono_thumbnails/config/profile.py:145
+#: chrono_thumbnails/config/profile.py:157
 #, python-brace-format
 msgid "{name}: the profile file holds no values; every value is back at its default"
 msgstr "{name}: プロファイルのファイルに値がありません。すべての値が既定値に戻りました"
 
-#: chrono_thumbnails/config/profile.py:157
+#: chrono_thumbnails/config/profile.py:169
 #, python-brace-format
 msgid "{profile}: {field} had an unusable value; it is back at its default"
 msgstr "{profile}: {field} の値が使えなかったため、既定値に戻りました"
 
-#: chrono_thumbnails/config/profile.py:193
+#: chrono_thumbnails/config/profile.py:205
 msgid "the file is no profile: it is not a JSON file"
 msgstr "このファイルはプロファイルではありません: JSON ファイルではありません"
 
-#: chrono_thumbnails/config/profile.py:195
+#: chrono_thumbnails/config/profile.py:207
 msgid "the file is no profile: it holds no profile values"
 msgstr "このファイルはプロファイルではありません: プロファイルの値がありません"
 
-#: chrono_thumbnails/config/profile.py:224
+#: chrono_thumbnails/config/profile.py:241
 msgid "The profile name"
 msgstr "プロファイル名"
 
-#: chrono_thumbnails/config/profile.py:238
+#: chrono_thumbnails/config/profile.py:255
 msgid "the file is not there"
 msgstr "ファイルがありません"
 
-#: chrono_thumbnails/config/profile.py:240
+#: chrono_thumbnails/config/profile.py:257
 msgid "there is no permission for it"
 msgstr "その権限がありません"
 
-#: chrono_thumbnails/config/profile.py:242
+#: chrono_thumbnails/config/profile.py:259
 msgid "it is a folder, not a file"
 msgstr "ファイルではなくフォルダーです"
 
-#: chrono_thumbnails/config/profile.py:244
+#: chrono_thumbnails/config/profile.py:261
 msgid "it is not a text file"
 msgstr "テキストファイルではありません"
 
-#: chrono_thumbnails/config/profile.py:246
+#: chrono_thumbnails/config/profile.py:263
 msgid "the disk is full"
 msgstr "ディスクがいっぱいです"
 
-#: chrono_thumbnails/config/profile.py:249
+#: chrono_thumbnails/config/profile.py:266
 msgid "an unknown error"
 msgstr "不明なエラー"
 
-#: chrono_thumbnails/config/profile.py:256
+#: chrono_thumbnails/config/profile.py:273
 #, python-brace-format
 msgid "{name}: the profile could not be read ({reason}); every value is at its default"
 msgstr "{name}: プロファイルを読み込めませんでした ({reason})。すべての値が既定値です"
 
-#: chrono_thumbnails/config/profile.py:263
+#: chrono_thumbnails/config/profile.py:280
 msgid "{name!r} cannot be a profile name"
 msgstr "{name!r} はプロファイル名にできません"
 
-#: chrono_thumbnails/config/profile.py:282
+#: chrono_thumbnails/config/profile.py:299
 msgid "{new!r} cannot be a profile name"
 msgstr "{new!r} はプロファイル名にできません"
 
-#: chrono_thumbnails/config/profile.py:284
+#: chrono_thumbnails/config/profile.py:301
 #, python-brace-format
 msgid "a profile named {new} already exists"
 msgstr "{new} という名前のプロファイルは既にあります"
 
-#: chrono_thumbnails/config/settings.py:113
+#: chrono_thumbnails/config/settings.py:119
 #, python-brace-format
 msgid "{tab}: {name} had an unusable value; it is back at its default"
 msgstr "{tab}: {name} の値が使えなかったため、既定値に戻りました"
 
 #: chrono_thumbnails/core/autogrid.py:61
-msgid "the margin and the header leave no room for thumbnails on a sheet of this size"
-msgstr "このサイズのシートでは、余白とヘッダーでサムネイルの場所がなくなります"
-
-#: chrono_thumbnails/core/autogrid.py:108
-msgid "the longest time between frames must be above zero"
-msgstr "フレーム間の最長時間は 0 より大きくする必要があります"
-
-#: chrono_thumbnails/core/autogrid.py:141
-msgid "the shape of the video is unknown"
-msgstr "動画の形が不明です"
-
-#: chrono_thumbnails/core/autogrid.py:143
-#: chrono_thumbnails/core/simplegrid.py:133
-#: chrono_thumbnails/core/specialgrid.py:225
 msgid "a gap, the margin or the header is below zero"
 msgstr "間隔、余白、またはヘッダーが 0 未満です"
 
-#: chrono_thumbnails/core/autogrid.py:145
-#: chrono_thumbnails/core/simplegrid.py:143
+#: chrono_thumbnails/core/autogrid.py:69
+msgid "the margin and the header leave no room for thumbnails on a sheet of the largest size"
+msgstr "最大サイズのシートでも、余白とヘッダーでサムネイルの場所がなくなります"
+
+#: chrono_thumbnails/core/autogrid.py:77
+msgid "the margin and the header leave no room for thumbnails on a sheet of this size"
+msgstr "このサイズのシートでは、余白とヘッダーでサムネイルの場所がなくなります"
+
+#: chrono_thumbnails/core/autogrid.py:124
+msgid "the longest time between frames must be above zero"
+msgstr "フレーム間の最長時間は 0 より大きくする必要があります"
+
+#: chrono_thumbnails/core/autogrid.py:157
+msgid "the shape of the video is unknown"
+msgstr "動画の形が不明です"
+
+#: chrono_thumbnails/core/autogrid.py:160
+#: chrono_thumbnails/core/simplegrid.py:135
 #, python-brace-format
 msgid "{name} must be at least 1"
 msgstr "{name} は 1 以上にしてください"
 
-#: chrono_thumbnails/core/autogrid.py:147
+#: chrono_thumbnails/core/autogrid.py:162
 #, python-brace-format
 msgid "{name} must be at least {other}"
 msgstr "{name} は {other} 以上にしてください"
 
-#: chrono_thumbnails/core/autogrid.py:161
+#: chrono_thumbnails/core/autogrid.py:176
 msgid "not even one thumbnail fits on a sheet of this size"
 msgstr "このサイズのシートにはサムネイルが1つも収まりません"
 
@@ -1699,136 +1701,131 @@ msgstr "{name} は 0 以上にしてください ({amount} ではなく)"
 msgid "the number of frames must be at least 1, not {count}"
 msgstr "フレーム数は 1 以上にする必要があります ({count} は不可)"
 
-#: chrono_thumbnails/core/sheetname.py:67
+#: chrono_thumbnails/core/sheetname.py:76
 #, python-brace-format
 msgid "{what} \"{name}\" is empty"
 msgstr "{what} \"{name}\" が空です"
 
-#: chrono_thumbnails/core/sheetname.py:69
+#: chrono_thumbnails/core/sheetname.py:78
 #, python-brace-format
 msgid "{what} \"{name}\" is no name"
 msgstr "{what} \"{name}\" は名前になりません"
 
-#: chrono_thumbnails/core/sheetname.py:71
+#: chrono_thumbnails/core/sheetname.py:80
 #, python-brace-format
 msgid "{what} \"{name}\" holds a slash"
 msgstr "{what} \"{name}\" にスラッシュが含まれています"
 
-#: chrono_thumbnails/core/sheetname.py:74
+#: chrono_thumbnails/core/sheetname.py:83
 #, python-brace-format
 msgid "{what} \"{name}\" holds a character Windows does not allow ({characters})"
 msgstr "{what} \"{name}\" に Windows で使えない文字が含まれています ({characters})"
 
-#: chrono_thumbnails/core/sheetname.py:76
+#: chrono_thumbnails/core/sheetname.py:85
 #, python-brace-format
 msgid "{what} \"{name}\" ends with a dot or a space, which Windows does not allow"
 msgstr "{what} \"{name}\" の末尾がピリオドまたはスペースですが、Windows では使えません"
 
-#: chrono_thumbnails/core/sheetname.py:78
+#: chrono_thumbnails/core/sheetname.py:87
 #, python-brace-format
 msgid "{what} \"{name}\" is a name Windows keeps for a device"
 msgstr "{what} \"{name}\" は Windows がデバイス用に予約している名前です"
 
-#: chrono_thumbnails/core/sheetname.py:149
+#: chrono_thumbnails/core/sheetname.py:158
 msgid "Save sheets in this folder is on, but no folder is chosen in The folder for the sheets (Files)"
 msgstr "「シートをこのフォルダーに保存」がオンですが、「シートのフォルダー」(ファイル) にフォルダーが選ばれていません"
 
-#: chrono_thumbnails/core/sheetname.py:152
+#: chrono_thumbnails/core/sheetname.py:161
 #, python-brace-format
 msgid "The folder for the sheets \"{own_folder}\" is no full path"
 msgstr "シートのフォルダー \"{own_folder}\" はフルパスではありません"
 
-#: chrono_thumbnails/core/sheetname.py:156
+#: chrono_thumbnails/core/sheetname.py:165
 msgid "Preserve folders structure: the folder"
 msgstr "フォルダー構造を保つ: フォルダー"
 
-#: chrono_thumbnails/core/sheetname.py:166
+#: chrono_thumbnails/core/sheetname.py:175
 msgid "the run's folder"
 msgstr "実行のフォルダー"
 
-#: chrono_thumbnails/core/sheetname.py:168
+#: chrono_thumbnails/core/sheetname.py:177
 msgid "the job's folder"
 msgstr "ジョブのフォルダー"
 
-#: chrono_thumbnails/core/sheetname.py:222
+#: chrono_thumbnails/core/sheetname.py:231
 msgid "the sheet's name"
 msgstr "シートの名前"
 
-#: chrono_thumbnails/core/sheetname.py:234
+#: chrono_thumbnails/core/sheetname.py:243
 msgid "a video by web address is saved in The folder for the sheets (Files, Settings) or in the \"Internet\" folder of the settings folder, and neither is set"
 msgstr "Web アドレスの動画は、「シートのフォルダー」(ファイル、設定) または設定フォルダーの \"Internet\" フォルダーに保存されますが、どちらも設定されていません"
 
-#: chrono_thumbnails/core/simplegrid.py:74
-#: chrono_thumbnails/core/specialgrid.py:230
-msgid "the margin and the header leave no room for thumbnails on a sheet of the largest size"
-msgstr "最大サイズのシートでも、余白とヘッダーでサムネイルの場所がなくなります"
-
-#: chrono_thumbnails/core/simplegrid.py:87
+#: chrono_thumbnails/core/simplegrid.py:80
 #, python-brace-format
 msgid "{columns} x {rows} tiles do not fit on a sheet of the largest size"
 msgstr "{columns} x {rows} のタイルは最大サイズのシートに収まりません"
 
-#: chrono_thumbnails/core/simplegrid.py:109
+#: chrono_thumbnails/core/simplegrid.py:102
 msgid "the largest sheet width and height must be above zero to fit the screen's shape"
 msgstr "画面の形に合わせるには、シートの最大の幅と高さが 0 より大きい必要があります"
 
-#: chrono_thumbnails/core/simplegrid.py:131
-#: chrono_thumbnails/core/specialgrid.py:223
+#: chrono_thumbnails/core/simplegrid.py:124
+#: chrono_thumbnails/core/specialgrid.py:224
 msgid "the size of the video is unknown"
 msgstr "動画のサイズが不明です"
 
-#: chrono_thumbnails/core/simplegrid.py:135
+#: chrono_thumbnails/core/simplegrid.py:127
 msgid "Columns and Rows must be at least 1"
 msgstr "「列」と「行」は 1 以上にする必要があります"
 
-#: chrono_thumbnails/core/simplegrid.py:152
+#: chrono_thumbnails/core/simplegrid.py:144
 #, python-brace-format
 msgid "{name} {value} leaves a tile of less than 1 pixel for this video"
 msgstr "{name} {value} では、この動画のタイルが 1 ピクセル未満になります"
 
-#: chrono_thumbnails/core/specialgrid.py:26
+#: chrono_thumbnails/core/specialgrid.py:27
 msgid "One line per row of cells: # is a small tile, . an empty cell, and a letter or digit filling a rectangle of cells is one larger tile (AA over AA is a tile of 2 x 2 cells). / also ends a row; spaces are left out. The frames fill the tiles in the order of the Order setting (Moments)"
 msgstr "セルの行ごとに1行: # は小さいタイル、. は空のセル、セルの長方形を満たす文字または数字は1つの大きいタイルです (AA の下に AA は 2 x 2 セルのタイル)。/ でも行が終わります。スペースは無視されます。フレームは「順序」の設定の順にタイルを埋めます"
 
-#: chrono_thumbnails/core/specialgrid.py:139
+#: chrono_thumbnails/core/specialgrid.py:140
 msgid "the layout's grid has no cells"
 msgstr "レイアウトのグリッドにセルがありません"
 
-#: chrono_thumbnails/core/specialgrid.py:141
+#: chrono_thumbnails/core/specialgrid.py:142
 msgid "the layout has no tiles"
 msgstr "レイアウトにタイルがありません"
 
-#: chrono_thumbnails/core/specialgrid.py:144
+#: chrono_thumbnails/core/specialgrid.py:145
 #, python-brace-format
 msgid "tile {number} (column {column}, row {row}, {width} x {height} cells)"
 msgstr "タイル {number} ({column} 列目、{row} 行目、{width} x {height} セル)"
 
-#: chrono_thumbnails/core/specialgrid.py:146
+#: chrono_thumbnails/core/specialgrid.py:147
 #, python-brace-format
 msgid "{name} has no cells"
 msgstr "{name} にセルがありません"
 
-#: chrono_thumbnails/core/specialgrid.py:148
+#: chrono_thumbnails/core/specialgrid.py:149
 #, python-brace-format
 msgid "{name} lies outside the grid of {columns} x {rows} cells"
 msgstr "{name} が {columns} x {rows} セルのグリッドの外にあります"
 
-#: chrono_thumbnails/core/specialgrid.py:153
+#: chrono_thumbnails/core/specialgrid.py:154
 #, python-brace-format
 msgid "{name} overlaps tile {other}"
 msgstr "{name} がタイル {other} と重なっています"
 
-#: chrono_thumbnails/core/specialgrid.py:163
+#: chrono_thumbnails/core/specialgrid.py:164
 #, python-brace-format
 msgid "the layout has no tiles: use {SMALL_TILE} for a small tile and letters for a larger one"
 msgstr "レイアウトにタイルがありません。小さいタイルには {SMALL_TILE}、大きいタイルには文字を使ってください"
 
-#: chrono_thumbnails/core/specialgrid.py:182
+#: chrono_thumbnails/core/specialgrid.py:183
 #, python-brace-format
 msgid "the cells of \"{mark}\" from column {column}, row {row} do not fill a rectangle"
 msgstr "{column} 列目、{row} 行目からの \"{mark}\" のセルが長方形を満たしていません"
 
-#: chrono_thumbnails/core/specialgrid.py:237
+#: chrono_thumbnails/core/specialgrid.py:234
 #, python-brace-format
 msgid "a layout of {columns} x {rows} cells does not fit on a sheet of the largest size"
 msgstr "{columns} x {rows} セルのレイアウトは最大サイズのシートに収まりません"
@@ -1856,23 +1853,24 @@ msgstr "「フレーム: 1フレームごと」が {step_seconds} 秒ではフ�
 msgid "only Frames: one every gives the positions without a number of places"
 msgstr "場所の数なしで位置を決められるのは「フレーム: 1フレームごと」だけです"
 
-#: chrono_thumbnails/core/videoinfo.py:155
+#: chrono_thumbnails/core/videoinfo.py:156
+#: chrono_thumbnails/core/videoinfo.py:178
 msgid "the file's properties could not be read"
 msgstr "ファイルのプロパティを読み込めませんでした"
 
-#: chrono_thumbnails/core/videoinfo.py:160
+#: chrono_thumbnails/core/videoinfo.py:161
 msgid "the file holds no video"
 msgstr "ファイルに動画がありません"
 
-#: chrono_thumbnails/core/videoinfo.py:163
+#: chrono_thumbnails/core/videoinfo.py:164
 msgid "the size of the video could not be read"
 msgstr "動画のサイズを読み込めませんでした"
 
-#: chrono_thumbnails/core/videoinfo.py:168
+#: chrono_thumbnails/core/videoinfo.py:169
 msgid "the length of the video could not be read"
 msgstr "動画の長さを読み込めませんでした"
 
-#: chrono_thumbnails/engine/factoryreset.py:33
+#: chrono_thumbnails/engine/factoryreset.py:34
 msgid "not the settings folder of Chrono Thumbnails"
 msgstr "Chrono Thumbnails の設定フォルダーではありません"
 
@@ -1901,208 +1899,211 @@ msgstr "フレームは 1 x 1 ピクセル以上にする必要があります (
 msgid "ffmpeg gave no frame at {position_seconds:.1f} seconds"
 msgstr "ffmpeg は {position_seconds:.1f} 秒の位置でフレームを返しませんでした"
 
-#: chrono_thumbnails/engine/jobs.py:124
+#: chrono_thumbnails/engine/jobs.py:139
 #, python-brace-format
 msgid "at least 1 video at the same time, not {parallel}"
 msgstr "同時に処理する動画は 1 本以上にする必要があります ({parallel} は不可)"
 
-#: chrono_thumbnails/engine/orphans.py:53
+#: chrono_thumbnails/engine/orphans.py:62
 #, python-brace-format
 msgid "{path}: could not be read ({value})"
 msgstr "{path}: 読み込めませんでした ({value})"
 
-#: chrono_thumbnails/engine/orphans.py:87
+#: chrono_thumbnails/engine/orphans.py:96
 #, python-brace-format
 msgid "{path}: could not be deleted ({value})"
 msgstr "{path}: 削除できませんでした ({value})"
 
-#: chrono_thumbnails/engine/releases.py:120
-#: chrono_thumbnails/engine/releases.py:122
-msgid "GitHub's list of releases could not be read"
-msgstr "GitHub のリリース一覧を読み込めませんでした"
-
-#: chrono_thumbnails/engine/releases.py:146
-msgid "An update is only taken from GitHub"
-msgstr "更新は GitHub からのみ取得します"
-
-#: chrono_thumbnails/engine/releases.py:164
-#: chrono_thumbnails/engine/releases.py:169
-#: chrono_thumbnails/engine/releases.py:203
-#: chrono_thumbnails/engine/releases.py:206
-#: chrono_thumbnails/engine/releases.py:244
-#: chrono_thumbnails/engine/releases.py:263
-#: chrono_thumbnails/engine/releases.py:267
-#: chrono_thumbnails/engine/releases.py:270
+#: chrono_thumbnails/engine/releases.py:51
 msgid "The download was stopped"
 msgstr "ダウンロードが中止されました"
 
-#: chrono_thumbnails/engine/releases.py:179
+#: chrono_thumbnails/engine/releases.py:128
+#: chrono_thumbnails/engine/releases.py:130
+msgid "GitHub's list of releases could not be read"
+msgstr "GitHub のリリース一覧を読み込めませんでした"
+
+#: chrono_thumbnails/engine/releases.py:154
+msgid "An update is only taken from GitHub"
+msgstr "更新は GitHub からのみ取得します"
+
+#: chrono_thumbnails/engine/releases.py:187
 msgid "GitHub passed the request on without saying where"
 msgstr "GitHub は転送先を示さずにリクエストを転送しました"
 
-#: chrono_thumbnails/engine/releases.py:183
+#: chrono_thumbnails/engine/releases.py:191
 msgid "GitHub passed the request on too often"
 msgstr "GitHub がリクエストを転送した回数が多すぎます"
 
-#: chrono_thumbnails/engine/releases.py:195
-#: chrono_thumbnails/engine/releases.py:241
+#: chrono_thumbnails/engine/releases.py:203
+#: chrono_thumbnails/engine/releases.py:249
 #, python-brace-format
 msgid "GitHub answered {status}"
 msgstr "GitHub の応答: {status}"
 
-#: chrono_thumbnails/engine/releases.py:204
+#: chrono_thumbnails/engine/releases.py:212
 #, python-brace-format
 msgid "GitHub could not be reached: {error}"
 msgstr "GitHub に接続できませんでした: {error}"
 
-#: chrono_thumbnails/engine/releases.py:208
+#: chrono_thumbnails/engine/releases.py:216
 msgid "GitHub's list of releases is too large"
 msgstr "GitHub のリリース一覧が大きすぎます"
 
-#: chrono_thumbnails/engine/releases.py:250
+#: chrono_thumbnails/engine/releases.py:258
 msgid "The download is larger than GitHub said"
 msgstr "ダウンロードが GitHub の通知より大きくなっています"
 
-#: chrono_thumbnails/engine/releases.py:268
+#: chrono_thumbnails/engine/releases.py:276
 #, python-brace-format
 msgid "The download was interrupted: {error}"
 msgstr "ダウンロードが中断されました: {error}"
 
-#: chrono_thumbnails/engine/releases.py:272
+#: chrono_thumbnails/engine/releases.py:280
 msgid "The download was interrupted before it was complete"
 msgstr "ダウンロードが完了前に中断されました"
 
-#: chrono_thumbnails/engine/sheetfiles.py:101
+#: chrono_thumbnails/engine/sheetfiles.py:102
 #, python-brace-format
 msgid "{parent} holds a folder of every run number up to {LAST_RUN}"
 msgstr "{parent} に {LAST_RUN} までのすべての実行番号のフォルダーがあります"
 
-#: chrono_thumbnails/engine/sheetfiles.py:205
+#: chrono_thumbnails/engine/sheetfiles.py:206
 #, python-brace-format
 msgid "the sheet could not be saved in {parent} ({value})"
 msgstr "シートを {parent} に保存できませんでした ({value})"
 
-#: chrono_thumbnails/engine/sheetfiles.py:252
+#: chrono_thumbnails/engine/sheetfiles.py:253
 #, python-brace-format
 msgid "the folder {folder} could not be made ({value})"
 msgstr "フォルダー {folder} を作成できませんでした ({value})"
 
-#: chrono_thumbnails/engine/sheetfiles.py:263
+#: chrono_thumbnails/engine/sheetfiles.py:264
 #, python-brace-format
 msgid "the sheet could not be saved in {folder} ({value})"
 msgstr "シートを {folder} に保存できませんでした ({value})"
 
-#: chrono_thumbnails/engine/sheetfiles.py:292
+#: chrono_thumbnails/engine/sheetfiles.py:293
 #, python-brace-format
 msgid "{folder} holds a sheet of every number up to {LAST_COPY} of the naming scheme"
 msgstr "{folder} に、命名規則の {LAST_COPY} までのすべての番号のシートがあります"
 
-#: chrono_thumbnails/engine/sheetfiles.py:302
+#: chrono_thumbnails/engine/sheetfiles.py:303
 #, python-brace-format
 msgid "{folder} holds a sheet of every number up to {LAST_COPY} of \"{base}\""
 msgstr "{folder} に、\"{base}\" の {LAST_COPY} までのすべての番号のシートがあります"
 
-#: chrono_thumbnails/engine/sheetfiles.py:318
+#: chrono_thumbnails/engine/sheetfiles.py:319
 #, python-brace-format
 msgid "{folder} holds a sheet of another video under every number up to {LAST_COPY} of \"{base}\""
 msgstr "{folder} に、\"{base}\" の {LAST_COPY} までのすべての番号で他の動画のシートがあります"
 
-#: chrono_thumbnails/engine/sheetfiles.py:320
+#: chrono_thumbnails/engine/sheetfiles.py:321
 #, python-brace-format
 msgid "{folder} holds a picture under every number up to {LAST_COPY} of \"{base}\""
 msgstr "{folder} に、\"{base}\" の {LAST_COPY} までのすべての番号で画像があります"
 
-#: chrono_thumbnails/engine/sheetfiles.py:332
+#: chrono_thumbnails/engine/sheetfiles.py:333
 #, python-brace-format
 msgid "the video's date and time could not be set on {sheet} ({value})"
 msgstr "動画の日時を {sheet} に設定できませんでした ({value})"
 
-#: chrono_thumbnails/engine/tools.py:48
+#: chrono_thumbnails/engine/sheetrules.py:91
+#, python-brace-format
+msgid "there is no preset {number}: the presets are 1 to {len}"
+msgstr "プリセット {number} はありません。プリセットは 1～{len} です"
+
+#: chrono_thumbnails/engine/sheetrules.py:97
+#, python-brace-format
+msgid "{field}: {error}"
+msgstr "{field}: {error}"
+
+#: chrono_thumbnails/engine/tools.py:51
 #, python-brace-format
 msgid "{name} is not installed; Chrono Thumbnails needs it to read videos"
 msgstr "{name} がインストールされていません。Chrono Thumbnails が動画を読み込むのに必要です"
 
-#: chrono_thumbnails/engine/tools.py:63
+#: chrono_thumbnails/engine/tools.py:66
 #, python-brace-format
 msgid "{name} could not be started ({value})"
 msgstr "{name} を起動できませんでした ({value})"
 
-#: chrono_thumbnails/engine/tools.py:79
+#: chrono_thumbnails/engine/tools.py:82
 #, python-brace-format
 msgid "{name} did not finish within {time_limit_seconds:g} seconds"
 msgstr "{name} が {time_limit_seconds:g} 秒以内に終了しませんでした"
 
-#: chrono_thumbnails/engine/tools.py:83
+#: chrono_thumbnails/engine/tools.py:86
 #, python-brace-format
 msgid "{name} could not read the file: {reason}"
 msgstr "{name} がファイルを読み込めませんでした: {reason}"
 
-#: chrono_thumbnails/engine/tools.py:84
+#: chrono_thumbnails/engine/tools.py:87
 #, python-brace-format
 msgid "{name} could not read the file"
 msgstr "{name} がファイルを読み込めませんでした"
 
-#: chrono_thumbnails/engine/updates.py:58
-#: chrono_thumbnails/ui/updatewindows.py:41
+#: chrono_thumbnails/engine/updates.py:67
+#: chrono_thumbnails/ui/updatewindows.py:44
 msgid "This copy was not installed with an installer, so it can't be updated here."
 msgstr "このコピーはインストーラーでインストールされていないため、ここでは更新できません。"
 
-#: chrono_thumbnails/engine/updates.py:59
+#: chrono_thumbnails/engine/updates.py:68
 msgid "The update was damaged on the way, so it was removed. Please try again later."
 msgstr "更新が途中で破損したため、削除されました。後でもう一度お試しください。"
 
-#: chrono_thumbnails/engine/updates.py:60
+#: chrono_thumbnails/engine/updates.py:69
 #, python-brace-format
 msgid "The update could not be saved in {folder}: {reason}"
 msgstr "更新を {folder} に保存できませんでした: {reason}"
 
-#: chrono_thumbnails/engine/updates.py:61
+#: chrono_thumbnails/engine/updates.py:70
 #, python-brace-format
 msgid "Chrono Thumbnails {version} is no longer on GitHub."
 msgstr "Chrono Thumbnails {version} は GitHub にもうありません。"
 
-#: chrono_thumbnails/engine/updates.py:62
+#: chrono_thumbnails/engine/updates.py:71
 msgid "The update has changed since it was checked, so it was not installed."
 msgstr "更新が確認後に変更されたため、インストールされませんでした。"
 
-#: chrono_thumbnails/engine/updates.py:63
+#: chrono_thumbnails/engine/updates.py:72
 #, python-brace-format
 msgid "The update could not be read: {reason}"
 msgstr "更新を読み込めませんでした: {reason}"
 
-#: chrono_thumbnails/engine/updates.py:64
+#: chrono_thumbnails/engine/updates.py:73
 msgid "This is not an update of Chrono Thumbnails for this computer."
 msgstr "これはこのコンピューター用の Chrono Thumbnails の更新ではありません。"
 
-#: chrono_thumbnails/engine/updates.py:65
+#: chrono_thumbnails/engine/updates.py:74
 msgid "The system's software installer could not install the update."
 msgstr "システムのソフトウェアインストーラーが更新をインストールできませんでした。"
 
-#: chrono_thumbnails/engine/updates.py:66
+#: chrono_thumbnails/engine/updates.py:75
 #, python-brace-format
 msgid "The system's software installer could not install the update: {reason}"
 msgstr "システムのソフトウェアインストーラーが更新をインストールできませんでした: {reason}"
 
-#: chrono_thumbnails/ui/combine.py:34
+#: chrono_thumbnails/ui/combine.py:37
 #, python-brace-format
 msgid "the sheet {path} could not be read ({errorString})"
 msgstr "シート {path} を読み込めませんでした ({errorString})"
 
-#: chrono_thumbnails/ui/combine.py:40
+#: chrono_thumbnails/ui/combine.py:43
 #, python-brace-format
 msgid "the combined picture of {width} x {height} pixels is too large for a JPEG file, which holds at most {JPEG_LARGEST_SIDE} pixels a side; choose PNG (File type, Files) or fewer Sheets per picture"
 msgstr "{width} x {height} ピクセルのまとめた画像は JPEG ファイルには大きすぎます。JPEG は1辺が最大 {JPEG_LARGEST_SIDE} ピクセルです。PNG (「ファイル形式」、ファイル) を選ぶか、「1枚あたりのシート数」を減らしてください"
 
-#: chrono_thumbnails/ui/combine.py:42 chrono_thumbnails/ui/combine.py:67
+#: chrono_thumbnails/ui/combine.py:50
 #, python-brace-format
 msgid "the combined picture of {width} x {height} pixels is too large to make on this computer"
 msgstr "{width} x {height} ピクセルのまとめた画像は、このコンピューターで作成するには大きすぎます"
 
-#: chrono_thumbnails/ui/leaving.py:25 chrono_thumbnails/ui/settingswindow.py:86
+#: chrono_thumbnails/ui/leaving.py:26 chrono_thumbnails/ui/settingswindow.py:96
 msgid "Factory reset"
 msgstr "初期化"
 
-#: chrono_thumbnails/ui/leaving.py:26
+#: chrono_thumbnails/ui/leaving.py:27
 #, python-brace-format
 msgid ""
 "Not every setting could be deleted, so Chrono Thumbnails did not start again.\n"
@@ -2115,271 +2116,271 @@ msgstr ""
 "{path}\n"
 "{reason}"
 
-#: chrono_thumbnails/ui/leaving.py:27
+#: chrono_thumbnails/ui/leaving.py:28
 #, python-brace-format
 msgid "The update could not be started: {reason}"
 msgstr "更新を開始できませんでした: {reason}"
 
-#: chrono_thumbnails/ui/leaving.py:77 chrono_thumbnails/ui/updatewindows.py:47
+#: chrono_thumbnails/ui/leaving.py:79 chrono_thumbnails/ui/updatewindows.py:50
 msgid "Update"
 msgstr "更新"
 
-#: chrono_thumbnails/ui/mainwindow.py:117
+#: chrono_thumbnails/ui/mainwindow.py:139
 msgid "Ready for processing"
 msgstr "処理の準備完了"
 
-#: chrono_thumbnails/ui/mainwindow.py:118
+#: chrono_thumbnails/ui/mainwindow.py:140
 msgid "Skipped: sheet exists"
 msgstr "スキップ: シートが既にあります"
 
-#: chrono_thumbnails/ui/mainwindow.py:119
+#: chrono_thumbnails/ui/mainwindow.py:141
 msgid "Cancelled"
 msgstr "キャンセルしました"
 
-#: chrono_thumbnails/ui/mainwindow.py:120
+#: chrono_thumbnails/ui/mainwindow.py:142
 msgid "Lists of videos (*.txt *.lst);;All files (*)"
 msgstr "動画のリスト (*.txt *.lst);;すべてのファイル (*)"
 
-#: chrono_thumbnails/ui/mainwindow.py:121
+#: chrono_thumbnails/ui/mainwindow.py:143
 msgid "%v of %m frames, %p%"
 msgstr "%v / %m フレーム、%p%"
 
-#: chrono_thumbnails/ui/mainwindow.py:259
+#: chrono_thumbnails/ui/mainwindow.py:292
 msgid "Date"
 msgstr "日付"
 
-#: chrono_thumbnails/ui/mainwindow.py:279
+#: chrono_thumbnails/ui/mainwindow.py:311
 msgid "Add Folders"
 msgstr "フォルダーを追加"
 
-#: chrono_thumbnails/ui/mainwindow.py:280
+#: chrono_thumbnails/ui/mainwindow.py:312
 msgid "Add Files"
 msgstr "ファイルを追加"
 
-#: chrono_thumbnails/ui/mainwindow.py:281
-#: chrono_thumbnails/ui/mainwindow.py:514
+#: chrono_thumbnails/ui/mainwindow.py:313
+#: chrono_thumbnails/ui/mainwindow.py:549
 msgid "Add URL"
 msgstr "URL を追加"
 
-#: chrono_thumbnails/ui/mainwindow.py:282
+#: chrono_thumbnails/ui/mainwindow.py:314
 msgid "Add videos by web address (http, https, ftp, …), one per line"
 msgstr "Web アドレス (http、https、ftp、…) で動画を追加します (1行に1つ)"
 
-#: chrono_thumbnails/ui/mainwindow.py:288
-#: chrono_thumbnails/ui/mainwindow.py:1018
-#: chrono_thumbnails/ui/mainwindow.py:1147
+#: chrono_thumbnails/ui/mainwindow.py:321
+#: chrono_thumbnails/ui/mainwindow.py:1054
+#: chrono_thumbnails/ui/mainwindow.py:1182
 msgid "Progress"
 msgstr "進行状況"
 
-#: chrono_thumbnails/ui/mainwindow.py:289
+#: chrono_thumbnails/ui/mainwindow.py:322
 msgid "Items: 0"
 msgstr "項目: 0"
 
-#: chrono_thumbnails/ui/mainwindow.py:302
+#: chrono_thumbnails/ui/mainwindow.py:335
 msgid "Length"
 msgstr "長さ"
 
-#: chrono_thumbnails/ui/mainwindow.py:302
+#: chrono_thumbnails/ui/mainwindow.py:335
 msgid "Size"
 msgstr "サイズ"
 
-#: chrono_thumbnails/ui/mainwindow.py:330
+#: chrono_thumbnails/ui/mainwindow.py:363
 msgid "Move the chosen videos to the top of the list"
 msgstr "選んだ動画をリストの先頭に移動"
 
-#: chrono_thumbnails/ui/mainwindow.py:332
+#: chrono_thumbnails/ui/mainwindow.py:365
 msgid "Move the chosen videos one place up"
 msgstr "選んだ動画を1つ上に移動"
 
-#: chrono_thumbnails/ui/mainwindow.py:334
+#: chrono_thumbnails/ui/mainwindow.py:367
 msgid "Move the chosen videos one place down"
 msgstr "選んだ動画を1つ下に移動"
 
-#: chrono_thumbnails/ui/mainwindow.py:336
+#: chrono_thumbnails/ui/mainwindow.py:369
 msgid "Move the chosen videos to the bottom of the list"
 msgstr "選んだ動画をリストの末尾に移動"
 
-#: chrono_thumbnails/ui/mainwindow.py:339
-#: chrono_thumbnails/ui/mainwindow.py:1171
-#: chrono_thumbnails/ui/updatewindows.py:50
+#: chrono_thumbnails/ui/mainwindow.py:372
+#: chrono_thumbnails/ui/mainwindow.py:1207
+#: chrono_thumbnails/ui/updatewindows.py:53
 msgid "Stop"
 msgstr "停止"
 
-#: chrono_thumbnails/ui/mainwindow.py:340
+#: chrono_thumbnails/ui/mainwindow.py:373
 msgid "Stop making sheets; the work waits while you are asked"
 msgstr "シートの作成を停止します。確認中は作業が待機します"
 
-#: chrono_thumbnails/ui/mainwindow.py:341
+#: chrono_thumbnails/ui/mainwindow.py:374
 msgid "Remove"
 msgstr "削除"
 
-#: chrono_thumbnails/ui/mainwindow.py:342
+#: chrono_thumbnails/ui/mainwindow.py:375
 msgid "Clear All"
 msgstr "すべてクリア"
 
-#: chrono_thumbnails/ui/mainwindow.py:343
+#: chrono_thumbnails/ui/mainwindow.py:376
 msgid "Remove every video from the list"
 msgstr "リストからすべての動画を削除"
 
-#: chrono_thumbnails/ui/mainwindow.py:344
+#: chrono_thumbnails/ui/mainwindow.py:377
 msgid "Clear Completed"
 msgstr "完了分をクリア"
 
-#: chrono_thumbnails/ui/mainwindow.py:345
+#: chrono_thumbnails/ui/mainwindow.py:378
 #, python-brace-format
 msgid "Remove the videos marked {mark}"
 msgstr "{mark} の付いた動画を削除"
 
-#: chrono_thumbnails/ui/mainwindow.py:346
+#: chrono_thumbnails/ui/mainwindow.py:379
 msgid "Import List"
 msgstr "リストをインポート"
 
-#: chrono_thumbnails/ui/mainwindow.py:347
+#: chrono_thumbnails/ui/mainwindow.py:380
 msgid "Add the videos of a list file to this list"
 msgstr "リストファイルの動画をこのリストに追加"
 
-#: chrono_thumbnails/ui/mainwindow.py:348
+#: chrono_thumbnails/ui/mainwindow.py:381
 msgid "Export List"
 msgstr "リストをエクスポート"
 
-#: chrono_thumbnails/ui/mainwindow.py:349
+#: chrono_thumbnails/ui/mainwindow.py:382
 msgid "Write this list of videos to a file"
 msgstr "この動画のリストをファイルに書き出す"
 
-#: chrono_thumbnails/ui/mainwindow.py:352
+#: chrono_thumbnails/ui/mainwindow.py:385
 msgid "Start"
 msgstr "開始"
 
-#: chrono_thumbnails/ui/mainwindow.py:353
-#: chrono_thumbnails/ui/mainwindow.py:1244
-#: chrono_thumbnails/ui/settingswindow.py:66
+#: chrono_thumbnails/ui/mainwindow.py:386
+#: chrono_thumbnails/ui/mainwindow.py:1279
+#: chrono_thumbnails/ui/settingswindow.py:73
 msgid "Settings"
 msgstr "設定"
 
-#: chrono_thumbnails/ui/mainwindow.py:354
-#: chrono_thumbnails/ui/mainwindow.py:357
+#: chrono_thumbnails/ui/mainwindow.py:387
+#: chrono_thumbnails/ui/mainwindow.py:390
 msgid "The profiles, where the sheets go, and the program's own settings"
 msgstr "プロファイル、シートの保存先、プログラム自体の設定"
 
-#: chrono_thumbnails/ui/mainwindow.py:388
+#: chrono_thumbnails/ui/mainwindow.py:421
 msgid "The profile used for every video in the run"
 msgstr "実行中のすべての動画に使うプロファイル"
 
-#: chrono_thumbnails/ui/mainwindow.py:392
-#: chrono_thumbnails/ui/settingswindow.py:240
+#: chrono_thumbnails/ui/mainwindow.py:425
+#: chrono_thumbnails/ui/settingswindow.py:264
 msgid "Profile:"
 msgstr "プロファイル:"
 
-#: chrono_thumbnails/ui/mainwindow.py:406
+#: chrono_thumbnails/ui/mainwindow.py:439
 msgid "Sort:"
 msgstr "並べ替え:"
 
-#: chrono_thumbnails/ui/mainwindow.py:419
+#: chrono_thumbnails/ui/mainwindow.py:454
 msgid "How many videos are worked on at the same time"
 msgstr "同時に処理する動画の本数"
 
-#: chrono_thumbnails/ui/mainwindow.py:426
+#: chrono_thumbnails/ui/mainwindow.py:461
 msgid "Videos at the same time:"
 msgstr "同時に処理する動画:"
 
-#: chrono_thumbnails/ui/mainwindow.py:476
+#: chrono_thumbnails/ui/mainwindow.py:511
 #, python-brace-format
 msgid "The default profile could not be saved ({value})."
 msgstr "既定のプロファイルを保存できませんでした ({value})。"
 
-#: chrono_thumbnails/ui/mainwindow.py:494
+#: chrono_thumbnails/ui/mainwindow.py:529
 msgid "Add a folder"
 msgstr "フォルダーを追加"
 
-#: chrono_thumbnails/ui/mainwindow.py:500
+#: chrono_thumbnails/ui/mainwindow.py:535
 #, python-brace-format
 msgid "The settings could not be written ({reason})."
 msgstr "設定を保存できませんでした ({reason})。"
 
-#: chrono_thumbnails/ui/mainwindow.py:507
+#: chrono_thumbnails/ui/mainwindow.py:542
 msgid "Add videos"
 msgstr "動画を追加"
 
-#: chrono_thumbnails/ui/mainwindow.py:507
-#: chrono_thumbnails/ui/settingswindow.py:844
+#: chrono_thumbnails/ui/mainwindow.py:542
+#: chrono_thumbnails/ui/settingswindow.py:903
 #, python-brace-format
 msgid "Videos ({patterns});;All files (*)"
 msgstr "動画 ({patterns});;すべてのファイル (*)"
 
-#: chrono_thumbnails/ui/mainwindow.py:514
+#: chrono_thumbnails/ui/mainwindow.py:549
 msgid "Web addresses of videos, one per line (http, https, ftp, …):"
 msgstr "動画の Web アドレス (1行に1つ。http、https、ftp、…):"
 
-#: chrono_thumbnails/ui/mainwindow.py:519
+#: chrono_thumbnails/ui/mainwindow.py:554
 #, python-brace-format
 msgid "{address}: not a web address of a video"
 msgstr "{address}: 動画の Web アドレスではありません"
 
-#: chrono_thumbnails/ui/mainwindow.py:555
+#: chrono_thumbnails/ui/mainwindow.py:581
 msgid "Remove this video from the list"
 msgstr "この動画をリストから削除"
 
-#: chrono_thumbnails/ui/mainwindow.py:582
+#: chrono_thumbnails/ui/mainwindow.py:608
 msgid "unreadable"
 msgstr "読み込めません"
 
-#: chrono_thumbnails/ui/mainwindow.py:639
+#: chrono_thumbnails/ui/mainwindow.py:663
 msgid "Export the list of videos"
 msgstr "動画のリストをエクスポート"
 
-#: chrono_thumbnails/ui/mainwindow.py:646
+#: chrono_thumbnails/ui/mainwindow.py:670
 #, python-brace-format
 msgid "The list could not be written ({value})"
 msgstr "リストを書き込めませんでした ({value})"
 
-#: chrono_thumbnails/ui/mainwindow.py:648
+#: chrono_thumbnails/ui/mainwindow.py:672
 #, python-brace-format
 msgid "List written: {name}"
 msgstr "リストを書き込みました: {name}"
 
-#: chrono_thumbnails/ui/mainwindow.py:653
+#: chrono_thumbnails/ui/mainwindow.py:677
 msgid "Import a list of videos"
 msgstr "動画のリストをインポート"
 
-#: chrono_thumbnails/ui/mainwindow.py:659
+#: chrono_thumbnails/ui/mainwindow.py:683
 #, python-brace-format
 msgid "The list could not be read ({value})"
 msgstr "リストを読み込めませんでした ({value})"
 
-#: chrono_thumbnails/ui/mainwindow.py:674
+#: chrono_thumbnails/ui/mainwindow.py:698
 #, python-brace-format
 msgid "{shortened}: not found"
 msgstr "{shortened}: 見つかりません"
 
-#: chrono_thumbnails/ui/mainwindow.py:676
+#: chrono_thumbnails/ui/mainwindow.py:700
 #, python-brace-format
 msgid "{name} holds no videos"
 msgstr "{name} に動画がありません"
 
-#: chrono_thumbnails/ui/mainwindow.py:755
+#: chrono_thumbnails/ui/mainwindow.py:781
 msgid "Sort the list of files by name; press again to turn it around, and once more to use the order you added them in"
 msgstr "ファイルのリストを名前で並べ替えます。もう一度押すと逆順になり、さらに押すと追加した順に戻ります"
 
-#: chrono_thumbnails/ui/mainwindow.py:757
+#: chrono_thumbnails/ui/mainwindow.py:783
 msgid "Sort the list of files by the file's date and time; press again to turn it around, and once more to use the order you added them in"
 msgstr "ファイルのリストをファイルの日時で並べ替えます。もう一度押すと逆順になり、さらに押すと追加した順に戻ります"
 
-#: chrono_thumbnails/ui/mainwindow.py:920
+#: chrono_thumbnails/ui/mainwindow.py:946
 #, python-brace-format
 msgid "{address}: not a file or folder on this computer"
 msgstr "{address}: このコンピューター上のファイルまたはフォルダーではありません"
 
-#: chrono_thumbnails/ui/mainwindow.py:961
+#: chrono_thumbnails/ui/mainwindow.py:990
 #, python-brace-format
 msgid "Items: {topLevelItemCount}"
 msgstr "項目: {topLevelItemCount}"
 
-#: chrono_thumbnails/ui/mainwindow.py:973
-#: chrono_thumbnails/ui/settingswindow.py:853
+#: chrono_thumbnails/ui/mainwindow.py:1008
+#: chrono_thumbnails/ui/settingswindow.py:912
 msgid "Not available yet"
 msgstr "まだ利用できません"
 
-#: chrono_thumbnails/ui/mainwindow.py:974
+#: chrono_thumbnails/ui/mainwindow.py:1009
 #, python-brace-format
 msgid ""
 "These settings take effect in a later version:\n"
@@ -2394,164 +2395,164 @@ msgstr ""
 "\n"
 "今すぐシートを作るには、プロファイルまたは設定で他の設定を選んでください。"
 
-#: chrono_thumbnails/ui/mainwindow.py:997
+#: chrono_thumbnails/ui/mainwindow.py:1032
 msgid "Progress: looking for sheets whose video is gone…"
 msgstr "進行状況: 動画がなくなったシートを探しています…"
 
-#: chrono_thumbnails/ui/mainwindow.py:1006
+#: chrono_thumbnails/ui/mainwindow.py:1040
 #, python-brace-format
 msgid "The output folder could not be gone through ({error})"
 msgstr "出力フォルダーを調べられませんでした ({error})"
 
-#: chrono_thumbnails/ui/mainwindow.py:1010
+#: chrono_thumbnails/ui/mainwindow.py:1044
 #, python-brace-format
 msgid "Deleted {count} sheet whose video is gone"
 msgid_plural "Deleted {count} sheets whose video is gone"
 msgstr[0] "動画がなくなったシートを {count} 枚削除しました"
 
-#: chrono_thumbnails/ui/mainwindow.py:1091
+#: chrono_thumbnails/ui/mainwindow.py:1129
 #, python-brace-format
 msgid "{note} (and {count} more)"
 msgid_plural "{note} (and {count} more)"
 msgstr[0] "{note} (ほか {count} 件)"
 
-#: chrono_thumbnails/ui/mainwindow.py:1095
+#: chrono_thumbnails/ui/mainwindow.py:1133
 #, python-brace-format
 msgid "{output} already existed"
 msgstr "{output} は既にありました"
 
-#: chrono_thumbnails/ui/mainwindow.py:1102
+#: chrono_thumbnails/ui/mainwindow.py:1142
 #, python-brace-format
 msgid "Failed: {error}"
 msgstr "失敗: {error}"
 
-#: chrono_thumbnails/ui/mainwindow.py:1131
+#: chrono_thumbnails/ui/mainwindow.py:1168
 msgid "Progress: combining the sheets into one picture…"
 msgstr "進行状況: シートを1枚の画像にまとめています…"
 
-#: chrono_thumbnails/ui/mainwindow.py:1139
+#: chrono_thumbnails/ui/mainwindow.py:1175
 #, python-brace-format
 msgid "Combined picture: {files}"
 msgstr "まとめた画像: {files}"
 
-#: chrono_thumbnails/ui/mainwindow.py:1141
+#: chrono_thumbnails/ui/mainwindow.py:1177
 #, python-brace-format
 msgid "Combine all files into one picture: {error}"
 msgstr "すべてのファイルを1枚の画像にまとめる: {error}"
 
-#: chrono_thumbnails/ui/mainwindow.py:1171
+#: chrono_thumbnails/ui/mainwindow.py:1207
 msgid "Are you sure you want to abort the running process?"
 msgstr "実行中の処理を中止してもよろしいですか?"
 
-#: chrono_thumbnails/ui/mainwindow.py:1172
+#: chrono_thumbnails/ui/mainwindow.py:1208
 msgid "Yes, abort"
 msgstr "はい、中止します"
 
-#: chrono_thumbnails/ui/mainwindow.py:1173
+#: chrono_thumbnails/ui/mainwindow.py:1209
 msgid "Continue processing"
 msgstr "処理を続ける"
 
-#: chrono_thumbnails/ui/mainwindow.py:1244
+#: chrono_thumbnails/ui/mainwindow.py:1279
 #, python-brace-format
 msgid "The settings could not be written ({reason}); the window sizes and the last profile are not kept."
 msgstr "設定を保存できませんでした ({reason})。ウィンドウのサイズと最後のプロファイルは保持されません。"
 
-#: chrono_thumbnails/ui/optionwindows.py:65
+#: chrono_thumbnails/ui/optionwindows.py:70
 msgid "Takes effect in a later version."
 msgstr "後のバージョンで有効になります。"
 
-#: chrono_thumbnails/ui/optionwindows.py:73
+#: chrono_thumbnails/ui/optionwindows.py:78
 #, python-brace-format
 msgid "{family}, Bold, {size}"
 msgstr "{family}、太字、{size}"
 
-#: chrono_thumbnails/ui/optionwindows.py:73
+#: chrono_thumbnails/ui/optionwindows.py:78
 #, python-brace-format
 msgid "{family}, {size}"
 msgstr "{family}、{size}"
 
-#: chrono_thumbnails/ui/optionwindows.py:81
+#: chrono_thumbnails/ui/optionwindows.py:86
 msgid "Color"
 msgstr "色"
 
-#: chrono_thumbnails/ui/optionwindows.py:229
+#: chrono_thumbnails/ui/optionwindows.py:238
 msgid "Choose…"
 msgstr "選択…"
 
-#: chrono_thumbnails/ui/optionwindows.py:323
+#: chrono_thumbnails/ui/optionwindows.py:332
 #, python-brace-format
 msgid "Change ({choice})"
 msgstr "変更 ({choice})"
 
-#: chrono_thumbnails/ui/optionwindows.py:391
+#: chrono_thumbnails/ui/optionwindows.py:400
 #, python-brace-format
 msgid "No preset {number}"
 msgstr "プリセット {number} はありません"
 
-#: chrono_thumbnails/ui/optionwindows.py:424
+#: chrono_thumbnails/ui/optionwindows.py:433
 msgid "Video Extensions…"
 msgstr "動画の拡張子…"
 
-#: chrono_thumbnails/ui/optionwindows.py:430
+#: chrono_thumbnails/ui/optionwindows.py:439
 #, python-brace-format
 msgid "Video Extensions… ({picked} of {known})"
 msgstr "動画の拡張子… ({picked} / {known})"
 
-#: chrono_thumbnails/ui/optionwindows.py:473
+#: chrono_thumbnails/ui/optionwindows.py:485
 msgid "Variables:"
 msgstr "変数:"
 
-#: chrono_thumbnails/ui/optionwindows.py:491
+#: chrono_thumbnails/ui/optionwindows.py:503
 #, python-brace-format
 msgid "{meaning}: click to put it where the cursor is"
 msgstr "{meaning}: クリックするとカーソルの位置に入ります"
 
-#: chrono_thumbnails/ui/optionwindows.py:503
+#: chrono_thumbnails/ui/optionwindows.py:515
 msgid "Choose image"
 msgstr "画像を選択"
 
-#: chrono_thumbnails/ui/optionwindows.py:574
+#: chrono_thumbnails/ui/optionwindows.py:586
 #, python-brace-format
 msgid "{reason}. {hover}"
 msgstr "{reason}。{hover}"
 
-#: chrono_thumbnails/ui/optionwindows.py:735
+#: chrono_thumbnails/ui/optionwindows.py:769
 msgid "Add files with the following extensions"
 msgstr "次の拡張子のファイルを追加"
 
-#: chrono_thumbnails/ui/ownwindows.py:28
+#: chrono_thumbnails/ui/ownwindows.py:29
 msgid "Pictures (*.png *.jpg *.jpeg *.bmp *.webp);;All files (*)"
 msgstr "画像 (*.png *.jpg *.jpeg *.bmp *.webp);;すべてのファイル (*)"
 
-#: chrono_thumbnails/ui/ownwindows.py:127
+#: chrono_thumbnails/ui/ownwindows.py:132
 msgid "Include subfolders"
 msgstr "サブフォルダーを含める"
 
-#: chrono_thumbnails/ui/ownwindows.py:129
+#: chrono_thumbnails/ui/ownwindows.py:134
 msgid "Also the videos in the folders inside the folder you pick"
 msgstr "選んだフォルダー内のフォルダーにある動画も追加します"
 
-#: chrono_thumbnails/ui/settingswindow.py:70
+#: chrono_thumbnails/ui/settingswindow.py:80
 msgid "Profiles"
 msgstr "プロファイル"
 
-#: chrono_thumbnails/ui/settingswindow.py:85
+#: chrono_thumbnails/ui/settingswindow.py:95
 msgid "Check now"
 msgstr "今すぐ確認"
 
-#: chrono_thumbnails/ui/settingswindow.py:87
+#: chrono_thumbnails/ui/settingswindow.py:97
 msgid "Delete all settings"
 msgstr "すべての設定を削除"
 
-#: chrono_thumbnails/ui/settingswindow.py:88
+#: chrono_thumbnails/ui/settingswindow.py:98
 msgid "Deletes every profile, every setting and every window size and position, and starts the program again"
 msgstr "すべてのプロファイル、設定、ウィンドウのサイズと位置を削除し、プログラムを再起動します"
 
-#: chrono_thumbnails/ui/settingswindow.py:89
+#: chrono_thumbnails/ui/settingswindow.py:99
 msgid "Every profile, every setting and every window size and position of Chrono Thumbnails will be deleted. This cannot be undone. Chrono Thumbnails then starts again as it was when it was first installed."
 msgstr "Chrono Thumbnails のすべてのプロファイル、設定、ウィンドウのサイズと位置が削除されます。この操作は元に戻せません。その後、Chrono Thumbnails はインストール直後の状態で再起動します。"
 
-#: chrono_thumbnails/ui/settingswindow.py:91
+#: chrono_thumbnails/ui/settingswindow.py:101
 msgid ""
 "\n"
 "\n"
@@ -2561,199 +2562,199 @@ msgstr ""
 "\n"
 "サムネイルを作成中です。この実行は停止されます。"
 
-#: chrono_thumbnails/ui/settingswindow.py:92
+#: chrono_thumbnails/ui/settingswindow.py:102
 msgid "Delete"
 msgstr "削除"
 
-#: chrono_thumbnails/ui/settingswindow.py:125
+#: chrono_thumbnails/ui/settingswindow.py:149
 #, python-brace-format
 msgid "Preview: {title}"
 msgstr "プレビュー: {title}"
 
-#: chrono_thumbnails/ui/settingswindow.py:131
+#: chrono_thumbnails/ui/settingswindow.py:155
 #, python-brace-format
 msgid "Grid {columns} x {rows}, thumbnails {thumbnail_width} x {thumbnail_height}, sheet {width} x {height} pixels"
 msgstr "グリッド {columns} x {rows}、サムネイル {thumbnail_width} x {thumbnail_height}、シート {width} x {height} ピクセル"
 
-#: chrono_thumbnails/ui/settingswindow.py:132
-#: chrono_thumbnails/ui/updatewindows.py:51
+#: chrono_thumbnails/ui/settingswindow.py:156
+#: chrono_thumbnails/ui/updatewindows.py:54
 msgid "Close"
 msgstr "閉じる"
 
-#: chrono_thumbnails/ui/settingswindow.py:223
+#: chrono_thumbnails/ui/settingswindow.py:247
 msgid "The profile the pages under Profiles show and change"
 msgstr "「プロファイル」の下のページが表示・変更するプロファイル"
 
-#: chrono_thumbnails/ui/settingswindow.py:224
+#: chrono_thumbnails/ui/settingswindow.py:248
 msgid "New profile, with the defaults"
 msgstr "既定値で新しいプロファイルを作成"
 
-#: chrono_thumbnails/ui/settingswindow.py:225
+#: chrono_thumbnails/ui/settingswindow.py:249
 msgid "Rename the profile"
 msgstr "プロファイルの名前を変更"
 
-#: chrono_thumbnails/ui/settingswindow.py:226
-#: chrono_thumbnails/ui/settingswindow.py:720
+#: chrono_thumbnails/ui/settingswindow.py:250
+#: chrono_thumbnails/ui/settingswindow.py:744
 msgid "Delete the profile"
 msgstr "プロファイルを削除"
 
-#: chrono_thumbnails/ui/settingswindow.py:228
+#: chrono_thumbnails/ui/settingswindow.py:252
 msgid "Show or hide the drawing of the sheet"
 msgstr "シートの図を表示または非表示にします"
 
-#: chrono_thumbnails/ui/settingswindow.py:230
+#: chrono_thumbnails/ui/settingswindow.py:254
 msgid "More"
 msgstr "その他"
 
-#: chrono_thumbnails/ui/settingswindow.py:232
+#: chrono_thumbnails/ui/settingswindow.py:256
 msgid "Save as…"
 msgstr "名前を付けて保存…"
 
-#: chrono_thumbnails/ui/settingswindow.py:233
+#: chrono_thumbnails/ui/settingswindow.py:257
 msgid "Import…"
 msgstr "インポート…"
 
-#: chrono_thumbnails/ui/settingswindow.py:234
+#: chrono_thumbnails/ui/settingswindow.py:258
 msgid "Export…"
 msgstr "エクスポート…"
 
-#: chrono_thumbnails/ui/settingswindow.py:279
-#: chrono_thumbnails/ui/settingswindow.py:899
+#: chrono_thumbnails/ui/settingswindow.py:303
+#: chrono_thumbnails/ui/settingswindow.py:958
 msgid "Restore Defaults"
 msgstr "既定値に戻す"
 
-#: chrono_thumbnails/ui/settingswindow.py:284
+#: chrono_thumbnails/ui/settingswindow.py:308
 msgid "OK"
 msgstr "OK"
 
-#: chrono_thumbnails/ui/settingswindow.py:285
+#: chrono_thumbnails/ui/settingswindow.py:309
 msgid "Apply"
 msgstr "適用"
 
-#: chrono_thumbnails/ui/settingswindow.py:286
+#: chrono_thumbnails/ui/settingswindow.py:310
 msgid "Cancel"
 msgstr "キャンセル"
 
-#: chrono_thumbnails/ui/settingswindow.py:494
+#: chrono_thumbnails/ui/settingswindow.py:532
 msgid "This value cannot be used; the setting keeps its previous value."
 msgstr "この値は使えません。設定は以前の値のままです。"
 
-#: chrono_thumbnails/ui/settingswindow.py:588
+#: chrono_thumbnails/ui/settingswindow.py:618
 msgid "Profile name:"
 msgstr "プロファイル名:"
 
-#: chrono_thumbnails/ui/settingswindow.py:595
+#: chrono_thumbnails/ui/settingswindow.py:625
 msgid "A profile name cannot be empty, start or end with a space, start with a dot, or hold a slash."
 msgstr "プロファイル名は、空にしたり、スペースで始めたり終えたり、ピリオドで始めたり、スラッシュを含めたりできません。"
 
-#: chrono_thumbnails/ui/settingswindow.py:597
+#: chrono_thumbnails/ui/settingswindow.py:627
 #, python-brace-format
 msgid "A profile named {name} already exists."
 msgstr "{name} という名前のプロファイルは既にあります。"
 
-#: chrono_thumbnails/ui/settingswindow.py:606
+#: chrono_thumbnails/ui/settingswindow.py:636
 #, python-brace-format
 msgid "The profile could not be saved ({reason})."
 msgstr "プロファイルを保存できませんでした ({reason})。"
 
-#: chrono_thumbnails/ui/settingswindow.py:614
-#: chrono_thumbnails/ui/settingswindow.py:616
+#: chrono_thumbnails/ui/settingswindow.py:643
+#: chrono_thumbnails/ui/settingswindow.py:645
 msgid "New profile"
 msgstr "新しいプロファイル"
 
-#: chrono_thumbnails/ui/settingswindow.py:623
-#: chrono_thumbnails/ui/settingswindow.py:624
+#: chrono_thumbnails/ui/settingswindow.py:652
+#: chrono_thumbnails/ui/settingswindow.py:653
 msgid "Save the profile as"
 msgstr "プロファイルに名前を付けて保存"
 
-#: chrono_thumbnails/ui/settingswindow.py:623
+#: chrono_thumbnails/ui/settingswindow.py:652
 #, python-brace-format
 msgid "{original} copy"
 msgstr "{original} のコピー"
 
-#: chrono_thumbnails/ui/settingswindow.py:634
-#: chrono_thumbnails/ui/settingswindow.py:640
+#: chrono_thumbnails/ui/settingswindow.py:662
+#: chrono_thumbnails/ui/settingswindow.py:668
 msgid "Rename profile"
 msgstr "プロファイル名の変更"
 
-#: chrono_thumbnails/ui/settingswindow.py:640
+#: chrono_thumbnails/ui/settingswindow.py:668
 #, python-brace-format
 msgid "The profile could not be renamed ({reason})."
 msgstr "プロファイル名を変更できませんでした ({reason})。"
 
-#: chrono_thumbnails/ui/settingswindow.py:659
-#: chrono_thumbnails/ui/settingswindow.py:664
+#: chrono_thumbnails/ui/settingswindow.py:684
+#: chrono_thumbnails/ui/settingswindow.py:689
 msgid "Delete profile"
 msgstr "プロファイルの削除"
 
-#: chrono_thumbnails/ui/settingswindow.py:659
+#: chrono_thumbnails/ui/settingswindow.py:684
 #, python-brace-format
 msgid "Delete the profile {name}?"
 msgstr "プロファイル {name} を削除しますか?"
 
-#: chrono_thumbnails/ui/settingswindow.py:664
+#: chrono_thumbnails/ui/settingswindow.py:689
 #, python-brace-format
 msgid "The profile could not be deleted ({reason})."
 msgstr "プロファイルを削除できませんでした ({reason})。"
 
-#: chrono_thumbnails/ui/settingswindow.py:676
+#: chrono_thumbnails/ui/settingswindow.py:700
 msgid "Import a profile"
 msgstr "プロファイルをインポート"
 
-#: chrono_thumbnails/ui/settingswindow.py:676
+#: chrono_thumbnails/ui/settingswindow.py:700
 #, python-brace-format
 msgid "Profiles (*{SUFFIX});;All files (*)"
 msgstr "プロファイル (*{SUFFIX});;すべてのファイル (*)"
 
-#: chrono_thumbnails/ui/settingswindow.py:683
-#: chrono_thumbnails/ui/settingswindow.py:686
-#: chrono_thumbnails/ui/settingswindow.py:690
-#: chrono_thumbnails/ui/settingswindow.py:695
+#: chrono_thumbnails/ui/settingswindow.py:707
+#: chrono_thumbnails/ui/settingswindow.py:710
+#: chrono_thumbnails/ui/settingswindow.py:714
+#: chrono_thumbnails/ui/settingswindow.py:719
 msgid "Import profile"
 msgstr "プロファイルのインポート"
 
-#: chrono_thumbnails/ui/settingswindow.py:683
+#: chrono_thumbnails/ui/settingswindow.py:707
 #, python-brace-format
 msgid "{chosen} could not be imported: {error}."
 msgstr "{chosen} をインポートできませんでした: {error}。"
 
-#: chrono_thumbnails/ui/settingswindow.py:686
+#: chrono_thumbnails/ui/settingswindow.py:710
 #, python-brace-format
 msgid "{chosen} could not be read ({reason})."
 msgstr "{chosen} を読み込めませんでした ({reason})。"
 
-#: chrono_thumbnails/ui/settingswindow.py:690
+#: chrono_thumbnails/ui/settingswindow.py:714
 #, python-brace-format
 msgid "A profile named {name} already exists. Name of the imported profile:"
 msgstr "{name} という名前のプロファイルは既にあります。インポートするプロファイルの名前:"
 
-#: chrono_thumbnails/ui/settingswindow.py:703
+#: chrono_thumbnails/ui/settingswindow.py:727
 msgid "Export the profile"
 msgstr "プロファイルをエクスポート"
 
-#: chrono_thumbnails/ui/settingswindow.py:703
+#: chrono_thumbnails/ui/settingswindow.py:727
 #, python-brace-format
 msgid "Profiles (*{SUFFIX})"
 msgstr "プロファイル (*{SUFFIX})"
 
-#: chrono_thumbnails/ui/settingswindow.py:710
+#: chrono_thumbnails/ui/settingswindow.py:734
 msgid "Export profile"
 msgstr "プロファイルのエクスポート"
 
-#: chrono_thumbnails/ui/settingswindow.py:710
+#: chrono_thumbnails/ui/settingswindow.py:734
 #, python-brace-format
 msgid "The profile could not be written to {path} ({reason})."
 msgstr "プロファイルを {path} に書き込めませんでした ({reason})。"
 
-#: chrono_thumbnails/ui/settingswindow.py:720
+#: chrono_thumbnails/ui/settingswindow.py:744
 msgid "The last profile cannot be deleted"
 msgstr "最後のプロファイルは削除できません"
 
-#: chrono_thumbnails/ui/settingswindow.py:844
+#: chrono_thumbnails/ui/settingswindow.py:903
 msgid "Preview a video"
 msgstr "動画をプレビュー"
 
-#: chrono_thumbnails/ui/settingswindow.py:854
+#: chrono_thumbnails/ui/settingswindow.py:913
 #, python-brace-format
 msgid ""
 "These settings take effect in a later version:\n"
@@ -2764,225 +2765,217 @@ msgstr ""
 "\n"
 "{settings}"
 
-#: chrono_thumbnails/ui/settingswindow.py:866
+#: chrono_thumbnails/ui/settingswindow.py:925
 msgid "Reading the video…"
 msgstr "動画を読み込み中…"
 
-#: chrono_thumbnails/ui/settingswindow.py:871
+#: chrono_thumbnails/ui/settingswindow.py:930
 #, python-brace-format
 msgid "Frame {done} of {total}…"
 msgstr "フレーム {done} / {total}…"
 
-#: chrono_thumbnails/ui/settingswindow.py:881
+#: chrono_thumbnails/ui/settingswindow.py:940
 #, python-brace-format
 msgid "The preview could not be made: {error}"
 msgstr "プレビューを作成できませんでした: {error}"
 
-#: chrono_thumbnails/ui/settingswindow.py:896
+#: chrono_thumbnails/ui/settingswindow.py:955
 #, python-brace-format
 msgid "Put every setting of {page} back to its default?"
 msgstr "{page} のすべての設定を既定値に戻しますか?"
 
-#: chrono_thumbnails/ui/settingswindow.py:898
+#: chrono_thumbnails/ui/settingswindow.py:957
 #, python-brace-format
 msgid "Put every setting of {page} of the profile {name} back to its default?"
 msgstr "プロファイル {name} の {page} のすべての設定を既定値に戻しますか?"
 
-#: chrono_thumbnails/ui/settingswindow.py:925
+#: chrono_thumbnails/ui/settingswindow.py:985
 #, python-brace-format
 msgid "The profile {name} could not be saved ({reason})."
 msgstr "プロファイル {name} を保存できませんでした ({reason})。"
 
-#: chrono_thumbnails/ui/settingswindow.py:933
+#: chrono_thumbnails/ui/settingswindow.py:993
 #, python-brace-format
 msgid "The settings could not be saved ({reason}); they apply until the program closes."
 msgstr "設定を保存できませんでした ({reason})。プログラムを閉じるまで有効です。"
 
-#: chrono_thumbnails/ui/sheet.py:167 chrono_thumbnails/ui/sheetjob.py:201
+#: chrono_thumbnails/ui/sheet.py:176
 #, python-brace-format
 msgid "a sheet of {width} x {height} pixels is too large to make on this computer"
 msgstr "{width} x {height} ピクセルのシートは、このコンピューターで作成するには大きすぎます"
 
-#: chrono_thumbnails/ui/sheeteffects.py:71
+#: chrono_thumbnails/ui/sheeteffects.py:74
 #, python-brace-format
 msgid "{label} must be 0 or more, not {value}"
 msgstr "{label} は 0 以上にする必要があります ({value} は不可)"
 
-#: chrono_thumbnails/ui/sheeteffects.py:78
+#: chrono_thumbnails/ui/sheeteffects.py:81
 #, python-brace-format
 msgid "{label} must be from 0 to 100, not {value}"
 msgstr "{label} は 0～100 にする必要があります ({value} は不可)"
 
-#: chrono_thumbnails/ui/sheeteffects.py:86
+#: chrono_thumbnails/ui/sheeteffects.py:98
 #, python-brace-format
 msgid "{label}: no picture is chosen"
 msgstr "{label}: 画像が選ばれていません"
 
-#: chrono_thumbnails/ui/sheeteffects.py:92
+#: chrono_thumbnails/ui/sheeteffects.py:103
 #, python-brace-format
 msgid "{label}: the picture {text} cannot be read ({errorString})"
 msgstr "{label}: 画像 {text} を読み込めません ({errorString})"
 
-#: chrono_thumbnails/ui/sheetjob.py:104
+#: chrono_thumbnails/ui/sheetjob.py:113
 #, python-brace-format
 msgid "{field}: \"{choice}\" takes effect in a later version"
 msgstr "{field}: \"{choice}\" は後のバージョンで有効になります"
 
-#: chrono_thumbnails/ui/sheetjob.py:107
+#: chrono_thumbnails/ui/sheetjob.py:116
 #, python-brace-format
 msgid "{field}: takes effect in a later version"
 msgstr "{field}: 後のバージョンで有効になります"
 
-#: chrono_thumbnails/ui/sheetjob.py:178
-#, python-brace-format
-msgid "there is no preset {number}: the presets are 1 to {len}"
-msgstr "プリセット {number} はありません。プリセットは 1～{len} です"
-
-#: chrono_thumbnails/ui/sheetjob.py:184
-#, python-brace-format
-msgid "{field}: {error}"
-msgstr "{field}: {error}"
-
-#: chrono_thumbnails/ui/sheetjob.py:286
+#: chrono_thumbnails/ui/sheetjob.py:208
 #, python-brace-format
 msgid "with Frames: one every {step_seconds} seconds there are too many frames for When they do not fit: make the grid larger"
 msgstr "「フレーム: 1フレームごと」が {step_seconds} 秒では、「収まらないとき: グリッドを大きくする」に対してフレームが多すぎます"
 
-#: chrono_thumbnails/ui/sheetjob.py:438 chrono_thumbnails/ui/sheetjob.py:450
-#: chrono_thumbnails/ui/sheetjob.py:452
+#: chrono_thumbnails/ui/sheetjob.py:358
 #, python-brace-format
 msgid "the sheet could not be saved in {parent} ({errorString})"
 msgstr "シートを {parent} に保存できませんでした ({errorString})"
 
-#: chrono_thumbnails/ui/sheetjob.py:626
+#: chrono_thumbnails/ui/sheetjob.py:550
 #, python-brace-format
 msgid "the sheet took longer than the Longest time for one sheet ({text} seconds, Program), so this video was stopped"
 msgstr "シートの作成が「1枚のシートの最長時間」({text} 秒、プログラム) を超えたため、この動画は停止されました"
 
-#: chrono_thumbnails/ui/sketchpane.py:64
+#: chrono_thumbnails/ui/sketchpane.py:76
 #, python-brace-format
 msgid "{count} tile"
 msgid_plural "{count} tiles"
 msgstr[0] "{count} タイル"
 
-#: chrono_thumbnails/ui/sketchpane.py:66
+#: chrono_thumbnails/ui/sketchpane.py:78
 #, python-brace-format
 msgid "{width} x {height} px"
 msgstr "{width} x {height} px"
 
-#: chrono_thumbnails/ui/sketchpane.py:69
+#: chrono_thumbnails/ui/sketchpane.py:81
 #, python-brace-format
 msgid "a frame every {time}"
 msgstr "{time} ごとに1フレーム"
 
-#: chrono_thumbnails/ui/sketchpane.py:73
+#: chrono_thumbnails/ui/sketchpane.py:85
 #, python-brace-format
 msgid "{count} sheet plus one with all"
 msgid_plural "{count} sheets plus one with all"
 msgstr[0] "{count} シートと全フレームの1枚"
 
-#: chrono_thumbnails/ui/sketchpane.py:75
+#: chrono_thumbnails/ui/sketchpane.py:87
 #, python-brace-format
 msgid "{count} sheet"
 msgid_plural "{count} sheets"
 msgstr[0] "{count} シート"
 
-#: chrono_thumbnails/ui/sketchpane.py:199
+#: chrono_thumbnails/ui/sketchpane.py:211
 msgid "The length of the video the drawing is made for"
 msgstr "図の対象となる動画の長さ"
 
-#: chrono_thumbnails/ui/sketchpane.py:203
+#: chrono_thumbnails/ui/sketchpane.py:217
 msgid "The shape of the video the drawing is made for"
 msgstr "図の対象となる動画の形"
 
-#: chrono_thumbnails/ui/sketchpane.py:206
+#: chrono_thumbnails/ui/sketchpane.py:220
 msgid "A video of"
 msgstr "動画:"
 
-#: chrono_thumbnails/ui/sketchpane.py:213
+#: chrono_thumbnails/ui/sketchpane.py:227
 msgid "Preview"
 msgstr "プレビュー"
 
-#: chrono_thumbnails/ui/sketchpane.py:214
+#: chrono_thumbnails/ui/sketchpane.py:228
 msgid "Choose a video and make its real sheet with these settings, saved or not"
 msgstr "動画を選び、保存の有無にかかわらず、現在の設定で実際のシートを作成します"
 
-#: chrono_thumbnails/ui/sketchpane.py:249
+#: chrono_thumbnails/ui/sketchpane.py:274
 #, python-brace-format
 msgid "No sheet: {error}"
 msgstr "シートなし: {error}"
 
-#: chrono_thumbnails/ui/sketchpane.py:305
+#: chrono_thumbnails/ui/sketchpane.py:330
 msgid "Drawing"
 msgstr "図"
 
-#: chrono_thumbnails/ui/updatewindows.py:38
+#: chrono_thumbnails/ui/updatewindows.py:41
 msgid "Checking…"
 msgstr "確認中…"
 
-#: chrono_thumbnails/ui/updatewindows.py:39
+#: chrono_thumbnails/ui/updatewindows.py:42
 #, python-brace-format
 msgid "You have the newest version, {running}."
 msgstr "最新バージョン {running} をお使いです。"
 
-#: chrono_thumbnails/ui/updatewindows.py:40
+#: chrono_thumbnails/ui/updatewindows.py:43
 #, python-brace-format
 msgid "Chrono Thumbnails {version} is available."
 msgstr "Chrono Thumbnails {version} が利用できます。"
 
-#: chrono_thumbnails/ui/updatewindows.py:42
+#: chrono_thumbnails/ui/updatewindows.py:45
 msgid "GitHub could not be reached. Try again later."
 msgstr "GitHub に接続できませんでした。後でもう一度お試しください。"
 
-#: chrono_thumbnails/ui/updatewindows.py:43
+#: chrono_thumbnails/ui/updatewindows.py:46
 msgid "GitHub did not answer the question. Try again later."
 msgstr "GitHub が問い合わせに応答しませんでした。後でもう一度お試しください。"
 
-#: chrono_thumbnails/ui/updatewindows.py:44
+#: chrono_thumbnails/ui/updatewindows.py:47
 msgid "Update available"
 msgstr "更新があります"
 
-#: chrono_thumbnails/ui/updatewindows.py:45
+#: chrono_thumbnails/ui/updatewindows.py:48
 #, python-brace-format
 msgid "Chrono Thumbnails {version} is available. You have {running}."
 msgstr "Chrono Thumbnails {version} が利用できます。現在のバージョンは {running} です。"
 
-#: chrono_thumbnails/ui/updatewindows.py:46
+#: chrono_thumbnails/ui/updatewindows.py:49
 #, python-brace-format
 msgid "What is new in Chrono Thumbnails {version} (on GitHub)"
 msgstr "Chrono Thumbnails {version} の新機能 (GitHub)"
 
-#: chrono_thumbnails/ui/updatewindows.py:48
+#: chrono_thumbnails/ui/updatewindows.py:51
 msgid "Skip this update"
 msgstr "この更新をスキップ"
 
-#: chrono_thumbnails/ui/updatewindows.py:49
+#: chrono_thumbnails/ui/updatewindows.py:52
 msgid "Later"
 msgstr "後で"
 
-#: chrono_thumbnails/ui/updatewindows.py:52
+#: chrono_thumbnails/ui/updatewindows.py:55
 msgid "Thumbnails are being made. The update stops this run and starts Chrono Thumbnails again. Go on?"
 msgstr "サムネイルを作成中です。更新するとこの実行が停止し、Chrono Thumbnails が再起動します。続行しますか?"
 
-#: chrono_thumbnails/ui/updatewindows.py:53
+#: chrono_thumbnails/ui/updatewindows.py:56
 msgid "Downloading the update…"
 msgstr "更新をダウンロード中…"
 
-#: chrono_thumbnails/ui/updatewindows.py:54
+#: chrono_thumbnails/ui/updatewindows.py:57
 msgid "Downloading the update… {done:,} of {total:,} MB"
 msgstr "更新をダウンロード中… {done:,} / {total:,} MB"
 
-#: chrono_thumbnails/ui/updatewindows.py:55
+#: chrono_thumbnails/ui/updatewindows.py:58
 msgid "Installing the update… your system may ask for its password."
 msgstr "更新をインストール中… システムがパスワードを求める場合があります。"
 
-#: chrono_thumbnails/ui/updatewindows.py:56
+#: chrono_thumbnails/ui/updatewindows.py:59
 msgid "The download was interrupted. Try again later."
 msgstr "ダウンロードが中断されました。後でもう一度お試しください。"
 
-#: chrono_thumbnails/ui/updatewindows.py:57
+#: chrono_thumbnails/ui/updatewindows.py:60
 msgid "The update could not be downloaded. Try again later."
 msgstr "更新をダウンロードできませんでした。後でもう一度お試しください。"
+
+#~ msgid "Off"
+#~ msgstr "オフ"
 
 #~ msgid "the fewest rows must be at least 1"
 #~ msgstr "最少行数は 1 以上にする必要があります"

@@ -835,3 +835,15 @@ role or place (the Stop question's buttons by role among them, which also remove
 fault: the Settings window, scaled down and then cancelled, came back wider when the least width had held it at the smaller scale;
 the scaling now works from the size it asked for. tests/test_no_shown_text_logic.py refuses a shown text in a comparison or lookup;
 on 3.0.131 it finds the three places fixed in 3.0.132. Both runs: 368 window tests pass; 537 other tests pass.
+
+
+## 3.0.134 (2026-12-09): Lists and menus inside their window, the pane that widens and narrows the window
+Changelist 3.0.134 of the owner (D-035). Check for updates says Never where it said Off, in all 13 languages; the kept value stays
+off. Opening the drawing pane widens the Settings window by the pane's width and closing it narrows it by that width again, the page
+keeping its width; on a screen without room it grows by what fits and gives back only that. Check for updates is 100 wide, scaled,
+wider only where its words need it. ui/popupplace.py keeps every dropdown list and menu inside its own window; the ⋮ menu opens to
+the left of its button. The language list shows 20 rows. The source line references in the translation files were brought up to
+date. Tests: tests/ui/test_ui_inside.py (8) and two new pane tests, each failing on 3.0.133; three tests of the old behaviour follow
+the owner's new rules. Reviewer round 1 found that a pane dragged open from the strip, which takes its width from the page, still
+narrowed the window when it closed; closing now gives width back only when opening took it (a guard test; that fault never existed
+in 3.0.133).

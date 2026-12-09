@@ -10,12 +10,14 @@ from PySide6.QtWidgets import (QCheckBox, QComboBox, QColorDialog, QDialog, QFil
                                QListView, QMessageBox, QWidget)
 from chrono_thumbnails.core.language import N_, _
 from chrono_thumbnails.ui.exactfont import hide_exact_fonts
+from chrono_thumbnails.ui.popupplace import keep_inside
 from chrono_thumbnails.ui.windowplace import fixed_dialog, remember_place
 
 # --- Version ------------------------------------------------------------
-__version__ = "ownwindows.py 3.0.132"
+__version__ = "ownwindows.py 3.0.134"
 
 # --- Version history ----------------------------------------------------
+# v3.0.134: The list stays inside its window (the owner)
 # v3.0.132: One _text_answer and _folder_window; a comment on where the list opens (D-034)
 # v3.0.130: The file, font and Add URL windows remember their size and place, each under its own key; the colour and text windows
 #           and every message are dialog boxes of a fixed size, centred on the main window; the one font window hides the
@@ -187,8 +189,9 @@ def ask_lines(parent: QWidget | None, title: str, label: str, place: str) -> tup
 
 
 class DropsDown(QComboBox):
-    """A drop-down that opens under its box whenever the screen has room for it there, however near the bottom of a window or
-    of a group the box itself stands; only the edge of the screen can make it open upwards instead (D-017)."""
+    """A drop-down that opens under its box whenever the screen has room for it there, however near the bottom of a group the
+    box itself stands; only the edge of the screen can make it open upwards instead (D-017). Then it is kept inside its window,
+    as every list and menu is (the owner, 3.0.134)."""
 
     @override
     def showPopup(self) -> None:
@@ -200,9 +203,9 @@ class DropsDown(QComboBox):
             return
         under = self.mapToGlobal(QPoint(0, self.height()))  # just below the box, never over its last line
         screen = self.screen().availableGeometry() if self.screen() is not None else None
-        if screen is None or under.y() + popup.height() > screen.bottom():
-            return  # the screen has no room below: Qt's own place, above the box, is kept
-        popup.move(popup.x(), under.y())
+        if screen is not None and under.y() + popup.height() <= screen.bottom():  # else Qt's own place, above the box, is kept
+            popup.move(popup.x(), under.y())
+        keep_inside(popup)  # moved after the filter of popupplace saw it show, so it is kept inside again
 
 
 def _message(icon: QMessageBox.Icon, parent: QWidget | None, title: str, text: str, buttons: QMessageBox.StandardButton,

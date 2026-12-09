@@ -11,9 +11,10 @@ from chrono_thumbnails.core.videonames import DEFAULT_EXTENSIONS
 from chrono_thumbnails.core.specialgrid import LAYOUT_HELP
 
 # --- Version ------------------------------------------------------------
-__version__ = "fields.py 3.0.132"
+__version__ = "fields.py 3.0.134"
 
 # --- Version history ----------------------------------------------------
+# v3.0.134: Check for updates offers Never where it offered Off; the stored value stays off (the owner)
 # v3.0.132: The stored values of the choices the program decides on are named constants; corners told by value (at_top, at_right) (D-034)
 # v2.0.121: Every shown word is marked for the translations (N_); the field Language, first on General (D-033)
 # v2.0.118: UI Scaling on General, under Theme: a slider from 50 to 200 % (D-031)
@@ -431,7 +432,7 @@ def _fields() -> list[Field]:
         Field("ui_scale", GENERAL, N_("UI Scaling"), "", I, 100, style=SLIDER, called=N_("UI Scaling"),  # 50 to 200 %, steps of 5 (D-031)
               hover=N_("How large every window of the program is drawn: its text, buttons, boxes and spacing")),
         Field("update_check", GENERAL, N_("Check for updates"), "", C, UPDATES_DAILY,  # Check now beside it (D-032)
-              choices=((UPDATES_DAILY, N_("Daily")), (UPDATES_WEEKLY, N_("Weekly")), (UPDATES_MONTHLY, N_("Monthly")), (UPDATES_OFF, N_("Off"))),
+              choices=((UPDATES_DAILY, N_("Daily")), (UPDATES_WEEKLY, N_("Weekly")), (UPDATES_MONTHLY, N_("Monthly")), (UPDATES_OFF, N_("Never"))),
               called=N_("Check for updates"), hover=N_("How often the program asks GitHub for a newer version; Check now asks at once")),
         Field("video_extensions", PROGRAM, N_("Videos"), N_("Video Extensions"), T, DEFAULT_EXTENSIONS, style=EXTENSIONS,
               hover=N_("The extensions a file must have to count as a video, for Add Folders, Add Files and a drop on the window; "

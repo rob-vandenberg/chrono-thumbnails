@@ -39,9 +39,11 @@ from chrono_thumbnails.ui.sketchpane import (HANDLE_WIDTH, LEAST_WIDTH, OWN_WIDT
                                              draw_dots, draw_info)
 
 # --- Version ------------------------------------------------------------
-__version__ = "settingswindow.py 3.0.133"
+__version__ = "settingswindow.py 3.0.134"
 
 # --- Version history ----------------------------------------------------
+# v3.0.134: Opening the pane widens the window by the pane's width and closing it narrows the window by that width again, on its
+#           screen; the More menu opens to the left of its button (the owner)
 # v3.0.133: A change of the UI scaling scales the size it asked for, not one a least width forced, so Cancel gives the size of before in every language (D-034)
 # v3.0.132: The info button answers clicks only; the pane's allow_preview and show_progress; _keep_pane_width; comments (D-034)
 # v3.0.131: Plain reasons; an imported profile under a new name is checked again under that name; the sidebar as wide as its names need, at least 160; a profile name by the Windows rules on Windows (D-034)
@@ -189,6 +191,10 @@ class SettingsWindow(QDialog):
         self._preview: BackgroundRun | None = None
         self.last_preview: PreviewDialog | None = None
         self._placed = False
+        self._pane_short = 0  # what the screen could not give when the pane opened, so closing gives back only what was grown
+        # whether the open pane stands in width the window gave it: opened by the button or a click on the strip, or open when the
+        # window opened at its kept size; a pane dragged open from the strip took its width from the page, so closing gives none back
+        self._pane_widened = True
         self.editors: dict[str, FieldEditor] = {}
         languageswitch.notifier().changed.connect(self.refresh)  # the hover texts it puts together itself, in the new language (D-033)
 
@@ -731,7 +737,9 @@ class SettingsWindow(QDialog):
             tell(self, _("Export profile"), _('The profile could not be written to {path} ({reason}).').format(path=path, reason=reason_of(error)))
 
     def show_more(self) -> None:
-        self.more_menu.popup(self.more_button.mapToGlobal(QPoint(0, self.more_button.height())))
+        # to the left of the button, its right edge under the button's, so it opens inside the window (the owner, 3.0.134)
+        corner = self.more_button.mapToGlobal(QPoint(self.more_button.width(), self.more_button.height()))
+        self.more_menu.popup(QPoint(corner.x() - self.more_menu.sizeHint().width(), corner.y()))
 
     def update_buttons(self) -> None:
         has = self.profile is not None
@@ -754,10 +762,17 @@ class SettingsWindow(QDialog):
     def open_pane(self, width: int, dragging: bool = False) -> None:
         """The pane open at this width, at least its least one; while the strip is dragged the strip stays, as a widget that
         hides loses the mouse, and the pane follows the drag until it is let go."""
+        opening = not dragging and not self.pane.isVisibleTo(self) and self._sized_by_the_pane()
+        page = self.splitter.sizes()[0] if opening else 0  # while the pane is closed the page has the splitter to itself
+        if dragging and not self.pane.isVisibleTo(self):
+            self._pane_widened = False
         if not dragging:
             self.strip.hide()
             self.margin.show()
         self.pane.show()
+        if opening:  # the window widens by the pane's width, so the page keeps its width (the owner, 3.0.134)
+            self._grow_by_the_pane(page, max(scaled_size(LEAST_WIDTH), width))
+            self._pane_widened = True
         self._wide_enough()
         total = max(1, sum(self.splitter.sizes()) or self.splitter.width())
         width = max(scaled_size(LEAST_WIDTH), min(width, total - self.profile_stack.minimumWidth()))  # the page keeps its least width
@@ -783,6 +798,41 @@ class SettingsWindow(QDialog):
         if place.bottom() > screen.bottom():  # grown downwards past the screen with a larger scale: moved up onto it (D-031)
             self.move(self.x(), max(screen.top(), self.y() - (place.bottom() - screen.bottom())))
 
+    def _sized_by_the_pane(self) -> bool:
+        """Whether opening and closing the pane change the window's width: only for a window on screen of a size of its own."""
+        return self.isVisible() and not self.isMaximized() and not self.isFullScreen()
+
+    def _width_for_the_page(self, page: int) -> int:
+        """The window's width at which the splitter holds the page at this width and, when it is open, the pane beside it: the
+        window's own parts around the splitter as the layout places them now."""
+        layout = self.layout()
+        # the pane just showed or hid: the splitter's least width, and so the window's, counts now rather than one turn later; the
+        # places between the splitter and the window ask for that by a posted event, handled here at once
+        self.splitter.refresh()
+        QApplication.sendPostedEvents(None, QEvent.Type.LayoutRequest.value)
+        if layout is not None:
+            layout.activate()
+        return self.width() - self.splitter.width() + page
+
+    def _grow_by_the_pane(self, page: int, pane: int) -> None:
+        """Wider by the pane and its handle, as far as the screen has room; what it has no room for is kept, so closing gives
+        back no more than was grown. The window moves left onto its screen in _wide_enough."""
+        wanted = self._width_for_the_page(page) + self.splitter.handleWidth() + pane
+        room = max(self.width(), available_width(self) - self.frame_size().width())
+        self.resize(min(wanted, room), self.height())
+        self._pane_short = max(0, wanted - self.width())
+        layout = self.layout()
+        if layout is not None:  # the splitter at its new width at once, so the page and the pane are divided from it
+            layout.activate()
+
+    def _shrink_by_the_pane(self, page: int) -> None:
+        """Narrower by the width the pane took, less what the screen could not give when it opened; Qt keeps the window as wide
+        as its page and sidebar need."""
+        give_back = max(0, self.width() - self._width_for_the_page(page) - self._pane_short)
+        self._pane_short = 0
+        if give_back:
+            self.resize(self.width() - give_back, self.height())
+
     def _fit_sidebar(self) -> None:
         """The owner's width, and wider when a page's name in the language in use needs more, so no name is cut (D-034)."""
         needed = self.sidebar.sizeHintForColumn(0) + 2 * self.sidebar.frameWidth() + scaled_size(SIDEBAR_AIR)
@@ -805,10 +855,15 @@ class SettingsWindow(QDialog):
             self.resize(room, self.height())
 
     def close_pane(self) -> None:
+        closing = self.pane.isVisibleTo(self) and self._sized_by_the_pane()
+        page = self.splitter.sizes()[0]
         self.pane.hide()
         self._fit_the_screen()
         self.margin.hide()
         self.strip.show()  # in the window's margin, so the pages keep their width (D-029)
+        if closing and self._pane_widened:  # the window narrows by the pane's width, so the page keeps its width (the owner, 3.0.134)
+            self._shrink_by_the_pane(page)
+        self._pane_short = 0
         self.info_button.setChecked(False)
         self.settings.sketch_open = False
 

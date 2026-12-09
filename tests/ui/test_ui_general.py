@@ -24,9 +24,10 @@ from chrono_thumbnails.ui.settingswindow import FACTORY_RESET_BUTTON, SettingsWi
 from chrono_thumbnails.ui.updatewindows import UpdateWindow, Updates
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_general.py 3.0.133"
+__version__ = "test_ui_general.py 3.0.134"
 
 # --- Version history ----------------------------------------------------
+# v3.0.134: Check for updates offers Never where it offered Off (the owner)
 # v3.0.133: Tests run in Dutch too: a message box is answered by the role of its button; a test of the US English words is marked english_words (D-034)
 # v3.0.131: An unknown update choice is reported where settings.json is read (D-034)
 # v2.0.120: Initial release (D-032, Q223, Q228)
@@ -82,11 +83,11 @@ def answer_the_next_box(role: QMessageBox.ButtonRole) -> None:
 
 
 @pytest.mark.english_words
-def test_check_for_updates_is_a_list_of_daily_weekly_monthly_and_off_with_daily_first(qtbot: QtBot) -> None:
+def test_check_for_updates_is_a_list_of_daily_weekly_monthly_and_never_with_daily_first(qtbot: QtBot) -> None:
     window = general_window(qtbot)
     box = window.editors["update_check"].widget
     assert isinstance(box, QComboBox)
-    assert [box.itemText(index) for index in range(box.count())] == ["Daily", "Weekly", "Monthly", "Off"]
+    assert [box.itemText(index) for index in range(box.count())] == ["Daily", "Weekly", "Monthly", "Never"]
     assert box.currentText() == "Daily"
     assert window.check_now_button.text() == "Check now"
 

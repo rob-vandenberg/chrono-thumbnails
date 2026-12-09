@@ -39,3 +39,4 @@ through a Proceed. A changed decision keeps its number; its older wording moves 
 | [D-032](decisions/D-032.md) | Check for updates and Factory reset |
 | [D-033](decisions/D-033.md) | Language |
 | [D-034](decisions/D-034.md) | Windows remember their place, dialog boxes are fixed, and the audit |
+| [D-035](decisions/D-035.md) | Lists and menus inside their window, and the pane that widens and narrows the window |

@@ -25,9 +25,10 @@ from chrono_thumbnails.ui.settingswindow import SettingsWindow
 from tests.conftest import VideoSamples
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_ownwindows.py 3.0.133"
+__version__ = "test_ui_ownwindows.py 3.0.134"
 
 # --- Version history ----------------------------------------------------
+# v3.0.134: A list opens under its box in a window with room for it there; it stays inside its window (the owner)
 # v3.0.133: Tests run in Dutch too: the Include subfolders box is found by its place; a test of the US English words is marked english_words (D-034)
 # v3.0.130: Every file window and Add URL is given the key of its place (D-034)
 # v2.0.125: A file window shows only the name of a file type
@@ -130,15 +131,16 @@ def test_the_windows_that_ask_for_text_are_half_again_as_wide(qtbot: QtBot, monk
 
 
 def test_a_drop_down_opens_under_its_box(qtbot: QtBot) -> None:
-    # D-017: only the edge of the screen may send a list upwards, never the edge of a window or of a group
+    # D-017: a list opens under its box whenever there is room there, however near the bottom of a group the box stands; since
+    # 3.0.134 the room is that of its window (the owner)
     window = QWidget()
     qtbot.addWidget(window)
     box = DropsDown(window)
     box.addItems([f"choice {number}" for number in range(6)])
-    window.resize(200, 80)
+    window.resize(200, 400)
     window.show()
     qtbot.waitExposed(window)
-    box.move(10, 50)  # near the bottom of its window, where Qt would send the list upwards
+    box.move(10, 50)
     box.showPopup()
     view = box.view().window()
     under = box.mapToGlobal(QPoint(0, box.height()))

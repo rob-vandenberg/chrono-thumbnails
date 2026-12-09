@@ -16,7 +16,7 @@ from chrono_thumbnails.core.autogrid import GridError
 from chrono_thumbnails.engine import sheetrules
 from chrono_thumbnails.ui import languageswitch, mainwindow, ownwindows
 from chrono_thumbnails.ui.mainwindow import LENGTH, MainWindow
-from chrono_thumbnails.ui.optionwindows import ColourButton, LinesBox, _combo_width
+from chrono_thumbnails.ui.optionwindows import LEAST_WIDTHS, ColourButton, LinesBox, _combo_width
 from chrono_thumbnails.ui.programscale import set_program_scale
 from chrono_thumbnails.ui.settingswindow import SettingsWindow
 from chrono_thumbnails.ui.sketchpane import SheetSketch
@@ -24,9 +24,10 @@ from tests.conftest import VideoSamples
 from tests.ui.test_ui_windows import window_with_videos
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_audit_seen.py 3.0.133"
+__version__ = "test_ui_audit_seen.py 3.0.134"
 
 # --- Version history ----------------------------------------------------
+# v3.0.134: Check for updates has a width of its own, so the lists that follow their choice are the others (the owner)
 # v3.0.133: Tests run in Dutch too; a test of the US English words is marked english_words (D-034)
 # v3.0.132: A row waits for its length by its data, not by an empty cell; special_layout comes from engine/sheetrules.py (D-034)
 # v3.0.131: Initial (D-034)
@@ -90,7 +91,8 @@ def test_after_a_change_of_language_every_list_is_as_wide_as_its_choice_in_the_n
     window = SettingsWindow("A", load_settings())
     qtbot.addWidget(window)
     languageswitch.switch(application(), "nl")
-    fitted = [editor.widget for editor in window.editors.values() if isinstance(editor.widget, QComboBox) and editor.fit is not None]
+    fitted = [editor.widget for key, editor in window.editors.items()
+              if isinstance(editor.widget, QComboBox) and editor.fit is not None and key not in LEAST_WIDTHS]
     assert fitted
     for box in fitted:
         assert isinstance(box, QComboBox)

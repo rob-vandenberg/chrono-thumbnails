@@ -11,12 +11,14 @@ from chrono_thumbnails.ui.programscale import set_program_scale, usable_scale
 from chrono_thumbnails.ui.scaledstyle import use_fusion
 from chrono_thumbnails.ui.leaving import after_the_windows
 from chrono_thumbnails.ui.mainwindow import MainWindow
+from chrono_thumbnails.ui.popupplace import keep_popups_inside
 from chrono_thumbnails.ui.singlecopy import SingleCopy, socket_name, tell_running_copy
 
 # --- Version ------------------------------------------------------------
-__version__ = "app.py 2.0.123"
+__version__ = "app.py 3.0.134"
 
 # --- Version history ----------------------------------------------------
+# v3.0.134: Every dropdown list and menu opens inside its own window (the owner)
 # v2.0.123: Qt gets -nograb at every start, so no open dropdown or menu takes the keyboard of the desktop (L-10)
 # v2.0.121: The chosen language, with Qt's own words, before the first window; Noto Sans JP where Japanese has no font (D-033)
 # v2.0.120: After an update or a factory reset the program starts again and its process ends at once (D-032)
@@ -58,6 +60,7 @@ def main() -> int:
     application = QApplication(qt_arguments(sys.argv))
     name_the_application(application)
     use_fusion(application)  # on Windows and Linux alike: the program's own light and dark (D-017, D-030)
+    keep_popups_inside(application)  # every dropdown list and menu inside its own window (the owner, 3.0.134)
     if tell_running_copy(socket_name()):
         return 0  # the running Chrono Thumbnails comes to the front instead
     register_bundled_fonts()
