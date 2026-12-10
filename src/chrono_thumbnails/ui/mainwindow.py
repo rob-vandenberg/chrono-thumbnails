@@ -10,7 +10,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import cast, override
 
-from PySide6.QtCore import QByteArray, QEvent, QItemSelectionModel, QObject, QPointF, QRect, QSize, Qt, QUrl
+from PySide6.QtCore import QByteArray, QEvent, QItemSelectionModel, QMargins, QObject, QPointF, QRect, QSize, Qt, QUrl
 from PySide6.QtGui import (QColor, QIcon, QKeySequence, QShortcut, QCloseEvent, QDragEnterEvent, QDragLeaveEvent, QDropEvent, QPainter,
                            QPalette, QPixmap, QPolygonF)
 from PySide6.QtSvg import QSvgRenderer
@@ -40,7 +40,7 @@ from chrono_thumbnails.ui.ownwindows import (
 from chrono_thumbnails.ui.windowplace import fixed_dialog
 from chrono_thumbnails.ui.runner import BackgroundRun
 from chrono_thumbnails.ui.programscale import program_scale, scaled_size, when_scaled
-from chrono_thumbnails.ui.scaledsizes import add_scaled_spacing
+from chrono_thumbnails.ui.scaledsizes import add_scaled_spacing, set_scaled_margins
 from chrono_thumbnails.ui.scaledstyle import ScaledStyle
 from chrono_thumbnails.ui.settingswindow import SettingsWindow
 from chrono_thumbnails.ui.sheet import clock
@@ -48,9 +48,10 @@ from chrono_thumbnails.ui.updatewindows import Updates
 from chrono_thumbnails.ui.sheetjob import SheetResult, make_sheet, not_yet_working, read_source
 
 # --- Version ------------------------------------------------------------
-__version__ = "mainwindow.py 3.0.139"
+__version__ = "mainwindow.py 3.0.141"
 
 # --- Version history ----------------------------------------------------
+# v3.0.141: 12 between the window edge and its content, scaled (the application requirements, 2.5)
 # v3.0.139: Videos at the same time 50 pixels narrower (the owner's mock-up)
 # v3.0.132: One _place_rows and _blank_pixmap; queue_items used; orphan_folder and combined_name from below; comments (D-034)
 # v3.0.131: unreadable in the language in use with ffprobe's reason on hover; every text of the Size cell measured; no limit of 1024 videos at the same time; settings that cannot be written are said (D-034)
@@ -121,6 +122,9 @@ STATE_ROLE = Qt.ItemDataRole.UserRole + 2  # in the mark column: the row's RowSt
 LENGTH_ROLE = Qt.ItemDataRole.UserRole + 3  # in the Length column: True once the video's length was read, or found unreadable
 UNKNOWN_SIZE = "?"  # the size of a web address until the server tells it (D-027)
 PARALLEL_NARROWER_PX = 50  # Videos at the same time is this much narrower than Qt's own width, at 100 % (the owner's mock-up)
+
+
+EDGE: int = 12  # between the window's edge and its content, at 100 % (the application requirements, 2.5)
 
 
 class NarrowerSpinBox(QSpinBox):
@@ -482,6 +486,7 @@ class MainWindow(QMainWindow):
         main = QVBoxLayout()
         main.addWidget(self.items_box, 1)
         layout = QHBoxLayout()
+        set_scaled_margins(layout, QMargins(EDGE, EDGE, EDGE, EDGE))  # the window keeps its size; the margin scales (5.2)
         layout.addLayout(main, 1)
         central = QWidget()
         central.setLayout(layout)

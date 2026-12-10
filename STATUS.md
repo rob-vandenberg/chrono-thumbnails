@@ -1,6 +1,7 @@
 # Status
 
 ## Now
+Version 3.0.141 follows the application requirements in four places: in Dark, lists, fields and tick boxes are #1A1C1F; on Linux an installed update offers Restart and Close instead of starting again by itself, and after Close a later check shows Restart again instead of downloading the update once more; the Update available window has 24 pixels above its buttons; the main window has 12 pixels between its edge and its content. Next: the owner tests 3.0.141.
 Version 3.0.140 gives the windows the program's own Dark and Light colours, from Breeze Dark and Breeze Light, the same on Linux and Windows, with its own icons in the file windows and messages (D-036).
 Version 3.0.139 makes the Videos at the same time field 50 pixels narrower, as in the owner's mock-up.
 Version 3.0.138 uses Noto Sans at 10 points in every window, on Linux and Windows. In Dutch the Files and Moments pages need more room than the 720 by 550 window gives them; the owner checks it.

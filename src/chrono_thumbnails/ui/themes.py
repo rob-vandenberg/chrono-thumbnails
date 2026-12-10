@@ -10,9 +10,10 @@ from dataclasses import dataclass, fields
 from PySide6.QtGui import QColor, QPalette
 
 # --- Version ------------------------------------------------------------
-__version__ = "themes.py 3.0.140"
+__version__ = "themes.py 3.0.141"
 
 # --- Version history ----------------------------------------------------
+# v3.0.141: Dark base and indicator_fill #1A1C1F, as section 3.4 of the application requirements
 # v3.0.140: Initial: the Dark and Light tables, from Breeze Dark and Breeze Light (D-036)
 
 
@@ -74,14 +75,14 @@ class Theme:
 
 
 DARK = Theme(
-    name="dark", window="#202326", window_text="#fcfcfc", base="#141618", alternate_base="#1d1f22", text="#fcfcfc",
+    name="dark", window="#202326", window_text="#fcfcfc", base="#1a1c1f", alternate_base="#1d1f22", text="#fcfcfc",
     placeholder="#a1a9b1", disabled_text="#6e7175", button="#292c30", button_top="#3d4044", button_bottom="#34373a",
     button_pressed="#1e5774", button_border="#505357", button_text="#fcfcfc", field_border="#505357", view_border="#191b1d",
     frame="#303336", header_top="#37393d", header_bottom="#323538", header_border="#4f5154", highlight="#3daee9",
     highlighted_text="#fcfcfc", focus="#3daee9", tooltip_base="#292c30", tooltip_text="#fcfcfc", link="#1d99f3",
     link_visited="#9b59b6", bright_text="#da4453", light="#3c3f43", midlight="#33363a", mid="#1a1c1e", dark="#0f1012",
     shadow="#000000", scrollbar_groove="#202326", scrollbar_handle="#4e5155", scrollbar_handle_hover="#3daee9",
-    slider_groove="#4e5155", indicator_border="#8e9093", indicator_fill="#141618", indicator_mark="#3daee9", menu_base="#292c30",
+    slider_groove="#4e5155", indicator_border="#8e9093", indicator_fill="#1a1c1f", indicator_mark="#3daee9", menu_base="#292c30",
     separator="#3c3f43", icon="#fcfcfc", icon_folder="#3daee9", icon_information="#3daee9", icon_warning="#f67400",
     icon_critical="#da4453", icon_on_colour="#ffffff", danger="#d9302c", sample_tile="#6b6f76", sample_mark="#2f7fd4",
     sample_mark_text="#ffffff")

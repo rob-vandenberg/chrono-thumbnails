@@ -16,9 +16,10 @@ from chrono_thumbnails.ui.programscale import program_scale, scaled_size, set_pr
 from chrono_thumbnails.ui.settingswindow import LEAST_INSIDE_HEIGHT, SettingsWindow
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_scaling.py 3.0.136"
+__version__ = "test_ui_scaling.py 3.0.141"
 
 # --- Version history ----------------------------------------------------
+# v3.0.141: The main window has 12 between its edge and its content, scaled (the application requirements, 2.5)
 # v3.0.136: The least height is the inside's, 550 (the owner)
 # v2.0.119: Lines on whole pixels, and the Settings window on its screen at a large scale (the owner's test of 2.0.118)
 # v2.0.118: Initial release (D-031)
@@ -255,3 +256,17 @@ def test_moved_to_a_lower_screen_the_settings_window_fits_that_screen(qtbot: QtB
     qtbot.waitUntil(lambda: window.frameGeometry().height() <= screen.height(), timeout=3000)
     assert window.frameGeometry().bottom() <= screen.bottom()
     window.reject()
+
+
+@pytest.mark.parametrize("scale", [100, 150])
+def test_the_main_window_has_12_between_its_edge_and_its_content_scaled(qtbot: QtBot, scale: int) -> None:
+    set_program_scale(scale)
+    window = MainWindow()
+    qtbot.addWidget(window)
+    window.show()
+    QApplication.processEvents()
+    central = window.centralWidget()
+    assert central is not None
+    edge = scaled_size(12)
+    box = window.items_box.geometry()
+    assert (box.left(), box.top(), central.width() - box.right() - 1, central.height() - box.bottom() - 1) == (edge, edge, edge, edge)

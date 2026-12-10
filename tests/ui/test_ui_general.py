@@ -24,9 +24,10 @@ from chrono_thumbnails.ui.settingswindow import FACTORY_RESET_BUTTON, SettingsWi
 from chrono_thumbnails.ui.updatewindows import UpdateWindow, Updates
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_general.py 3.0.134"
+__version__ = "test_ui_general.py 3.0.141"
 
 # --- Version history ----------------------------------------------------
+# v3.0.141: On Linux an installed update offers Restart and Close; after Close a check shows Restart again (Q251); 24 above the buttons
 # v3.0.134: Check for updates offers Never where it offered Off (the owner)
 # v3.0.133: Tests run in Dutch too: a message box is answered by the role of its button; a test of the US English words is marked english_words (D-034)
 # v3.0.131: An unknown update choice is reported where settings.json is read (D-034)
@@ -178,30 +179,97 @@ def test_update_during_a_run_asks_first_and_no_starts_nothing(qtbot: QtBot, monk
     assert fetched == [] and window.update_button.isVisible()
 
 
-def test_update_downloads_installs_and_leaves_to_start_again_without_asking_more(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch,
-                                                                                  tmp_path: Path) -> None:
-    downloaded = updates.Downloaded(str(tmp_path / "chrono-thumbnails-2.0.121-amd64.deb"), "2.0.121", "0" * 64)
-    installed: list[object] = []
+class Installs:
+    """An update that downloads and installs at once, and a leave that is only written down."""
 
-    def fetch(*_arguments: object) -> updates.Downloaded:
-        return downloaded
+    def __init__(self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+        self.downloaded = updates.Downloaded(str(tmp_path / "chrono-thumbnails-2.0.121-amd64.deb"), "2.0.121", "0" * 64)
+        self.fetched: list[str] = []
+        self.installed: list[object] = []
+        self.left: list[object] = []
+        monkeypatch.setattr(updates, "fetch", self.fetch)
+        monkeypatch.setattr(updates, "install_package", self.installed.append)
+        monkeypatch.setattr(updatewindows.sys, "platform", "linux")
+        monkeypatch.setattr(updatewindows, "leave", self.leave)
 
-    monkeypatch.setattr(updates, "fetch", fetch)
-    monkeypatch.setattr(updates, "install_package", installed.append)
-    monkeypatch.setattr(updatewindows.sys, "platform", "linux")
-    left: list[object] = []
+    def fetch(self, version: str, *_rest: object) -> updates.Downloaded:
+        self.fetched.append(version)
+        return self.downloaded
 
-    def leave(main_window: object, **_options: object) -> None:
-        left.append(main_window)
+    def leave(self, main_window: object, **_options: object) -> None:
+        self.left.append(main_window)
 
-    monkeypatch.setattr(updatewindows, "leave", leave)
+
+def test_on_linux_the_installed_update_offers_restart_as_default_and_close(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch,
+                                                                         tmp_path: Path) -> None:
+    # the application requirements, 7.6: the program no longer starts again by itself
+    installs = Installs(monkeypatch, tmp_path)
     main_window = FakeMainWindow()
     window = UpdateWindow(FOUND, main_window)
     qtbot.addWidget(window)
     window.show()
     window.update_button.click()
-    qtbot.waitUntil(lambda: left == [main_window], timeout=3000)
-    assert installed == [downloaded]
+    qtbot.waitUntil(lambda: window.restart_button.isVisible(), timeout=3000)
+    assert installs.installed == [installs.downloaded] and installs.left == []
+    assert window.close_button.isVisible() and window.restart_button.isDefault() and not window.close_button.isDefault()
+    assert not any(button.isVisible() for button in (window.update_button, window.skip_button, window.later_button, window.stop_button))
+    window.restart_button.click()
+    assert installs.left == [main_window]
+
+
+def test_close_after_the_install_keeps_the_program_and_a_later_check_shows_restart_without_downloading_again(
+        qtbot: QtBot, monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    # the owner, Q251: the old version still runs, so a check finds the installed version again
+    installs = Installs(monkeypatch, tmp_path)
+    def check(by_hand: bool) -> updates.UpdateCheck:
+        del by_hand
+        return FOUND
+
+    monkeypatch.setattr(updates, "check", check)
+    checks = Updates(FakeMainWindow(), lambda: UPDATES_DAILY)
+    said: list[str] = []
+    checks.answered.connect(said.append)
+    checks.check_now()
+    qtbot.waitUntil(lambda: checks.window is not None, timeout=3000)
+    assert checks.window is not None
+    window = checks.window
+    window.update_button.click()
+    qtbot.waitUntil(lambda: window.restart_button.isVisible(), timeout=3000)
+    window.close_button.click()
+    qtbot.waitUntil(lambda: checks.window is None, timeout=3000)
+    assert installs.left == []
+    checks.check_now()
+    qtbot.waitUntil(lambda: checks.window is not None, timeout=3000)
+    again = checks.window
+    assert again is not None and again.restart_button.isVisible() and again.restart_button.isDefault()
+    assert not again.update_button.isVisible() and installs.fetched == ["2.0.121"]
+    assert said[-1] == updatewindows._(updatewindows.INSTALLED_TEXT).format(version="2.0.121")  # noqa: SLF001
+    again.close_button.click()
+
+
+def test_restart_asks_first_about_a_run_started_after_the_install(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    installs = Installs(monkeypatch, tmp_path)
+    main_window = FakeMainWindow(busy=True)
+    window = UpdateWindow(FOUND, main_window, installed="2.0.121")
+    qtbot.addWidget(window)
+    window.show()
+    answer_the_next_box(QMessageBox.ButtonRole.NoRole)  # No
+    window.restart_button.click()
+    assert installs.left == [] and window.isVisible()
+    answer_the_next_box(QMessageBox.ButtonRole.YesRole)  # Yes
+    window.restart_button.click()
+    assert installs.left == [main_window]
+
+
+@pytest.mark.parametrize("installed", ["", "2.0.121"])
+def test_the_update_window_has_24_above_its_buttons(qtbot: QtBot, installed: str) -> None:
+    # the application requirements, 2.5, at 100 %
+    window = UpdateWindow(FOUND, FakeMainWindow(), installed=installed)
+    qtbot.addWidget(window)
+    window.show()
+    above = [part for part in (window.message, window.notes, window.bar) if part.isVisible()][-1]
+    button = window.restart_button if installed else window.update_button
+    assert button.y() - (above.geometry().bottom() + 1) == 24
 
 
 def test_delete_all_settings_deletes_the_settings_folder_and_nothing_else(tmp_path: Path) -> None:

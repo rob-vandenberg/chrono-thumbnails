@@ -1,6 +1,8 @@
 """Updates of Chrono Thumbnails in the window (D-032, the application requirements, section 7): the automatic check, Check now on
-Settings > General, and the window that offers a newer version. [Update] downloads it, installs it and starts the new version without
-asking anything more (the owner); [Skip this update] is not offered again by the automatic check; [Later] closes the window (Q228).
+Settings > General, and the window that offers a newer version. [Update] downloads it and installs it; on Windows the setup starts the
+new version, on Linux the window then offers [Restart] and [Close] (the application requirements, 7.6); [Skip this update] is not
+offered again by the automatic check; [Later] closes the window (Q228). After [Close] a check that finds the version already installed
+shows [Restart] again instead of downloading it once more (the owner, Q251).
 The work itself is the engine's (engine/updates.py), done on a thread of its own so the window never stalls."""
 import html
 import sys
@@ -15,23 +17,26 @@ from PySide6.QtGui import QCloseEvent
 from PySide6.QtWidgets import QApplication, QDialog, QHBoxLayout, QLabel, QMessageBox, QProgressBar, QPushButton, QVBoxLayout, QWidget
 
 from chrono_thumbnails.engine import updates
-from chrono_thumbnails.engine.releases import DownloadInterrupted, DownloadStopped, GitHubBusy, GitHubUnreachable, UpdateFailed
+from chrono_thumbnails.engine.releases import DownloadInterrupted, DownloadStopped, GitHubBusy, GitHubUnreachable, UpdateFailed, parse_version
 from chrono_thumbnails.ui.leaving import leave
 from chrono_thumbnails.ui.ownwindows import ask_yes_no
 from chrono_thumbnails.ui.windowplace import fixed_dialog
-from chrono_thumbnails.ui.scaledsizes import set_scaled_margins, set_scaled_minimum_width, set_scaled_spacing
+from chrono_thumbnails.ui.scaledsizes import add_scaled_spacing, set_scaled_margins, set_scaled_minimum_width, set_scaled_spacing
 from chrono_thumbnails.core.language import N_, _
 
 # --- Version ------------------------------------------------------------
-__version__ = "updatewindows.py 3.0.132"
+__version__ = "updatewindows.py 3.0.141"
 
 # --- Version history ----------------------------------------------------
+# v3.0.141: On Linux the installed update offers Restart and Close; a later check of that version shows Restart again (Q251); 24
+#           above the buttons (the application requirements, 2.5 and 7.6)
 # v3.0.132: A comment says why an offer waits (D-034)
 # v3.0.131: The daily fallback goes: a stored choice was checked where the settings were read (D-034)
 # v3.0.130: Update available and its question are dialog boxes of a fixed size, centred on the main window (D-034)
 # v2.0.121: Every text in the chosen language (D-033)
 # v2.0.120: Initial release, after Chrono FTP 1.0.71's update windows, with Update, Skip this update and Later (D-032, Q228)
 
+ABOVE_BUTTONS: int = 24  # above the row of buttons, at 100 % (the application requirements, 2.5); the other gaps stay 12
 WINDOW_WIDTH: int = 460  # the text of the window wraps at this width, at 100 %
 FIRST_CHECK_MILLISECONDS: int = 10_000  # the automatic check runs shortly after the start
 OFFER_RETRY_MILLISECONDS: int = 1000  # an offer that must wait for another window asks again after this long
@@ -52,6 +57,8 @@ SKIP_TEXT: str = N_("Skip this update")
 LATER_TEXT: str = N_("Later")
 STOP_TEXT: str = N_("Stop")
 CLOSE_TEXT: str = N_("Close")
+RESTART_TEXT: str = N_("Restart")
+INSTALLED_TEXT: str = N_("Chrono Thumbnails {version} is installed. Restart the program to use it.")
 BUSY_TEXT: str = N_("Thumbnails are being made. The update stops this run and starts Chrono Thumbnails again. Go on?")
 DOWNLOADING_TEXT: str = N_("Downloading the update…")
 DOWNLOADING_SIZE_TEXT: str = N_("Downloading the update… {done:,} of {total:,} MB")
@@ -103,6 +110,7 @@ class Updates(QObject):
         self.checking = False
         self.asked_by_hand = False  # Check now while the automatic check was still going: it checks once that one is done
         self.window: UpdateWindow | None = None
+        self.installed = ""  # the version installed while this copy runs (Linux), until it starts again (Q251)
         self._checked.connect(self._on_checked)
         self._failed.connect(self._on_failed)
         self.timer = QTimer(self)
@@ -129,7 +137,7 @@ class Updates(QObject):
             return
         self.asked_by_hand = False
         if self.window is not None:
-            self.answered.emit(_(FOUND_TEXT).format(version=self.window.found.version))
+            self.answered.emit(self._found_words(self.window.found.version))
         else:
             self._check(by_hand=True)
 
@@ -152,11 +160,23 @@ class Updates(QObject):
             return
         if found.outcome == updates.AVAILABLE:
             if by_hand:
-                self.answered.emit(_(FOUND_TEXT).format(version=found.version))
+                self.answered.emit(self._found_words(found.version))
             self._offer(found, by_hand)
         elif by_hand:
             self.answered.emit(_(NOT_INSTALLED_TEXT) if found.outcome == updates.NOT_INSTALLED else _(CURRENT_TEXT).format(running=found.running))
         self._then_by_hand()
+
+    def _already_installed(self, version: str) -> bool:
+        found, installed = parse_version(version), parse_version(self.installed)
+        return found is not None and installed is not None and found <= installed
+
+    def _found_words(self, version: str) -> str:
+        if self._already_installed(version):
+            return _(INSTALLED_TEXT).format(version=self.installed)
+        return _(FOUND_TEXT).format(version=version)
+
+    def _now_installed(self, version: str) -> None:
+        self.installed = version
 
     def _on_failed(self, error: object, by_hand: bool) -> None:
         self.checking = False
@@ -175,7 +195,9 @@ class Updates(QObject):
             return
         # a child of an open Settings window, so it can be used while Settings is open (a reviewer of 2.0.120)
         modal = QApplication.activeModalWidget()
-        self.window = UpdateWindow(found, self.main_window, modal if modal is not None else None)
+        installed = self.installed if self._already_installed(found.version) else ""
+        self.window = UpdateWindow(found, self.main_window, modal if modal is not None else None, installed=installed)
+        self.window.installed.connect(self._now_installed)
         self.window.finished.connect(self._window_closed)
         self.window.destroyed.connect(self._window_gone)
         if not by_hand:
@@ -193,14 +215,18 @@ class Updates(QObject):
 
 class UpdateWindow(QDialog):
     """Update available: the version, the link to what is new, and [Update], [Skip this update] and [Later]. After [Update] it shows
-    the download with [Stop], then the install, and the program starts again by itself."""
+    the download with [Stop], then the install; on Linux it then says the update is installed, with [Restart] and [Close]. Opened with
+    the version already installed, it shows that at once (Q251)."""
+
+    installed = Signal(str)  # the version the system's installer has just installed (Linux)
 
     _progress = Signal(int, int)
     _downloaded = Signal(object)
     _installed = Signal(object)
     _failed = Signal(object)
 
-    def __init__(self, found: updates.UpdateCheck, main_window: MainWindowPart | None, parent: QWidget | None = None) -> None:
+    def __init__(self, found: updates.UpdateCheck, main_window: MainWindowPart | None, parent: QWidget | None = None,
+                 installed: str = "") -> None:
         super().__init__(parent)
         self.found = found
         self.main_window = main_window
@@ -208,6 +234,7 @@ class UpdateWindow(QDialog):
         self.interrupt: Callable[[], None] | None = None  # breaks off the connection of a download at once
         self.installing = False
         self.working = False
+        self.run_may_stop = False  # the person said yes to stopping the run that is going, at [Update]
         self.setWindowTitle(_(AVAILABLE_TITLE))
         column = QVBoxLayout(self)
         set_scaled_margins(column, QMargins(12, 12, 12, 12))
@@ -226,6 +253,7 @@ class UpdateWindow(QDialog):
         self.bar = QProgressBar()
         self.bar.setVisible(False)
         column.addWidget(self.bar)
+        add_scaled_spacing(column, ABOVE_BUTTONS - 12)  # with the column's own 12, the 24 above the buttons
         row = QHBoxLayout()
         set_scaled_spacing(row, 6)
         row.addStretch(1)
@@ -233,23 +261,28 @@ class UpdateWindow(QDialog):
         self.skip_button = QPushButton(_(SKIP_TEXT))
         self.later_button = QPushButton(_(LATER_TEXT))
         self.stop_button = QPushButton(_(STOP_TEXT))
+        self.restart_button = QPushButton(_(RESTART_TEXT))
         self.close_button = QPushButton(_(CLOSE_TEXT))
-        for button in (self.update_button, self.skip_button, self.later_button, self.stop_button, self.close_button):
+        for button in (self.update_button, self.skip_button, self.later_button, self.stop_button, self.restart_button, self.close_button):
             button.setAutoDefault(False)
             row.addWidget(button)
         self.update_button.setDefault(True)
         self.stop_button.setVisible(False)
+        self.restart_button.setVisible(False)
         self.close_button.setVisible(False)
         column.addLayout(row)
         self.update_button.clicked.connect(self.update_now)
         self.skip_button.clicked.connect(self.skip)
         self.later_button.clicked.connect(self.reject)
         self.stop_button.clicked.connect(self.stop)
+        self.restart_button.clicked.connect(self.restart)
         self.close_button.clicked.connect(self.reject)
         self._progress.connect(self._show_progress)
         self._downloaded.connect(self._install)
-        self._installed.connect(self._start_again)
+        self._installed.connect(self._show_installed)
         self._failed.connect(self._show_failure)
+        if installed:
+            self._offer_restart(installed)
         fixed_dialog(self)  # a dialog box: its size follows what it shows, never the person's hand (D-034)
 
     def skip(self) -> None:
@@ -263,6 +296,7 @@ class UpdateWindow(QDialog):
         if self.main_window is not None and self.main_window.running():
             if not ask_yes_no(self, _(AVAILABLE_TITLE), _(BUSY_TEXT), QMessageBox.StandardButton.No):
                 return
+            self.run_may_stop = True
         self.working = True
         for button in (self.update_button, self.skip_button, self.later_button):
             button.setVisible(False)
@@ -324,9 +358,31 @@ class UpdateWindow(QDialog):
 
         threading.Thread(target=work, name="update-install", daemon=True).start()
 
-    def _start_again(self, _downloaded: object) -> None:
+    def _show_installed(self, downloaded: object) -> None:
         self.working = False
         self.installing = False
+        if not isinstance(downloaded, updates.Downloaded):
+            return
+        self.installed.emit(downloaded.version)
+        self._offer_restart(downloaded.version)
+
+    def _offer_restart(self, version: str) -> None:
+        """The update is installed; this copy keeps running the old version until it starts again (7.6)."""
+        for button in (self.update_button, self.skip_button, self.later_button, self.stop_button):
+            button.setVisible(False)
+        self.bar.setVisible(False)
+        self.notes.setVisible(False)
+        self.message.setText(_(INSTALLED_TEXT).format(version=version))
+        self.restart_button.setVisible(True)
+        self.close_button.setVisible(True)
+        self.close_button.setDefault(False)
+        self.restart_button.setDefault(True)
+
+    def restart(self) -> None:
+        """The program ends and the new version starts; a run started since [Update] is asked about first, as [Update] asks."""
+        if self.main_window is not None and self.main_window.running() and not self.run_may_stop:
+            if not ask_yes_no(self, _(AVAILABLE_TITLE), _(BUSY_TEXT), QMessageBox.StandardButton.No):
+                return
         leave(self.main_window)
 
     def _show_failure(self, error: object) -> None:

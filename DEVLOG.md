@@ -889,3 +889,10 @@ The owner: one table with every colour, Dark and Light, like Breeze and like 1.1
 same on both systems, also in the file windows. themes.py holds both tables; themedraw.py draws the parts whose colours Fusion
 made itself; themeicons.py draws every icon. The slider handle keeps straight sides, so its edge stays on a whole pixel at every
 scale. No changelist and no reviewers at the owner's word; the related window tests, types and layers pass.
+
+## 3.0.141 (2026-12-10): four differences from the application requirements
+The owner chose differences 7 to 10 of the comparison with APPLICATION-REQUIREMENTS.md: Dark base and indicator_fill #1A1C1F
+(3.4); on Linux Restart (default) and Close after the install instead of a restart by itself (7.6), and after Close a check that
+finds the installed version shows Restart without downloading again (Q251); 24 above the Update available window's buttons and
+12 between the main window's edge and its content, scaled (2.5). Restart during a run started after Update asks first, as Update
+does. Two new texts in the 12 languages, written by the builder. Eight new tests, each failing on 3.0.140.

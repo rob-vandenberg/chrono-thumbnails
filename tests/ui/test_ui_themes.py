@@ -14,10 +14,32 @@ from chrono_thumbnails.ui.themeicons import OwnFileIcons
 from chrono_thumbnails.ui.themes import DARK, LIGHT, Theme, colour_names, theme_in_use
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_themes.py 3.0.140"
+__version__ = "test_ui_themes.py 3.0.141"
 
 # --- Version history ----------------------------------------------------
+# v3.0.141: Every colour of both themes is the one of section 3.4 of the application requirements
 # v3.0.140: Initial (D-036)
+
+# Section 3.4 of the application requirements: every colour, Dark then Light (the owner, 3.0.141)
+REQUIRED_COLOURS: dict[str, tuple[str, str]] = {
+    "window": ("#202326", "#EFF0F1"), "window_text": ("#FCFCFC", "#232629"), "base": ("#1A1C1F", "#FFFFFF"),
+    "alternate_base": ("#1D1F22", "#F7F7F7"), "text": ("#FCFCFC", "#232629"), "placeholder": ("#A1A9B1", "#707D8A"),
+    "disabled_text": ("#6E7175", "#A0A4A8"), "button": ("#292C30", "#FCFCFC"), "button_top": ("#3D4044", "#FCFCFC"),
+    "button_bottom": ("#34373A", "#F0F0F1"), "button_pressed": ("#1E5774", "#A3D4FA"), "button_border": ("#505357", "#B8BABC"),
+    "button_text": ("#FCFCFC", "#232629"), "field_border": ("#505357", "#B8BABC"), "view_border": ("#191B1D", "#B8BABC"),
+    "frame": ("#303336", "#C6C8CA"), "header_top": ("#37393D", "#F3F4F5"), "header_bottom": ("#323538", "#E3E5E7"),
+    "header_border": ("#4F5154", "#C6C8CA"), "highlight": ("#3DAEE9", "#3DAEE9"), "highlighted_text": ("#FCFCFC", "#FFFFFF"),
+    "focus": ("#3DAEE9", "#3DAEE9"), "tooltip_base": ("#292C30", "#F7F7F7"), "tooltip_text": ("#FCFCFC", "#232629"),
+    "link": ("#1D99F3", "#2980B9"), "link_visited": ("#9B59B6", "#7F8C8D"), "bright_text": ("#DA4453", "#DA4453"),
+    "light": ("#3C3F43", "#FFFFFF"), "midlight": ("#33363A", "#F7F7F7"), "mid": ("#1A1C1E", "#C6C8CA"),
+    "dark": ("#0F1012", "#888E93"), "shadow": ("#000000", "#474A4C"), "scrollbar_groove": ("#202326", "#EFF0F1"),
+    "scrollbar_handle": ("#4E5155", "#B8BABC"), "scrollbar_handle_hover": ("#3DAEE9", "#3DAEE9"),
+    "slider_groove": ("#4E5155", "#C6C8CA"), "indicator_border": ("#8E9093", "#8C9196"), "indicator_fill": ("#1A1C1F", "#FFFFFF"),
+    "indicator_mark": ("#3DAEE9", "#3DAEE9"), "menu_base": ("#292C30", "#FFFFFF"), "separator": ("#3C3F43", "#D1D3D5"),
+    "icon": ("#FCFCFC", "#232629"), "icon_folder": ("#3DAEE9", "#3DAEE9"), "icon_information": ("#3DAEE9", "#3DAEE9"),
+    "icon_warning": ("#F67400", "#F67400"), "icon_critical": ("#DA4453", "#DA4453"), "icon_on_colour": ("#FFFFFF", "#FFFFFF"),
+    "danger": ("#D9302C", "#D9302C"),
+}
 
 
 @pytest.mark.parametrize(("choice", "theme"), [(SCHEME_DARK, DARK), (SCHEME_LIGHT, LIGHT)])
@@ -35,6 +57,11 @@ def test_the_palette_is_the_table_of_the_chosen_theme(qtbot: QtBot, choice: str,
 def test_every_colour_of_both_tables_is_given() -> None:
     for theme in (DARK, LIGHT):
         assert all(QColor(str(getattr(theme, name))).isValid() for name in colour_names())
+
+
+def test_every_colour_is_the_one_the_application_requirements_name() -> None:
+    for name, (dark, light) in REQUIRED_COLOURS.items():
+        assert (str(getattr(DARK, name)).lower(), str(getattr(LIGHT, name)).lower()) == (dark.lower(), light.lower()), name
 
 
 def test_the_file_window_shows_the_programs_own_icons(qtbot: QtBot) -> None:
