@@ -24,9 +24,10 @@ from chrono_thumbnails.ui.settingswindow import FACTORY_RESET_BUTTON, SettingsWi
 from chrono_thumbnails.ui.updatewindows import UpdateWindow, Updates
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_general.py 3.0.141"
+__version__ = "test_ui_general.py 3.0.144"
 
 # --- Version history ----------------------------------------------------
+# v3.0.144: Skip this update stands at the left, Update and Later at the right
 # v3.0.141: On Linux an installed update offers Restart and Close; after Close a check shows Restart again (Q251); 24 above the buttons
 # v3.0.134: Check for updates offers Never where it offered Off (the owner)
 # v3.0.133: Tests run in Dutch too: a message box is answered by the role of its button; a test of the US English words is marked english_words (D-034)
@@ -154,6 +155,21 @@ def test_the_offer_has_update_skip_this_update_and_later_with_update_as_default(
     assert "2.0.121 is available. You have 2.0.120" in window.message.text()
     window.later_button.click()
     assert not window.isVisible() and updates.read_state().skipped == ""  # Later only closes the window (Q228)
+
+
+def test_skip_this_update_stands_at_the_left_edge_and_update_and_later_at_the_right(qtbot: QtBot) -> None:
+    window = UpdateWindow(FOUND, FakeMainWindow())
+    qtbot.addWidget(window)
+    window.show()
+    column = window.layout()
+    assert column is not None
+    margins = column.contentsMargins()
+    skip, update, later = window.skip_button.geometry(), window.update_button.geometry(), window.later_button.geometry()
+    assert skip.left() == margins.left()
+    assert later.right() == window.width() - margins.right() - 1
+    assert skip.right() < update.left() - 50 and update.right() < later.left()
+    assert window.skip_button.nextInFocusChain() is window.update_button  # Tab goes in the order shown
+    assert window.update_button.nextInFocusChain() is window.later_button
 
 
 def test_skip_this_update_is_kept_so_the_automatic_check_does_not_offer_it_again(qtbot: QtBot) -> None:

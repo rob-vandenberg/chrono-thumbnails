@@ -25,9 +25,10 @@ from chrono_thumbnails.ui.scaledsizes import add_scaled_spacing, set_scaled_marg
 from chrono_thumbnails.core.language import N_, _
 
 # --- Version ------------------------------------------------------------
-__version__ = "updatewindows.py 3.0.141"
+__version__ = "updatewindows.py 3.0.144"
 
 # --- Version history ----------------------------------------------------
+# v3.0.144: Skip this update stands alone at the left of the button row, Update and Later at the right
 # v3.0.141: On Linux the installed update offers Restart and Close; a later check of that version shows Restart again (Q251); 24
 #           above the buttons (the application requirements, 2.5 and 7.6)
 # v3.0.132: A comment says why an offer waits (D-034)
@@ -256,16 +257,17 @@ class UpdateWindow(QDialog):
         add_scaled_spacing(column, ABOVE_BUTTONS - 12)  # with the column's own 12, the 24 above the buttons
         row = QHBoxLayout()
         set_scaled_spacing(row, 6)
-        row.addStretch(1)
+        self.skip_button = QPushButton(_(SKIP_TEXT))  # alone at the left edge; made first, so Tab goes in the order shown
         self.update_button = QPushButton(_(UPDATE_TEXT))
-        self.skip_button = QPushButton(_(SKIP_TEXT))
         self.later_button = QPushButton(_(LATER_TEXT))
         self.stop_button = QPushButton(_(STOP_TEXT))
         self.restart_button = QPushButton(_(RESTART_TEXT))
         self.close_button = QPushButton(_(CLOSE_TEXT))
-        for button in (self.update_button, self.skip_button, self.later_button, self.stop_button, self.restart_button, self.close_button):
+        for button in (self.skip_button, self.update_button, self.later_button, self.stop_button, self.restart_button, self.close_button):
             button.setAutoDefault(False)
             row.addWidget(button)
+            if button is self.skip_button:
+                row.addStretch(1)
         self.update_button.setDefault(True)
         self.stop_button.setVisible(False)
         self.restart_button.setVisible(False)

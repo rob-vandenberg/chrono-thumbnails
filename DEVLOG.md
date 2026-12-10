@@ -906,3 +906,7 @@ goes below; Files in Dutch needs 442 pixels instead of 624. Five new tests, each
 ## 3.0.143 (2026-12-10): the percentage box of Move each frame is 40 pixels wide
 The owner (Q255): made for 2 digits, half of the 80 of every number box, scaled, never wider; FIXED_NUMBER_WIDTHS in
 optionwindows. "99" fits in the program's font. In Dutch Moments now fits its page; one Dutch Settings test of P2 is left.
+
+## 3.0.144 (2026-12-10): Skip this update at the left of the update window
+The owner's screenshot: [Skip this update] alone at the left edge, a stretch, then [Update] and [Later] at the right; it is made
+first so Tab goes in the order shown. One new test, failing on 3.0.143.

@@ -10,6 +10,7 @@ The order of the work (D-009). Nothing is pushed to GitHub before the first work
 | 4 | The Simple and Special matrix (D-002, D-022, D-023) | Done in 0.0.56 and 0.0.57, to be tested by the owner |
 | 5 | The remaining options (D-024 to D-027) | Done in 0.0.58 to 0.0.64, to be tested by the owner |
 | 6 | Every option works exactly like the reference program, from its own help texts and code (HANDOVER.md section 8): stage A names and output, stage B the timeline, stage C the matrix and the effects | Done in 0.0.65 to 0.0.72: stages A, B and C and the three groups of the later list; to be tested by the owner |
+| 52 | Changelist 3.0.144: Skip this update at the left of the update window, Update and Later at the right (D-032) | Done in 3.0.144, released |
 | 51 | Changelist 3.0.143: the percentage box of Move each frame 40 pixels wide (D-029) | Done in 3.0.143, released |
 | 50 | Changelist 3.0.142: a label's radio buttons right behind it, or below it when they do not fit at the page's least width (D-029) | Done in 3.0.142, released |
 | 49 | Changelist 3.0.141: Dark base #1A1C1F, Restart and Close after a Linux update, 24 above the update window's buttons, 12 around the main window (D-032, D-036) | Done in 3.0.141, built |
