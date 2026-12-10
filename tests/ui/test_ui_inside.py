@@ -2,14 +2,16 @@
 says Never; the language list shows 20 rows before it scrolls."""
 import pytest
 from PySide6.QtCore import QPoint, QRect
-from PySide6.QtWidgets import QComboBox, QMenu, QPushButton, QWidget
+from PySide6.QtWidgets import QApplication, QComboBox, QLabel, QMenu, QPushButton, QRadioButton, QWidget
 from pytestqt.qtbot import QtBot
 
 from chrono_thumbnails.config.fields import FILES, GENERAL, UPDATES_OFF
 from chrono_thumbnails.config.profile import Profile, save_profile
 from chrono_thumbnails.config.settings import load_settings
 from chrono_thumbnails.core.language import LANGUAGES
-from chrono_thumbnails.ui.optionwindows import _combo_width
+from chrono_thumbnails.core.language import DEFAULT_LANGUAGE
+from chrono_thumbnails.ui import languageswitch
+from chrono_thumbnails.ui.optionwindows import INDENT, WORD_GAP, _combo_width
 from chrono_thumbnails.ui.ownwindows import DropsDown
 from chrono_thumbnails.ui.popupplace import place_inside
 from chrono_thumbnails.ui.programscale import program_scale, scaled_size, set_program_scale
@@ -17,9 +19,10 @@ from chrono_thumbnails.ui.settingswindow import SettingsWindow
 from tests.ui.test_ui_settingswindow import settings_window
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_inside.py 3.0.137"
+__version__ = "test_ui_inside.py 3.0.142"
 
 # --- Version history ----------------------------------------------------
+# v3.0.142: A label's answers start right behind it, or below it when they do not fit; no more lining up in a group (the owner)
 # v3.0.137: Settings > Files: the answers one under the other, every checkbox on its own line (the owner)
 # v3.0.134: Initial: lists and menus inside their window, Check for updates 100 wide with Never, the language list 20 rows (the owner)
 
@@ -184,7 +187,7 @@ def place_of(window: SettingsWindow, widget: QWidget) -> QPoint:
     return widget.mapTo(window, QPoint(0, 0))
 
 
-def test_on_files_the_answers_stand_one_under_the_other_the_first_level_with_its_label(qtbot: QtBot) -> None:
+def test_on_files_the_answers_stand_one_under_the_other_the_first_level_with_its_label_or_below_it(qtbot: QtBot) -> None:
     window = files_window(qtbot)
     for key in ("naming", "existing_sheets", "own_folder_on", "name_taken"):
         editor = window.editors[key]
@@ -192,7 +195,9 @@ def test_on_files_the_answers_stand_one_under_the_other_the_first_level_with_its
         lefts = {place_of(window, button).x() for button in buttons}
         tops = [place_of(window, button).y() for button in buttons]
         assert len(lefts) == 1 and tops == sorted(tops) and len(set(tops)) == len(tops), key
-        assert editor.label is not None and abs(place_of(window, editor.label).y() - tops[0]) < buttons[0].height(), key
+        assert editor.label is not None, key
+        label_top = place_of(window, editor.label).y()
+        assert abs(label_top - tops[0]) < buttons[0].height() or tops[0] >= label_top + editor.label.height(), key
 
 
 def test_on_files_every_checkbox_has_a_line_of_its_own(qtbot: QtBot) -> None:
@@ -202,11 +207,94 @@ def test_on_files_every_checkbox_has_a_line_of_its_own(qtbot: QtBot) -> None:
     assert place_of(window, each_run).y() > place_of(window, each_video).y()
 
 
-def test_the_answers_of_one_group_start_at_the_same_place(qtbot: QtBot) -> None:
+# --- 3.0.142: each label's answers right behind it, or below it when they do not fit (the owner) ----------------------------------
+
+
+def label_and_first_answer(window: SettingsWindow, key: str) -> tuple[QLabel, QRadioButton]:
+    editor = window.editors[key]
+    assert editor.label is not None
+    return editor.label, list(editor.options.values())[0]
+
+
+def stands_beside(window: SettingsWindow, key: str) -> bool:
+    label, first = label_and_first_answer(window, key)
+    return place_of(window, first).y() < place_of(window, label).y() + label.height()  # below starts under the label's bottom
+
+
+def make_too_long(window: SettingsWindow, key: str) -> None:
+    """The label of key far wider than a page, then judged again, as after a change of language."""
+    label, _first = label_and_first_answer(window, key)
+    label.setText("W" * 120)
+    languageswitch.notifier().changed.emit()
+    QApplication.processEvents()
+
+
+def test_each_label_s_answers_start_right_behind_its_own_label_not_lined_up_in_the_group(qtbot: QtBot) -> None:
+    # 3.0.142, the owner: no more lining up behind the longest label of the group (3.0.137)
     window = files_window(qtbot)
-    first = list(window.editors["existing_sheets"].options.values())[0]
-    second = list(window.editors["name_taken"].options.values())[0]
-    assert place_of(window, first).x() == place_of(window, second).x()
+    for key in ("existing_sheets", "name_taken", "naming", "own_folder_on"):
+        if not stands_beside(window, key):  # a language whose words do not fit: tested below
+            continue
+        label, first = label_and_first_answer(window, key)
+        assert place_of(window, first).x() - place_of(window, label).x() == label.sizeHint().width() + scaled_size(WORD_GAP), key
+
+
+def test_answers_that_do_not_fit_beside_their_label_stand_below_it_further_in_and_the_others_stay(qtbot: QtBot) -> None:
+    window = files_window(qtbot)
+    beside_before = stands_beside(window, "existing_sheets")
+    make_too_long(window, "name_taken")
+    label, first = label_and_first_answer(window, "name_taken")
+    qtbot.waitUntil(lambda: place_of(window, first).y() >= place_of(window, label).y() + label.height())
+    answers = window.editors["name_taken"].widget
+    assert place_of(window, answers).x() - place_of(window, label).x() == scaled_size(INDENT)
+    assert stands_beside(window, "existing_sheets") == beside_before  # each label is judged on its own
+
+
+def test_resizing_the_settings_window_never_moves_the_answers(qtbot: QtBot) -> None:
+    window = files_window(qtbot)
+    make_too_long(window, "name_taken")
+    qtbot.waitUntil(lambda: not stands_beside(window, "name_taken"))
+    beside = stands_beside(window, "existing_sheets")
+    window.resize(window.width() + 3000, window.height())  # far wider than the long label needs: still decided by the least width
+    QApplication.processEvents()
+    assert not stands_beside(window, "name_taken")
+    window.resize(window.minimumSize())
+    QApplication.processEvents()
+    assert stands_beside(window, "existing_sheets") == beside
+
+
+def test_a_change_of_scale_judges_the_answers_again(qtbot: QtBot) -> None:
+    window = files_window(qtbot)  # the answers of existing_sheets fit beside their label in US English and in Dutch
+    label, _first = label_and_first_answer(window, "existing_sheets")
+    words = label.text()
+    make_too_long(window, "existing_sheets")
+    qtbot.waitUntil(lambda: not stands_beside(window, "existing_sheets"))
+    label.setText(words)  # short again; only a change of language or scale judges it again
+    QApplication.processEvents()
+    assert not stands_beside(window, "existing_sheets")
+    was = program_scale()
+    try:
+        set_program_scale(was + 10)
+        qtbot.waitUntil(lambda: stands_beside(window, "existing_sheets"))
+    finally:
+        set_program_scale(was)
+
+
+@pytest.mark.english_words
+def test_in_dutch_the_long_answer_goes_below_its_label_and_back_beside_it_in_us_english(qtbot: QtBot) -> None:
+    # 3.0.142, the owner: "een nummer toevoegen als het de sheet van een andere video is" does not fit beside its label
+    languageswitch.install()  # the texts are noted from the window's start, as in a run with --language (tests/conftest.py)
+    window = files_window(qtbot)
+    application = QApplication.instance()
+    assert isinstance(application, QApplication)
+    assert stands_beside(window, "name_taken") and stands_beside(window, "existing_sheets")
+    try:
+        languageswitch.switch(application, "nl")
+        qtbot.waitUntil(lambda: not stands_beside(window, "name_taken"))
+        assert stands_beside(window, "existing_sheets")
+    finally:
+        languageswitch.switch(application, DEFAULT_LANGUAGE)
+    qtbot.waitUntil(lambda: stands_beside(window, "name_taken"))
 
 
 def test_a_choice_on_another_page_still_stands_side_by_side(qtbot: QtBot) -> None:

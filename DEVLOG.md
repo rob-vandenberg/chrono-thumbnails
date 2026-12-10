@@ -896,3 +896,9 @@ The owner chose differences 7 to 10 of the comparison with APPLICATION-REQUIREME
 finds the installed version shows Restart without downloading again (Q251); 24 above the Update available window's buttons and
 12 between the main window's edge and its content, scaled (2.5). Restart during a run started after Update asks first, as Update
 does. Two new texts in the 12 languages, written by the builder. Eight new tests, each failing on 3.0.140.
+
+## 3.0.142 (2026-12-10): radio buttons beside their label, or below it when they do not fit
+The owner's screenshots and Q253, Q254: the lining-up of 3.0.137 is gone; each label's radio buttons start right behind it, and
+stand below it, 24 further in, when the line would be wider than the page at its least width (PAGE_WIDTH, now in optionwindows).
+Judged at the start and at every change of language or scale, never on a resize. In Dutch and German "When the name is taken"
+goes below; Files in Dutch needs 442 pixels instead of 624. Five new tests, each failing on 3.0.141.

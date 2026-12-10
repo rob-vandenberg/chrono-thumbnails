@@ -1,6 +1,7 @@
 # Status
 
 ## Now
+Version 3.0.142 puts each label's radio buttons right behind that label, no longer lined up behind the longest label of the group; where a label with its answers does not fit the page at the Settings window's smallest width, its radio buttons stand below it, a little further in. This is judged when Settings opens and when the language or UI scaling changes, never while you resize. In Dutch, Settings > Files now fits. Next: the owner tests 3.0.142.
 Version 3.0.141 follows the application requirements in four places: in Dark, lists, fields and tick boxes are #1A1C1F; on Linux an installed update offers Restart and Close instead of starting again by itself, and after Close a later check shows Restart again instead of downloading the update once more; the Update available window has 24 pixels above its buttons; the main window has 12 pixels between its edge and its content. Next: the owner tests 3.0.141.
 Version 3.0.140 gives the windows the program's own Dark and Light colours, from Breeze Dark and Breeze Light, the same on Linux and Windows, with its own icons in the file windows and messages (D-036).
 Version 3.0.139 makes the Videos at the same time field 50 pixels narrower, as in the owner's mock-up.

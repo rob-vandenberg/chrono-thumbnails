@@ -8,7 +8,7 @@ from typing import override
 from PySide6.QtCore import QMargins, QObject, QSize, Qt, Slot
 from PySide6.QtGui import QAction, QColor, QFont, QResizeEvent, QTextDocument, QWheelEvent
 from PySide6.QtWidgets import (QButtonGroup, QCheckBox, QComboBox, QDialog, QDialogButtonBox, QDoubleSpinBox, QGridLayout, QGroupBox,
-                               QHBoxLayout, QLabel, QLineEdit, QMenu, QPlainTextEdit, QPushButton, QPlainTextDocumentLayout, QRadioButton,
+                               QHBoxLayout, QLabel, QLayout, QLineEdit, QMenu, QPlainTextEdit, QPushButton, QPlainTextDocumentLayout, QRadioButton,
                                QSizePolicy, QSlider, QSpinBox, QStyle, QStyleOptionComboBox, QVBoxLayout, QWidget)
 
 from chrono_thumbnails.config.fields import (
@@ -29,9 +29,11 @@ from chrono_thumbnails.ui.windowplace import fixed_dialog
 from chrono_thumbnails.ui.ownwindows import PICTURES, DropsDown, ask_colour, ask_open_file, own_font_window
 
 # --- Version ------------------------------------------------------------
-__version__ = "optionwindows.py 3.0.137"
+__version__ = "optionwindows.py 3.0.142"
 
 # --- Version history ----------------------------------------------------
+# v3.0.142: A label's answers one under the other start right behind it, or on the lines below it when they do not fit beside it
+#           at the page's least width; no more lining up in a group (the owner)
 # v3.0.137: A folder for each run on its own line; answers one under the other line up in their group (the owner)
 # v3.0.134: Check for updates is 100 wide, wider only where its words need it; the language list shows 20 rows before it scrolls (the owner)
 # v3.0.132: _words_of: the words of one field on its line (D-034)
@@ -552,6 +554,9 @@ INDENTED: frozenset[str] = frozenset({  # a line that belongs to the switch abov
     "preserve_folders", "delete_orphans", "frame_files_effects", "frame_files_original_size", "combine_horizontally", "shadow_opacity",
 })
 INDENT = 24  # pixels; a multiple of 6 (APPLICATION-REQUIREMENTS 2.5)
+PAGE_WIDTH = 515  # the place of a page is never narrower, at 100 % scaling; the window's least width follows (the owner, 2.0.113)
+WORD_GAP = 6  # pixels at 100 % between the words of one line
+ANSWER_GAP = 2  # pixels at 100 % between answers one under the other
 ONLY_WHEN: dict[str, dict[str, str]] = {  # a choice, and the field that belongs to each of its answers (D-018 item 16)
     "cut_start_unit": {UNIT_PERCENT: "cut_start_percent", UNIT_SECONDS: "cut_start_seconds"},
     "cut_end_unit": {UNIT_PERCENT: "cut_end_percent", UNIT_SECONDS: "cut_end_seconds"},
@@ -717,6 +722,7 @@ def group_box(title: str, specs: list[Field], editors: dict[str, FieldEditor], o
     set_scaled_spacing(lines, 6)
     set_scaled_margins(lines, QMargins(12, 6, 12, 12))
     line: QHBoxLayout | None = None
+    placed: list[tuple[AnswersOfLabel, QHBoxLayout]] = []  # every label with its answers one under the other, and its line
     for spec in specs:
         if not spec.shown:
             continue
@@ -747,6 +753,10 @@ def group_box(title: str, specs: list[Field], editors: dict[str, FieldEditor], o
             line = None
             continue
         words = _words_of(spec, editor)
+        if spec.style == RADIO_DOWN and target is None and line is not None and editor.label in words:  # beside or below (3.0.142)
+            answers = AnswersOfLabel(editor.label, editor.widget)
+            placed.append((answers, line))
+            words = [answers if widget is editor.label else widget for widget in words if widget is not editor.widget]
         if spec.style == PICTURE and line is not None and editor.label is not None:  # its name above the box (the owner, 2.0.109)
             column = QVBoxLayout()
             set_scaled_spacing(column, 6)
@@ -763,26 +773,68 @@ def group_box(title: str, specs: list[Field], editors: dict[str, FieldEditor], o
     if line is not None:
         line.addStretch()
     lines.addStretch()  # the lines stay together at the top when a neighbouring group is taller
-    _line_up_the_answers(box, [editors[spec.key].label for spec in specs if spec.shown and spec.style == RADIO_DOWN and spec.key in editors])
+    _place_the_answers(box, lines, placed)
     return box
 
 
-def _line_up_the_answers(box: QGroupBox, labels: list[QLabel | None]) -> None:
-    """Answers one under the other start at the same place in their group: their labels are as wide as the widest, in the language
-    and at the scale in use (the owner, 3.0.137)."""
-    shown = [label for label in labels if label is not None]
-    if len(shown) < 2:
+class AnswersOfLabel(QWidget):
+    """A label with its answers one under the other: the answers right behind the label, or on the lines below it, a little further
+    in (the owner, 3.0.142)."""
+
+    def __init__(self, label: QLabel, answers: QWidget) -> None:
+        super().__init__()
+        self.label = label
+        self.answers = answers
+        self.below = False
+        self.grid = QGridLayout(self)
+        self.grid.setContentsMargins(0, 0, 0, 0)
+        self.put(below=False)
+
+    def beside_width(self) -> int:
+        """The width the label and its answers need side by side, in the language and at the scale in use."""
+        return self.label.sizeHint().width() + scaled_size(WORD_GAP) + self.answers.sizeHint().width()
+
+    def put(self, below: bool) -> None:
+        self.below = below
+        self.grid.removeWidget(self.label)
+        self.grid.removeWidget(self.answers)
+        self.grid.setHorizontalSpacing(scaled_size(WORD_GAP))
+        self.grid.setVerticalSpacing(scaled_size(ANSWER_GAP))
+        top = Qt.AlignmentFlag.AlignTop
+        if below:  # the answers start INDENT further in than the label
+            self.grid.addWidget(self.label, 0, 0, 1, 2, top)
+            self.grid.addWidget(self.answers, 1, 1, top)
+            self.grid.setColumnMinimumWidth(0, max(0, scaled_size(INDENT) - scaled_size(WORD_GAP)))
+        else:
+            self.grid.addWidget(self.label, 0, 0, top)
+            self.grid.addWidget(self.answers, 0, 1, top)
+            self.grid.setColumnMinimumWidth(0, 0)
+        self.grid.invalidate()
+        self.updateGeometry()
+
+
+def _place_the_answers(box: QGroupBox, lines: QVBoxLayout, placed: list[tuple[AnswersOfLabel, QHBoxLayout]]) -> None:
+    """Each label's answers one under the other stand right behind it, unless that line would be wider than the group gets on a page
+    of PAGE_WIDTH with its scroll bar: then they stand on the lines below it. Judged when the group is made and again at every change
+    of language or scale, never while the window is resized, so nothing moves under the mouse (the owner, 3.0.142)."""
+    if not placed:
         return
 
-    def line_up() -> None:
-        for label in shown:
-            label.setMinimumWidth(0)
-        widest = max(label.sizeHint().width() for label in shown)
-        for label in shown:
-            label.setMinimumWidth(widest)
+    def place() -> None:
+        margins = lines.contentsMargins()
+        lines.invalidate()
+        frame = max(0, box.sizeHint().width() - lines.sizeHint().width())  # the group's own frame around its lines
+        scroll_bar = box.style().pixelMetric(QStyle.PixelMetric.PM_ScrollBarExtent, None, box)
+        room = scaled_size(PAGE_WIDTH) - scroll_bar - frame - margins.left() - margins.right()
+        for answers, line in placed:
+            for layout in answers.findChildren(QLayout):  # the answers' lines measured with the words they hold now
+                layout.invalidate()
+            line.invalidate()
+            needed = line.sizeHint().width() - answers.sizeHint().width() + answers.beside_width()
+            answers.put(below=needed > room)
 
-    when_scaled(box, line_up)
-    _FitsAgain(box, line_up)
+    when_scaled(box, place)
+    _FitsAgain(box, place)
 
 
 def groups_of(fields: tuple[Field, ...], window: str) -> dict[str, list[Field]]:

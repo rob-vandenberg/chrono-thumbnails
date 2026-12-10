@@ -29,7 +29,7 @@ from chrono_thumbnails.ui.programscale import program_scale, scaled_size, set_pr
 from chrono_thumbnails.ui.scaledsizes import (LARGEST_PART_OF_SCREEN, add_scaled_spacing, set_scaled_fixed_width, set_scaled_margins, set_scaled_minimum_width,
                                               set_scaled_spacing)
 from chrono_thumbnails.ui.scaledstyle import scale_factor
-from chrono_thumbnails.ui.optionwindows import FieldEditor, group_box, groups_of, show_idle, show_what_applies
+from chrono_thumbnails.ui.optionwindows import PAGE_WIDTH, FieldEditor, group_box, groups_of, show_idle, show_what_applies
 from chrono_thumbnails.ui.ownwindows import DropsDown, ask_open_file, ask_save_file, ask_text, ask_yes_no, tell
 from chrono_thumbnails.ui.runner import BackgroundRun
 from chrono_thumbnails.ui.sheetjob import Sheet, make_sheet_image, not_yet_working
@@ -40,9 +40,10 @@ from chrono_thumbnails.ui.sketchpane import (HANDLE_WIDTH, LEAST_WIDTH, OWN_WIDT
                                              draw_dots, draw_info)
 
 # --- Version ------------------------------------------------------------
-__version__ = "settingswindow.py 3.0.140"
+__version__ = "settingswindow.py 3.0.142"
 
 # --- Version history ----------------------------------------------------
+# v3.0.142: PAGE_WIDTH lives in optionwindows, where a group judges whether its answers fit beside their label
 # v3.0.140: The word of Delete takes its red from the theme table (D-036)
 # v3.0.136: The window's least and first size is its inside, 720 x 550, the title bar and frame on top; exactly 24 above the buttons,
 #           the message beside them one line; a frame without side borders counts as known (the owner)
@@ -94,7 +95,6 @@ MESSAGE_LINES = 1  # the message beside the buttons keeps room for one line, no 
 # stays exactly ABOVE_BUTTONS; a longer message shows in full in its hover (the owner, 3.0.136)
 SIDEBAR_WIDTH = 160  # pixels at 100 % scaling (the owner, 2.0.101); wider only when a page's name needs it (D-034)
 SIDEBAR_AIR = 12  # pixels at 100 %: room after the longest name, so it never touches the edge
-PAGE_WIDTH = 515  # the place of a page is never narrower, at 100 % scaling; the window's least width follows (the owner, 2.0.113)
 # The inside of the window, without the title bar and frame the desktop draws around it: the part the program controls (the owner,
 # 3.0.136). The window first opens this large and is never smaller; wider where its parts need it, the open pane on a profile page.
 LEAST_INSIDE_WIDTH = 720
