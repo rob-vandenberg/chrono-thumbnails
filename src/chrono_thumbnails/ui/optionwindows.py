@@ -20,7 +20,7 @@ from chrono_thumbnails.config.fields import (EXTENSIONS, HEADER_FONT, MENU, PICT
 from chrono_thumbnails.core.headertext import VARIABLES
 from chrono_thumbnails.core.language import N_, _
 from chrono_thumbnails.ui.programscale import LARGEST_SCALE, SCALE_STEP, SMALLEST_SCALE, scaled_size, usable_scale, when_scaled
-from chrono_thumbnails.ui.scaledsizes import (add_scaled_spacing, set_scaled_margins, set_scaled_maximum_width,
+from chrono_thumbnails.ui.scaledsizes import (add_scaled_spacing, set_scaled_fixed_width, set_scaled_margins, set_scaled_maximum_width,
                                               set_scaled_minimum_width, set_scaled_spacing)
 from chrono_thumbnails.core.specialgrid import PRESETS, layout_picture
 from chrono_thumbnails.core.videonames import DEFAULT_EXTENSIONS, KNOWN_EXTENSIONS, chosen_extensions, extensions_text
@@ -29,9 +29,10 @@ from chrono_thumbnails.ui.windowplace import fixed_dialog
 from chrono_thumbnails.ui.ownwindows import PICTURES, DropsDown, ask_colour, ask_open_file, own_font_window
 
 # --- Version ------------------------------------------------------------
-__version__ = "optionwindows.py 3.0.142"
+__version__ = "optionwindows.py 3.0.143"
 
 # --- Version history ----------------------------------------------------
+# v3.0.143: The percentage box of Move each frame is 40 wide, made for 2 digits (the owner)
 # v3.0.142: A label's answers one under the other start right behind it, or on the lines below it when they do not fit beside it
 #           at the page's least width; no more lining up in a group (the owner)
 # v3.0.137: A folder for each run on its own line; answers one under the other line up in their group (the owner)
@@ -607,6 +608,7 @@ def show_idle(editors: dict[str, "FieldEditor"], current: Current) -> None:
 
 NUMBER_WIDTH = 80  # pixels: a number box is as wide as its number, not as its column
 TEXT_WIDTH = 170
+FIXED_NUMBER_WIDTHS = {"randomize_percent": 40}  # pixels at 100 %: made for 2 digits, never wider (the owner, 3.0.143)
 LEAST_WIDTHS = {"update_check": 100}  # pixels at 100 %: these lists are as wide as this, wider only where their words need it (the owner, 3.0.134)
 ROWS = {"language": 20}  # the rows these lists show before they scroll; every other list shows Qt's 10 (the owner, 3.0.134)
 TEMPLATE_WIDTH = 260  # pixels: the narrowest the header text box gets
@@ -680,7 +682,9 @@ class _FitsAgain(QObject):
 def _compact(editor: FieldEditor) -> None:
     """The widget keeps the size of its content, as in the reference program; a field of a later version is greyed out."""
     widget = editor.widget
-    if isinstance(widget, (QSpinBox, QDoubleSpinBox)):
+    if isinstance(widget, (QSpinBox, QDoubleSpinBox)) and editor.spec.key in FIXED_NUMBER_WIDTHS:
+        set_scaled_fixed_width(widget, FIXED_NUMBER_WIDTHS[editor.spec.key])
+    elif isinstance(widget, (QSpinBox, QDoubleSpinBox)):
         set_scaled_maximum_width(widget, NUMBER_WIDTH)
     elif isinstance(widget, QComboBox):
         least = LEAST_WIDTHS.get(editor.spec.key)

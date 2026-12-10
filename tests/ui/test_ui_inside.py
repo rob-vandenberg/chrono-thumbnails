@@ -2,10 +2,10 @@
 says Never; the language list shows 20 rows before it scrolls."""
 import pytest
 from PySide6.QtCore import QPoint, QRect
-from PySide6.QtWidgets import QApplication, QComboBox, QLabel, QMenu, QPushButton, QRadioButton, QWidget
+from PySide6.QtWidgets import QApplication, QComboBox, QSpinBox, QLabel, QMenu, QPushButton, QRadioButton, QWidget
 from pytestqt.qtbot import QtBot
 
-from chrono_thumbnails.config.fields import FILES, GENERAL, UPDATES_OFF
+from chrono_thumbnails.config.fields import FILES, GENERAL, MOMENTS, UPDATES_OFF
 from chrono_thumbnails.config.profile import Profile, save_profile
 from chrono_thumbnails.config.settings import load_settings
 from chrono_thumbnails.core.language import LANGUAGES
@@ -19,9 +19,10 @@ from chrono_thumbnails.ui.settingswindow import SettingsWindow
 from tests.ui.test_ui_settingswindow import settings_window
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_inside.py 3.0.142"
+__version__ = "test_ui_inside.py 3.0.143"
 
 # --- Version history ----------------------------------------------------
+# v3.0.143: The percentage box of Move each frame is 40 wide and holds 2 digits (the owner)
 # v3.0.142: A label's answers start right behind it, or below it when they do not fit; no more lining up in a group (the owner)
 # v3.0.137: Settings > Files: the answers one under the other, every checkbox on its own line (the owner)
 # v3.0.134: Initial: lists and menus inside their window, Check for updates 100 wide with Never, the language list 20 rows (the owner)
@@ -303,3 +304,29 @@ def test_a_choice_on_another_page_still_stands_side_by_side(qtbot: QtBot) -> Non
     qtbot.waitUntil(lambda: buttons[0].isVisible())
     assert len({place_of(window, button).y() for button in buttons}) == 1
     assert len({place_of(window, button).x() for button in buttons}) == len(buttons)
+
+
+# --- 3.0.143: the percentage box of Move each frame, made for 2 digits (the owner) ------------------------------------------------
+
+
+@pytest.mark.parametrize("scale", [100, 150])
+def test_the_percentage_box_of_move_each_frame_is_40_wide_scaled_holds_2_digits_and_never_grows(qtbot: QtBot, scale: int) -> None:
+    was = program_scale()
+    try:
+        set_program_scale(scale)
+        window = settings_window(qtbot, shown=True)
+        window.sidebar.setCurrentItem(window.items[MOMENTS])
+        box = window.editors["randomize_percent"].widget
+        assert isinstance(box, QSpinBox)
+        qtbot.waitUntil(box.isVisible)
+        box.setEnabled(True)
+        box.setValue(99)
+        QApplication.processEvents()
+        assert box.width() == scaled_size(40)
+        line = box.lineEdit()
+        assert line is not None and line.fontMetrics().horizontalAdvance(box.text()) <= line.contentsRect().width()
+        box.setValue(150)  # more digits than it is made for: the box keeps its width
+        QApplication.processEvents()
+        assert box.width() == scaled_size(40)
+    finally:
+        set_program_scale(was)

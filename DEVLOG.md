@@ -902,3 +902,7 @@ The owner's screenshots and Q253, Q254: the lining-up of 3.0.137 is gone; each l
 stand below it, 24 further in, when the line would be wider than the page at its least width (PAGE_WIDTH, now in optionwindows).
 Judged at the start and at every change of language or scale, never on a resize. In Dutch and German "When the name is taken"
 goes below; Files in Dutch needs 442 pixels instead of 624. Five new tests, each failing on 3.0.141.
+
+## 3.0.143 (2026-12-10): the percentage box of Move each frame is 40 pixels wide
+The owner (Q255): made for 2 digits, half of the 80 of every number box, scaled, never wider; FIXED_NUMBER_WIDTHS in
+optionwindows. "99" fits in the program's font. In Dutch Moments now fits its page; one Dutch Settings test of P2 is left.
