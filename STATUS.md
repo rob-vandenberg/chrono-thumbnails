@@ -1,6 +1,7 @@
 # Status
 
 ## Now
+Version 3.0.145 makes Settings reopen exactly as wide as it was closed: the drawing pane keeps the 240 pixels it was first given, instead of opening at 320 and making the window 92 pixels wider. Every window test now also passes in Dutch. Next: the owner tests 3.0.145.
 Version 3.0.144 puts Skip this update alone at the left of the Update available window; Update and Later stay at the right. Next: the owner tests 3.0.144.
 Version 3.0.143 makes the percentage box of Move each frame by chance 40 pixels wide, made for 2 digits; with it the Moments page fits in Dutch too. Next: the owner tests 3.0.143.
 Version 3.0.142 puts each label's radio buttons right behind that label, no longer lined up behind the longest label of the group; where a label with its answers does not fit the page at the Settings window's smallest width, its radio buttons stand below it, a little further in. This is judged when Settings opens and when the language or UI scaling changes, never while you resize. In Dutch, Settings > Files now fits. Next: the owner tests 3.0.142.

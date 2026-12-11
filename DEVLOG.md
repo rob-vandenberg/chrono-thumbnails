@@ -910,3 +910,10 @@ optionwindows. "99" fits in the program's font. In Dutch Moments now fits its pa
 ## 3.0.144 (2026-12-10): Skip this update at the left of the update window
 The owner's screenshot: [Skip this update] alone at the left edge, a stretch, then [Update] and [Later] at the right; it is made
 first so Tab goes in the order shown. One new test, failing on 3.0.143.
+
+## 3.0.145 (2026-12-11): Settings reopens as wide as it was closed; the window tests pass in Dutch
+P2.A: the ellipsis test's short text did not fit the Dutch room (129 against 123 pixels), now "a mes". P2.B: the window-place
+tests get a 1600 x 1000 screen, as test_ui_windows does; the 800-pixel offscreen screen was narrower than the Dutch main window.
+That screen showed Q256: the first opening gives the pane its least 240, not kept, so it reopened at 320 and the window 92 wider;
+keep_place now keeps the first width. Also 12 pixels: the least width was still stale (977) when restoreGeometry ran; the layout
+is settled first. The new test fails on 3.0.144.

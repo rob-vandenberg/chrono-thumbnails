@@ -40,9 +40,10 @@ from chrono_thumbnails.ui.sketchpane import (HANDLE_WIDTH, LEAST_WIDTH, OWN_WIDT
                                              draw_dots, draw_info)
 
 # --- Version ------------------------------------------------------------
-__version__ = "settingswindow.py 3.0.142"
+__version__ = "settingswindow.py 3.0.145"
 
 # --- Version history ----------------------------------------------------
+# v3.0.145: Closed with the pane open before any width was kept, the pane keeps the width it was given (Q256)
 # v3.0.142: PAGE_WIDTH lives in optionwindows, where a group judges whether its answers fit beside their label
 # v3.0.140: The word of Delete takes its red from the theme table (D-036)
 # v3.0.136: The window's least and first size is its inside, 720 x 550, the title bar and frame on top; exactly 24 above the buttons,
@@ -1105,6 +1106,7 @@ class SettingsWindow(QDialog):
             handle.screenChanged.connect(self._screen_changed)
         kept = self.settings.window_places.get(PLACE, "") or self.settings.window_places.get(OLD_PLACE, "")
         if kept:
+            self._laid_out_now()  # its least width as the shown window has it, so the kept size is not held wider than it was
             self.restoreGeometry(QByteArray.fromBase64(kept.encode()))
         if kept and not (self.isMaximized() or self.isFullScreen()):  # maximized, it keeps the size of its screen
             # kept without the pane; the pane on screen adds its width (the owner, 3.0.135)
@@ -1159,6 +1161,9 @@ class SettingsWindow(QDialog):
         """Where the window stood and the state of the drawing pane are kept (D-017); a settings file that held values this
         program could not use is never written over for that alone."""
         self.settings.window_places[PLACE] = bytes(self.saveGeometry().toBase64().data()).decode()
+        if not self.settings.sketch_width and self._pane_on_screen() and self.pane.width() > 0:
+            # the first opening gave the pane its least width, not its own: it opens again as it was left (the owner, Q256)
+            self._keep_pane_width(self.pane.width())
         maximized = self.isMaximized() or self.isFullScreen()  # its kept size is its normal size, which the pane did not change
         self.settings.window_places[PANE_PLACE] = str(self._normal_given if maximized else self._taken_by_the_pane())
         self.settings.window_places.pop(OLD_PLACE, None)  # read once, when the window first opened after 2.0.125 (D-034)

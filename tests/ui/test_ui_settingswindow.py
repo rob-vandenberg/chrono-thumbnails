@@ -27,9 +27,10 @@ from tests.ui.test_ui_sheet import fast_profile
 from tests.ui.test_ui_windows import Answers
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_settingswindow.py 3.0.136"
+__version__ = "test_ui_settingswindow.py 3.0.144"
 
 # --- Version history ----------------------------------------------------
+# v3.0.144: The short text of the ellipsis test fits beside the buttons in every language
 # v3.0.136: The inside first opens and is at least 720 x 550, scaled; exactly 24 above the buttons; a frame of width 0 is known (the owner)
 # v3.0.135: The pane on screen widens the window and the pane gone narrows it, a switch of page and a drag included; the size is kept without the pane (the owner)
 # v3.0.134: The pane widens the window by its width and narrows it by that again, on its screen (the owner)
@@ -182,7 +183,7 @@ def test_a_long_message_beside_the_buttons_ends_in_an_ellipsis_on_its_one_line(q
     window.say(long)
     assert window.message.height() <= window.ok_button.height() and window.message.toolTip() == long
     picture = window.message.grab().toImage()
-    window.message.setText(long[:20])
+    window.message.setText(long[:5])  # "a mes": fits the room beside the buttons in every language, Dutch too
     short = window.message.grab().toImage()
     assert picture != short  # drawn, and differently from a text that fits
     shown = window.message.fontMetrics().elidedText(long, Qt.TextElideMode.ElideRight, window.message.contentsRect().width())

@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 from PySide6.QtCore import QPoint, QRect, QSize, Qt
-from PySide6.QtGui import QColor
+from PySide6.QtGui import QColor, QScreen
 from PySide6.QtWidgets import QColorDialog, QDialog, QFileDialog, QFontDialog, QInputDialog, QMessageBox, QPushButton, QWidget
 from pytestqt.qtbot import QtBot
 
@@ -17,6 +17,7 @@ from chrono_thumbnails.ui.mainwindow import MainWindow
 from chrono_thumbnails.ui.optionwindows import ExtensionsWindow
 from chrono_thumbnails.ui.runner import BackgroundRun
 from chrono_thumbnails.ui.settingswindow import PreviewDialog, SettingsWindow
+from chrono_thumbnails.ui.sketchpane import LEAST_WIDTH
 from chrono_thumbnails.ui.sheetjob import make_sheet_image
 from chrono_thumbnails.ui.updatewindows import UpdateWindow
 from chrono_thumbnails.ui.windowplace import place_text, stored_place
@@ -25,16 +26,28 @@ from tests.ui.test_ui_general import FOUND
 from tests.ui.test_ui_sheetfiles import fast_profile, video_in
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_windowplace.py 3.0.135"
+__version__ = "test_ui_windowplace.py 3.0.144"
 
 # --- Version history ----------------------------------------------------
+# v3.0.145: Settings reopens as wide as it was first closed, the pane at its least width (Q256)
+# v3.0.144: Every test has a screen of 1600 x 1000, wider than the main window in every language
 # v3.0.135: The Settings window also keeps the width it gives the pane, under its own fixed key (the owner)
 # v3.0.130: Initial (D-034)
 
-MAIN_PLACE = QPoint(0, 0)  # the test screen is 800 x 800 pixels, about as wide as the main window
+MAIN_PLACE = QPoint(0, 0)
+SCREEN = QRect(0, 0, 1600, 1000)  # the offscreen screen is only 800 x 800, narrower than the main window in Dutch (1036)
 MOVED = QPoint(30, 40)
 RESIZED = QSize(640, 520)
 NEAR = 3  # pixels: the offscreen test screen draws a thin frame around a window
+
+
+@pytest.fixture(autouse=True)
+def real_size_screen(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Every test here has a screen as large as a real one, so the main window stands on it whole in every language."""
+    def available(screen: QScreen) -> QRect:
+        return QRect(SCREEN)
+
+    monkeypatch.setattr(QScreen, "availableGeometry", available)
 
 
 def assert_centred_on(place: QWidget | QRect, main: QWidget) -> None:
@@ -168,7 +181,7 @@ def test_a_place_on_no_screen_opens_centred_on_the_main_window(qtbot: QtBot, mon
 def test_a_place_whose_title_bar_is_on_no_screen_opens_centred(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch) -> None:
     # a reviewer of 3.0.130: a window left near the edge of a monitor that is gone must not come back as a sliver out of reach
     main = main_window(qtbot)
-    main.settings.window_places["add_videos"] = "700,100,640,520"  # its left edge on the screen, the middle of its title bar not
+    main.settings.window_places["add_videos"] = "1500,100,640,520"  # its left edge on the screen, the middle of its title bar not
     cycle = Cycle(monkeypatch, QFileDialog)
     main.ask_files()
     assert_centred_on(cycle.opened[0], main)
@@ -259,6 +272,22 @@ def test_the_settings_window_keeps_its_place_under_a_fixed_key(qtbot: QtBot) -> 
     assert again.size() == size  # the old key's place, read
     again.cancel_button.click()
     assert set(main.settings.window_places) == {settingswindow.PLACE, settingswindow.PANE_PLACE}  # from now on under the fixed keys alone
+
+
+def test_settings_reopens_as_wide_as_it_was_first_closed_with_the_pane_at_its_least_width(qtbot: QtBot) -> None:
+    # Q256, the owner: the first opening gives the pane its least width; it opened again at its own 320, the window 92 wider
+    main = main_window(qtbot)
+    first = settings_window(qtbot, main)
+    assert first.pane.isVisible() and first.pane.width() == LEAST_WIDTH and main.settings.sketch_width == 0
+    width = first.width()
+    first.cancel_button.click()
+    again = SettingsWindow("A", main.settings, main)
+    qtbot.addWidget(again)
+    again.show()
+    qtbot.waitExposed(again)
+    qtbot.wait(20)
+    assert (again.width(), again.pane.width()) == (width, LEAST_WIDTH)
+    again.cancel_button.click()
 
 
 def assert_dialog_box(dialog: QDialog, main: QWidget) -> None:
