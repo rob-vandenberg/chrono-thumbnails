@@ -925,3 +925,10 @@ for the system (ownwindows.in_system_order), none the default; the Unsaved chang
 ownwindows.choose, which places buttons at the left and the right edge; 6 pixels between answers one under the other. Tests: a
 question no test answers fails the test (conftest), Chooses answers one. Found on the way: the throw-away button box was also given
 deleteLater while Python owned it, which deleted it twice and crashed the test run now and then; it is freed by Python alone.
+
+## 3.1.147 (2026-12-12): General, language, theme and scaling as the requirements say (D-037, step 2)
+Points 7 to 19 of the comparison: title case of Check Now and Delete All Settings, "UI scaling"; Quarterly (90 days); the Check
+for updates list 30 % wider than its longest entry; no hover on Language; the Language list in-use first, then alphabetical; the
+computer's language as the default (language.matching; the Windows setup writes language.txt); --dark and --light; Page Up and
+Down 5 %; ui/fixedplaces.py translated from Chrono IP Scanner; the tests on a 1920 x 1080 offscreen screen, two tests of a narrow
+screen given one of 800 x 800 themselves. The new tests fail on 3.1.146.

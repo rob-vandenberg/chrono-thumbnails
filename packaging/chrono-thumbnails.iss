@@ -1,6 +1,7 @@
 ; --- Version ------------------------------------------------------------
-; chrono-thumbnails.iss 1.2.87
+; chrono-thumbnails.iss 3.1.147
 ; --- Version history ----------------------------------------------------
+; v3.1.147: The computer's language is written to language.txt beside the program, the default language at the first start (D-037)
 ; v1.2.87: The file names use hyphens: chrono-thumbnails-<version>-amd64.deb, -x86_64.rpm and -x64-setup.exe (the master scripts); LICENSE also goes next to the program (the owner)
 ; v1.2.86: The application icon is art/chrono-thumbnails.svg (G-51): the packages install it and the Windows icon is made from it at every build
 ; v0.0.51: Initial: the Windows setup (Inno Setup 6), made by packaging\build_windows.ps1; installs ffmpeg and ffprobe
@@ -58,6 +59,9 @@ Source: "{#Ffmpeg}\ffprobe.exe"; DestDir: "{app}"; Flags: ignoreversion; Check: 
 Source: "{#Ffmpeg}\LICENSE"; DestDir: "{app}\ffmpeg"; DestName: "LICENSE.txt"; Flags: ignoreversion; Check: NoFfmpegOnPath
 Source: "{#Ffmpeg}\README.txt"; DestDir: "{app}\ffmpeg"; Flags: ignoreversion; Check: NoFfmpegOnPath
 
+[UninstallDelete]
+Type: files; Name: "{app}\language.txt"
+
 [Icons]
 Name: "{autoprograms}\Chrono Thumbnails"; Filename: "{app}\chrono-thumbnails.exe"
 Name: "{autodesktop}\Chrono Thumbnails"; Filename: "{app}\chrono-thumbnails.exe"; Tasks: desktopicon
@@ -90,4 +94,25 @@ end;
 function NoFfmpegOnPath: Boolean;
 begin
   Result := not (OnPath('ffmpeg.exe') and OnPath('ffprobe.exe'));
+end;
+
+{ The computer's language, as Windows names it (nl-NL, en-US), written beside the program when it is installed: Chrono Thumbnails
+  takes it as its default language at its first start for each person (the application requirements 8.1.8, D-037). }
+function GetUserDefaultUILanguage: Word;
+  external 'GetUserDefaultUILanguage@kernel32.dll stdcall';
+function LCIDToLocaleName(Locale: Cardinal; Name: String; Size: Integer; Flags: Cardinal): Integer;
+  external 'LCIDToLocaleName@kernel32.dll stdcall';
+
+procedure CurStepChanged(CurStep: TSetupStep);
+var
+  Name: String;
+  Written: Integer;
+begin
+  if CurStep = ssPostInstall then
+  begin
+    Name := StringOfChar(' ', 85);
+    Written := LCIDToLocaleName(GetUserDefaultUILanguage, Name, 85, 0);
+    if Written > 1 then
+      SaveStringToFile(ExpandConstant('{app}\language.txt'), Copy(Name, 1, Written - 1), False);
+  end;
 end;

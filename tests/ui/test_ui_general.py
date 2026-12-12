@@ -10,23 +10,29 @@ from pathlib import Path
 
 import pytest
 from PySide6.QtCore import QTimer
-from PySide6.QtWidgets import QApplication, QComboBox, QMessageBox, QPushButton
+from PySide6.QtGui import QFont
+from PySide6.QtWidgets import QApplication, QComboBox, QMessageBox, QPushButton, QSlider
 from pytestqt.qtbot import QtBot
 
-from chrono_thumbnails.config.fields import GENERAL, UPDATES_DAILY
+from chrono_thumbnails.config.fields import GENERAL, UPDATES_DAILY, UPDATES_QUARTERLY
+from chrono_thumbnails.core import language
 from chrono_thumbnails.config.profile import Profile, config_folder, save_profile
 from chrono_thumbnails.config.settings import load_settings
 from chrono_thumbnails.engine import updates
 from chrono_thumbnails.engine.factoryreset import FactoryResetFailed, delete_all_settings
 from chrono_thumbnails.engine.releases import GitHubUnreachable
-from chrono_thumbnails.ui import leaving, updatewindows
+from chrono_thumbnails.ui import app, leaving, settingswindow, updatewindows
+from chrono_thumbnails.ui.fixedplaces import placed_size, reference_factor_for
+from chrono_thumbnails.ui.programscale import scaled_size
 from chrono_thumbnails.ui.settingswindow import FACTORY_RESET_BUTTON, SettingsWindow
 from chrono_thumbnails.ui.updatewindows import UpdateWindow, Updates
+from tests.ui.test_ui_windows import Chooses
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_general.py 3.0.144"
+__version__ = "test_ui_general.py 3.1.147"
 
 # --- Version history ----------------------------------------------------
+# v3.1.147: Quarterly, Check Now, the language list and default, Page Up 5 %, --dark and --light, placed_size, the 1920 x 1080 screen (D-037)
 # v3.0.144: Skip this update stands at the left, Update and Later at the right
 # v3.0.141: On Linux an installed update offers Restart and Close; after Close a check shows Restart again (Q251); 24 above the buttons
 # v3.0.134: Check for updates offers Never where it offered Off (the owner)
@@ -85,16 +91,17 @@ def answer_the_next_box(role: QMessageBox.ButtonRole) -> None:
 
 
 @pytest.mark.english_words
-def test_check_for_updates_is_a_list_of_daily_weekly_monthly_and_never_with_daily_first(qtbot: QtBot) -> None:
+def test_check_for_updates_is_a_list_of_daily_weekly_monthly_quarterly_and_never_with_daily_first(qtbot: QtBot) -> None:
+    # APPLICATION-REQUIREMENTS 7.1 and 11.1.1, section 6: Quarterly, and the button in title case (D-037)
     window = general_window(qtbot)
     box = window.editors["update_check"].widget
     assert isinstance(box, QComboBox)
-    assert [box.itemText(index) for index in range(box.count())] == ["Daily", "Weekly", "Monthly", "Never"]
+    assert [box.itemText(index) for index in range(box.count())] == ["Daily", "Weekly", "Monthly", "Quarterly", "Never"]
     assert box.currentText() == "Daily"
-    assert window.check_now_button.text() == "Check now"
+    assert window.check_now_button.text() == "Check Now"
 
 
-@pytest.mark.parametrize(("stored", "used"), [("weekly", "weekly"), ("off", "off"), ("hourly", UPDATES_DAILY), (7, UPDATES_DAILY)])
+@pytest.mark.parametrize(("stored", "used"), [("weekly", "weekly"), ("quarterly", "quarterly"), ("off", "off"), ("hourly", UPDATES_DAILY), (7, UPDATES_DAILY)])
 def test_a_stored_choice_that_is_none_of_the_four_is_reported_where_the_settings_are_read(stored: object, used: str) -> None:
     # D-034: never silently another choice; the default with a line for the person, where settings.json is read
     config_folder().mkdir(parents=True, exist_ok=True)
@@ -415,3 +422,63 @@ def test_a_failure_of_any_kind_during_the_install_shows_close_and_the_install_ca
     window.close_button.click()
     assert not window.isVisible()
 
+
+
+def test_the_language_list_shows_the_language_in_use_first_and_has_no_hover(qtbot: QtBot) -> None:
+    # APPLICATION-REQUIREMENTS 8.1.3 and 8.5 #8 (D-037)
+    box = general_window(qtbot).editors["language"].widget
+    assert isinstance(box, QComboBox)
+    assert box.itemData(0) == language.in_use() and box.toolTip() == ""
+    others = [box.itemText(index) for index in range(1, box.count())]
+    assert others == sorted(others, key=str.casefold)
+
+
+def test_restore_defaults_on_general_gives_the_computers_language(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch) -> None:
+    # APPLICATION-REQUIREMENTS 8.1.9: Restore Defaults on General sets the default language, the computer's (D-037)
+    monkeypatch.setattr(language, "_default", ["de"])
+    def not_shown(key: str, value: object) -> None:  # the language itself is not switched here
+        pass
+
+    monkeypatch.setattr(settingswindow, "show_at_once", not_shown)
+    window = general_window(qtbot)
+    window.field_changed("language", "nl")
+    Chooses(monkeypatch, "restore")
+    window.defaults_button.click()
+    assert window.current("language") == "de"
+
+
+def test_page_up_and_page_down_move_the_ui_scaling_one_step_of_5(qtbot: QtBot) -> None:
+    # APPLICATION-REQUIREMENTS 10.2.7 (D-037)
+    slider = general_window(qtbot).findChild(QSlider)
+    assert isinstance(slider, QSlider)
+    assert slider.pageStep() == 5 and slider.singleStep() == 5
+
+
+@pytest.mark.parametrize(("arguments", "theme"), [(["--dark"], "dark"), (["--light"], "light"), (["--light", "--dark"], "dark"),
+                                                  ([], None), (["film.mp4"], None)])
+def test_dark_and_light_on_the_command_line_give_the_theme_of_this_run(arguments: list[str], theme: str | None) -> None:
+    # APPLICATION-REQUIREMENTS 9.3.8 (D-037)
+    assert app.theme_for_this_run(arguments) == theme
+
+
+def test_on_windows_the_language_the_setup_found_comes_first(tmp_path: Path) -> None:
+    # APPLICATION-REQUIREMENTS 8.1.8: on Windows the language is chosen when the program is installed (D-037)
+    (tmp_path / app.INSTALLED_LANGUAGE_FILE).write_text("nl-NL\n", encoding="utf-8")
+    assert app.computer_language_names("win32", tmp_path)[0] == "nl-NL"
+    assert app.computer_language_names("win32", tmp_path / "elsewhere")[:1] != ["nl-NL"]
+
+
+def test_a_size_of_the_reference_software_grows_by_10_against_7_5_points() -> None:
+    # APPLICATION-REQUIREMENTS 10.5.9: the program's own 10 points against 7.5, scaled once (D-037)
+    assert reference_factor_for(QFont("Noto Sans", 10)) == pytest.approx(10 / 7.5)
+    assert placed_size(75) == scaled_size(100)
+
+
+def test_the_tests_have_a_screen_of_1920_by_1080() -> None:
+    # APPLICATION-REQUIREMENTS 10.8 #19: large scales are not clamped by a small test screen (D-037)
+    screen = QApplication.primaryScreen()
+    assert screen is not None and (screen.geometry().width(), screen.geometry().height()) == (1920, 1080)
+
+
+def test_quarterly_checks_every_90_days() -> None:
+    assert updates.INTERVAL_SECONDS[UPDATES_QUARTERLY] == 90 * 86_400

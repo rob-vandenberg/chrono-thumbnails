@@ -54,23 +54,22 @@ def widest(box: QComboBox) -> int:
 
 
 @pytest.mark.english_words
-def test_check_for_updates_is_100_wide_and_says_never_where_it_said_off(qtbot: QtBot) -> None:
-    # 3.0.134, the owner: 100 pixels at 100 %; "Off" reads "Never", the value kept stays off
+def test_check_for_updates_says_never_where_it_said_off(qtbot: QtBot) -> None:
+    # 3.0.134, the owner: "Off" reads "Never", the value kept stays off
     box = update_list(general_window(qtbot))
-    assert box.width() == 100
     assert box.itemText(box.findData(UPDATES_OFF)) == "Never"
 
 
-def test_check_for_updates_is_100_wide_scaled_and_wider_only_where_its_words_need_it(qtbot: QtBot) -> None:
-    # 3.0.134, the owner: in every language and at every scale, whatever the choice
+def test_check_for_updates_is_30_percent_wider_than_its_longest_entry_at_every_scale(qtbot: QtBot) -> None:
+    # APPLICATION-REQUIREMENTS 11.1.2: 30 % wider than its longest entry needs in the language in use, whatever the choice (D-037)
     was = program_scale()
     try:
-        set_program_scale(150)
-        box = update_list(general_window(qtbot))
-        for index in range(box.count()):
-            box.setCurrentIndex(index)
-            assert box.width() == max(scaled_size(100), widest(box)), box.currentText()
-        assert scaled_size(100) == 150
+        for scale in (100, 150):
+            set_program_scale(scale)
+            box = update_list(general_window(qtbot))
+            for index in range(box.count()):
+                box.setCurrentIndex(index)
+                assert box.width() == round(widest(box) * 1.3), box.currentText()
     finally:
         set_program_scale(was)
 

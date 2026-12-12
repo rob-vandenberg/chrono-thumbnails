@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 from PySide6.QtCore import QByteArray, QPoint, QRect, QSize, Qt
-from PySide6.QtGui import QFontMetrics, QImage, QShortcut
+from PySide6.QtGui import QFontMetrics, QImage, QScreen, QShortcut
 from PySide6.QtWidgets import (
     QApplication, QComboBox, QGroupBox, QLabel, QMessageBox, QPlainTextEdit, QProgressBar, QPushButton, QRadioButton, QSpinBox,
     QWidget,
@@ -204,6 +204,15 @@ def wide_screen(monkeypatch: pytest.MonkeyPatch) -> None:
         return 2560
 
     monkeypatch.setattr(settingswindow, "available_width", wide)
+
+
+def narrow_screen(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A screen of 800 x 800, narrower than the window with its pane open: the test screen is 1920 x 1080 (D-037)."""
+
+    def narrow(screen: QScreen) -> QRect:
+        return QRect(0, 0, 800, 800)
+
+    monkeypatch.setattr(QScreen, "availableGeometry", narrow)
 
 
 def test_the_window_opens_at_its_least_width_with_the_pane_open_and_550_high_inside(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -878,7 +887,7 @@ def test_general_shows_theme_as_three_round_buttons_with_the_choice_kept(qtbot: 
     window = settings_window(qtbot, settings=load_settings(), shown=True)
     window.sidebar.setCurrentItem(window.items[GENERAL])
     page = window.pages[GENERAL]
-    assert [box.title() for box in page.findChildren(QGroupBox)] == ["Language", "Theme", "UI Scaling", "Check for updates", "Factory reset"]
+    assert [box.title() for box in page.findChildren(QGroupBox)] == ["Language", "Theme", "UI scaling", "Check for updates", "Factory reset"]
     buttons = page.findChildren(QRadioButton)
     assert [button.text() for button in buttons] == ["Light", "Dark", "Follow the system"]
     assert [button.isChecked() for button in buttons] == [False, True, False]
@@ -1162,6 +1171,7 @@ def test_a_window_kept_maximized_opens_without_the_pane_taken_off_its_size(qtbot
 
 def test_opened_on_a_smaller_screen_the_pane_gives_back_only_what_the_window_grew(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch) -> None:
     # 3.0.135, reviewer: restored with the pane on a screen too narrow for both, closing the pane gave back the whole pane
+    narrow_screen(monkeypatch)
     window = settings_window(qtbot, shown=True)
     qtbot.waitUntil(lambda: window.pane.isVisible())
     window.ok_button.click()
@@ -1196,8 +1206,9 @@ def test_extra_width_goes_to_the_open_pane_else_to_the_page(qtbot: QtBot, monkey
     qtbot.waitUntil(lambda: window.profile_stack.width() == window.splitter.width())
 
 
-def test_on_a_screen_too_narrow_the_window_is_as_wide_as_the_screen_and_the_page_scrolls(qtbot: QtBot) -> None:
-    # 2.0.105, the owner (Q209): the test screen is 800 pixels wide, less than the 1150 the window needs with the pane open
+def test_on_a_screen_too_narrow_the_window_is_as_wide_as_the_screen_and_the_page_scrolls(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch) -> None:
+    # 2.0.105, the owner (Q209): a screen 800 pixels wide, less than the 1150 the window needs with the pane open
+    narrow_screen(monkeypatch)
     window = settings_window(qtbot, shown=True)
     room = window.screen().availableGeometry().width() - window.frame_size().width()
     qtbot.waitUntil(lambda: window.pane.isVisible() and window.width() == room)

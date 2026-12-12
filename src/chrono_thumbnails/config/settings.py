@@ -8,14 +8,15 @@ from dataclasses import dataclass, field, fields
 from pathlib import Path
 
 from chrono_thumbnails.config.choices import program_choices
-from chrono_thumbnails.config.fields import BY_KEY, PROGRAM_FIELDS, FieldValue
+from chrono_thumbnails.config.fields import BY_KEY, PROGRAM_FIELDS, FieldValue, default_of
 from chrono_thumbnails.config.profile import SETTINGS_FILE_NAME, FieldValues, checked, config_folder
 from chrono_thumbnails.core.language import _
 
 # --- Version ------------------------------------------------------------
-__version__ = "settings.py 3.0.132"
+__version__ = "settings.py 3.1.147"
 
 # --- Version history ----------------------------------------------------
+# v3.1.147: A setting not stored takes default_of: the language the computer's (D-037)
 # v3.0.132: The default shape of the drawing pane's sample video is one constant (D-034)
 # v3.0.130: A window's place is kept by a fixed key of its own, never its title (D-034)
 # v2.0.121: Every text in the chosen language (D-033)
@@ -42,7 +43,7 @@ def default_parallel() -> int:
 class ProgramSettings(FieldValues):
     """The fields of the shared pages of the Settings window."""
 
-    values: dict[str, FieldValue] = field(default_factory=lambda: {spec.key: spec.default for spec in PROGRAM_FIELDS})
+    values: dict[str, FieldValue] = field(default_factory=lambda: {spec.key: default_of(spec) for spec in PROGRAM_FIELDS})
 
 
 @dataclass

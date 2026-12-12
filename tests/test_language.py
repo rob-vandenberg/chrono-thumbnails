@@ -17,9 +17,10 @@ from chrono_thumbnails.core.language import _, ngettext
 from chrono_thumbnails.core.specialgrid import PRESETS
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_language.py 2.0.121"
+__version__ = "test_language.py 3.1.147"
 
 # --- Version history ----------------------------------------------------
+# v3.1.147: The computer's language as the default, and the order of the Language list (D-037)
 # v2.0.121: Initial release, taken from Chrono FTP 1.0.71 (Q220, D-033)
 
 SOURCE: Path = Path(__file__).resolve().parent.parent / "src" / "chrono_thumbnails"
@@ -256,3 +257,30 @@ def test_the_translations_go_into_every_installation_of_the_package() -> None:
     .deb, the .rpm and the Windows setup, and that language silently gives US English."""
     package_data = tomllib.loads((SOURCE.parent.parent / "pyproject.toml").read_text(encoding="utf-8"))["tool"]["setuptools"]["package-data"]
     assert {"translations/*.mo", "translations/qt/*.qm"} <= set(package_data["chrono_thumbnails"])
+
+
+@pytest.mark.parametrize(("names", "chosen"), [
+    (["nl-NL", "nl"], "nl"), (["en-GB"], "en_GB"), (["en-AU"], "en_US"), (["en_US"], "en_US"), (["pt-BR"], "pt_PT"),
+    (["nb-NO"], "nb"), (["ko-KR", "de-AT"], "de"), (["ko-KR"], "en_US"), ([], "en_US"), ([""], "en_US")])
+def test_the_computers_language_gives_the_language_of_the_program_it_has(names: list[str], chosen: str) -> None:
+    # APPLICATION-REQUIREMENTS 8.1.8: the computer's language when the program has it, else US English (D-037)
+    assert language.matching(names) == chosen
+
+
+def test_a_setting_not_stored_takes_the_default_language(monkeypatch: pytest.MonkeyPatch) -> None:
+    from chrono_thumbnails.config.settings import load_settings
+
+    monkeypatch.setattr(language, "_default", ["fr"])
+    assert load_settings().program.values["language"] == "fr"
+
+
+def test_the_language_list_has_the_language_in_use_first_then_the_others_alphabetically() -> None:
+    # APPLICATION-REQUIREMENTS 8.1.3: sorted by their own names, the current language at the top (D-037)
+    language.start("nl")
+    try:
+        names = [name for _code, name in language.listed_languages()]
+    finally:
+        language.start(language.DEFAULT_LANGUAGE)
+    assert names[0] == "Nederlands"
+    assert names[1:] == sorted(names[1:], key=str.casefold) and len(names) == len(language.LANGUAGES)
+    assert names[1:4] == ["Dansk", "Deutsch", "English (United Kingdom)"]

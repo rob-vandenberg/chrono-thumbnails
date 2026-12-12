@@ -16,7 +16,7 @@ from chrono_thumbnails.core.autogrid import GridError
 from chrono_thumbnails.engine import sheetrules
 from chrono_thumbnails.ui import languageswitch, mainwindow, ownwindows
 from chrono_thumbnails.ui.mainwindow import LENGTH, MainWindow
-from chrono_thumbnails.ui.optionwindows import LEAST_WIDTHS, ColourButton, LinesBox, _combo_width
+from chrono_thumbnails.ui.optionwindows import WIDER_THAN_WORDS, ColourButton, LinesBox, _combo_width
 from chrono_thumbnails.ui.programscale import set_program_scale
 from chrono_thumbnails.ui.settingswindow import SettingsWindow
 from chrono_thumbnails.ui.sketchpane import SheetSketch
@@ -92,7 +92,7 @@ def test_after_a_change_of_language_every_list_is_as_wide_as_its_choice_in_the_n
     qtbot.addWidget(window)
     languageswitch.switch(application(), "nl")
     fitted = [editor.widget for key, editor in window.editors.items()
-              if isinstance(editor.widget, QComboBox) and editor.fit is not None and key not in LEAST_WIDTHS]
+              if isinstance(editor.widget, QComboBox) and editor.fit is not None and key not in WIDER_THAN_WORDS]
     assert fitted
     for box in fitted:
         assert isinstance(box, QComboBox)

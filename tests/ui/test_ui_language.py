@@ -22,9 +22,10 @@ from chrono_thumbnails.ui.settingswindow import SettingsWindow
 from tests.test_language import write_mo
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_language.py 3.1.146"
+__version__ = "test_ui_language.py 3.1.147"
 
 # --- Version history ----------------------------------------------------
+# v3.1.147: The language list starts with the language in use (D-037)
 # v3.1.146: The Settings window's title names the program (D-037)
 # v3.0.133: The tests of switching languages start in US English, so they are marked english_words (D-034)
 # v2.0.125: Every page of the Settings window opens from its sidebar row in another language
@@ -100,9 +101,9 @@ def test_the_list_names_every_language_in_its_own_words_in_any_language(qtbot: Q
     box = settings.editors["language"].widget
     assert isinstance(box, QComboBox)
     names = [box.itemText(index) for index in range(box.count())]
-    assert names == [name for _code, name in language.LANGUAGES]
+    assert sorted(names) == sorted(name for _code, name in language.LANGUAGES)  # the one in use first (D-037)
     pick(settings, "nl")
-    assert [box.itemText(index) for index in range(box.count())] == names
+    assert sorted(box.itemText(index) for index in range(box.count())) == sorted(names)  # the same names, never translated
 
 
 def test_a_language_value_that_cannot_be_used_starts_us_english() -> None:
@@ -199,3 +200,14 @@ def test_the_file_window_has_no_english_label_left_in_any_language(qtbot: QtBot,
         languageswitch.install_qt_translation(application, language.DEFAULT_LANGUAGE)
     assert file_window_labels() == english  # back to US English: every one of Qt's own words in English again
 
+
+
+def test_after_a_switch_the_language_in_use_stands_at_the_top_of_the_list(qtbot: QtBot) -> None:
+    # APPLICATION-REQUIREMENTS 8.1.3: the current language at the top, also right after it was picked (D-037)
+    _main, settings = windows(qtbot)
+    box = settings.editors["language"].widget
+    assert isinstance(box, QComboBox)
+    pick(settings, "nl")
+    assert box.itemData(0) == "nl" and box.currentData() == "nl" and language.in_use() == "nl"
+    others = [box.itemText(index) for index in range(1, box.count())]
+    assert others == sorted(others, key=str.casefold) and "English (United States)" in others

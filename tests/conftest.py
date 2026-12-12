@@ -16,14 +16,18 @@ from typing import override
 import pytest
 
 # Qt runs without a screen in the tests; set before anything creates the application object.
-os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+# One screen of 1920 x 1080, so large UI scalings are not clamped by the screen (APPLICATION-REQUIREMENTS 10.8 #19, D-037). The
+# path is given relative to the folder the tests run in, as Qt cuts the platform's options at every colon, and a Windows path has one.
+SCREEN_FILE = Path(__file__).resolve().parent / "data" / "offscreen-screen.json"
+os.environ.setdefault("QT_QPA_PLATFORM", "offscreen:configfile=" + os.path.relpath(SCREEN_FILE).replace(os.sep, "/"))
 if sys.platform == "win32":  # Qt without a screen looks for fonts only in its own folder, which Windows lacks: no font at all
     os.environ.setdefault("QT_QPA_FONTDIR", os.path.join(os.environ.get("WINDIR", r"C:\Windows"), "Fonts"))
 
 # --- Version ------------------------------------------------------------
-__version__ = "conftest.py 3.1.146"
+__version__ = "conftest.py 3.1.147"
 
 # --- Version history ----------------------------------------------------
+# v3.1.147: The offscreen screen is 1920 x 1080 (D-037)
 # v3.1.146: A question made by choose that no test answers fails the test instead of waiting for ever (D-037)
 # v3.0.138: The window tests use the program's own font, Noto Sans at 10 points (the owner)
 # v3.0.134: The window tests keep every list and menu inside its window, as the program does from its start (the owner)

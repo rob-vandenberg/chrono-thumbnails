@@ -65,14 +65,15 @@ A module imports only from its own layer or a lower one; only `ui` imports PySid
 | `ui/settingswindow.py` | The one Settings window: the sidebar, the profile row with its actions, the pages, the bottom row, the preview (D-029, D-027) |
 | `ui/sketchpane.py` | The drawing pane: the sheet of a profile as numbered rectangles for a sample video, its handle and its closed strip (D-029) |
 | `ui/optionwindows.py` | The widget of every field kind, the groups of the pages, the greying of what does not apply, the Video Extensions window (D-015, D-029) |
-| `ui/ownwindows.py` | The colour, font, file, folder and text windows of the program itself, and every message and question (D-017, D-034) |
+| `ui/ownwindows.py` | The colour, font, file, folder and text windows of the program itself, and every message and question; `choose`, a question with buttons at the left and the right edge, and `in_system_order`, buttons in the system's order (D-017, D-034, D-037) |
+| `ui/fixedplaces.py` | Sizes and places measured from the reference program, 10 / 7.5 of a size at 100 % (`placed_size`), a translation of Chrono IP Scanner's `fixed_places` (D-037) |
 | `ui/windowplace.py` | Where a window opens: a window keeps its size and place under a fixed key and opens centred on the main window the first time; a dialog box has a fixed size and opens centred on the main window (D-034) |
 | `ui/singlecopy.py` | One copy at a time: a second start brings the running copy to the front (D-019) |
 | `ui/bundledfonts.py` | The fonts that come with the program, in `ui/fonts/`: Roboto Mono, the header's default (D-020) |
 | `ui/languageswitch.py` | A change of language shows at once: every text from `_()` is set again, Qt's own words too (D-033) |
 | `ui/updatewindows.py` | The automatic check, Check now, and the Update available window with Update, Skip this update and Later (D-032) |
 | `ui/leaving.py` | The end of the program for an update or a factory reset: nothing can keep it running; then the restart (D-032) |
-| `ui/app.py` | Starts the program (`chrono-thumbnails`); a second start ends at once (D-019); registers the fonts that come with it |
+| `ui/app.py` | Starts the program (`chrono-thumbnails`); a second start ends at once (D-019); registers the fonts that come with it; the computer's language as the default, `--dark` and `--light` (D-037) |
 
 ## 4. Packaging
 

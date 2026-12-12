@@ -17,7 +17,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import cast
 
-from chrono_thumbnails.config.fields import UPDATES_DAILY as DAILY, UPDATES_MONTHLY as MONTHLY, UPDATES_OFF as OFF, UPDATES_WEEKLY as WEEKLY
+from chrono_thumbnails.config.fields import (UPDATES_DAILY as DAILY, UPDATES_MONTHLY as MONTHLY, UPDATES_OFF as OFF,
+                                             UPDATES_QUARTERLY as QUARTERLY, UPDATES_WEEKLY as WEEKLY)
 from chrono_thumbnails.config.profile import config_folder
 from chrono_thumbnails.engine.releases import (
     CHUNK_BYTES, RELEASES_ADDRESS, Release, ReleaseFile, UpdateFailed, download, fetch_releases, interrupter, parse_version, version_text,
@@ -27,9 +28,10 @@ from chrono_thumbnails.core.programversion import program_version
 from chrono_thumbnails.core.language import N_, _
 
 # --- Version ------------------------------------------------------------
-__version__ = "updates.py 3.0.132"
+__version__ = "updates.py 3.1.147"
 
 # --- Version history ----------------------------------------------------
+# v3.1.147: Quarterly: every 90 days (D-037)
 # v3.0.132: WINDOWS_WAITER built from the named flags of tools.py (D-034)
 # v3.0.131: A path with a typographic quote reaches PowerShell whole; an update check that is Off says so itself; a skip that
 #           cannot be cleared says why that is harmless (D-034)
@@ -53,7 +55,7 @@ FILE_NAMES: dict[str, tuple[str, str]] = {  # the installer of each kind, as (be
     RPM: ("chrono-thumbnails-", "-x86_64.rpm"),
 }
 STATE_FILE_NAME: str = "updates.json"  # in the settings folder: when GitHub last answered a check, and the version skipped
-INTERVAL_SECONDS: dict[str, float] = {DAILY: 86_400.0, WEEKLY: 7 * 86_400.0, MONTHLY: 30 * 86_400.0}
+INTERVAL_SECONDS: dict[str, float] = {DAILY: 86_400.0, WEEKLY: 7 * 86_400.0, MONTHLY: 30 * 86_400.0, QUARTERLY: 90 * 86_400.0}
 PACKAGEKIT: str = "org.freedesktop.PackageKit"
 PACKAGEKIT_SUCCESS: int = 1  # PackageKit's exit code of a transaction that ended well
 PACKAGEKIT_WAIT_SECONDS: float = 900.0  # no word from the system's installer for this long (its password window included): it has stalled

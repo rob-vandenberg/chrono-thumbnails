@@ -6,14 +6,15 @@ from dataclasses import dataclass, replace
 from enum import Enum
 
 from chrono_thumbnails.core.headertext import DEFAULT_TEMPLATE
-from chrono_thumbnails.core.language import DEFAULT_LANGUAGE, LANGUAGES, N_
+from chrono_thumbnails.core.language import DEFAULT_LANGUAGE, LANGUAGES, N_, default_language
 from chrono_thumbnails.core.videonames import DEFAULT_EXTENSIONS
 from chrono_thumbnails.core.specialgrid import LAYOUT_HELP
 
 # --- Version ------------------------------------------------------------
-__version__ = "fields.py 3.0.137"
+__version__ = "fields.py 3.1.147"
 
 # --- Version history ----------------------------------------------------
+# v3.1.147: UI scaling; Quarterly; no hover on Language; the language's default is the computer's (default_of) (D-037)
 # v3.0.137: Name and Videos whose sheets exist on Files: the answers one under the other (the owner)
 # v3.0.134: Check for updates offers Never where it offered Off; the stored value stays off (the owner)
 # v3.0.132: The stored values of the choices the program decides on are named constants; corners told by value (at_top, at_right) (D-034)
@@ -151,6 +152,7 @@ PICTURE = "picture"  # a layout of the Mosaic: a text of several lines in a fixe
 UPDATES_DAILY = "daily"  # the choices of Check for updates (D-032)
 UPDATES_WEEKLY = "weekly"
 UPDATES_MONTHLY = "monthly"
+UPDATES_QUARTERLY = "quarterly"
 UPDATES_OFF = "off"
 SLIDER = "slider"  # a number on a slider with its percentage beside it: the UI scaling (D-031)
 PRESET = "preset"  # the number of a preset of the Mosaic, shown with its picture (D-023)
@@ -426,15 +428,16 @@ def _fields() -> list[Field]:
                     "(_Holiday.all_pack.0001.jpg)")),
 
         Field("language", GENERAL, N_("Language"), "", C, DEFAULT_LANGUAGE, choices=LANGUAGES, called=N_("Language"),  # first on General (D-033)
-              hover=N_("The language of every window of the program")),
+              ),  # no hover: Language is one dropdown under its heading, nothing more (APPLICATION-REQUIREMENTS 8.5 #8, D-037)
         Field("colour_scheme", GENERAL, N_("Theme"), "", C, SCHEME_SYSTEM,  # the key and values of Colours, so every choice made stays (D-030)
               choices=((SCHEME_LIGHT, N_("Light")), (SCHEME_DARK, N_("Dark")), (SCHEME_SYSTEM, N_("Follow the system"))), style=RADIO_DOWN, called=N_("Theme"),
               hover=N_("Light or dark windows; Follow the system switches along with the system")),
-        Field("ui_scale", GENERAL, N_("UI Scaling"), "", I, 100, style=SLIDER, called=N_("UI Scaling"),  # 50 to 200 %, steps of 5 (D-031)
+        Field("ui_scale", GENERAL, N_("UI scaling"), "", I, 100, style=SLIDER, called=N_("UI scaling"),  # 50 to 200 %, steps of 5 (D-031)
               hover=N_("How large every window of the program is drawn: its text, buttons, boxes and spacing")),
         Field("update_check", GENERAL, N_("Check for updates"), "", C, UPDATES_DAILY,  # Check now beside it (D-032)
-              choices=((UPDATES_DAILY, N_("Daily")), (UPDATES_WEEKLY, N_("Weekly")), (UPDATES_MONTHLY, N_("Monthly")), (UPDATES_OFF, N_("Never"))),
-              called=N_("Check for updates"), hover=N_("How often the program asks GitHub for a newer version; Check now asks at once")),
+              choices=((UPDATES_DAILY, N_("Daily")), (UPDATES_WEEKLY, N_("Weekly")), (UPDATES_MONTHLY, N_("Monthly")), (UPDATES_QUARTERLY, N_("Quarterly")),
+                       (UPDATES_OFF, N_("Never"))),
+              called=N_("Check for updates"), hover=N_("How often the program asks GitHub for a newer version; Check Now asks at once")),
         Field("video_extensions", PROGRAM, N_("Videos"), N_("Video Extensions"), T, DEFAULT_EXTENSIONS, style=EXTENSIONS,
               hover=N_("The extensions a file must have to count as a video, for Add Folders, Add Files and a drop on the window; "
                     "the button opens the list to tick them")),
@@ -445,6 +448,13 @@ def _fields() -> list[Field]:
 
 
 FIELDS: tuple[Field, ...] = tuple(_mark_program(_fields()))
+LANGUAGE_KEY = "language"
+
+
+def default_of(spec: Field) -> FieldValue:
+    """A field's default; the language's is the computer's language when the program has it, chosen at the start (APPLICATION-
+    REQUIREMENTS 8.1.8, D-037)."""
+    return default_language() if spec.key == LANGUAGE_KEY else spec.default
 BY_KEY: dict[str, Field] = {field.key: field for field in FIELDS}
 TABS: tuple[str, ...] = (GENERAL, *PROFILE_PAGES, *SHARED_PAGES[1:])  # the pages, in the order of the Settings window (D-029, D-030)
 PROFILE_FIELDS: tuple[Field, ...] = tuple(field for field in FIELDS if not field.program)

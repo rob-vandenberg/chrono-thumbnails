@@ -7,7 +7,7 @@ msgstr ""
 "Project-Id-Version: Chrono Thumbnails\n"
 "Report-Msgid-Bugs-To: https://github.com/rob-vandenberg/chrono-thumbnails/"
 "issues\n"
-"POT-Creation-Date: 2026-12-12 18:35+0100\n"
+"POT-Creation-Date: 2026-12-12 19:07+0100\n"
 "PO-Revision-Date: 2026-12-09 12:00+0100\n"
 "Last-Translator: Chrono Thumbnails\n"
 "Language-Team: Chrono Thumbnails\n"
@@ -159,254 +159,254 @@ msgstr ""
 msgid "Does nothing while the videos whose sheets exist are skipped"
 msgstr "Non fa nulla finché i video i cui fogli esistono vengono saltati"
 
-#: chrono_thumbnails/config/fields.py:136
-#: chrono_thumbnails/config/fields.py:140
+#: chrono_thumbnails/config/fields.py:137
+#: chrono_thumbnails/config/fields.py:141
 msgid "Bottom Left"
 msgstr "In basso a sinistra"
 
-#: chrono_thumbnails/config/fields.py:136
-#: chrono_thumbnails/config/fields.py:139
+#: chrono_thumbnails/config/fields.py:137
+#: chrono_thumbnails/config/fields.py:140
 msgid "Bottom Right"
 msgstr "In basso a destra"
 
-#: chrono_thumbnails/config/fields.py:136
-#: chrono_thumbnails/config/fields.py:139
+#: chrono_thumbnails/config/fields.py:137
+#: chrono_thumbnails/config/fields.py:140
 msgid "Top Left"
 msgstr "In alto a sinistra"
 
-#: chrono_thumbnails/config/fields.py:136
-#: chrono_thumbnails/config/fields.py:139
+#: chrono_thumbnails/config/fields.py:137
+#: chrono_thumbnails/config/fields.py:140
 msgid "Top Right"
 msgstr "In alto a destra"
 
-#: chrono_thumbnails/config/fields.py:137
 #: chrono_thumbnails/config/fields.py:138
-#: chrono_thumbnails/config/fields.py:334
+#: chrono_thumbnails/config/fields.py:139
+#: chrono_thumbnails/config/fields.py:336
 msgid "%"
 msgstr "%"
 
-#: chrono_thumbnails/config/fields.py:137
+#: chrono_thumbnails/config/fields.py:138
 msgid "sec"
 msgstr "sec"
 
-#: chrono_thumbnails/config/fields.py:138
-#: chrono_thumbnails/config/fields.py:242
+#: chrono_thumbnails/config/fields.py:139
+#: chrono_thumbnails/config/fields.py:244
 msgid "seconds"
 msgstr "secondi"
 
-#: chrono_thumbnails/config/fields.py:140
+#: chrono_thumbnails/config/fields.py:141
 msgid "TL + BR"
 msgstr "AS + BD"
 
-#: chrono_thumbnails/config/fields.py:140
+#: chrono_thumbnails/config/fields.py:141
 msgid "TR + BL"
 msgstr "AD + BS"
 
-#: chrono_thumbnails/config/fields.py:142
+#: chrono_thumbnails/config/fields.py:143
 msgid "1 min"
 msgstr "1 min"
 
-#: chrono_thumbnails/config/fields.py:142
+#: chrono_thumbnails/config/fields.py:143
 msgid "1.5 min"
 msgstr "1,5 min"
 
-#: chrono_thumbnails/config/fields.py:142
+#: chrono_thumbnails/config/fields.py:143
 msgid "15 sec"
 msgstr "15 sec"
 
-#: chrono_thumbnails/config/fields.py:142
+#: chrono_thumbnails/config/fields.py:143
 msgid "2 min"
 msgstr "2 min"
 
-#: chrono_thumbnails/config/fields.py:142
+#: chrono_thumbnails/config/fields.py:143
 msgid "30 sec"
 msgstr "30 sec"
 
-#: chrono_thumbnails/config/fields.py:142
+#: chrono_thumbnails/config/fields.py:143
 msgid "45 sec"
 msgstr "45 sec"
 
-#: chrono_thumbnails/config/fields.py:143
+#: chrono_thumbnails/config/fields.py:144
 msgid "10 min"
 msgstr "10 min"
 
-#: chrono_thumbnails/config/fields.py:143
+#: chrono_thumbnails/config/fields.py:144
 msgid "3 min"
 msgstr "3 min"
 
-#: chrono_thumbnails/config/fields.py:143
+#: chrono_thumbnails/config/fields.py:144
 msgid "4 min"
 msgstr "4 min"
 
-#: chrono_thumbnails/config/fields.py:143
+#: chrono_thumbnails/config/fields.py:144
 msgid "5 min"
 msgstr "5 min"
 
-#: chrono_thumbnails/config/fields.py:143
+#: chrono_thumbnails/config/fields.py:144
 msgid "7 min"
 msgstr "7 min"
 
-#: chrono_thumbnails/config/fields.py:143
+#: chrono_thumbnails/config/fields.py:144
 msgid "9 min"
 msgstr "9 min"
 
-#: chrono_thumbnails/config/fields.py:144
+#: chrono_thumbnails/config/fields.py:145
 msgid "12 min"
 msgstr "12 min"
 
-#: chrono_thumbnails/config/fields.py:144
+#: chrono_thumbnails/config/fields.py:145
 msgid "15 min"
 msgstr "15 min"
 
-#: chrono_thumbnails/config/fields.py:144
+#: chrono_thumbnails/config/fields.py:145
 msgid "20 min"
 msgstr "20 min"
 
-#: chrono_thumbnails/config/fields.py:145
+#: chrono_thumbnails/config/fields.py:146
 msgid "denser"
 msgstr "più fitti"
 
-#: chrono_thumbnails/config/fields.py:145
+#: chrono_thumbnails/config/fields.py:146
 msgid "every"
 msgstr "ogni"
 
-#: chrono_thumbnails/config/fields.py:145
+#: chrono_thumbnails/config/fields.py:146
 msgid "rarer"
 msgstr "più rari"
 
-#: chrono_thumbnails/config/fields.py:160
+#: chrono_thumbnails/config/fields.py:162
 msgid "Background"
 msgstr "Sfondo"
 
-#: chrono_thumbnails/config/fields.py:160
+#: chrono_thumbnails/config/fields.py:162
 msgid "Header"
 msgstr "Intestazione"
 
-#: chrono_thumbnails/config/fields.py:160
+#: chrono_thumbnails/config/fields.py:162
 msgid "Layout"
 msgstr "Layout"
 
-#: chrono_thumbnails/config/fields.py:160
+#: chrono_thumbnails/config/fields.py:162
 msgid "Moments"
 msgstr "Momenti"
 
-#: chrono_thumbnails/config/fields.py:160
+#: chrono_thumbnails/config/fields.py:162
 msgid "Tiles"
 msgstr "Riquadri"
 
-#: chrono_thumbnails/config/fields.py:161
+#: chrono_thumbnails/config/fields.py:163
 msgid "Extra files"
 msgstr "File aggiuntivi"
 
-#: chrono_thumbnails/config/fields.py:161
+#: chrono_thumbnails/config/fields.py:163
 msgid "Files"
 msgstr "File"
 
-#: chrono_thumbnails/config/fields.py:161
+#: chrono_thumbnails/config/fields.py:163
 msgid "General"
 msgstr "Generale"
 
-#: chrono_thumbnails/config/fields.py:161
+#: chrono_thumbnails/config/fields.py:163
 msgid "Program"
 msgstr "Programma"
 
-#: chrono_thumbnails/config/fields.py:164
+#: chrono_thumbnails/config/fields.py:166
 msgid "Type"
 msgstr "Tipo"
 
-#: chrono_thumbnails/config/fields.py:165
+#: chrono_thumbnails/config/fields.py:167
 msgid "Sheet"
 msgstr "Foglio"
 
-#: chrono_thumbnails/config/fields.py:166
-#: chrono_thumbnails/config/fields.py:185
+#: chrono_thumbnails/config/fields.py:168
+#: chrono_thumbnails/config/fields.py:187
 msgid "Automatic"
 msgstr "Automatico"
 
-#: chrono_thumbnails/config/fields.py:166
-#: chrono_thumbnails/config/fields.py:185
+#: chrono_thumbnails/config/fields.py:168
+#: chrono_thumbnails/config/fields.py:187
 msgid "Fixed"
 msgstr "Fisso"
 
-#: chrono_thumbnails/config/fields.py:166
-#: chrono_thumbnails/config/fields.py:185
+#: chrono_thumbnails/config/fields.py:168
+#: chrono_thumbnails/config/fields.py:187
 msgid "Mosaic"
 msgstr "Mosaico"
 
-#: chrono_thumbnails/config/fields.py:168
-#: chrono_thumbnails/config/fields.py:340
+#: chrono_thumbnails/config/fields.py:170
+#: chrono_thumbnails/config/fields.py:342
 msgid "Header font"
 msgstr "Carattere dell'intestazione"
 
-#: chrono_thumbnails/config/fields.py:168
-#: chrono_thumbnails/config/fields.py:337
+#: chrono_thumbnails/config/fields.py:170
+#: chrono_thumbnails/config/fields.py:339
 msgid "Header text"
 msgstr "Testo dell'intestazione"
 
-#: chrono_thumbnails/config/fields.py:169
+#: chrono_thumbnails/config/fields.py:171
 msgid "Look"
 msgstr "Aspetto"
 
-#: chrono_thumbnails/config/fields.py:169
+#: chrono_thumbnails/config/fields.py:171
 msgid "Time on each tile"
 msgstr "Tempo su ogni riquadro"
 
-#: chrono_thumbnails/config/fields.py:179
+#: chrono_thumbnails/config/fields.py:181
 msgid "Frames"
 msgstr "Fotogrammi"
 
-#: chrono_thumbnails/config/fields.py:179
+#: chrono_thumbnails/config/fields.py:181
 msgid "Intro and outro"
 msgstr "Intro e outro"
 
-#: chrono_thumbnails/config/fields.py:179
+#: chrono_thumbnails/config/fields.py:181
 msgid "Order and choice"
 msgstr "Ordine e scelta"
 
-#: chrono_thumbnails/config/fields.py:179
+#: chrono_thumbnails/config/fields.py:181
 msgid "Start and end"
 msgstr "Inizio e fine"
 
-#: chrono_thumbnails/config/fields.py:180
+#: chrono_thumbnails/config/fields.py:182
 msgid "Background and watermark"
 msgstr "Sfondo e filigrana"
 
-#: chrono_thumbnails/config/fields.py:180
+#: chrono_thumbnails/config/fields.py:182
 msgid "Sheet border"
 msgstr "Bordo del foglio"
 
-#: chrono_thumbnails/config/fields.py:181
+#: chrono_thumbnails/config/fields.py:183
 #: chrono_thumbnails/ui/mainwindow.py:355
 msgid "File"
 msgstr "File"
 
-#: chrono_thumbnails/config/fields.py:181
-#: chrono_thumbnails/config/fields.py:385
+#: chrono_thumbnails/config/fields.py:183
+#: chrono_thumbnails/config/fields.py:387
 #: chrono_thumbnails/ui/mainwindow.py:311
 msgid "Name"
 msgstr "Nome"
 
-#: chrono_thumbnails/config/fields.py:181
+#: chrono_thumbnails/config/fields.py:183
 msgid "Sheets that are already there"
 msgstr "Fogli già presenti"
 
-#: chrono_thumbnails/config/fields.py:181
+#: chrono_thumbnails/config/fields.py:183
 msgid "Where"
 msgstr "Dove"
 
-#: chrono_thumbnails/config/fields.py:182
+#: chrono_thumbnails/config/fields.py:184
 msgid "Each frame as a picture"
 msgstr "Ogni fotogramma come immagine"
 
-#: chrono_thumbnails/config/fields.py:182
+#: chrono_thumbnails/config/fields.py:184
 msgid "One picture"
 msgstr "Un'immagine"
 
-#: chrono_thumbnails/config/fields.py:184
+#: chrono_thumbnails/config/fields.py:186
 msgid "Type:"
 msgstr "Tipo:"
 
-#: chrono_thumbnails/config/fields.py:186
+#: chrono_thumbnails/config/fields.py:188
 msgid ""
 "Automatic works out the grid per video from its length and shape; Fixed uses "
 "the columns and rows below; Mosaic uses a preset or a layout of your own. "
@@ -417,15 +417,15 @@ msgstr ""
 "tuo. Il gruppo sotto la dimensione del foglio contiene le impostazioni del "
 "tipo scelto"
 
-#: chrono_thumbnails/config/fields.py:188
+#: chrono_thumbnails/config/fields.py:190
 msgid "Layout type"
 msgstr "Tipo di layout"
 
-#: chrono_thumbnails/config/fields.py:189
+#: chrono_thumbnails/config/fields.py:191
 msgid "Sheet size, at most"
 msgstr "Dimensione del foglio, al massimo"
 
-#: chrono_thumbnails/config/fields.py:190
+#: chrono_thumbnails/config/fields.py:192
 msgid ""
 "The largest width and height of the sheet in pixels; Automatic takes their "
 "shape as the shape to aim for"
@@ -433,65 +433,65 @@ msgstr ""
 "La larghezza e l'altezza massime del foglio in pixel; Automatico ne prende "
 "la forma come forma da raggiungere"
 
-#: chrono_thumbnails/config/fields.py:191
+#: chrono_thumbnails/config/fields.py:193
 msgid "Largest sheet width"
 msgstr "Larghezza massima del foglio"
 
-#: chrono_thumbnails/config/fields.py:192
+#: chrono_thumbnails/config/fields.py:194
 msgid "Largest sheet height"
 msgstr "Altezza massima del foglio"
 
-#: chrono_thumbnails/config/fields.py:192
+#: chrono_thumbnails/config/fields.py:194
 msgid "x"
 msgstr "x"
 
-#: chrono_thumbnails/config/fields.py:193
+#: chrono_thumbnails/config/fields.py:195
 msgid "Gap across"
 msgstr "Spazio in orizzontale"
 
-#: chrono_thumbnails/config/fields.py:193
+#: chrono_thumbnails/config/fields.py:195
 msgid "Gaps"
 msgstr "Spazi"
 
-#: chrono_thumbnails/config/fields.py:193
+#: chrono_thumbnails/config/fields.py:195
 msgid "across"
 msgstr "in orizzontale"
 
-#: chrono_thumbnails/config/fields.py:194
+#: chrono_thumbnails/config/fields.py:196
 msgid "Gap down"
 msgstr "Spazio in verticale"
 
-#: chrono_thumbnails/config/fields.py:194
+#: chrono_thumbnails/config/fields.py:196
 msgid "down"
 msgstr "in verticale"
 
-#: chrono_thumbnails/config/fields.py:195
+#: chrono_thumbnails/config/fields.py:197
 msgid "Around the whole sheet"
 msgstr "Intorno a tutto il foglio"
 
-#: chrono_thumbnails/config/fields.py:195
+#: chrono_thumbnails/config/fields.py:197
 msgid "Margin"
 msgstr "Margine"
 
-#: chrono_thumbnails/config/fields.py:197
+#: chrono_thumbnails/config/fields.py:199
 msgid "Longest time between frames"
 msgstr "Tempo massimo tra i fotogrammi"
 
-#: chrono_thumbnails/config/fields.py:197
+#: chrono_thumbnails/config/fields.py:199
 msgid "s"
 msgstr "s"
 
-#: chrono_thumbnails/config/fields.py:198
+#: chrono_thumbnails/config/fields.py:200
 #: chrono_thumbnails/core/autogrid.py:160
 #: chrono_thumbnails/core/autogrid.py:163
 msgid "Fewest rows for a square video"
 msgstr "Minimo di righe per un video quadrato"
 
-#: chrono_thumbnails/config/fields.py:198
+#: chrono_thumbnails/config/fields.py:200
 msgid "Rows for a square video:"
 msgstr "Righe per un video quadrato:"
 
-#: chrono_thumbnails/config/fields.py:199
+#: chrono_thumbnails/config/fields.py:201
 msgid ""
 "The rows of the smallest grid for a square video; other shapes get this "
 "times the square root of their shape: 3 gives 5x4 for 16:9 and 8x2 for 9:16"
@@ -500,16 +500,16 @@ msgstr ""
 "ottengono questo valore per la radice quadrata della loro forma: 3 dà 5x4 "
 "per 16:9 e 8x2 per 9:16"
 
-#: chrono_thumbnails/config/fields.py:201
+#: chrono_thumbnails/config/fields.py:203
 #: chrono_thumbnails/core/autogrid.py:162
 msgid "Most rows for a square video"
 msgstr "Massimo di righe per un video quadrato"
 
-#: chrono_thumbnails/config/fields.py:201
+#: chrono_thumbnails/config/fields.py:203
 msgid "to"
 msgstr "a"
 
-#: chrono_thumbnails/config/fields.py:202
+#: chrono_thumbnails/config/fields.py:204
 msgid ""
 "The rows of the largest grid for a square video, the same way: 9 gives 15x12 "
 "for 16:9; a longer video gets its frames further apart"
@@ -517,15 +517,15 @@ msgstr ""
 "Le righe della griglia più grande per un video quadrato, allo stesso modo: 9 "
 "dà 15x12 per 16:9; un video più lungo ha i fotogrammi più distanziati"
 
-#: chrono_thumbnails/config/fields.py:204
+#: chrono_thumbnails/config/fields.py:206
 msgid "% empty"
 msgstr "% vuoto"
 
-#: chrono_thumbnails/config/fields.py:204
+#: chrono_thumbnails/config/fields.py:206
 msgid "Add a column when a tile would stay at least"
 msgstr "Aggiungi una colonna quando un riquadro resterebbe almeno"
 
-#: chrono_thumbnails/config/fields.py:205
+#: chrono_thumbnails/config/fields.py:207
 msgid ""
 "When at least this share of a tile's width would stay empty, a column more "
 "is taken and the tiles get a bit smaller"
@@ -533,45 +533,45 @@ msgstr ""
 "Quando almeno questa parte della larghezza di un riquadro resterebbe vuota, "
 "si prende una colonna in più e i riquadri diventano un po' più piccoli"
 
-#: chrono_thumbnails/config/fields.py:207
+#: chrono_thumbnails/config/fields.py:209
 msgid "Columns"
 msgstr "Colonne"
 
-#: chrono_thumbnails/config/fields.py:208
+#: chrono_thumbnails/config/fields.py:210
 msgid "Rows"
 msgstr "Righe"
 
-#: chrono_thumbnails/config/fields.py:209
+#: chrono_thumbnails/config/fields.py:211
 #: chrono_thumbnails/core/simplegrid.py:135
 #: chrono_thumbnails/core/simplegrid.py:144
 msgid "Tile width"
 msgstr "Larghezza del riquadro"
 
-#: chrono_thumbnails/config/fields.py:210
+#: chrono_thumbnails/config/fields.py:212
 msgid "Tile height:"
 msgstr "Altezza del riquadro:"
 
-#: chrono_thumbnails/config/fields.py:211
+#: chrono_thumbnails/config/fields.py:213
 msgid "as large as fits the sheet"
 msgstr "il più grande che entra nel foglio"
 
-#: chrono_thumbnails/config/fields.py:211
+#: chrono_thumbnails/config/fields.py:213
 msgid "from the video's shape"
 msgstr "dalla forma del video"
 
-#: chrono_thumbnails/config/fields.py:211
+#: chrono_thumbnails/config/fields.py:213
 msgid "the video's own size"
 msgstr "la dimensione propria del video"
 
-#: chrono_thumbnails/config/fields.py:212
+#: chrono_thumbnails/config/fields.py:214
 msgid "16:9 with bars in"
 msgstr "16:9 con barre in"
 
-#: chrono_thumbnails/config/fields.py:212
+#: chrono_thumbnails/config/fields.py:214
 msgid "fixed"
 msgstr "fisso"
 
-#: chrono_thumbnails/config/fields.py:213
+#: chrono_thumbnails/config/fields.py:215
 msgid ""
 "From the video's shape: the height follows the tile width. The video's own "
 "size: the tiles at the video's size, the width too. As large as fits the "
@@ -589,23 +589,23 @@ msgstr ""
 "suo interno con barre intorno. Fisso: il fotogramma viene allungato a questa "
 "altezza"
 
-#: chrono_thumbnails/config/fields.py:216
+#: chrono_thumbnails/config/fields.py:218
 msgid "Tile height"
 msgstr "Altezza del riquadro"
 
-#: chrono_thumbnails/config/fields.py:217
+#: chrono_thumbnails/config/fields.py:219
 msgid "black"
 msgstr "nero"
 
-#: chrono_thumbnails/config/fields.py:217
+#: chrono_thumbnails/config/fields.py:219
 msgid "the background colour"
 msgstr "il colore di sfondo"
 
-#: chrono_thumbnails/config/fields.py:218
+#: chrono_thumbnails/config/fields.py:220
 msgid "Bars in"
 msgstr "Barre in"
 
-#: chrono_thumbnails/config/fields.py:218
+#: chrono_thumbnails/config/fields.py:220
 msgid ""
 "The bars around the frame: black, or the background colour of the Background "
 "page"
@@ -613,30 +613,30 @@ msgstr ""
 "Le barre intorno al fotogramma: nere, o del colore di sfondo della pagina "
 "Sfondo"
 
-#: chrono_thumbnails/config/fields.py:219
+#: chrono_thumbnails/config/fields.py:221
 msgid "Fixed tile height"
 msgstr "Altezza fissa del riquadro"
 
-#: chrono_thumbnails/config/fields.py:219
-#: chrono_thumbnails/config/fields.py:303
+#: chrono_thumbnails/config/fields.py:221
+#: chrono_thumbnails/config/fields.py:305
 msgid "px"
 msgstr "px"
 
-#: chrono_thumbnails/config/fields.py:220
+#: chrono_thumbnails/config/fields.py:222
 msgid "Swap width and height for vertical videos"
 msgstr "Scambia larghezza e altezza per i video verticali"
 
-#: chrono_thumbnails/config/fields.py:221
+#: chrono_thumbnails/config/fields.py:223
 msgid "Tile width 400 gives 224x400 instead of 400x224 for a vertical video"
 msgstr ""
 "Una larghezza del riquadro di 400 dà 224x400 invece di 400x224 per un video "
 "verticale"
 
-#: chrono_thumbnails/config/fields.py:222
+#: chrono_thumbnails/config/fields.py:224
 msgid "Fit the columns and rows to the sheet's shape"
 msgstr "Adatta le colonne e le righe alla forma del foglio"
 
-#: chrono_thumbnails/config/fields.py:223
+#: chrono_thumbnails/config/fields.py:225
 msgid ""
 "For videos that are not 16:9: the columns x rows tiles are laid out in the "
 "columns and rows whose sheet comes closest to the shape of the sheet size"
@@ -645,65 +645,65 @@ msgstr ""
 "nelle colonne e righe il cui foglio si avvicina di più alla forma della "
 "dimensione del foglio"
 
-#: chrono_thumbnails/config/fields.py:226
+#: chrono_thumbnails/config/fields.py:228
 msgid "Use"
 msgstr "Usa"
 
-#: chrono_thumbnails/config/fields.py:227
-#: chrono_thumbnails/config/fields.py:232
+#: chrono_thumbnails/config/fields.py:229
+#: chrono_thumbnails/config/fields.py:234
 msgid "Construction Set"
 msgstr "Construction Set"
 
-#: chrono_thumbnails/config/fields.py:227
-#: chrono_thumbnails/config/fields.py:230
+#: chrono_thumbnails/config/fields.py:229
+#: chrono_thumbnails/config/fields.py:232
 msgid "Preset"
 msgstr "Preset"
 
-#: chrono_thumbnails/config/fields.py:227
-#: chrono_thumbnails/config/fields.py:233
+#: chrono_thumbnails/config/fields.py:229
+#: chrono_thumbnails/config/fields.py:235
 msgid "Slot 1"
 msgstr "Slot 1"
 
-#: chrono_thumbnails/config/fields.py:227
-#: chrono_thumbnails/config/fields.py:234
+#: chrono_thumbnails/config/fields.py:229
+#: chrono_thumbnails/config/fields.py:236
 msgid "Slot 2"
 msgstr "Slot 2"
 
-#: chrono_thumbnails/config/fields.py:228
-#: chrono_thumbnails/config/fields.py:235
+#: chrono_thumbnails/config/fields.py:230
+#: chrono_thumbnails/config/fields.py:237
 msgid "Slot 3"
 msgstr "Slot 3"
 
-#: chrono_thumbnails/config/fields.py:228
+#: chrono_thumbnails/config/fields.py:230
 msgid "The layout of the Mosaic: the preset below, or one of your own layouts"
 msgstr "Il layout del Mosaico: il preset qui sotto, o uno dei tuoi layout"
 
-#: chrono_thumbnails/config/fields.py:229
+#: chrono_thumbnails/config/fields.py:231
 msgid "Mosaic, use"
 msgstr "Mosaico, usa"
 
-#: chrono_thumbnails/config/fields.py:231
+#: chrono_thumbnails/config/fields.py:233
 msgid "The presets 1 to 30; # is a small tile, a letter a larger one"
 msgstr ""
 "I preset da 1 a 30; # è un riquadro piccolo, una lettera uno più grande"
 
-#: chrono_thumbnails/config/fields.py:237
+#: chrono_thumbnails/config/fields.py:239
 msgid "Frames:"
 msgstr "Fotogrammi:"
 
-#: chrono_thumbnails/config/fields.py:237
+#: chrono_thumbnails/config/fields.py:239
 msgid "one every"
 msgstr "uno ogni"
 
-#: chrono_thumbnails/config/fields.py:237
+#: chrono_thumbnails/config/fields.py:239
 msgid "spread evenly"
 msgstr "distribuiti uniformemente"
 
-#: chrono_thumbnails/config/fields.py:238
+#: chrono_thumbnails/config/fields.py:240
 msgid "One frame every so many seconds"
 msgstr "Un fotogramma ogni tot secondi"
 
-#: chrono_thumbnails/config/fields.py:239
+#: chrono_thumbnails/config/fields.py:241
 msgid ""
 "Spread evenly: the grid decides how many frames, spread over the video. One "
 "every so many seconds: the first frame at the end of Skip the first with "
@@ -716,31 +716,31 @@ msgstr ""
 "passi oltre la fine del video non vengono fatti, perciò alcuni posti possono "
 "restare vuoti"
 
-#: chrono_thumbnails/config/fields.py:242
+#: chrono_thumbnails/config/fields.py:244
 msgid "Seconds between frames"
 msgstr "Secondi tra i fotogrammi"
 
-#: chrono_thumbnails/config/fields.py:243
+#: chrono_thumbnails/config/fields.py:245
 msgid "When they do not fit:"
 msgstr "Quando non entrano:"
 
-#: chrono_thumbnails/config/fields.py:244
+#: chrono_thumbnails/config/fields.py:246
 msgid "leave out what does not fit"
 msgstr "tralascia quelli che non entrano"
 
-#: chrono_thumbnails/config/fields.py:244
+#: chrono_thumbnails/config/fields.py:246
 msgid "make the grid larger"
 msgstr "ingrandisci la griglia"
 
-#: chrono_thumbnails/config/fields.py:244
+#: chrono_thumbnails/config/fields.py:246
 msgid "several sheets"
 msgstr "più fogli"
 
-#: chrono_thumbnails/config/fields.py:245
+#: chrono_thumbnails/config/fields.py:247
 msgid "several sheets plus one with all frames"
 msgstr "più fogli più uno con tutti i fotogrammi"
 
-#: chrono_thumbnails/config/fields.py:246
+#: chrono_thumbnails/config/fields.py:248
 msgid ""
 "Leave out: the frames that do not fit are not taken; a Fixed grid loses rows "
 "when the frames do not fill them. Larger: Automatic picks a larger grid, "
@@ -757,51 +757,51 @@ msgstr ""
 "timbro [001 / 003] in un angolo; più uno con tutti i fotogrammi: anche "
 "l'unico foglio che contiene ogni fotogramma, con il nome semplice"
 
-#: chrono_thumbnails/config/fields.py:250
+#: chrono_thumbnails/config/fields.py:252
 msgid "When they do not fit"
 msgstr "Quando non entrano"
 
-#: chrono_thumbnails/config/fields.py:251
+#: chrono_thumbnails/config/fields.py:253
 msgid "Skip the first"
 msgstr "Salta i primi"
 
-#: chrono_thumbnails/config/fields.py:252
+#: chrono_thumbnails/config/fields.py:254
 #: chrono_thumbnails/core/positions.py:40
 msgid "Skip the first, %"
 msgstr "Salta i primi, %"
 
-#: chrono_thumbnails/config/fields.py:253
+#: chrono_thumbnails/config/fields.py:255
 #: chrono_thumbnails/core/positions.py:40
 msgid "Skip the first, seconds"
 msgstr "Salta i primi, secondi"
 
-#: chrono_thumbnails/config/fields.py:254
+#: chrono_thumbnails/config/fields.py:256
 msgid "Skip the first, the unit"
 msgstr "Salta i primi, l'unità"
 
-#: chrono_thumbnails/config/fields.py:255
+#: chrono_thumbnails/config/fields.py:257
 msgid "Skip the last"
 msgstr "Salta gli ultimi"
 
-#: chrono_thumbnails/config/fields.py:256
+#: chrono_thumbnails/config/fields.py:258
 #: chrono_thumbnails/core/positions.py:41
 msgid "Skip the last, %"
 msgstr "Salta gli ultimi, %"
 
-#: chrono_thumbnails/config/fields.py:257
+#: chrono_thumbnails/config/fields.py:259
 #: chrono_thumbnails/core/positions.py:41
 msgid "Skip the last, seconds"
 msgstr "Salta gli ultimi, secondi"
 
-#: chrono_thumbnails/config/fields.py:258
+#: chrono_thumbnails/config/fields.py:260
 msgid "Skip the last, the unit"
 msgstr "Salta gli ultimi, l'unità"
 
-#: chrono_thumbnails/config/fields.py:259
+#: chrono_thumbnails/config/fields.py:261
 msgid "Take the very first frame"
 msgstr "Prendi il primissimo fotogramma"
 
-#: chrono_thumbnails/config/fields.py:260
+#: chrono_thumbnails/config/fields.py:262
 msgid ""
 "The first frame sits at the start of the video, or at the end of Skip the "
 "first when that is on; off, the first frame sits one step in. The step "
@@ -815,11 +815,11 @@ msgstr ""
 "con entrambe attive la parte tra i salti è divisa per i fotogrammi meno uno, "
 "con una sola per i fotogrammi, con nessuna per uno in più"
 
-#: chrono_thumbnails/config/fields.py:263
+#: chrono_thumbnails/config/fields.py:265
 msgid "Take the very last frame"
 msgstr "Prendi l'ultimissimo fotogramma"
 
-#: chrono_thumbnails/config/fields.py:264
+#: chrono_thumbnails/config/fields.py:266
 msgid ""
 "The last frame sits at the end of the video, or at the start of Skip the "
 "last when that is on"
@@ -827,27 +827,27 @@ msgstr ""
 "L'ultimo fotogramma sta alla fine del video, o all'inizio di Salta gli "
 "ultimi quando è attivo"
 
-#: chrono_thumbnails/config/fields.py:265
+#: chrono_thumbnails/config/fields.py:267
 msgid "Order:"
 msgstr "Ordine:"
 
-#: chrono_thumbnails/config/fields.py:266
+#: chrono_thumbnails/config/fields.py:268
 msgid "column by column"
 msgstr "colonna per colonna"
 
-#: chrono_thumbnails/config/fields.py:266
+#: chrono_thumbnails/config/fields.py:268
 msgid "row by row"
 msgstr "riga per riga"
 
-#: chrono_thumbnails/config/fields.py:266
+#: chrono_thumbnails/config/fields.py:268
 msgid "shuffled"
 msgstr "casuale"
 
-#: chrono_thumbnails/config/fields.py:267
+#: chrono_thumbnails/config/fields.py:269
 msgid "Order"
 msgstr "Ordine"
 
-#: chrono_thumbnails/config/fields.py:268
+#: chrono_thumbnails/config/fields.py:270
 msgid ""
 "The order in which the frames fill the tiles, for every layout type: column "
 "by column goes by the left edges of the tiles, then their tops; shuffled "
@@ -857,11 +857,11 @@ msgstr ""
 "colonna per colonna segue i bordi sinistri dei riquadri, poi i loro lati "
 "superiori; casuale dà lo stesso ordine allo stesso video ogni volta"
 
-#: chrono_thumbnails/config/fields.py:270
+#: chrono_thumbnails/config/fields.py:272
 msgid "Move each frame by chance, at most"
 msgstr "Sposta ogni fotogramma a caso, al massimo"
 
-#: chrono_thumbnails/config/fields.py:271
+#: chrono_thumbnails/config/fields.py:273
 msgid ""
 "Each step between two frames is stretched or shortened by chance, by up to "
 "half this share of the step, so the frames shift along the video; every run "
@@ -871,23 +871,23 @@ msgstr ""
 "metà di questa quota del passo, così i fotogrammi scorrono lungo il video; "
 "ogni esecuzione estrae di nuovo"
 
-#: chrono_thumbnails/config/fields.py:272
+#: chrono_thumbnails/config/fields.py:274
 msgid "Move each frame by chance"
 msgstr "Sposta ogni fotogramma a caso"
 
-#: chrono_thumbnails/config/fields.py:273
+#: chrono_thumbnails/config/fields.py:275
 msgid "% of the step"
 msgstr "% del passo"
 
-#: chrono_thumbnails/config/fields.py:273 chrono_thumbnails/core/timeline.py:82
+#: chrono_thumbnails/config/fields.py:275 chrono_thumbnails/core/timeline.py:82
 msgid "Move each frame, %"
 msgstr "Sposta ogni fotogramma, %"
 
-#: chrono_thumbnails/config/fields.py:274
+#: chrono_thumbnails/config/fields.py:276
 msgid "Try another frame when a frame is of one colour"
 msgstr "Prova un altro fotogramma quando un fotogramma è di un solo colore"
 
-#: chrono_thumbnails/config/fields.py:275
+#: chrono_thumbnails/config/fields.py:277
 msgid ""
 "A frame of one colour (black, white or any other) is replaced by the frame "
 "from the middle of the step to the next frame; when that one is of one "
@@ -897,11 +897,11 @@ msgstr ""
 "sostituito dal fotogramma a metà del passo verso il fotogramma successivo; "
 "se anche questo è di un solo colore, il fotogramma resta"
 
-#: chrono_thumbnails/config/fields.py:277
+#: chrono_thumbnails/config/fields.py:279
 msgid "Count the first"
 msgstr "Conta i primi"
 
-#: chrono_thumbnails/config/fields.py:278
+#: chrono_thumbnails/config/fields.py:280
 msgid ""
 "The first part of the video gets its own step between the frames. \"rarer\" "
 "always counts, and the middle then takes the frames the intro no longer "
@@ -915,48 +915,48 @@ msgstr ""
 "per un Mosaico, solo quando i fotogrammi che non entrano ingrandiscono la "
 "griglia o creano più fogli"
 
-#: chrono_thumbnails/config/fields.py:281 chrono_thumbnails/core/timeline.py:70
+#: chrono_thumbnails/config/fields.py:283 chrono_thumbnails/core/timeline.py:70
 msgid "Intro, %"
 msgstr "Intro, %"
 
-#: chrono_thumbnails/config/fields.py:282 chrono_thumbnails/core/timeline.py:70
+#: chrono_thumbnails/config/fields.py:284 chrono_thumbnails/core/timeline.py:70
 msgid "Intro, seconds"
 msgstr "Intro, secondi"
 
-#: chrono_thumbnails/config/fields.py:283
+#: chrono_thumbnails/config/fields.py:285
 msgid "Intro, the unit"
 msgstr "Intro, l'unità"
 
-#: chrono_thumbnails/config/fields.py:283
+#: chrono_thumbnails/config/fields.py:285
 msgid "as intro"
 msgstr "come intro"
 
-#: chrono_thumbnails/config/fields.py:284
+#: chrono_thumbnails/config/fields.py:286
 msgid "Intro, the answer"
 msgstr "Intro, la risposta"
 
-#: chrono_thumbnails/config/fields.py:284
-#: chrono_thumbnails/config/fields.py:296
+#: chrono_thumbnails/config/fields.py:286
+#: chrono_thumbnails/config/fields.py:298
 msgid "and take frames"
 msgstr "e prendi fotogrammi"
 
-#: chrono_thumbnails/config/fields.py:285 chrono_thumbnails/core/timeline.py:71
+#: chrono_thumbnails/config/fields.py:287 chrono_thumbnails/core/timeline.py:71
 msgid "Intro, denser"
 msgstr "Intro, più fitti"
 
-#: chrono_thumbnails/config/fields.py:286 chrono_thumbnails/core/timeline.py:71
+#: chrono_thumbnails/config/fields.py:288 chrono_thumbnails/core/timeline.py:71
 msgid "Intro, rarer"
 msgstr "Intro, più rari"
 
-#: chrono_thumbnails/config/fields.py:287 chrono_thumbnails/core/timeline.py:72
+#: chrono_thumbnails/config/fields.py:289 chrono_thumbnails/core/timeline.py:72
 msgid "Intro, every"
 msgstr "Intro, ogni"
 
-#: chrono_thumbnails/config/fields.py:288
+#: chrono_thumbnails/config/fields.py:290
 msgid "Count the last"
 msgstr "Conta gli ultimi"
 
-#: chrono_thumbnails/config/fields.py:289
+#: chrono_thumbnails/config/fields.py:291
 msgid ""
 "The last part of the video gets its own step between the frames, from the "
 "frame whose next one would fall in it. \"rarer\" always counts, and the "
@@ -971,43 +971,43 @@ msgstr ""
 "Mosaico, solo quando i fotogrammi che non entrano ingrandiscono la griglia o "
 "creano più fogli"
 
-#: chrono_thumbnails/config/fields.py:293 chrono_thumbnails/core/timeline.py:73
+#: chrono_thumbnails/config/fields.py:295 chrono_thumbnails/core/timeline.py:73
 msgid "Outro, %"
 msgstr "Outro, %"
 
-#: chrono_thumbnails/config/fields.py:294 chrono_thumbnails/core/timeline.py:73
+#: chrono_thumbnails/config/fields.py:296 chrono_thumbnails/core/timeline.py:73
 msgid "Outro, seconds"
 msgstr "Outro, secondi"
 
-#: chrono_thumbnails/config/fields.py:295
+#: chrono_thumbnails/config/fields.py:297
 msgid "Outro, the unit"
 msgstr "Outro, l'unità"
 
-#: chrono_thumbnails/config/fields.py:295
+#: chrono_thumbnails/config/fields.py:297
 msgid "as outro"
 msgstr "come outro"
 
-#: chrono_thumbnails/config/fields.py:296
+#: chrono_thumbnails/config/fields.py:298
 msgid "Outro, the answer"
 msgstr "Outro, la risposta"
 
-#: chrono_thumbnails/config/fields.py:297 chrono_thumbnails/core/timeline.py:74
+#: chrono_thumbnails/config/fields.py:299 chrono_thumbnails/core/timeline.py:74
 msgid "Outro, denser"
 msgstr "Outro, più fitti"
 
-#: chrono_thumbnails/config/fields.py:298 chrono_thumbnails/core/timeline.py:74
+#: chrono_thumbnails/config/fields.py:300 chrono_thumbnails/core/timeline.py:74
 msgid "Outro, rarer"
 msgstr "Outro, più rari"
 
-#: chrono_thumbnails/config/fields.py:299 chrono_thumbnails/core/timeline.py:75
+#: chrono_thumbnails/config/fields.py:301 chrono_thumbnails/core/timeline.py:75
 msgid "Outro, every"
 msgstr "Outro, ogni"
 
-#: chrono_thumbnails/config/fields.py:301
+#: chrono_thumbnails/config/fields.py:303
 msgid "White border"
 msgstr "Bordo bianco"
 
-#: chrono_thumbnails/config/fields.py:302
+#: chrono_thumbnails/config/fields.py:304
 msgid ""
 "A white band of this many pixels around the frame of each tile: the frame is "
 "that much smaller than its tile"
@@ -1015,15 +1015,15 @@ msgstr ""
 "Una fascia bianca di questi pixel intorno al fotogramma di ogni riquadro: il "
 "fotogramma è più piccolo del suo riquadro di altrettanto"
 
-#: chrono_thumbnails/config/fields.py:303
+#: chrono_thumbnails/config/fields.py:305
 msgid "White border width"
 msgstr "Larghezza del bordo bianco"
 
-#: chrono_thumbnails/config/fields.py:304
+#: chrono_thumbnails/config/fields.py:306
 msgid "Outline"
 msgstr "Cornice"
 
-#: chrono_thumbnails/config/fields.py:305
+#: chrono_thumbnails/config/fields.py:307
 msgid ""
 "A line of the outline width in pixels at the very edge of each tile, inside "
 "the tile"
@@ -1031,35 +1031,35 @@ msgstr ""
 "Una linea della larghezza della cornice in pixel proprio sul bordo di ogni "
 "riquadro, all'interno del riquadro"
 
-#: chrono_thumbnails/config/fields.py:306
-#: chrono_thumbnails/config/fields.py:310
-#: chrono_thumbnails/config/fields.py:327
-#: chrono_thumbnails/config/fields.py:330
-#: chrono_thumbnails/config/fields.py:343
-#: chrono_thumbnails/config/fields.py:365
-#: chrono_thumbnails/ui/optionwindows.py:118
+#: chrono_thumbnails/config/fields.py:308
+#: chrono_thumbnails/config/fields.py:312
+#: chrono_thumbnails/config/fields.py:329
+#: chrono_thumbnails/config/fields.py:332
+#: chrono_thumbnails/config/fields.py:345
+#: chrono_thumbnails/config/fields.py:367
+#: chrono_thumbnails/ui/optionwindows.py:119
 #: chrono_thumbnails/ui/ownwindows.py:64
 msgid "Colour"
 msgstr "Colore"
 
-#: chrono_thumbnails/config/fields.py:306
+#: chrono_thumbnails/config/fields.py:308
 msgid "Outline colour"
 msgstr "Colore della cornice"
 
-#: chrono_thumbnails/config/fields.py:307
+#: chrono_thumbnails/config/fields.py:309
 msgid "Outline width"
 msgstr "Larghezza della cornice"
 
-#: chrono_thumbnails/config/fields.py:307
-#: chrono_thumbnails/config/fields.py:331
+#: chrono_thumbnails/config/fields.py:309
+#: chrono_thumbnails/config/fields.py:333
 msgid "Width"
 msgstr "Larghezza"
 
-#: chrono_thumbnails/config/fields.py:308
+#: chrono_thumbnails/config/fields.py:310
 msgid "Drop shadow"
 msgstr "Ombra"
 
-#: chrono_thumbnails/config/fields.py:309
+#: chrono_thumbnails/config/fields.py:311
 msgid ""
 "The tile's shape in the shadow colour behind each tile, moved the offset in "
 "pixels to the bottom right"
@@ -1067,15 +1067,15 @@ msgstr ""
 "La forma del riquadro nel colore dell'ombra dietro ogni riquadro, spostata "
 "dello scostamento in pixel verso il basso a destra"
 
-#: chrono_thumbnails/config/fields.py:310
+#: chrono_thumbnails/config/fields.py:312
 msgid "Shadow colour"
 msgstr "Colore dell'ombra"
 
-#: chrono_thumbnails/config/fields.py:311
+#: chrono_thumbnails/config/fields.py:313
 msgid "All around"
 msgstr "Tutto intorno"
 
-#: chrono_thumbnails/config/fields.py:312
+#: chrono_thumbnails/config/fields.py:314
 msgid ""
 "The shadow lies around the whole tile, the offset wide on every side, "
 "instead of to the bottom right"
@@ -1083,34 +1083,34 @@ msgstr ""
 "L'ombra sta intorno a tutto il riquadro, larga quanto lo scostamento su ogni "
 "lato, invece che in basso a destra"
 
-#: chrono_thumbnails/config/fields.py:313
-#: chrono_thumbnails/config/fields.py:359
+#: chrono_thumbnails/config/fields.py:315
+#: chrono_thumbnails/config/fields.py:361
 msgid "0 is invisible, 100 is solid"
 msgstr "0 è invisibile, 100 è pieno"
 
-#: chrono_thumbnails/config/fields.py:313
-#: chrono_thumbnails/config/fields.py:333
-#: chrono_thumbnails/config/fields.py:359
+#: chrono_thumbnails/config/fields.py:315
+#: chrono_thumbnails/config/fields.py:335
+#: chrono_thumbnails/config/fields.py:361
 msgid "Opacity"
 msgstr "Opacità"
 
-#: chrono_thumbnails/config/fields.py:313
+#: chrono_thumbnails/config/fields.py:315
 msgid "Shadow opacity"
 msgstr "Opacità dell'ombra"
 
-#: chrono_thumbnails/config/fields.py:314
+#: chrono_thumbnails/config/fields.py:316
 msgid "Offset"
 msgstr "Scostamento"
 
-#: chrono_thumbnails/config/fields.py:314
+#: chrono_thumbnails/config/fields.py:316
 msgid "Shadow offset"
 msgstr "Scostamento dell'ombra"
 
-#: chrono_thumbnails/config/fields.py:315
+#: chrono_thumbnails/config/fields.py:317
 msgid "Cut corners"
 msgstr "Angoli tagliati"
 
-#: chrono_thumbnails/config/fields.py:316
+#: chrono_thumbnails/config/fields.py:318
 msgid ""
 "A corner of each tile is cut off straight, like the folded corner of a page, "
 "as big as a fifth of the tile's height; the background shows in the cut"
@@ -1119,111 +1119,111 @@ msgstr ""
 "pagina, grande fino a un quinto dell'altezza del riquadro; lo sfondo si vede "
 "nel taglio"
 
-#: chrono_thumbnails/config/fields.py:318
+#: chrono_thumbnails/config/fields.py:320
 msgid "Which corners"
 msgstr "Quali angoli"
 
-#: chrono_thumbnails/config/fields.py:319
+#: chrono_thumbnails/config/fields.py:321
 msgid "Which corners are cut: one of the four, or two opposite ones"
 msgstr "Quali angoli sono tagliati: uno dei quattro, o due opposti"
 
-#: chrono_thumbnails/config/fields.py:320
+#: chrono_thumbnails/config/fields.py:322
 msgid "Grey scale"
 msgstr "Scala di grigi"
 
-#: chrono_thumbnails/config/fields.py:320
+#: chrono_thumbnails/config/fields.py:322
 msgid "The frames in grey; the time keeps its colour"
 msgstr "I fotogrammi in grigio; il tempo mantiene il suo colore"
 
-#: chrono_thumbnails/config/fields.py:322
+#: chrono_thumbnails/config/fields.py:324
 msgid "Show the time (00:00:00)"
 msgstr "Mostra il tempo (00:00:00)"
 
-#: chrono_thumbnails/config/fields.py:323
-#: chrono_thumbnails/config/fields.py:339
-#: chrono_thumbnails/ui/optionwindows.py:359
+#: chrono_thumbnails/config/fields.py:325
+#: chrono_thumbnails/config/fields.py:341
+#: chrono_thumbnails/ui/optionwindows.py:361
 #: chrono_thumbnails/ui/ownwindows.py:79
 msgid "Choose font"
 msgstr "Scegli carattere"
 
-#: chrono_thumbnails/config/fields.py:324
+#: chrono_thumbnails/config/fields.py:326
 msgid "The largest font size; a wider time gets a smaller font"
 msgstr ""
 "La dimensione massima del carattere; un tempo più largo ottiene un carattere "
 "più piccolo"
 
-#: chrono_thumbnails/config/fields.py:324
+#: chrono_thumbnails/config/fields.py:326
 msgid "Time font"
 msgstr "Carattere del tempo"
 
-#: chrono_thumbnails/config/fields.py:325
-#: chrono_thumbnails/config/fields.py:341
+#: chrono_thumbnails/config/fields.py:327
+#: chrono_thumbnails/config/fields.py:343
 msgid "Font size"
 msgstr "Dimensione del carattere"
 
-#: chrono_thumbnails/config/fields.py:325
+#: chrono_thumbnails/config/fields.py:327
 msgid "Time font size"
 msgstr "Dimensione del carattere del tempo"
 
-#: chrono_thumbnails/config/fields.py:326
-#: chrono_thumbnails/config/fields.py:342
+#: chrono_thumbnails/config/fields.py:328
+#: chrono_thumbnails/config/fields.py:344
 msgid "Bold"
 msgstr "Grassetto"
 
-#: chrono_thumbnails/config/fields.py:326
+#: chrono_thumbnails/config/fields.py:328
 msgid "Time bold"
 msgstr "Tempo in grassetto"
 
-#: chrono_thumbnails/config/fields.py:327
+#: chrono_thumbnails/config/fields.py:329
 msgid "Time colour"
 msgstr "Colore del tempo"
 
-#: chrono_thumbnails/config/fields.py:328
-#: chrono_thumbnails/config/fields.py:360
+#: chrono_thumbnails/config/fields.py:330
+#: chrono_thumbnails/config/fields.py:362
 msgid "Corner"
 msgstr "Angolo"
 
-#: chrono_thumbnails/config/fields.py:328
+#: chrono_thumbnails/config/fields.py:330
 msgid "Time corner"
 msgstr "Angolo del tempo"
 
-#: chrono_thumbnails/config/fields.py:329
+#: chrono_thumbnails/config/fields.py:331
 msgid "Contour"
 msgstr "Contorno"
 
-#: chrono_thumbnails/config/fields.py:330
+#: chrono_thumbnails/config/fields.py:332
 msgid "Contour colour"
 msgstr "Colore del contorno"
 
-#: chrono_thumbnails/config/fields.py:332
+#: chrono_thumbnails/config/fields.py:334
 msgid "Contour 1"
 msgstr "Contorno 1"
 
-#: chrono_thumbnails/config/fields.py:332
+#: chrono_thumbnails/config/fields.py:334
 msgid "Contour 2"
 msgstr "Contorno 2"
 
-#: chrono_thumbnails/config/fields.py:332
+#: chrono_thumbnails/config/fields.py:334
 msgid "Contour 3"
 msgstr "Contorno 3"
 
-#: chrono_thumbnails/config/fields.py:332
+#: chrono_thumbnails/config/fields.py:334
 msgid "Contour width"
 msgstr "Larghezza del contorno"
 
-#: chrono_thumbnails/config/fields.py:333
+#: chrono_thumbnails/config/fields.py:335
 msgid "Time opacity"
 msgstr "Opacità del tempo"
 
-#: chrono_thumbnails/config/fields.py:334
+#: chrono_thumbnails/config/fields.py:336
 msgid "Widest share of the tile"
 msgstr "Quota massima del riquadro"
 
-#: chrono_thumbnails/config/fields.py:335
+#: chrono_thumbnails/config/fields.py:337
 msgid "A wider time gets a smaller font"
 msgstr "Un tempo più largo ottiene un carattere più piccolo"
 
-#: chrono_thumbnails/config/fields.py:338
+#: chrono_thumbnails/config/fields.py:340
 msgid ""
 "Each line is a line of the header; a click on a variable in the list puts it "
 "where the cursor is. Empty: no header"
@@ -1231,43 +1231,43 @@ msgstr ""
 "Ogni riga è una riga dell'intestazione; un clic su una variabile nell'elenco "
 "la mette dove si trova il cursore. Vuoto: nessuna intestazione"
 
-#: chrono_thumbnails/config/fields.py:341
+#: chrono_thumbnails/config/fields.py:343
 msgid "Header font size"
 msgstr "Dimensione del carattere dell'intestazione"
 
-#: chrono_thumbnails/config/fields.py:342
+#: chrono_thumbnails/config/fields.py:344
 msgid "Header bold"
 msgstr "Intestazione in grassetto"
 
-#: chrono_thumbnails/config/fields.py:343
+#: chrono_thumbnails/config/fields.py:345
 msgid "Header colour"
 msgstr "Colore dell'intestazione"
 
-#: chrono_thumbnails/config/fields.py:344
+#: chrono_thumbnails/config/fields.py:346
 msgid "Header position"
 msgstr "Posizione dell'intestazione"
 
-#: chrono_thumbnails/config/fields.py:344
+#: chrono_thumbnails/config/fields.py:346
 msgid "Position"
 msgstr "Posizione"
 
-#: chrono_thumbnails/config/fields.py:345
+#: chrono_thumbnails/config/fields.py:347
 msgid "Separate thousands by spaces (2 324 MB)"
 msgstr "Separa le migliaia con spazi (2 324 MB)"
 
-#: chrono_thumbnails/config/fields.py:346
+#: chrono_thumbnails/config/fields.py:348
 msgid "The file size in the header in bytes, MB and GB"
 msgstr "La dimensione del file nell'intestazione in byte, MB e GB"
 
-#: chrono_thumbnails/config/fields.py:348
+#: chrono_thumbnails/config/fields.py:350
 msgid "Background colour"
 msgstr "Colore di sfondo"
 
-#: chrono_thumbnails/config/fields.py:349
+#: chrono_thumbnails/config/fields.py:351
 msgid "Your background"
 msgstr "Il tuo sfondo"
 
-#: chrono_thumbnails/config/fields.py:350
+#: chrono_thumbnails/config/fields.py:352
 msgid ""
 "The picture behind the tiles and the header, centred: a larger picture is "
 "scaled down to cover the sheet, a smaller one keeps its size unless Zoom in "
@@ -1278,15 +1278,15 @@ msgstr ""
 "dimensione a meno che Ingrandisci le immagini più piccole del loro spazio "
 "sia attivo"
 
-#: chrono_thumbnails/config/fields.py:352
+#: chrono_thumbnails/config/fields.py:354
 msgid "Background picture"
 msgstr "Immagine di sfondo"
 
-#: chrono_thumbnails/config/fields.py:353
+#: chrono_thumbnails/config/fields.py:355
 msgid "Watermark"
 msgstr "Filigrana"
 
-#: chrono_thumbnails/config/fields.py:354
+#: chrono_thumbnails/config/fields.py:356
 msgid ""
 "The picture over the whole sheet in the chosen corner, inside the margin: a "
 "larger picture is scaled down to fit, a smaller one keeps its size unless "
@@ -1297,15 +1297,15 @@ msgstr ""
 "la sua dimensione a meno che Ingrandisci le immagini più piccole del loro "
 "spazio sia attivo"
 
-#: chrono_thumbnails/config/fields.py:356
+#: chrono_thumbnails/config/fields.py:358
 msgid "Watermark picture"
 msgstr "Immagine della filigrana"
 
-#: chrono_thumbnails/config/fields.py:357
+#: chrono_thumbnails/config/fields.py:359
 msgid "Transparent colour"
 msgstr "Colore trasparente"
 
-#: chrono_thumbnails/config/fields.py:358
+#: chrono_thumbnails/config/fields.py:360
 msgid ""
 "Pixels of exactly this colour become transparent; the picture's own "
 "transparency is kept too"
@@ -1313,19 +1313,19 @@ msgstr ""
 "I pixel esattamente di questo colore diventano trasparenti; viene mantenuta "
 "anche la trasparenza propria dell'immagine"
 
-#: chrono_thumbnails/config/fields.py:359
+#: chrono_thumbnails/config/fields.py:361
 msgid "Watermark opacity"
 msgstr "Opacità della filigrana"
 
-#: chrono_thumbnails/config/fields.py:360
+#: chrono_thumbnails/config/fields.py:362
 msgid "Watermark corner"
 msgstr "Angolo della filigrana"
 
-#: chrono_thumbnails/config/fields.py:361
+#: chrono_thumbnails/config/fields.py:363
 msgid "Zoom in pictures smaller than their room"
 msgstr "Ingrandisci le immagini più piccole del loro spazio"
 
-#: chrono_thumbnails/config/fields.py:362
+#: chrono_thumbnails/config/fields.py:364
 msgid ""
 "Your background and the watermark: a picture smaller than its room is scaled "
 "up to fill it"
@@ -1333,38 +1333,38 @@ msgstr ""
 "Il tuo sfondo e la filigrana: un'immagine più piccola del suo spazio viene "
 "ingrandita per riempirlo"
 
-#: chrono_thumbnails/config/fields.py:363
+#: chrono_thumbnails/config/fields.py:365
 msgid "A line around the whole sheet"
 msgstr "Una linea intorno a tutto il foglio"
 
-#: chrono_thumbnails/config/fields.py:364
+#: chrono_thumbnails/config/fields.py:366
 msgid ""
 "A line of one pixel in this colour around the whole sheet, at its very edge"
 msgstr ""
 "Una linea di un pixel di questo colore intorno a tutto il foglio, proprio "
 "sul suo bordo"
 
-#: chrono_thumbnails/config/fields.py:365
+#: chrono_thumbnails/config/fields.py:367
 msgid "Sheet border colour"
 msgstr "Colore del bordo del foglio"
 
-#: chrono_thumbnails/config/fields.py:367
+#: chrono_thumbnails/config/fields.py:369
 msgid "Save sheets:"
 msgstr "Salva i fogli:"
 
-#: chrono_thumbnails/config/fields.py:367
+#: chrono_thumbnails/config/fields.py:369
 msgid "in this folder"
 msgstr "in questa cartella"
 
-#: chrono_thumbnails/config/fields.py:367
+#: chrono_thumbnails/config/fields.py:369
 msgid "next to each video"
 msgstr "accanto a ogni video"
 
-#: chrono_thumbnails/config/fields.py:368
+#: chrono_thumbnails/config/fields.py:370
 msgid "Save sheets in this folder"
 msgstr "Salva i fogli in questa cartella"
 
-#: chrono_thumbnails/config/fields.py:369
+#: chrono_thumbnails/config/fields.py:371
 msgid ""
 "Next to each video, or every sheet in one folder; the folder is made when it "
 "is missing"
@@ -1372,15 +1372,15 @@ msgstr ""
 "Accanto a ogni video, oppure ogni foglio in un'unica cartella; la cartella "
 "viene creata se manca"
 
-#: chrono_thumbnails/config/fields.py:370
+#: chrono_thumbnails/config/fields.py:372
 msgid "The folder for the sheets"
 msgstr "La cartella per i fogli"
 
-#: chrono_thumbnails/config/fields.py:371
+#: chrono_thumbnails/config/fields.py:373
 msgid "Keep the folder structure"
 msgstr "Mantieni la struttura delle cartelle"
 
-#: chrono_thumbnails/config/fields.py:372
+#: chrono_thumbnails/config/fields.py:374
 msgid ""
 "The video's own folders are made again inside the folder, from the disk or "
 "share the video sits on, so videos of the same name from different folders "
@@ -1390,11 +1390,11 @@ msgstr ""
 "disco o dalla condivisione in cui si trova il video, così i video con lo "
 "stesso nome di cartelle diverse mantengono i loro fogli separati"
 
-#: chrono_thumbnails/config/fields.py:374
+#: chrono_thumbnails/config/fields.py:376
 msgid "Delete sheets whose video is gone"
 msgstr "Elimina i fogli il cui video non c'è più"
 
-#: chrono_thumbnails/config/fields.py:375
+#: chrono_thumbnails/config/fields.py:377
 msgid ""
 "At Start every picture in the folder whose video has gone is deleted; a "
 "picture is kept while its video's folder cannot be reached, and one that "
@@ -1404,11 +1404,11 @@ msgstr ""
 "c'è più; un'immagine viene mantenuta finché la cartella del suo video non è "
 "raggiungibile, e una che non contiene alcun video non viene mai toccata"
 
-#: chrono_thumbnails/config/fields.py:377
+#: chrono_thumbnails/config/fields.py:379
 msgid "A folder for each video"
 msgstr "Una cartella per ogni video"
 
-#: chrono_thumbnails/config/fields.py:378
+#: chrono_thumbnails/config/fields.py:380
 msgid ""
 "Each video's sheets go to a folder of their own, named after the sheet "
 "(clip.mp4); when a file of that name is there already, after the video "
@@ -1418,11 +1418,11 @@ msgstr ""
 "(clip.mp4); quando esiste già un file con quel nome, con il nome del video "
 "senza estensione, altrimenti clip.mp4_folder"
 
-#: chrono_thumbnails/config/fields.py:380
+#: chrono_thumbnails/config/fields.py:382
 msgid "A new folder for each run"
 msgstr "Una nuova cartella per ogni esecuzione"
 
-#: chrono_thumbnails/config/fields.py:381
+#: chrono_thumbnails/config/fields.py:383
 msgid ""
 "Each Start puts its sheets in a new folder Run_000001, counting up from the "
 "numbers already in that folder"
@@ -1430,23 +1430,23 @@ msgstr ""
 "Ogni volta che premi Avvia, i fogli vengono messi in una nuova cartella "
 "Run_000001, continuando dai numeri già presenti in quella cartella"
 
-#: chrono_thumbnails/config/fields.py:382
+#: chrono_thumbnails/config/fields.py:384
 msgid "Name:"
 msgstr "Nome:"
 
-#: chrono_thumbnails/config/fields.py:383
+#: chrono_thumbnails/config/fields.py:385
 msgid "both"
 msgstr "entrambi"
 
-#: chrono_thumbnails/config/fields.py:383
+#: chrono_thumbnails/config/fields.py:385
 msgid "the folder's name with a number"
 msgstr "il nome della cartella con un numero"
 
-#: chrono_thumbnails/config/fields.py:383
+#: chrono_thumbnails/config/fields.py:385
 msgid "the video's name"
 msgstr "il nome del video"
 
-#: chrono_thumbnails/config/fields.py:384
+#: chrono_thumbnails/config/fields.py:386
 msgid ""
 "The video's name: clip.mp4.jpg; the folder's name with a number: the name of "
 "the video's folder with a number per sheet in that folder "
@@ -1456,15 +1456,15 @@ msgstr ""
 "nome della cartella del video con un numero per foglio in quella cartella "
 "(Holiday_0001.jpg); entrambi: Holiday_clip.mp4.jpg"
 
-#: chrono_thumbnails/config/fields.py:386
+#: chrono_thumbnails/config/fields.py:388
 msgid "Remove the video extension"
 msgstr "Rimuovi l'estensione del video"
 
-#: chrono_thumbnails/config/fields.py:387
+#: chrono_thumbnails/config/fields.py:389
 msgid "Add a suffix"
 msgstr "Aggiungi un suffisso"
 
-#: chrono_thumbnails/config/fields.py:388
+#: chrono_thumbnails/config/fields.py:390
 msgid ""
 "The text is added to the name just before the extension, exactly as typed "
 "(clip.mp4_sheet.jpg)"
@@ -1472,23 +1472,23 @@ msgstr ""
 "Il testo viene aggiunto al nome subito prima dell'estensione, esattamente "
 "come digitato (clip.mp4_sheet.jpg)"
 
-#: chrono_thumbnails/config/fields.py:389
+#: chrono_thumbnails/config/fields.py:391
 msgid "Suffix"
 msgstr "Suffisso"
 
-#: chrono_thumbnails/config/fields.py:390
+#: chrono_thumbnails/config/fields.py:392
 msgid "Videos whose sheets exist:"
 msgstr "Video i cui fogli esistono:"
 
-#: chrono_thumbnails/config/fields.py:390
+#: chrono_thumbnails/config/fields.py:392
 msgid "make them again"
 msgstr "creali di nuovo"
 
-#: chrono_thumbnails/config/fields.py:390
+#: chrono_thumbnails/config/fields.py:392
 msgid "skip them"
 msgstr "saltali"
 
-#: chrono_thumbnails/config/fields.py:391
+#: chrono_thumbnails/config/fields.py:393
 msgid ""
 "Skip them: a video is skipped when every file it would make is there "
 "already; only the names are looked at, not what is in the files"
@@ -1496,27 +1496,27 @@ msgstr ""
 "Saltali: un video viene saltato quando ogni file che creerebbe esiste già; "
 "si guardano solo i nomi, non il contenuto dei file"
 
-#: chrono_thumbnails/config/fields.py:392
+#: chrono_thumbnails/config/fields.py:394
 msgid "Videos whose sheets exist"
 msgstr "Video i cui fogli esistono"
 
-#: chrono_thumbnails/config/fields.py:393
+#: chrono_thumbnails/config/fields.py:395
 msgid "When the name is taken:"
 msgstr "Quando il nome è occupato:"
 
-#: chrono_thumbnails/config/fields.py:394
+#: chrono_thumbnails/config/fields.py:396
 msgid "add a number if it is another video's sheet"
 msgstr "aggiungi un numero se è il foglio di un altro video"
 
-#: chrono_thumbnails/config/fields.py:394
+#: chrono_thumbnails/config/fields.py:396
 msgid "write over it"
 msgstr "sovrascrivi"
 
-#: chrono_thumbnails/config/fields.py:395
+#: chrono_thumbnails/config/fields.py:397
 msgid "always add a number"
 msgstr "aggiungi sempre un numero"
 
-#: chrono_thumbnails/config/fields.py:396
+#: chrono_thumbnails/config/fields.py:398
 msgid ""
 "Write over it: the file is replaced. Another video's sheet: the first free "
 "number is added (clip.mp4_(COPY_0001).jpg), a sheet of this video itself is "
@@ -1528,31 +1528,31 @@ msgstr ""
 "stesso video viene rifatto. Sempre: un foglio non sostituisce mai un file, "
 "l'esecuzione successiva ottiene il numero seguente"
 
-#: chrono_thumbnails/config/fields.py:398
+#: chrono_thumbnails/config/fields.py:400
 msgid "When the name is taken"
 msgstr "Quando il nome è occupato"
 
-#: chrono_thumbnails/config/fields.py:399
+#: chrono_thumbnails/config/fields.py:401
 msgid "File type"
 msgstr "Tipo di file"
 
-#: chrono_thumbnails/config/fields.py:400
+#: chrono_thumbnails/config/fields.py:402
 msgid "BMP"
 msgstr "BMP"
 
-#: chrono_thumbnails/config/fields.py:400
+#: chrono_thumbnails/config/fields.py:402
 msgid "JPG"
 msgstr "JPG"
 
-#: chrono_thumbnails/config/fields.py:400
+#: chrono_thumbnails/config/fields.py:402
 msgid "PNG"
 msgstr "PNG"
 
-#: chrono_thumbnails/config/fields.py:400
+#: chrono_thumbnails/config/fields.py:402
 msgid "TIFF"
 msgstr "TIFF"
 
-#: chrono_thumbnails/config/fields.py:401
+#: chrono_thumbnails/config/fields.py:403
 msgid ""
 "The file type of the sheets, the frame files and the combined picture; BMP "
 "and TIFF files are many times larger than JPG"
@@ -1560,27 +1560,27 @@ msgstr ""
 "Il tipo di file dei fogli, dei file dei fotogrammi e dell'immagine "
 "combinata; i file BMP e TIFF sono molte volte più grandi dei JPG"
 
-#: chrono_thumbnails/config/fields.py:403
+#: chrono_thumbnails/config/fields.py:405
 msgid "JPEG quality"
 msgstr "Qualità JPEG"
 
-#: chrono_thumbnails/config/fields.py:403
+#: chrono_thumbnails/config/fields.py:405
 msgid "Quality"
 msgstr "Qualità"
 
-#: chrono_thumbnails/config/fields.py:404
+#: chrono_thumbnails/config/fields.py:406
 msgid "Give the files the video's date and time"
 msgstr "Dai ai file la data e l'ora del video"
 
-#: chrono_thumbnails/config/fields.py:405
+#: chrono_thumbnails/config/fields.py:407
 msgid "The sheet gets the date and time of the video's last change"
 msgstr "Il foglio ottiene la data e l'ora dell'ultima modifica del video"
 
-#: chrono_thumbnails/config/fields.py:407
+#: chrono_thumbnails/config/fields.py:409
 msgid "Also save each frame as a picture"
 msgstr "Salva ogni fotogramma anche come immagine"
 
-#: chrono_thumbnails/config/fields.py:408
+#: chrono_thumbnails/config/fields.py:410
 msgid ""
 "Each frame of a sheet is also saved as a picture of its own next to the "
 "sheet, named after it with the frame's number from 0000: clip.mp4.0002.jpg"
@@ -1589,11 +1589,11 @@ msgstr ""
 "al foglio, con il suo nome e il numero del fotogramma da 0000: "
 "clip.mp4.0002.jpg"
 
-#: chrono_thumbnails/config/fields.py:410
+#: chrono_thumbnails/config/fields.py:412
 msgid "With the tile effects"
 msgstr "Con gli effetti dei riquadri"
 
-#: chrono_thumbnails/config/fields.py:411
+#: chrono_thumbnails/config/fields.py:413
 msgid ""
 "Each frame file gets the tile effects and the time of the profile, as its "
 "tile on the sheet; the shadow lies outside the tile and is left out"
@@ -1602,32 +1602,32 @@ msgstr ""
 "profilo, come il suo riquadro sul foglio; l'ombra sta fuori dal riquadro e "
 "viene omessa"
 
-#: chrono_thumbnails/config/fields.py:413
+#: chrono_thumbnails/config/fields.py:415
 msgid "With the watermark"
 msgstr "Con la filigrana"
 
-#: chrono_thumbnails/config/fields.py:414
+#: chrono_thumbnails/config/fields.py:416
 msgid ""
 "Each frame file gets the profile's watermark, when it is on, in its corner"
 msgstr ""
 "Ogni file di fotogramma ottiene la filigrana del profilo, quando è attiva, "
 "nel suo angolo"
 
-#: chrono_thumbnails/config/fields.py:415
+#: chrono_thumbnails/config/fields.py:417
 msgid "At the video's own size"
 msgstr "Alla dimensione propria del video"
 
-#: chrono_thumbnails/config/fields.py:416
+#: chrono_thumbnails/config/fields.py:418
 msgid "Each frame file at the video's own size instead of the size of its tile"
 msgstr ""
 "Ogni file di fotogramma alla dimensione propria del video invece che a "
 "quella del suo riquadro"
 
-#: chrono_thumbnails/config/fields.py:417
+#: chrono_thumbnails/config/fields.py:419
 msgid "The time in the name"
 msgstr "Il tempo nel nome"
 
-#: chrono_thumbnails/config/fields.py:418
+#: chrono_thumbnails/config/fields.py:420
 msgid ""
 "The frame's time is added to the name of each frame file: clip.mp4.0002 - "
 "00-01-05.jpg"
@@ -1635,11 +1635,11 @@ msgstr ""
 "Il tempo del fotogramma viene aggiunto al nome di ogni file di fotogramma: "
 "clip.mp4.0002 - 00-01-05.jpg"
 
-#: chrono_thumbnails/config/fields.py:419
+#: chrono_thumbnails/config/fields.py:421
 msgid "Also put all sheets of a run in one picture"
 msgstr "Metti anche tutti i fogli di un'esecuzione in un'unica immagine"
 
-#: chrono_thumbnails/config/fields.py:420
+#: chrono_thumbnails/config/fields.py:422
 msgid ""
 "After a run, the sheets it made are put in one picture, named after the "
 "folder the first video is in (_Holiday.all.jpg), in the folder of the first "
@@ -1649,19 +1649,19 @@ msgstr ""
 "il nome della cartella del primo video (_Holiday.all.jpg), nella cartella "
 "del primo foglio"
 
-#: chrono_thumbnails/config/fields.py:422
+#: chrono_thumbnails/config/fields.py:424
 msgid "Side by side"
 msgstr "Affiancati"
 
-#: chrono_thumbnails/config/fields.py:423
+#: chrono_thumbnails/config/fields.py:425
 msgid "The sheets side by side in one row; otherwise one under the other"
 msgstr "I fogli affiancati in una sola riga; altrimenti uno sotto l'altro"
 
-#: chrono_thumbnails/config/fields.py:424
+#: chrono_thumbnails/config/fields.py:426
 msgid "Sheets per picture"
 msgstr "Fogli per immagine"
 
-#: chrono_thumbnails/config/fields.py:425
+#: chrono_thumbnails/config/fields.py:427
 msgid ""
 "All: every sheet of the run in one picture; a number: a picture per so many "
 "sheets, numbered (_Holiday.all_pack.0001.jpg)"
@@ -1669,40 +1669,36 @@ msgstr ""
 "Tutti: ogni foglio dell'esecuzione in un'unica immagine; un numero: "
 "un'immagine ogni tot fogli, numerata (_Holiday.all_pack.0001.jpg)"
 
-#: chrono_thumbnails/config/fields.py:428
+#: chrono_thumbnails/config/fields.py:430
 msgid "Language"
 msgstr "Lingua"
 
-#: chrono_thumbnails/config/fields.py:429
-msgid "The language of every window of the program"
-msgstr "La lingua di ogni finestra del programma"
-
-#: chrono_thumbnails/config/fields.py:430
-#: chrono_thumbnails/config/fields.py:431
+#: chrono_thumbnails/config/fields.py:432
+#: chrono_thumbnails/config/fields.py:433
 msgid "Theme"
 msgstr "Tema"
 
-#: chrono_thumbnails/config/fields.py:431
+#: chrono_thumbnails/config/fields.py:433
 msgid "Dark"
 msgstr "Scuro"
 
-#: chrono_thumbnails/config/fields.py:431
+#: chrono_thumbnails/config/fields.py:433
 msgid "Follow the system"
 msgstr "Segui il sistema"
 
-#: chrono_thumbnails/config/fields.py:431
+#: chrono_thumbnails/config/fields.py:433
 msgid "Light"
 msgstr "Chiaro"
 
-#: chrono_thumbnails/config/fields.py:432
+#: chrono_thumbnails/config/fields.py:434
 msgid "Light or dark windows; Follow the system switches along with the system"
 msgstr "Finestre chiare o scure; Segui il sistema si adegua al sistema"
 
-#: chrono_thumbnails/config/fields.py:433
-msgid "UI Scaling"
+#: chrono_thumbnails/config/fields.py:435
+msgid "UI scaling"
 msgstr "Scala interfaccia"
 
-#: chrono_thumbnails/config/fields.py:434
+#: chrono_thumbnails/config/fields.py:436
 msgid ""
 "How large every window of the program is drawn: its text, buttons, boxes and "
 "spacing"
@@ -1710,45 +1706,47 @@ msgstr ""
 "Quanto è grande ogni finestra del programma: testo, pulsanti, caselle e "
 "spaziatura"
 
-#: chrono_thumbnails/config/fields.py:435
 #: chrono_thumbnails/config/fields.py:437
-#: chrono_thumbnails/ui/settingswindow.py:113
+#: chrono_thumbnails/config/fields.py:440
+#: chrono_thumbnails/ui/settingswindow.py:114
 msgid "Check for updates"
 msgstr "Cerca aggiornamenti"
 
-#: chrono_thumbnails/config/fields.py:436
+#: chrono_thumbnails/config/fields.py:438
 msgid "Daily"
 msgstr "Ogni giorno"
 
-#: chrono_thumbnails/config/fields.py:436
+#: chrono_thumbnails/config/fields.py:438
 msgid "Monthly"
 msgstr "Ogni mese"
 
-#: chrono_thumbnails/config/fields.py:436
-msgid "Never"
-msgstr "Mai"
+#: chrono_thumbnails/config/fields.py:438
+msgid "Quarterly"
+msgstr "Ogni trimestre"
 
-#: chrono_thumbnails/config/fields.py:436
+#: chrono_thumbnails/config/fields.py:438
 msgid "Weekly"
 msgstr "Ogni settimana"
 
-#: chrono_thumbnails/config/fields.py:437
-msgid ""
-"How often the program asks GitHub for a newer version; Check now asks at once"
-msgstr ""
-"Con che frequenza il programma chiede a GitHub una versione più recente; "
-"Controlla ora chiede subito"
+#: chrono_thumbnails/config/fields.py:439
+msgid "Never"
+msgstr "Mai"
 
-#: chrono_thumbnails/config/fields.py:438
-#: chrono_thumbnails/ui/optionwindows.py:862
+#: chrono_thumbnails/config/fields.py:440
+msgid ""
+"How often the program asks GitHub for a newer version; Check Now asks at once"
+msgstr "Con che frequenza il programma chiede a GitHub una versione più recente; Controlla ora chiede subito"
+
+#: chrono_thumbnails/config/fields.py:441
+#: chrono_thumbnails/ui/optionwindows.py:866
 msgid "Video Extensions"
 msgstr "Estensioni video"
 
-#: chrono_thumbnails/config/fields.py:438
+#: chrono_thumbnails/config/fields.py:441
 msgid "Videos"
 msgstr "Video"
 
-#: chrono_thumbnails/config/fields.py:439
+#: chrono_thumbnails/config/fields.py:442
 msgid ""
 "The extensions a file must have to count as a video, for Add Folders, Add "
 "Files and a drop on the window; the button opens the list to tick them"
@@ -1757,15 +1755,15 @@ msgstr ""
 "cartelle, Aggiungi file e un trascinamento sulla finestra; il pulsante apre "
 "l'elenco per selezionarle"
 
-#: chrono_thumbnails/config/fields.py:441
+#: chrono_thumbnails/config/fields.py:444
 msgid "Longest time for one sheet"
 msgstr "Tempo massimo per un foglio"
 
-#: chrono_thumbnails/config/fields.py:441
+#: chrono_thumbnails/config/fields.py:444
 msgid "Timeouts"
 msgstr "Timeout"
 
-#: chrono_thumbnails/config/fields.py:442
+#: chrono_thumbnails/config/fields.py:445
 msgid ""
 "A video whose sheet takes longer than this is stopped and fails with a "
 "message; the run goes on with the next video. One call to ffprobe or ffmpeg "
@@ -1864,7 +1862,7 @@ msgstr "{new!r} non può essere un nome di profilo"
 msgid "a profile named {new} already exists"
 msgstr "esiste già un profilo di nome {new}"
 
-#: chrono_thumbnails/config/settings.py:119
+#: chrono_thumbnails/config/settings.py:120
 #, python-brace-format
 msgid "{tab}: {name} had an unusable value; it is back at its default"
 msgstr ""
@@ -2417,7 +2415,7 @@ msgstr "{name} non è riuscito a leggere il file: {reason}"
 msgid "{name} could not read the file"
 msgstr "{name} non è riuscito a leggere il file"
 
-#: chrono_thumbnails/engine/updates.py:67
+#: chrono_thumbnails/engine/updates.py:69
 #: chrono_thumbnails/ui/updatewindows.py:50
 msgid ""
 "This copy was not installed with an installer, so it can't be updated here."
@@ -2425,46 +2423,46 @@ msgstr ""
 "Questa copia non è stata installata con un programma di installazione, "
 "quindi non può essere aggiornata qui."
 
-#: chrono_thumbnails/engine/updates.py:68
+#: chrono_thumbnails/engine/updates.py:70
 msgid ""
 "The update was damaged on the way, so it was removed. Please try again later."
 msgstr ""
 "L'aggiornamento si è danneggiato durante il percorso, quindi è stato "
 "rimosso. Riprova più tardi."
 
-#: chrono_thumbnails/engine/updates.py:69
+#: chrono_thumbnails/engine/updates.py:71
 #, python-brace-format
 msgid "The update could not be saved in {folder}: {reason}"
 msgstr "Non è stato possibile salvare l'aggiornamento in {folder}: {reason}"
 
-#: chrono_thumbnails/engine/updates.py:70
+#: chrono_thumbnails/engine/updates.py:72
 #, python-brace-format
 msgid "Chrono Thumbnails {version} is no longer on GitHub."
 msgstr "Chrono Thumbnails {version} non è più su GitHub."
 
-#: chrono_thumbnails/engine/updates.py:71
+#: chrono_thumbnails/engine/updates.py:73
 msgid "The update has changed since it was checked, so it was not installed."
 msgstr ""
 "L'aggiornamento è cambiato dopo essere stato controllato, quindi non è stato "
 "installato."
 
-#: chrono_thumbnails/engine/updates.py:72
+#: chrono_thumbnails/engine/updates.py:74
 #, python-brace-format
 msgid "The update could not be read: {reason}"
 msgstr "Non è stato possibile leggere l'aggiornamento: {reason}"
 
-#: chrono_thumbnails/engine/updates.py:73
+#: chrono_thumbnails/engine/updates.py:75
 msgid "This is not an update of Chrono Thumbnails for this computer."
 msgstr ""
 "Questo non è un aggiornamento di Chrono Thumbnails per questo computer."
 
-#: chrono_thumbnails/engine/updates.py:74
+#: chrono_thumbnails/engine/updates.py:76
 msgid "The system's software installer could not install the update."
 msgstr ""
 "Il programma di installazione software del sistema non è riuscito a "
 "installare l'aggiornamento."
 
-#: chrono_thumbnails/engine/updates.py:75
+#: chrono_thumbnails/engine/updates.py:77
 #, python-brace-format
 msgid "The system's software installer could not install the update: {reason}"
 msgstr ""
@@ -2497,7 +2495,7 @@ msgstr ""
 "creata su questo computer"
 
 #: chrono_thumbnails/ui/leaving.py:26
-#: chrono_thumbnails/ui/settingswindow.py:115
+#: chrono_thumbnails/ui/settingswindow.py:116
 msgid "Factory reset"
 msgstr "Ripristino impostazioni di fabbrica"
 
@@ -2654,7 +2652,7 @@ msgstr "Avvia"
 
 #: chrono_thumbnails/ui/mainwindow.py:406
 #: chrono_thumbnails/ui/mainwindow.py:1300
-#: chrono_thumbnails/ui/settingswindow.py:85
+#: chrono_thumbnails/ui/settingswindow.py:86
 msgid "Settings"
 msgstr "Impostazioni"
 
@@ -2668,7 +2666,7 @@ msgid "The profile used for every video in the run"
 msgstr "Il profilo usato per ogni video dell'esecuzione"
 
 #: chrono_thumbnails/ui/mainwindow.py:445
-#: chrono_thumbnails/ui/settingswindow.py:292
+#: chrono_thumbnails/ui/settingswindow.py:293
 msgid "Profile:"
 msgstr "Profilo:"
 
@@ -2703,7 +2701,7 @@ msgid "Add videos"
 msgstr "Aggiungi video"
 
 #: chrono_thumbnails/ui/mainwindow.py:563
-#: chrono_thumbnails/ui/settingswindow.py:975
+#: chrono_thumbnails/ui/settingswindow.py:976
 #, python-brace-format
 msgid "Videos ({patterns});;All files (*)"
 msgstr "Video ({patterns});;Tutti i file (*)"
@@ -2785,7 +2783,7 @@ msgid "Items: {topLevelItemCount}"
 msgstr "Elementi: {topLevelItemCount}"
 
 #: chrono_thumbnails/ui/mainwindow.py:1029
-#: chrono_thumbnails/ui/settingswindow.py:984
+#: chrono_thumbnails/ui/settingswindow.py:985
 msgid "Not available yet"
 msgstr "Non ancora disponibile"
 
@@ -2872,66 +2870,66 @@ msgstr ""
 "Non è stato possibile salvare le impostazioni ({reason}); le dimensioni "
 "delle finestre e l'ultimo profilo non vengono conservati."
 
-#: chrono_thumbnails/ui/optionwindows.py:76
+#: chrono_thumbnails/ui/optionwindows.py:77
 msgid "Takes effect in a later version."
 msgstr "Avrà effetto in una versione successiva."
 
-#: chrono_thumbnails/ui/optionwindows.py:84
+#: chrono_thumbnails/ui/optionwindows.py:85
 #, python-brace-format
 msgid "{family}, Bold, {size}"
 msgstr "{family}, grassetto, {size}"
 
-#: chrono_thumbnails/ui/optionwindows.py:84
+#: chrono_thumbnails/ui/optionwindows.py:85
 #, python-brace-format
 msgid "{family}, {size}"
 msgstr "{family}, {size}"
 
-#: chrono_thumbnails/ui/optionwindows.py:92
+#: chrono_thumbnails/ui/optionwindows.py:93
 msgid "Color"
 msgstr "Colore"
 
-#: chrono_thumbnails/ui/optionwindows.py:245
+#: chrono_thumbnails/ui/optionwindows.py:247
 msgid "Choose…"
 msgstr "Scegli…"
 
-#: chrono_thumbnails/ui/optionwindows.py:339
+#: chrono_thumbnails/ui/optionwindows.py:341
 #, python-brace-format
 msgid "Change ({choice})"
 msgstr "Cambia ({choice})"
 
-#: chrono_thumbnails/ui/optionwindows.py:407
+#: chrono_thumbnails/ui/optionwindows.py:409
 #, python-brace-format
 msgid "No preset {number}"
 msgstr "Nessun preset {number}"
 
-#: chrono_thumbnails/ui/optionwindows.py:440
+#: chrono_thumbnails/ui/optionwindows.py:442
 msgid "Video Extensions…"
 msgstr "Estensioni video…"
 
-#: chrono_thumbnails/ui/optionwindows.py:446
+#: chrono_thumbnails/ui/optionwindows.py:448
 #, python-brace-format
 msgid "Video Extensions… ({picked} of {known})"
 msgstr "Estensioni video… ({picked} di {known})"
 
-#: chrono_thumbnails/ui/optionwindows.py:492
+#: chrono_thumbnails/ui/optionwindows.py:494
 msgid "Variables:"
 msgstr "Variabili:"
 
-#: chrono_thumbnails/ui/optionwindows.py:510
+#: chrono_thumbnails/ui/optionwindows.py:512
 #, python-brace-format
 msgid "{meaning}: click to put it where the cursor is"
 msgstr "{meaning}: clic per metterla dove si trova il cursore"
 
-#: chrono_thumbnails/ui/optionwindows.py:522
+#: chrono_thumbnails/ui/optionwindows.py:524
 msgid "Choose image"
 msgstr "Scegli immagine"
 
-#: chrono_thumbnails/ui/optionwindows.py:596
+#: chrono_thumbnails/ui/optionwindows.py:598
 #, python-brace-format
 msgid "{reason}. {hover}"
 msgstr "{reason}. {hover}"
 
-#: chrono_thumbnails/ui/optionwindows.py:865
+#: chrono_thumbnails/ui/optionwindows.py:869
 msgid "Add files with the following extensions"
 msgstr "Aggiungi file con le seguenti estensioni"
 
@@ -2947,24 +2945,24 @@ msgstr "Includi sottocartelle"
 msgid "Also the videos in the folders inside the folder you pick"
 msgstr "Anche i video nelle cartelle dentro la cartella scelta"
 
-#: chrono_thumbnails/ui/settingswindow.py:86
+#: chrono_thumbnails/ui/settingswindow.py:87
 #, python-brace-format
 msgid "{program} - Settings"
 msgstr "{program} - Impostazioni"
 
-#: chrono_thumbnails/ui/settingswindow.py:95
+#: chrono_thumbnails/ui/settingswindow.py:96
 msgid "Profiles"
 msgstr "Profili"
 
-#: chrono_thumbnails/ui/settingswindow.py:114
-msgid "Check now"
+#: chrono_thumbnails/ui/settingswindow.py:115
+msgid "Check Now"
 msgstr "Controlla ora"
 
-#: chrono_thumbnails/ui/settingswindow.py:116
-msgid "Delete all settings"
+#: chrono_thumbnails/ui/settingswindow.py:117
+msgid "Delete All Settings"
 msgstr "Elimina tutte le impostazioni"
 
-#: chrono_thumbnails/ui/settingswindow.py:117
+#: chrono_thumbnails/ui/settingswindow.py:118
 msgid ""
 "Deletes every profile, every setting and every window size and position, and "
 "starts the program again"
@@ -2972,7 +2970,7 @@ msgstr ""
 "Elimina ogni profilo, ogni impostazione e ogni dimensione e posizione delle "
 "finestre, e riavvia il programma"
 
-#: chrono_thumbnails/ui/settingswindow.py:118
+#: chrono_thumbnails/ui/settingswindow.py:119
 msgid ""
 "Every profile, every setting and every window size and position of Chrono "
 "Thumbnails will be deleted. This cannot be undone. Chrono Thumbnails then "
@@ -2983,7 +2981,7 @@ msgstr ""
 "annullata. Chrono Thumbnails riparte poi come quando è stato installato la "
 "prima volta."
 
-#: chrono_thumbnails/ui/settingswindow.py:120
+#: chrono_thumbnails/ui/settingswindow.py:121
 msgid ""
 "\n"
 "\n"
@@ -2993,16 +2991,16 @@ msgstr ""
 "\n"
 "Si stanno creando miniature: questa esecuzione verrà interrotta."
 
-#: chrono_thumbnails/ui/settingswindow.py:121
+#: chrono_thumbnails/ui/settingswindow.py:122
 msgid "Delete"
 msgstr "Elimina"
 
-#: chrono_thumbnails/ui/settingswindow.py:168
+#: chrono_thumbnails/ui/settingswindow.py:169
 #, python-brace-format
 msgid "Preview: {title}"
 msgstr "Anteprima: {title}"
 
-#: chrono_thumbnails/ui/settingswindow.py:174
+#: chrono_thumbnails/ui/settingswindow.py:175
 #, python-brace-format
 msgid ""
 "Grid {columns} x {rows}, thumbnails {thumbnail_width} x {thumbnail_height}, "
@@ -3011,78 +3009,78 @@ msgstr ""
 "Griglia {columns} x {rows}, miniature {thumbnail_width} x "
 "{thumbnail_height}, foglio {width} x {height} pixel"
 
-#: chrono_thumbnails/ui/settingswindow.py:175
+#: chrono_thumbnails/ui/settingswindow.py:176
 #: chrono_thumbnails/ui/updatewindows.py:60
 msgid "Close"
 msgstr "Chiudi"
 
-#: chrono_thumbnails/ui/settingswindow.py:275
+#: chrono_thumbnails/ui/settingswindow.py:276
 msgid "The profile the pages under Profiles show and change"
 msgstr "Il profilo che le pagine sotto Profili mostrano e modificano"
 
-#: chrono_thumbnails/ui/settingswindow.py:276
+#: chrono_thumbnails/ui/settingswindow.py:277
 msgid "New profile, with the defaults"
 msgstr "Nuovo profilo, con i valori predefiniti"
 
-#: chrono_thumbnails/ui/settingswindow.py:277
+#: chrono_thumbnails/ui/settingswindow.py:278
 msgid "Rename the profile"
 msgstr "Rinomina il profilo"
 
-#: chrono_thumbnails/ui/settingswindow.py:278
-#: chrono_thumbnails/ui/settingswindow.py:781
+#: chrono_thumbnails/ui/settingswindow.py:279
+#: chrono_thumbnails/ui/settingswindow.py:782
 msgid "Delete the profile"
 msgstr "Elimina il profilo"
 
-#: chrono_thumbnails/ui/settingswindow.py:280
+#: chrono_thumbnails/ui/settingswindow.py:281
 msgid "Show or hide the drawing of the sheet"
 msgstr "Mostra o nascondi il disegno del foglio"
 
-#: chrono_thumbnails/ui/settingswindow.py:282
+#: chrono_thumbnails/ui/settingswindow.py:283
 msgid "More"
 msgstr "Altro"
 
-#: chrono_thumbnails/ui/settingswindow.py:284
+#: chrono_thumbnails/ui/settingswindow.py:285
 msgid "Save as…"
 msgstr "Salva con nome…"
 
-#: chrono_thumbnails/ui/settingswindow.py:285
+#: chrono_thumbnails/ui/settingswindow.py:286
 msgid "Import…"
 msgstr "Importa…"
 
-#: chrono_thumbnails/ui/settingswindow.py:286
+#: chrono_thumbnails/ui/settingswindow.py:287
 msgid "Export…"
 msgstr "Esporta…"
 
-#: chrono_thumbnails/ui/settingswindow.py:331
-#: chrono_thumbnails/ui/settingswindow.py:1026
+#: chrono_thumbnails/ui/settingswindow.py:332
+#: chrono_thumbnails/ui/settingswindow.py:1027
 msgid "Restore Defaults"
 msgstr "Ripristina predefiniti"
 
-#: chrono_thumbnails/ui/settingswindow.py:335
+#: chrono_thumbnails/ui/settingswindow.py:336
 msgid "OK"
 msgstr "OK"
 
-#: chrono_thumbnails/ui/settingswindow.py:336
+#: chrono_thumbnails/ui/settingswindow.py:337
 msgid "Apply"
 msgstr "Applica"
 
-#: chrono_thumbnails/ui/settingswindow.py:337
-#: chrono_thumbnails/ui/settingswindow.py:1027
-#: chrono_thumbnails/ui/settingswindow.py:1089
+#: chrono_thumbnails/ui/settingswindow.py:338
+#: chrono_thumbnails/ui/settingswindow.py:1028
+#: chrono_thumbnails/ui/settingswindow.py:1090
 msgid "Cancel"
 msgstr "Annulla"
 
-#: chrono_thumbnails/ui/settingswindow.py:567
+#: chrono_thumbnails/ui/settingswindow.py:568
 msgid "This value cannot be used; the setting keeps its previous value."
 msgstr ""
 "Questo valore non può essere usato; l'impostazione mantiene il valore "
 "precedente."
 
-#: chrono_thumbnails/ui/settingswindow.py:653
+#: chrono_thumbnails/ui/settingswindow.py:654
 msgid "Profile name:"
 msgstr "Nome del profilo:"
 
-#: chrono_thumbnails/ui/settingswindow.py:660
+#: chrono_thumbnails/ui/settingswindow.py:661
 msgid ""
 "A profile name cannot be empty, start or end with a space, start with a dot, "
 "or hold a slash."
@@ -3090,114 +3088,114 @@ msgstr ""
 "Un nome di profilo non può essere vuoto, iniziare o finire con uno spazio, "
 "iniziare con un punto o contenere una barra."
 
-#: chrono_thumbnails/ui/settingswindow.py:662
+#: chrono_thumbnails/ui/settingswindow.py:663
 #, python-brace-format
 msgid "A profile named {name} already exists."
 msgstr "Esiste già un profilo di nome {name}."
 
-#: chrono_thumbnails/ui/settingswindow.py:671
+#: chrono_thumbnails/ui/settingswindow.py:672
 #, python-brace-format
 msgid "The profile could not be saved ({reason})."
 msgstr "Non è stato possibile salvare il profilo ({reason})."
 
-#: chrono_thumbnails/ui/settingswindow.py:678
-#: chrono_thumbnails/ui/settingswindow.py:680
+#: chrono_thumbnails/ui/settingswindow.py:679
+#: chrono_thumbnails/ui/settingswindow.py:681
 msgid "New profile"
 msgstr "Nuovo profilo"
 
-#: chrono_thumbnails/ui/settingswindow.py:687
 #: chrono_thumbnails/ui/settingswindow.py:688
+#: chrono_thumbnails/ui/settingswindow.py:689
 msgid "Save the profile as"
 msgstr "Salva il profilo con nome"
 
-#: chrono_thumbnails/ui/settingswindow.py:687
+#: chrono_thumbnails/ui/settingswindow.py:688
 #, python-brace-format
 msgid "{original} copy"
 msgstr "{original} copia"
 
-#: chrono_thumbnails/ui/settingswindow.py:697
-#: chrono_thumbnails/ui/settingswindow.py:703
+#: chrono_thumbnails/ui/settingswindow.py:698
+#: chrono_thumbnails/ui/settingswindow.py:704
 msgid "Rename profile"
 msgstr "Rinomina profilo"
 
-#: chrono_thumbnails/ui/settingswindow.py:703
+#: chrono_thumbnails/ui/settingswindow.py:704
 #, python-brace-format
 msgid "The profile could not be renamed ({reason})."
 msgstr "Non è stato possibile rinominare il profilo ({reason})."
 
-#: chrono_thumbnails/ui/settingswindow.py:719
-#: chrono_thumbnails/ui/settingswindow.py:724
+#: chrono_thumbnails/ui/settingswindow.py:720
+#: chrono_thumbnails/ui/settingswindow.py:725
 msgid "Delete profile"
 msgstr "Elimina profilo"
 
-#: chrono_thumbnails/ui/settingswindow.py:719
+#: chrono_thumbnails/ui/settingswindow.py:720
 #, python-brace-format
 msgid "Delete the profile {name}?"
 msgstr "Eliminare il profilo {name}?"
 
-#: chrono_thumbnails/ui/settingswindow.py:724
+#: chrono_thumbnails/ui/settingswindow.py:725
 #, python-brace-format
 msgid "The profile could not be deleted ({reason})."
 msgstr "Non è stato possibile eliminare il profilo ({reason})."
 
-#: chrono_thumbnails/ui/settingswindow.py:735
+#: chrono_thumbnails/ui/settingswindow.py:736
 msgid "Import a profile"
 msgstr "Importa un profilo"
 
-#: chrono_thumbnails/ui/settingswindow.py:735
+#: chrono_thumbnails/ui/settingswindow.py:736
 #, python-brace-format
 msgid "Profiles (*{SUFFIX});;All files (*)"
 msgstr "Profili (*{SUFFIX});;Tutti i file (*)"
 
-#: chrono_thumbnails/ui/settingswindow.py:742
-#: chrono_thumbnails/ui/settingswindow.py:745
-#: chrono_thumbnails/ui/settingswindow.py:749
-#: chrono_thumbnails/ui/settingswindow.py:754
+#: chrono_thumbnails/ui/settingswindow.py:743
+#: chrono_thumbnails/ui/settingswindow.py:746
+#: chrono_thumbnails/ui/settingswindow.py:750
+#: chrono_thumbnails/ui/settingswindow.py:755
 msgid "Import profile"
 msgstr "Importa profilo"
 
-#: chrono_thumbnails/ui/settingswindow.py:742
+#: chrono_thumbnails/ui/settingswindow.py:743
 #, python-brace-format
 msgid "{chosen} could not be imported: {error}."
 msgstr "Non è stato possibile importare {chosen}: {error}."
 
-#: chrono_thumbnails/ui/settingswindow.py:745
+#: chrono_thumbnails/ui/settingswindow.py:746
 #, python-brace-format
 msgid "{chosen} could not be read ({reason})."
 msgstr "Non è stato possibile leggere {chosen} ({reason})."
 
-#: chrono_thumbnails/ui/settingswindow.py:749
+#: chrono_thumbnails/ui/settingswindow.py:750
 #, python-brace-format
 msgid "A profile named {name} already exists. Name of the imported profile:"
 msgstr "Esiste già un profilo di nome {name}. Nome del profilo importato:"
 
-#: chrono_thumbnails/ui/settingswindow.py:762
+#: chrono_thumbnails/ui/settingswindow.py:763
 msgid "Export the profile"
 msgstr "Esporta il profilo"
 
-#: chrono_thumbnails/ui/settingswindow.py:762
+#: chrono_thumbnails/ui/settingswindow.py:763
 #, python-brace-format
 msgid "Profiles (*{SUFFIX})"
 msgstr "Profili (*{SUFFIX})"
 
-#: chrono_thumbnails/ui/settingswindow.py:769
+#: chrono_thumbnails/ui/settingswindow.py:770
 msgid "Export profile"
 msgstr "Esporta profilo"
 
-#: chrono_thumbnails/ui/settingswindow.py:769
+#: chrono_thumbnails/ui/settingswindow.py:770
 #, python-brace-format
 msgid "The profile could not be written to {path} ({reason})."
 msgstr "Non è stato possibile scrivere il profilo in {path} ({reason})."
 
-#: chrono_thumbnails/ui/settingswindow.py:781
+#: chrono_thumbnails/ui/settingswindow.py:782
 msgid "The last profile cannot be deleted"
 msgstr "L'ultimo profilo non può essere eliminato"
 
-#: chrono_thumbnails/ui/settingswindow.py:975
+#: chrono_thumbnails/ui/settingswindow.py:976
 msgid "Preview a video"
 msgstr "Anteprima di un video"
 
-#: chrono_thumbnails/ui/settingswindow.py:985
+#: chrono_thumbnails/ui/settingswindow.py:986
 #, python-brace-format
 msgid ""
 "These settings take effect in a later version:\n"
@@ -3208,34 +3206,34 @@ msgstr ""
 "\n"
 "{settings}"
 
-#: chrono_thumbnails/ui/settingswindow.py:997
+#: chrono_thumbnails/ui/settingswindow.py:998
 msgid "Reading the video…"
 msgstr "Lettura del video…"
 
-#: chrono_thumbnails/ui/settingswindow.py:1002
+#: chrono_thumbnails/ui/settingswindow.py:1003
 #, python-brace-format
 msgid "Frame {done} of {total}…"
 msgstr "Fotogramma {done} di {total}…"
 
-#: chrono_thumbnails/ui/settingswindow.py:1012
+#: chrono_thumbnails/ui/settingswindow.py:1013
 #, python-brace-format
 msgid "The preview could not be made: {error}"
 msgstr "Non è stato possibile creare l'anteprima: {error}"
 
-#: chrono_thumbnails/ui/settingswindow.py:1029
+#: chrono_thumbnails/ui/settingswindow.py:1030
 msgid "Restore defaults"
 msgstr "Ripristina predefiniti"
 
-#: chrono_thumbnails/ui/settingswindow.py:1029
+#: chrono_thumbnails/ui/settingswindow.py:1030
 msgid "Restore the default values on this page?"
 msgstr "Ripristinare i valori predefiniti di questa pagina?"
 
-#: chrono_thumbnails/ui/settingswindow.py:1057
+#: chrono_thumbnails/ui/settingswindow.py:1058
 #, python-brace-format
 msgid "The profile {name} could not be saved ({reason})."
 msgstr "Non è stato possibile salvare il profilo {name} ({reason})."
 
-#: chrono_thumbnails/ui/settingswindow.py:1065
+#: chrono_thumbnails/ui/settingswindow.py:1066
 #, python-brace-format
 msgid ""
 "The settings could not be saved ({reason}); they apply until the program "
@@ -3244,19 +3242,19 @@ msgstr ""
 "Non è stato possibile salvare le impostazioni ({reason}); valgono finché il "
 "programma non viene chiuso."
 
-#: chrono_thumbnails/ui/settingswindow.py:1086
+#: chrono_thumbnails/ui/settingswindow.py:1087
 msgid "Save the changes you made in Settings?"
 msgstr "Salvare le modifiche apportate in Impostazioni?"
 
-#: chrono_thumbnails/ui/settingswindow.py:1086
+#: chrono_thumbnails/ui/settingswindow.py:1087
 msgid "Unsaved changes"
 msgstr "Modifiche non salvate"
 
-#: chrono_thumbnails/ui/settingswindow.py:1087
+#: chrono_thumbnails/ui/settingswindow.py:1088
 msgid "Discard"
 msgstr "Scarta"
 
-#: chrono_thumbnails/ui/settingswindow.py:1088
+#: chrono_thumbnails/ui/settingswindow.py:1089
 msgid "Save"
 msgstr "Salva"
 
@@ -3467,6 +3465,9 @@ msgstr "Il download è stato interrotto. Riprova più tardi."
 #: chrono_thumbnails/ui/updatewindows.py:68
 msgid "The update could not be downloaded. Try again later."
 msgstr "Non è stato possibile scaricare l'aggiornamento. Riprova più tardi."
+
+#~ msgid "The language of every window of the program"
+#~ msgstr "La lingua di ogni finestra del programma"
 
 #, python-brace-format
 #~ msgid "Put every setting of {page} back to its default?"

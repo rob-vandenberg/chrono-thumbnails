@@ -14,7 +14,7 @@ from PySide6.QtGui import QAction, QGuiApplication, QKeyEvent, QPainter, QPaintE
 from PySide6.QtWidgets import (QApplication, QDialog, QDialogButtonBox, QFrame, QGridLayout, QGroupBox, QHBoxLayout, QLabel, QMenu, QMessageBox, QPushButton, QScrollArea, QSizePolicy, QStackedWidget,
                                QStyle, QToolButton, QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget)
 
-from chrono_thumbnails.config.fields import BY_KEY, FIELDS, GENERAL, MATRIX_GROUPS, MOMENTS, PROFILE_PAGES, SHARED_PAGES, FieldValue
+from chrono_thumbnails.config.fields import BY_KEY, FIELDS, GENERAL, MATRIX_GROUPS, MOMENTS, PROFILE_PAGES, SHARED_PAGES, FieldValue, default_of
 from chrono_thumbnails.config.profile import (SUFFIX, Profile, ProfileFileError, delete_profile, export_path, export_profile, file_of,
                                               import_profile, list_profiles, load_profile, profile_from_json, reason_of, rename_profile,
                                               save_profile, valid_name, windows_name_problem)
@@ -41,9 +41,10 @@ from chrono_thumbnails.ui.sketchpane import (HANDLE_WIDTH, LEAST_WIDTH, OWN_WIDT
                                              draw_dots, draw_info)
 
 # --- Version ------------------------------------------------------------
-__version__ = "settingswindow.py 3.1.146"
+__version__ = "settingswindow.py 3.1.147"
 
 # --- Version history ----------------------------------------------------
+# v3.1.147: Check Now and Delete All Settings in title case; Restore Defaults on General gives the computer's language (D-037)
 # v3.1.146: Titled "Chrono Thumbnails - Settings", a window with minimize and maximize; OK, Apply and Cancel in the system's order and
 #           none of them the default, so Enter never presses OK; Cancel, Esc and the cross ask about unsaved changes; the Restore
 #           defaults question of the requirements (D-037)
@@ -111,9 +112,9 @@ RESTORE, CANCEL, DISCARD, SAVE = "restore", "cancel", "discard", "save"
 
 
 UPDATES_GROUP = N_("Check for updates")  # its group on General (D-032)
-CHECK_NOW_TEXT = N_("Check now")
+CHECK_NOW_TEXT = N_("Check Now")
 FACTORY_RESET = N_("Factory reset")
-FACTORY_RESET_BUTTON = N_("Delete all settings")
+FACTORY_RESET_BUTTON = N_("Delete All Settings")
 FACTORY_RESET_HOVER = N_("Deletes every profile, every setting and every window size and position, and starts the program again")
 FACTORY_RESET_TEXT = (N_("Every profile, every setting and every window size and position of Chrono Thumbnails will be deleted. This "
                       "cannot be undone. Chrono Thumbnails then starts again as it was when it was first installed."))
@@ -500,7 +501,7 @@ class SettingsWindow(QDialog):
         return widget
 
     def _check_now(self, boxes: dict[str, QWidget]) -> None:
-        """[Check now] after the list of Check for updates, and the answer of the check beside it (D-032)."""
+        """[Check Now] after the list of Check for updates, and the answer of the check beside it (D-032)."""
         box = boxes.get(UPDATES_GROUP)
         editor = self.editors.get("update_check")
         lines = box.layout() if box is not None else None
@@ -556,7 +557,7 @@ class SettingsWindow(QDialog):
     def current(self, key: str) -> FieldValue:
         if BY_KEY[key].program:
             return self.settings.program.values[key]
-        return self.profile.values[key] if self.profile is not None else BY_KEY[key].default
+        return self.profile.values[key] if self.profile is not None else default_of(BY_KEY[key])
 
     def field_changed(self, key: str, value: FieldValue) -> None:
         spec = BY_KEY[key]
@@ -1033,14 +1034,14 @@ class SettingsWindow(QDialog):
             if spec.tab != page:
                 continue
             if shared:
-                self.settings.program.set(spec.key, spec.default)
-                show_at_once(spec.key, spec.default)
+                self.settings.program.set(spec.key, default_of(spec))
+                show_at_once(spec.key, default_of(spec))
             elif self.profile is not None:
                 self.profile.set(spec.key, spec.default)
                 self.changed.add(self.profile.name)
             editor = self.editors.get(spec.key)
             if editor is not None:
-                editor.show(spec.default)
+                editor.show(default_of(spec))
         self.refresh()
 
     def apply(self) -> bool:
@@ -1102,7 +1103,7 @@ class SettingsWindow(QDialog):
             self.settings.program.values = dict(self.kept_program)
             for key in AT_ONCE:
                 if shown.get(key) != self.kept_program.get(key):
-                    show_at_once(key, self.kept_program.get(key, BY_KEY[key].default))
+                    show_at_once(key, self.kept_program.get(key, default_of(BY_KEY[key])))
         self.changed.clear()
         self.keep_place()
         super().reject()

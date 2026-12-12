@@ -2,7 +2,7 @@
 from fields.py: a checkbox carries its label, a choice is a list, radio buttons or a "Change" button with a menu, a font is a "Choose font" button that
 also sets the size and bold, a colour is a "Color" button. A field that takes effect in a later version says so."""
 import math
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from typing import override
 
 from PySide6.QtCore import QMargins, QObject, QSize, Qt, Slot
@@ -18,7 +18,7 @@ from chrono_thumbnails.config.applies import idle_fields, idle_options
 from chrono_thumbnails.config.fields import (EXTENSIONS, HEADER_FONT, MENU, PICTURE, PRESET, RADIO, RADIO_DOWN, SLIDER, TEMPLATE, TYPE, Field,
                                              FieldValue, Kind)
 from chrono_thumbnails.core.headertext import VARIABLES
-from chrono_thumbnails.core.language import N_, _
+from chrono_thumbnails.core.language import N_, _, listed_languages
 from chrono_thumbnails.ui.programscale import LARGEST_SCALE, SCALE_STEP, SMALLEST_SCALE, scaled_size, usable_scale, when_scaled
 from chrono_thumbnails.ui.scaledsizes import (add_scaled_spacing, set_scaled_fixed_width, set_scaled_margins, set_scaled_maximum_width,
                                               set_scaled_minimum_width, set_scaled_spacing)
@@ -29,9 +29,10 @@ from chrono_thumbnails.ui.windowplace import fixed_dialog
 from chrono_thumbnails.ui.ownwindows import PICTURES, DropsDown, ask_colour, ask_open_file, own_font_window
 
 # --- Version ------------------------------------------------------------
-__version__ = "optionwindows.py 3.1.146"
+__version__ = "optionwindows.py 3.1.147"
 
 # --- Version history ----------------------------------------------------
+# v3.1.147: Check for updates 30 % wider than its longest entry; the language list with the one in use first, again after a switch; Page Up and Down 5 % (D-037)
 # v3.1.146: Answers one under the other, and below their label, 6 pixels apart instead of 2 (D-037)
 # v3.0.143: The percentage box of Move each frame is 40 wide, made for 2 digits (the owner)
 # v3.0.142: A label's answers one under the other start right behind it, or on the lines below it when they do not fit beside it
@@ -205,8 +206,11 @@ class FieldEditor:
             case Kind.CHOICE:
                 combo = DropsDown()  # it opens under its box unless the screen has no room (D-017)
                 combo.setMaxVisibleItems(ROWS.get(spec.key, combo.maxVisibleItems()))
-                for value, text in spec.choices:
+                ordered = ORDERS.get(spec.key)
+                for value, text in ordered() if ordered is not None else spec.choices:
                     combo.addItem(_(text), value)
+                if ordered is not None:  # in a new order after every change of language: the one in use at the top (D-037)
+                    _OrderedAgain(combo, ordered, self.show)
 
                 def chosen(index: int) -> None:
                     changed(str(combo.itemData(index)))
@@ -306,7 +310,7 @@ class FieldEditor:
         slider.setTickInterval(SLIDER_MARKS)
         slider.setTickPosition(QSlider.TickPosition.TicksAbove)
         slider.setSingleStep(SLIDER_STEP)
-        slider.setPageStep(SLIDER_MARKS)
+        slider.setPageStep(SLIDER_STEP)  # Page Up and Page Down move one step of 5 %, as the arrow keys (APPLICATION-REQUIREMENTS 10.2.7)
         percent = QLabel()
         layout.addWidget(slider, 1)
         layout.addWidget(percent)
@@ -610,7 +614,9 @@ def show_idle(editors: dict[str, "FieldEditor"], current: Current) -> None:
 NUMBER_WIDTH = 80  # pixels: a number box is as wide as its number, not as its column
 TEXT_WIDTH = 170
 FIXED_NUMBER_WIDTHS = {"randomize_percent": 40}  # pixels at 100 %: made for 2 digits, never wider (the owner, 3.0.143)
-LEAST_WIDTHS = {"update_check": 100}  # pixels at 100 %: these lists are as wide as this, wider only where their words need it (the owner, 3.0.134)
+WIDER_THAN_WORDS = {"update_check": 1.3}  # these lists are this much wider than their longest entry needs, in the language in use
+# (APPLICATION-REQUIREMENTS 11.1.2, D-037)
+ORDERS = {"language": listed_languages}  # these lists show their entries in an order made when the list is made (D-037)
 ROWS = {"language": 20}  # the rows these lists show before they scroll; every other list shows Qt's 10 (the owner, 3.0.134)
 TEMPLATE_WIDTH = 260  # pixels: the narrowest the header text box gets
 TEMPLATE_HEIGHT = 120  # pixels: the header text box where there is room; more lines make it taller while there is room (2.0.102)
@@ -652,18 +658,37 @@ def _as_wide_as_its_choice(combo: QComboBox) -> Callable[[], None]:
     return fit
 
 
-def _at_least_as_wide_as(combo: QComboBox, least: int) -> Callable[[], None]:
-    """The list is this many pixels wide at 100 %, scaled, and wider only where its widest entry in the language in use needs it;
-    it keeps that width whatever its choice (the owner, 3.0.134)."""
+def _wider_than_its_words(combo: QComboBox, wider: float) -> Callable[[], None]:
+    """The list is this much wider than its longest entry needs in the language in use, measured again at every scale and language,
+    and keeps that width whatever its choice (APPLICATION-REQUIREMENTS 11.1.2, D-037)."""
     def fit() -> None:
         texts = [combo.itemText(index) for index in range(combo.count())]
         widest = max((_combo_width(combo, text) for text in texts), default=0)
         combo.view().setMinimumWidth(widest)
-        combo.setFixedWidth(max(scaled_size(least), widest))
+        combo.setFixedWidth(round(widest * wider))
 
     when_scaled(combo, fit)
     _FitsAgain(combo, fit)
     return fit
+
+
+class _OrderedAgain(QObject):
+    """Puts the entries of a list in the order ordered() gives after every change of language, in place, so the list keeps its
+    choice and reports no change; then shows its choice again (APPLICATION-REQUIREMENTS 8.1.3, D-037)."""
+
+    def __init__(self, combo: QComboBox, ordered: Callable[[], Sequence[tuple[str, str]]], show_choice: Callable[[FieldValue], None]) -> None:
+        super().__init__(combo)
+        self.combo = combo
+        self.ordered = ordered
+        self.show_choice = show_choice
+        languageswitch.notifier().changed.connect(self.order_again)
+
+    def order_again(self) -> None:
+        chosen = self.combo.currentData()
+        for index, (value, name) in enumerate(self.ordered()):
+            self.combo.setItemText(index, name)  # a language's own name, never translated (8.1.2)
+            self.combo.setItemData(index, value)
+        self.show_choice(chosen)  # the editor shows it without reporting a change, so the language is not switched once more
 
 
 class _FitsAgain(QObject):
@@ -688,8 +713,8 @@ def _compact(editor: FieldEditor) -> None:
     elif isinstance(widget, (QSpinBox, QDoubleSpinBox)):
         set_scaled_maximum_width(widget, NUMBER_WIDTH)
     elif isinstance(widget, QComboBox):
-        least = LEAST_WIDTHS.get(editor.spec.key)
-        editor.fit = _as_wide_as_its_choice(widget) if least is None else _at_least_as_wide_as(widget, least)
+        wider = WIDER_THAN_WORDS.get(editor.spec.key)
+        editor.fit = _as_wide_as_its_choice(widget) if wider is None else _wider_than_its_words(widget, wider)
     for line in [widget] if isinstance(widget, QLineEdit) else widget.findChildren(QLineEdit):
         set_scaled_maximum_width(line, TEXT_WIDTH)
     widget.setEnabled(editor.spec.takes_effect)

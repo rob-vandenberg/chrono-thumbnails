@@ -9,15 +9,16 @@ FTP 1.0.71 (Q220). Pure: no Qt here."""
 import gettext
 import re
 import struct
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import override
 
 # --- Version ------------------------------------------------------------
-__version__ = "language.py 3.0.132"
+__version__ = "language.py 3.1.147"
 
 # --- Version history ----------------------------------------------------
+# v3.1.147: matching, the default language and listed_languages: the computer's language as the default, the list in use-first, then alphabetical (D-037)
 # v3.0.132: Comments say why the language is one for the whole process (D-034)
 # v2.0.121: Initial release, taken from Chrono FTP 1.0.71 (Q220, D-033); the program starts the chosen language itself
 
@@ -34,6 +35,10 @@ LANGUAGES: tuple[tuple[str, str], ...] = (  # every language of the program, in 
     ("es", "Español"), ("fr", "Français"), ("it", "Italiano"), ("nl", "Nederlands"), ("nb", "Norsk bokmål"),
     ("pt_PT", "Português (Portugal)"), ("fi", "Suomi"), ("sv", "Svenska"), ("ja", "日本語"),
 )
+
+# The default language: the computer's language when the program has it, else US English; the program sets it at its start, from
+# what the computer says (set_default_language), before it reads the settings (APPLICATION-REQUIREMENTS 8.1.8, D-037).
+_default: list[str] = [DEFAULT_LANGUAGE]
 
 # The one language of the whole process; only start() changes it.
 _catalogue: gettext.NullTranslations | None = None
@@ -116,6 +121,41 @@ class Plural:
 
     def of(self, count: int) -> Text:
         return ngettext(self.one, self.many, count)
+
+
+def matching(names: Sequence[str]) -> str:
+    """The language of the program for the first of the computer's language names it has (nl-NL, en_GB, pt-BR): the very code, else
+    the language alone (nl), else English as US English, else that language of another country (pt_PT for pt-BR); none gives US
+    English (D-037)."""
+    codes = [code for code, _name in LANGUAGES]
+    for name in names:
+        wanted = name.strip().replace("-", "_")
+        alone = wanted.split("_")[0].lower()
+        if not alone:
+            continue
+        found = (next((code for code in codes if code.lower() == wanted.lower()), None)
+                 or next((code for code in codes if code == alone), None)
+                 or (DEFAULT_LANGUAGE if alone == "en" else None)
+                 or next((code for code in codes if code.split("_")[0] == alone), None))
+        if found is not None:
+            return found
+    return DEFAULT_LANGUAGE
+
+
+def set_default_language(code: str) -> None:
+    _default[0] = code if code in dict(LANGUAGES) else DEFAULT_LANGUAGE
+
+
+def default_language() -> str:
+    return _default[0]
+
+
+def listed_languages() -> tuple[tuple[str, str], ...]:
+    """The languages as the Language list shows them: the one in use at the top, then the others in the alphabetical order of their
+    own names (APPLICATION-REQUIREMENTS 8.1.3, D-037)."""
+    using = in_use()
+    others = sorted((pair for pair in LANGUAGES if pair[0] != using), key=lambda pair: pair[1].casefold())
+    return (*(pair for pair in LANGUAGES if pair[0] == using), *others)
 
 
 def in_use() -> str:
