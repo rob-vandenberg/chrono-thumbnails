@@ -24,12 +24,13 @@ from chrono_thumbnails.ui.settingswindow import PAGE_ROLE, PAGE_WIDTH, PROFILES,
 from chrono_thumbnails.ui.sketchpane import HANDLE_WIDTH, LEAST_WIDTH, plan_summary, sample_info
 from tests.conftest import VideoSamples
 from tests.ui.test_ui_sheet import fast_profile
-from tests.ui.test_ui_windows import Answers
+from tests.ui.test_ui_windows import Answers, Chooses
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_settingswindow.py 3.0.144"
+__version__ = "test_ui_settingswindow.py 3.1.146"
 
 # --- Version history ----------------------------------------------------
+# v3.1.146: The title, minimize and maximize, the system's button order, no default button, the Unsaved changes and Restore defaults questions, 6 between round buttons (D-037)
 # v3.0.144: The short text of the ellipsis test fits beside the buttons in every language
 # v3.0.136: The inside first opens and is at least 720 x 550, scaled; exactly 24 above the buttons; a frame of width 0 is known (the owner)
 # v3.0.135: The pane on screen widens the window and the pane gone narrows it, a switch of page and a drag included; the size is kept without the pane (the owner)
@@ -62,7 +63,12 @@ def settings_window(qtbot: QtBot, chosen: str = "A", settings: Settings | None =
     if not file_of(chosen).exists():
         save_profile(Profile(chosen))
     window = SettingsWindow(chosen, settings if settings is not None else load_settings())
-    qtbot.addWidget(window)
+
+    def without_question(window: QWidget) -> None:  # the end of the test closes the window: changes it left are thrown away unasked
+        if isinstance(window, SettingsWindow) and window.isVisible() and window.pending():
+            window.discard()
+
+    qtbot.addWidget(window, before_close_func=without_question)
     if shown:
         window.show()
         qtbot.waitExposed(window)
@@ -133,8 +139,9 @@ def test_the_spacing_follows_the_application_requirements(qtbot: QtBot) -> None:
     margins = layout.contentsMargins()
     assert (margins.left(), margins.top(), margins.bottom()) == (12, 12, 12)
     assert window.pages[PROFILE_PAGES[0]].mapTo(window, QPoint(0, 0)).x() - (window.sidebar.x() + window.sidebar.width()) == 18
-    assert window.cancel_button.x() - (window.apply_button.x() + window.apply_button.width()) == 6
-    assert window.width() - (window.cancel_button.x() + window.cancel_button.width()) == 12
+    shown = sorted((window.ok_button, window.apply_button, window.cancel_button), key=lambda button: button.x())  # the system's order
+    assert [right.x() - (left.x() + left.width()) for left, right in zip(shown, shown[1:])] == [6, 6]
+    assert window.width() - (shown[-1].x() + shown[-1].width()) == 12
     assert window.ok_button.mapTo(window, QPoint(0, 0)).y() - (window.sidebar.y() + window.sidebar.height()) == 24  # exactly (3.0.136)
     assert window.height() - (window.ok_button.mapTo(window, QPoint(0, 0)).y() + window.ok_button.height()) == 12
 
@@ -407,7 +414,7 @@ def test_ok_keeps_every_change_of_every_profile_and_page(qtbot: QtBot) -> None:
     assert not window.isVisible()
 
 
-def test_apply_keeps_and_stays_and_cancel_keeps_nothing_since(qtbot: QtBot) -> None:
+def test_apply_keeps_and_stays_and_cancel_keeps_nothing_since(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch) -> None:
     settings = load_settings()
     window = settings_window(qtbot, settings=settings, shown=True)
     window.field_changed("margin", 17)
@@ -416,7 +423,9 @@ def test_apply_keeps_and_stays_and_cancel_keeps_nothing_since(qtbot: QtBot) -> N
     assert window.isVisible() and load_profile("A").profile.whole("margin") == 17 and load_settings().program.text("existing_sheets") == "skip"
     window.field_changed("margin", 29)
     window.field_changed("existing_sheets", "make_again")
+    chooses = Chooses(monkeypatch, "discard")
     window.cancel_button.click()
+    assert len(chooses.asked) == 1 and not window.isVisible()
     assert load_profile("A").profile.whole("margin") == 17
     assert settings.program.text("existing_sheets") == "skip" and load_settings().program.text("existing_sheets") == "skip"
 
@@ -430,6 +439,7 @@ def test_cancel_puts_the_colours_back_at_once(qtbot: QtBot, monkeypatch: pytest.
     assert [text for _, text in colours.spec.choices] == ["Light", "Dark", "Follow the system"]
     colours.options["dark"].click()
     assert applied == ["dark"]
+    Chooses(monkeypatch, "discard")
     window.reject()
     assert applied == ["dark", "system"] and load_settings().program.text("colour_scheme") == "system"
 
@@ -448,22 +458,24 @@ def test_colours_chosen_and_kept_apply_at_the_next_start(qtbot: QtBot, monkeypat
 
 @pytest.mark.english_words
 def test_restore_defaults_puts_back_the_page_in_view_after_a_question(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch) -> None:
-    # D-029: on a profile page that part of the profile shown; on a shared page that page
-    answers = Answers(monkeypatch, QMessageBox.StandardButton.No)
+    # D-029: on a profile page that part of the profile shown; on a shared page that page. APPLICATION-REQUIREMENTS 5.3 rule 3: the
+    # same question everywhere, with Restore Defaults and Cancel, Cancel the default (D-037)
     window = settings_window(qtbot)
     window.field_changed("margin", 17)
     window.field_changed("timeline_flow", "column_by_column")
     window.field_changed("existing_sheets", "skip")
+    chooses = Chooses(monkeypatch, "cancel")
     window.defaults_button.click()
-    assert window.current("margin") == 17  # No changes nothing
-    answers.answer = QMessageBox.StandardButton.Yes
+    assert window.current("margin") == 17  # Cancel changes nothing
+    assert chooses.asked == ["Restore defaults"] and chooses.texts == ["Restore the default values on this page?"]
+    assert chooses.buttons == [([], ["Restore Defaults", "Cancel"], "cancel")]
+    chooses = Chooses(monkeypatch, "restore")
     window.defaults_button.click()
-    assert answers.shown[-1] == "Put every setting of Layout of the profile A back to its default?"
     assert window.current("margin") == BY_KEY["margin"].default and window.current("timeline_flow") == "column_by_column"
     assert window.current("existing_sheets") == "skip"
     window.sidebar.setCurrentItem(window.items["Files"])
     window.defaults_button.click()
-    assert answers.shown[-1] == "Put every setting of Files back to its default?" and window.current("existing_sheets") == "make_again"
+    assert chooses.texts == ["Restore the default values on this page?"] * 2 and window.current("existing_sheets") == "make_again"
     assert window.current("timeline_flow") == "column_by_column"
 
 
@@ -812,7 +824,7 @@ def test_the_main_window_has_one_settings_button_under_clear_all_and_ctrl_s(qtbo
 
     monkeypatch.setattr(SettingsWindow, "exec", record)
     keys["Ctrl+S"].activated.emit()
-    assert opened == ["Settings"]
+    assert opened == ["Chrono Thumbnails - Settings"]  # APPLICATION-REQUIREMENTS 1.1 (D-037)
 
 
 def test_the_cogwheel_beside_the_profile_opens_the_settings_window(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -899,20 +911,53 @@ def test_the_previews_progress_and_failure_stand_in_the_pane_not_beside_the_butt
     assert window.pane.progress.text() == "The preview could not be made: the file cannot be read" and window.message.text() == ""
 
 
-def test_enter_means_ok_whichever_button_has_the_focus(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch) -> None:
-    # 2.0.103: OK is the only button that can be the default; Restore Defaults never takes over
+def test_enter_never_presses_ok_and_no_button_is_the_default(qtbot: QtBot) -> None:
+    # APPLICATION-REQUIREMENTS 5.3 rules 4 and 5: OK is not the default button and Restore Defaults never is (D-037)
     window = settings_window(qtbot, shown=True)
     pressed: list[str] = []
     for button in window.findChildren(QPushButton):
-        button.pressed.connect(lambda button=button: pressed.append(button.text()))
+        button.pressed.connect(lambda button=button: pressed.append(button.objectName() or "a button"))
+    assert not [button for button in window.findChildren(QPushButton) if button.isDefault()]
+    for button in (window.defaults_button, window.cancel_button, window.ok_button):
+        button.setFocus()
+        qtbot.keyClick(button, Qt.Key.Key_Return)
+    window.sidebar.setFocus()
+    qtbot.keyClick(window.sidebar, Qt.Key.Key_Enter)
+    assert pressed == [] and window.isVisible()
 
-    def say_no(*arguments: object, **keywords: object) -> QMessageBox.StandardButton:
-        return QMessageBox.StandardButton.No
 
-    monkeypatch.setattr(ownwindows, "_message", say_no)
-    window.defaults_button.setFocus()
-    qtbot.keyClick(window.defaults_button, Qt.Key.Key_Return)
-    assert pressed == ["OK"]
+@pytest.mark.english_words
+def test_cancel_with_unsaved_changes_asks_discard_save_or_cancel(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch) -> None:
+    # APPLICATION-REQUIREMENTS 5.3 rule 7: Discard at the left, Save and Cancel at the right; Cancel keeps the window and its changes,
+    # Save does what OK does; Esc and the window's cross ask as Cancel does (D-037)
+    window = settings_window(qtbot, shown=True)
+    window.field_changed("margin", 31)
+    chooses = Chooses(monkeypatch, "cancel")
+    window.cancel_button.click()
+    qtbot.keyClick(window, Qt.Key.Key_Escape)
+    window.close()
+    assert chooses.asked == ["Unsaved changes"] * 3 and chooses.texts[0] == "Save the changes you made in Settings?"
+    assert chooses.buttons[0] == (["Discard"], ["Save", "Cancel"], "")
+    assert window.isVisible() and window.current("margin") == 31
+    Chooses(monkeypatch, "save")
+    window.cancel_button.click()
+    assert not window.isVisible() and load_profile("A").profile.whole("margin") == 31
+
+
+def test_cancel_without_changes_closes_at_once(qtbot: QtBot) -> None:
+    # APPLICATION-REQUIREMENTS 5.3 row 4: no question when nothing changed (an unanswered question fails the test, D-037)
+    window = settings_window(qtbot, shown=True)
+    window.field_changed("margin", 31)
+    window.apply_button.click()
+    window.cancel_button.click()
+    assert not window.isVisible()
+
+
+def test_the_settings_window_has_minimize_maximize_and_close(qtbot: QtBot) -> None:
+    # APPLICATION-REQUIREMENTS 2.2: the Settings window is a window, never a dialog box (D-037)
+    flags = settings_window(qtbot).windowFlags()
+    for hint in (Qt.WindowType.WindowMinimizeButtonHint, Qt.WindowType.WindowMaximizeButtonHint, Qt.WindowType.WindowCloseButtonHint):
+        assert flags & hint
 
 
 def test_a_page_scrolls_sideways_only_when_its_widest_visible_line_does_not_fit(qtbot: QtBot) -> None:
@@ -1366,3 +1411,12 @@ def test_apply_is_grey_while_nothing_differs_from_what_was_kept(qtbot: QtBot) ->
     window.field_changed("gap_width", 7)
     window.field_changed("gap_width", load_profile("B").profile.values["gap_width"])  # put back on B
     assert not window.apply_button.isEnabled()
+
+
+def test_round_buttons_one_under_another_are_6_apart(qtbot: QtBot) -> None:
+    # APPLICATION-REQUIREMENTS 4.3: every gap a multiple of 6 at 100 %; it was 2 (D-037)
+    window = settings_window(qtbot, shown=True)
+    window.sidebar.setCurrentItem(window.items[GENERAL])
+    options = window.editors["colour_scheme"].options
+    light, dark = options["light"], options["dark"]
+    assert dark.mapTo(window, QPoint(0, 0)).y() - (light.mapTo(window, QPoint(0, 0)).y() + light.height()) == 6

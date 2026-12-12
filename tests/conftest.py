@@ -21,9 +21,10 @@ if sys.platform == "win32":  # Qt without a screen looks for fonts only in its o
     os.environ.setdefault("QT_QPA_FONTDIR", os.path.join(os.environ.get("WINDIR", r"C:\Windows"), "Fonts"))
 
 # --- Version ------------------------------------------------------------
-__version__ = "conftest.py 3.0.138"
+__version__ = "conftest.py 3.1.146"
 
 # --- Version history ----------------------------------------------------
+# v3.1.146: A question made by choose that no test answers fails the test instead of waiting for ever (D-037)
 # v3.0.138: The window tests use the program's own font, Noto Sans at 10 points (the owner)
 # v3.0.134: The window tests keep every list and menu inside its window, as the program does from its start (the owner)
 # v3.0.133: --language runs the window tests with the program in that language; english_words marks a test of the US English words (D-034)
@@ -191,7 +192,7 @@ def language_of_the_run(request: pytest.FixtureRequest) -> Generator[None]:
 
 
 @pytest.fixture(autouse=True)
-def popups_inside(request: pytest.FixtureRequest) -> None:
+def popups_inside(request: pytest.FixtureRequest, monkeypatch: pytest.MonkeyPatch) -> None:
     """Every window test runs with the filter the program installs at its start, so a list or a menu opens inside its window
     there as it does in the program (the owner, 3.0.134), and with the program's own font, Noto Sans at 10 points, so every width
     a test measures is the width a person sees (the owner, 3.0.138)."""
@@ -205,6 +206,12 @@ def popups_inside(request: pytest.FixtureRequest) -> None:
     application = QApplication.instance() or QApplication([])
     assert isinstance(application, QApplication)
     keep_popups_inside(application)
+    from chrono_thumbnails.ui import ownwindows
+
+    def unanswered(*arguments: object) -> str:  # a question with its own event loop would wait for ever: the test fails instead
+        raise AssertionError(f"a question no test answered: {arguments[2]}")
+
+    monkeypatch.setattr(ownwindows, "_choose", unanswered, raising=False)  # a test that expects a question answers it with Chooses (D-037)
     if application.font().family() != WINDOW_FAMILY:  # once, before a test takes the font as the 100 % of the UI scaling
         register_bundled_fonts()
         application.setFont(window_font(None))

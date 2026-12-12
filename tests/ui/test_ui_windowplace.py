@@ -24,11 +24,13 @@ from chrono_thumbnails.ui.windowplace import place_text, stored_place
 from tests.conftest import VideoSamples
 from tests.ui.test_ui_general import FOUND
 from tests.ui.test_ui_sheetfiles import fast_profile, video_in
+from tests.ui.test_ui_windows import Chooses
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_windowplace.py 3.0.144"
+__version__ = "test_ui_windowplace.py 3.1.146"
 
 # --- Version history ----------------------------------------------------
+# v3.1.146: Cancel with changes answers Discard (D-037)
 # v3.0.145: Settings reopens as wide as it was first closed, the pane at its least width (Q256)
 # v3.0.144: Every test has a screen of 1600 x 1000, wider than the main window in every language
 # v3.0.135: The Settings window also keeps the width it gives the pane, under its own fixed key (the owner)
@@ -130,6 +132,7 @@ def test_a_window_opens_centred_the_first_time_and_then_where_it_was_left(
         qtbot: QtBot, monkeypatch: pytest.MonkeyPatch, key: str, kind: type[QDialog],
         opener: Callable[[MainWindow, Callable[[], SettingsWindow]], None]) -> None:
     # D-034, the owner's screenshot of 2.0.125: the file window did not remember its place; 2.2 items 2 and 4
+    Chooses(monkeypatch, "discard")  # Cancel and the end of the test throw the changes away (D-037)
     main = main_window(qtbot)
     held: list[SettingsWindow] = []
 
@@ -150,6 +153,7 @@ def test_a_window_opens_centred_the_first_time_and_then_where_it_was_left(
 
 def test_a_place_never_writes_settings_that_were_not_applied(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch) -> None:
     # a reviewer of 3.0.130: a file window opened from Settings while a change there is not applied yet
+    Chooses(monkeypatch, "discard")  # Cancel and the end of the test throw the changes away (D-037)
     main = main_window(qtbot)
     parent = settings_window(qtbot, main)
     main.settings.program.values["update_check"] = "off"  # shown in the Settings window, not applied

@@ -1,6 +1,7 @@
 # Status
 
 ## Now
+Version 3.1.146 is step 1 of the requirements of 2026-12-12 (D-037): the Settings window is titled "Chrono Thumbnails - Settings", has minimize and maximize, shows OK, Apply and Cancel in the system's order with none of them the default (Enter never presses OK), asks "Unsaved changes" with Discard, Save and Cancel when you cancel with changes, asks "Restore defaults" with Restore Defaults and Cancel, and puts round buttons one under another 6 pixels apart. Next: steps 2 to 5 (3.1.147 to 3.1.150), then the release.
 Version 3.0.145 makes Settings reopen exactly as wide as it was closed: the drawing pane keeps the 240 pixels it was first given, instead of opening at 320 and making the window 92 pixels wider. Every window test now also passes in Dutch. Next: the owner tests 3.0.145.
 Version 3.0.144 puts Skip this update alone at the left of the Update available window; Update and Later stay at the right. Next: the owner tests 3.0.144.
 Version 3.0.143 makes the percentage box of Move each frame by chance 40 pixels wide, made for 2 digits; with it the Moments page fits in Dutch too. Next: the owner tests 3.0.143.

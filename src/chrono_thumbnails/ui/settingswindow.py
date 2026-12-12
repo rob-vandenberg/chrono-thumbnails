@@ -11,7 +11,7 @@ from typing import Protocol, override, runtime_checkable
 
 from PySide6.QtCore import QByteArray, QEvent, QMargins, QObject, QPoint, QSize, QSizeF, Qt, QTimer
 from PySide6.QtGui import QAction, QGuiApplication, QKeyEvent, QPainter, QPaintEvent, QPalette, QPixmap, QResizeEvent, QScreen, QShowEvent
-from PySide6.QtWidgets import (QApplication, QDialog, QFrame, QGridLayout, QGroupBox, QHBoxLayout, QLabel, QMenu, QMessageBox, QPushButton, QScrollArea, QSizePolicy, QStackedWidget,
+from PySide6.QtWidgets import (QApplication, QDialog, QDialogButtonBox, QFrame, QGridLayout, QGroupBox, QHBoxLayout, QLabel, QMenu, QMessageBox, QPushButton, QScrollArea, QSizePolicy, QStackedWidget,
                                QStyle, QToolButton, QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget)
 
 from chrono_thumbnails.config.fields import BY_KEY, FIELDS, GENERAL, MATRIX_GROUPS, MOMENTS, PROFILE_PAGES, SHARED_PAGES, FieldValue
@@ -30,7 +30,8 @@ from chrono_thumbnails.ui.scaledsizes import (LARGEST_PART_OF_SCREEN, add_scaled
                                               set_scaled_spacing)
 from chrono_thumbnails.ui.scaledstyle import scale_factor
 from chrono_thumbnails.ui.optionwindows import PAGE_WIDTH, FieldEditor, group_box, groups_of, show_idle, show_what_applies
-from chrono_thumbnails.ui.ownwindows import DropsDown, ask_open_file, ask_save_file, ask_text, ask_yes_no, tell
+from chrono_thumbnails.ui.ownwindows import (Choice, DropsDown, ask_open_file, ask_save_file, ask_text, ask_yes_no, choose, in_system_order,
+                                             tell)
 from chrono_thumbnails.ui.runner import BackgroundRun
 from chrono_thumbnails.ui.sheetjob import Sheet, make_sheet_image, not_yet_working
 from chrono_thumbnails.ui.updatewindows import Updates
@@ -40,9 +41,12 @@ from chrono_thumbnails.ui.sketchpane import (HANDLE_WIDTH, LEAST_WIDTH, OWN_WIDT
                                              draw_dots, draw_info)
 
 # --- Version ------------------------------------------------------------
-__version__ = "settingswindow.py 3.0.145"
+__version__ = "settingswindow.py 3.1.146"
 
 # --- Version history ----------------------------------------------------
+# v3.1.146: Titled "Chrono Thumbnails - Settings", a window with minimize and maximize; OK, Apply and Cancel in the system's order and
+#           none of them the default, so Enter never presses OK; Cancel, Esc and the cross ask about unsaved changes; the Restore
+#           defaults question of the requirements (D-037)
 # v3.0.145: Closed with the pane open before any width was kept, the pane keeps the width it was given (Q256)
 # v3.0.142: PAGE_WIDTH lives in optionwindows, where a group judges whether its answers fit beside their label
 # v3.0.140: The word of Delete takes its red from the theme table (D-036)
@@ -79,6 +83,8 @@ __version__ = "settingswindow.py 3.0.145"
 # v2.0.100: Initial: the one Settings window in the place of the Profiles, Environment and Settings windows (D-029)
 
 TITLE = N_("Settings")
+WINDOW_TITLE = N_("{program} - Settings")  # the program's name stays as it is in every language (APPLICATION-REQUIREMENTS 1)
+PROGRAM = "Chrono Thumbnails"
 PLACE = "settings_window"  # the key of its place in settings.json, the same in every language (D-034)
 OLD_PLACE = "Settings"  # the key up to 2.0.125: its title
 PREVIEW_PLACE = "preview"
@@ -100,6 +106,8 @@ SIDEBAR_AIR = 12  # pixels at 100 %: room after the longest name, so it never to
 # 3.0.136). The window first opens this large and is never smaller; wider where its parts need it, the open pane on a profile page.
 LEAST_INSIDE_WIDTH = 720
 LEAST_INSIDE_HEIGHT = 550
+# the keys of the buttons of the questions this window asks (choose)
+RESTORE, CANCEL, DISCARD, SAVE = "restore", "cancel", "discard", "save"
 
 
 UPDATES_GROUP = N_("Check for updates")  # its group on General (D-032)
@@ -188,7 +196,10 @@ class SettingsWindow(QDialog):
     def __init__(self, chosen: str, settings: Settings, parent: QWidget | None = None, opening: str = PROFILE_PAGES[0]) -> None:
         """Opens on the page named by opening: the Settings button opens General, the cogwheel Layout (D-030)."""
         super().__init__(parent)
-        self.setWindowTitle(_(TITLE))
+        # a window, never a dialog box: minimize, maximize and close (APPLICATION-REQUIREMENTS 2.2, D-037)
+        self.setWindowFlags(Qt.WindowType.Window | Qt.WindowType.WindowTitleHint | Qt.WindowType.WindowSystemMenuHint
+                            | Qt.WindowType.WindowMinMaxButtonsHint | Qt.WindowType.WindowCloseButtonHint)
+        self.setWindowTitle(_(WINDOW_TITLE).format(program=PROGRAM))
         self.settings = settings
         # Check now asks the main window's checks, so an update found offers itself once; alone (as in a test) it has its own (D-032)
         updates = getattr(parent, "updates", None)
@@ -324,7 +335,6 @@ class SettingsWindow(QDialog):
         self.ok_button = QPushButton(_("OK"))
         self.apply_button = QPushButton(_("Apply"))
         self.cancel_button = QPushButton(_("Cancel"))
-        self.ok_button.setDefault(True)
         self.show_button_icons()
         bottom = QHBoxLayout()
         set_scaled_margins(bottom, QMargins(0, 0, EDGE, 0))
@@ -332,7 +342,9 @@ class SettingsWindow(QDialog):
         bottom.addWidget(self.defaults_button, 0, Qt.AlignmentFlag.AlignBottom)
         add_scaled_spacing(bottom, EDGE)
         bottom.addWidget(self.message, 1, Qt.AlignmentFlag.AlignVCenter)
-        for button in (self.ok_button, self.apply_button, self.cancel_button):
+        role = QDialogButtonBox.ButtonRole
+        for button in in_system_order(((self.ok_button, role.AcceptRole), (self.apply_button, role.ApplyRole),
+                                       (self.cancel_button, role.RejectRole))):
             bottom.addWidget(button, 0, Qt.AlignmentFlag.AlignBottom)
 
         layout = QGridLayout(self)  # the sidebar beside the pages only: it ends level with them, above the buttons (2.0.101)
@@ -346,8 +358,8 @@ class SettingsWindow(QDialog):
         layout.addWidget(self.sidebar, 0, 0)
         layout.addWidget(self.area, 0, 1)
         layout.addLayout(bottom, 1, 1)
-        for button in self.findChildren(QPushButton):  # Enter means OK: no other button takes over as default when it has the focus (2.0.103)
-            button.setAutoDefault(button is self.ok_button)
+        for button in self.findChildren(QPushButton):  # no button is the default: Enter never presses OK (APPLICATION-REQUIREMENTS 5.3 rule 5)
+            button.setAutoDefault(False)
         layout.setRowStretch(0, 1)
         layout.setColumnStretch(1, 1)
 
@@ -1011,11 +1023,11 @@ class SettingsWindow(QDialog):
         shared = page in SHARED_PAGES
         if not shared and self.profile is None:
             return
-        if shared or self.profile is None:
-            asked = _("Put every setting of {page} back to its default?").format(page=_(page))
-        else:
-            asked = _("Put every setting of {page} of the profile {name} back to its default?").format(page=_(page), name=self.profile.name)
-        if not ask_yes_no(self, _("Restore Defaults"), asked):
+        restore = Choice(RESTORE, _("Restore Defaults"))
+        cancel = Choice(CANCEL, _("Cancel"), QStyle.StandardPixmap.SP_DialogCancelButton)
+        # the same question in every program and every section (APPLICATION-REQUIREMENTS 5.3 rule 3)
+        if choose(self, QStyle.StandardPixmap.SP_MessageBoxQuestion, _("Restore defaults"), _("Restore the default values on this page?"),
+                  (), (restore, cancel), CANCEL, CANCEL) != RESTORE:
             return
         for spec in FIELDS:
             if spec.tab != page:
@@ -1067,7 +1079,23 @@ class SettingsWindow(QDialog):
 
     @override
     def reject(self) -> None:
-        """Cancel, and the window's cross: nothing changed since the last Apply is kept; the colours go back at once (D-029)."""
+        """Cancel, Esc and the window's cross: with unsaved changes it first asks whether to save them (APPLICATION-REQUIREMENTS 5.3
+        rule 7). Discard keeps nothing changed since the last Apply and puts the language, theme and scaling back at once (D-029);
+        Save does what OK does; Cancel leaves the window open as it is."""
+        if self.pending():
+            answer = choose(self, QStyle.StandardPixmap.SP_MessageBoxQuestion, _("Unsaved changes"), _("Save the changes you made in Settings?"),
+                            (Choice(DISCARD, _("Discard")),),
+                            (Choice(SAVE, _("Save"), QStyle.StandardPixmap.SP_DialogOkButton),
+                             Choice(CANCEL, _("Cancel"), QStyle.StandardPixmap.SP_DialogCancelButton)), "", CANCEL)  # no default button
+            if answer == SAVE:
+                self.ok()
+                return
+            if answer != DISCARD:
+                return
+        self.discard()
+
+    def discard(self) -> None:
+        """Every change since the last Apply undone, and the window closed."""
         if self.settings.program.values != self.kept_program:
             self._closing = True
             shown = dict(self.settings.program.values)

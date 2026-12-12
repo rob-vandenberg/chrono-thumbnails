@@ -26,9 +26,10 @@ from tests.conftest import VideoSamples
 from tests.ui.test_ui_sheet import fast_profile
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_windows.py 3.0.133"
+__version__ = "test_ui_windows.py 3.1.146"
 
 # --- Version history ----------------------------------------------------
+# v3.1.146: Chooses answers the questions made by choose (D-037)
 # v3.0.133: Tests run in Dutch too: the Stop question's buttons are found by their role, the buttons by their names; a test of the US English words is marked english_words (D-034)
 # v3.0.132: A done row is done by its state, not by the tick its cell shows (D-034)
 # v3.0.130: Messages are answered where the program shows them all (D-034)
@@ -103,6 +104,25 @@ class Answers:
             return QMessageBox.StandardButton.Ok if buttons == QMessageBox.StandardButton.Ok else self.answer
 
         monkeypatch.setattr(ownwindows, "_message", message)  # every message and question of the program goes through it (D-034)
+
+
+class Chooses:
+    """Answers every question made by ownwindows.choose with the button of this key, and remembers the title, the buttons at the
+    left and at the right, and the default of each (D-037)."""
+
+    def __init__(self, monkeypatch: pytest.MonkeyPatch, key: str) -> None:
+        self.asked: list[str] = []
+        self.texts: list[str] = []
+        self.buttons: list[tuple[list[str], list[str], str]] = []
+
+        def choose(parent: QWidget | None, icon: object, title: str, text: str, left: tuple[ownwindows.Choice, ...],
+                   right: tuple[ownwindows.Choice, ...], default: str, escape: str) -> str:
+            self.asked.append(title)
+            self.texts.append(text)
+            self.buttons.append(([choice.text for choice in left], [choice.text for choice in right], default))
+            return key
+
+        monkeypatch.setattr(ownwindows, "_choose", choose, raising=False)
 
 
 _question_watch = [0]  # which test is watching for a question; a watch of a test that is over never answers anything again

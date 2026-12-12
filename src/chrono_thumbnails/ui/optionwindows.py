@@ -29,9 +29,10 @@ from chrono_thumbnails.ui.windowplace import fixed_dialog
 from chrono_thumbnails.ui.ownwindows import PICTURES, DropsDown, ask_colour, ask_open_file, own_font_window
 
 # --- Version ------------------------------------------------------------
-__version__ = "optionwindows.py 3.0.143"
+__version__ = "optionwindows.py 3.1.146"
 
 # --- Version history ----------------------------------------------------
+# v3.1.146: Answers one under the other, and below their label, 6 pixels apart instead of 2 (D-037)
 # v3.0.143: The percentage box of Move each frame is 40 wide, made for 2 digits (the owner)
 # v3.0.142: A label's answers one under the other start right behind it, or on the lines below it when they do not fit beside it
 #           at the page's least width; no more lining up in a group (the owner)
@@ -257,7 +258,7 @@ class FieldEditor:
         row = QWidget()
         layout: QHBoxLayout | QVBoxLayout = QVBoxLayout(row) if spec.style == RADIO_DOWN else QHBoxLayout(row)
         layout.setContentsMargins(0, 0, 0, 0)
-        set_scaled_spacing(layout, 2 if spec.style == RADIO_DOWN else 12)
+        set_scaled_spacing(layout, ANSWER_GAP if spec.style == RADIO_DOWN else 12)
         group = QButtonGroup(row)
         buttons = self.options
         for value, text in spec.choices:
@@ -557,7 +558,7 @@ INDENTED: frozenset[str] = frozenset({  # a line that belongs to the switch abov
 INDENT = 24  # pixels; a multiple of 6 (APPLICATION-REQUIREMENTS 2.5)
 PAGE_WIDTH = 515  # the place of a page is never narrower, at 100 % scaling; the window's least width follows (the owner, 2.0.113)
 WORD_GAP = 6  # pixels at 100 % between the words of one line
-ANSWER_GAP = 2  # pixels at 100 % between answers one under the other
+ANSWER_GAP = 6  # pixels at 100 % between answers one under the other, and below their label (APPLICATION-REQUIREMENTS 4.3)
 ONLY_WHEN: dict[str, dict[str, str]] = {  # a choice, and the field that belongs to each of its answers (D-018 item 16)
     "cut_start_unit": {UNIT_PERCENT: "cut_start_percent", UNIT_SECONDS: "cut_start_seconds"},
     "cut_end_unit": {UNIT_PERCENT: "cut_end_percent", UNIT_SECONDS: "cut_end_seconds"},

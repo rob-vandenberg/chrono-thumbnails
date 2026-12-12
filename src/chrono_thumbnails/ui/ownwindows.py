@@ -1,23 +1,29 @@
 """Every window the program opens is its own (decision D-017): a colour, a font, a file or a folder is asked for in a window
 Qt draws from the program's own palette, never in one the desktop draws in its own colours. One place decides that, so a window
 added later cannot slip back to the desktop's own by accident."""
+from collections.abc import Sequence
+from dataclasses import dataclass
 from pathlib import Path
 from typing import override
 
-from PySide6.QtCore import QPoint, QSize
+from PySide6.QtCore import QMargins, QPoint, QSize, Qt
 from PySide6.QtGui import QColor, QFont
-from PySide6.QtWidgets import (QCheckBox, QComboBox, QColorDialog, QDialog, QFileDialog, QFontDialog, QGridLayout, QInputDialog,
-                               QListView, QMessageBox, QWidget)
+from PySide6.QtWidgets import (QCheckBox, QComboBox, QColorDialog, QDialog, QDialogButtonBox, QFileDialog, QFontDialog, QGridLayout,
+                               QHBoxLayout, QInputDialog, QLabel, QListView, QMessageBox, QPushButton, QStyle, QVBoxLayout, QWidget)
 from chrono_thumbnails.core.language import N_, _
+from chrono_thumbnails.ui.colours import button_icon
+from chrono_thumbnails.ui.programscale import when_scaled
+from chrono_thumbnails.ui.scaledsizes import set_scaled_fixed_width, set_scaled_margins, set_scaled_spacing
 from chrono_thumbnails.ui.exactfont import hide_exact_fonts
 from chrono_thumbnails.ui.popupplace import keep_inside
 from chrono_thumbnails.ui.themeicons import OwnFileIcons
 from chrono_thumbnails.ui.windowplace import fixed_dialog, remember_place
 
 # --- Version ------------------------------------------------------------
-__version__ = "ownwindows.py 3.0.140"
+__version__ = "ownwindows.py 3.1.146"
 
 # --- Version history ----------------------------------------------------
+# v3.1.146: choose(), a question with buttons at the left and at the right edge; in_system_order(), buttons in the system's order (D-037)
 # v3.0.140: The file windows show the program's own icons of folders, files and drives (D-036)
 # v3.0.134: The list stays inside its window (the owner)
 # v3.0.132: One _text_answer and _folder_window; a comment on where the list opens (D-034)
@@ -30,6 +36,11 @@ __version__ = "ownwindows.py 3.0.140"
 # v1.0.76: The Add Folders window asks about the subfolders itself (D-018 item 16)
 # v1.0.75: Initial: the colour, font, file and folder windows of the program itself (D-017)
 
+QUESTION_TEXT_WIDTH = 360  # pixels at 100 %: the words of a question made by choose() wrap at this width
+QUESTION_EDGE = 12  # pixels at 100 %, around a question (APPLICATION-REQUIREMENTS 2.5)
+QUESTION_BESIDE_ICON = 12
+QUESTION_ABOVE_BUTTONS = 24
+QUESTION_BETWEEN_BUTTONS = 6
 PICTURES = N_("Pictures (*.png *.jpg *.jpeg *.bmp *.webp);;All files (*)")
 WIDER = 1.5  # a window that asks for text opens half again as wide as it needs, so a name or a web address fits (D-017)
 
@@ -243,3 +254,99 @@ def ask_yes_no(parent: QWidget | None, title: str, text: str,
     answer = _message(QMessageBox.Icon.Question, parent, title, text, QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
                       default)
     return answer == QMessageBox.StandardButton.Yes
+
+
+@dataclass(frozen=True)
+class Choice:
+    """One button of a question made by choose(): the key choose() gives back when it is clicked, its words, and the icon of its kind
+    (on Linux the program's own, on Windows none, D-030)."""
+    key: str
+    text: str
+    icon: QStyle.StandardPixmap | None = None
+
+
+def choose(parent: QWidget | None, icon: QStyle.StandardPixmap | None, title: str, text: str, left: Sequence[Choice],
+           right: Sequence[Choice], default: str, escape: str) -> str:
+    """A question whose buttons stand where the requirements put them, which a message box of Qt cannot do: the left ones at the left
+    edge, the right ones at the right edge (APPLICATION-REQUIREMENTS 5.3 rule 7, 12.1). Gives the key of the button clicked; Esc and the
+    window's cross give escape. A dialog box of a fixed size, centred on the main window (D-034, D-037)."""
+    return _choose(parent, icon, title, text, tuple(left), tuple(right), default, escape)
+
+
+def _choose(parent: QWidget | None, icon: QStyle.StandardPixmap | None, title: str, text: str, left: tuple[Choice, ...],
+            right: tuple[Choice, ...], default: str, escape: str) -> str:
+    box = QDialog(own_window(parent))
+    box.setWindowTitle(title)
+    column = QVBoxLayout(box)
+    set_scaled_margins(column, QMargins(QUESTION_EDGE, QUESTION_EDGE, QUESTION_EDGE, QUESTION_EDGE))
+    set_scaled_spacing(column, QUESTION_ABOVE_BUTTONS)
+    top = QHBoxLayout()
+    set_scaled_spacing(top, QUESTION_BESIDE_ICON)
+    if icon is not None:
+        picture = QLabel()
+        shown = icon
+
+        def draw() -> None:
+            size = box.style().pixelMetric(QStyle.PixelMetric.PM_MessageBoxIconSize, None, box)
+            picture.setPixmap(box.style().standardIcon(shown, None, box).pixmap(size, size))
+
+        when_scaled(picture, draw)
+        top.addWidget(picture, 0, Qt.AlignmentFlag.AlignTop)
+    words = QLabel(text)
+    words.setTextFormat(Qt.TextFormat.PlainText)
+    words.setWordWrap(True)
+    set_scaled_fixed_width(words, QUESTION_TEXT_WIDTH)
+    top.addWidget(words, 1)
+    column.addLayout(top)
+    row = QHBoxLayout()
+    set_scaled_spacing(row, QUESTION_BETWEEN_BUTTONS)
+    chosen = [escape]
+
+    def add(choice: Choice) -> None:
+        button = QPushButton(choice.text)
+        button.setObjectName(choice.key)  # found by its key, never by its words
+        button.setAutoDefault(False)
+        button.setDefault(choice.key == default)
+        if choice.icon is not None:
+            button_icon(button, choice.icon)
+
+        def clicked() -> None:
+            chosen[0] = choice.key
+            box.accept()
+
+        button.clicked.connect(clicked)
+        row.addWidget(button)
+
+    for choice in left:
+        add(choice)
+    row.addStretch(1)
+    for choice in right:
+        add(choice)
+    column.addLayout(row)
+    fixed_dialog(box)
+    try:
+        box.exec()
+        return chosen[0]
+    finally:
+        box.deleteLater()
+
+
+def in_system_order(buttons: Sequence[tuple[QPushButton, QDialogButtonBox.ButtonRole]]) -> list[QPushButton]:
+    """The buttons in the order the operating system puts them (OK, Apply, Cancel on KDE; OK, Cancel, Apply on Windows), as Qt's own
+    QDialogButtonBox lays them out (APPLICATION-REQUIREMENTS 5.1.2). The box only tells the order: placed in a dialog it would make
+    its first OK the default button when it shows, and Enter never presses OK in Settings (5.3 rule 5)."""
+    box = QDialogButtonBox()
+    stand_ins: dict[QWidget, QPushButton] = {}
+    for button, role in buttons:
+        stand_in = QPushButton()
+        box.addButton(stand_in, role)
+        stand_ins[stand_in] = button
+    layout = box.layout()
+    order: list[QPushButton] = []
+    if layout is not None:
+        for index in range(layout.count()):
+            item = layout.itemAt(index)
+            widget = item.widget() if item is not None else None
+            if widget is not None and widget in stand_ins:
+                order.append(stand_ins[widget])
+    return order  # the box has no parent, so Python owns it and frees it: deleteLater as well would delete it twice

@@ -7,7 +7,7 @@ msgstr ""
 "Project-Id-Version: Chrono Thumbnails\n"
 "Report-Msgid-Bugs-To: https://github.com/rob-vandenberg/chrono-thumbnails/"
 "issues\n"
-"POT-Creation-Date: 2026-12-10 09:53+0100\n"
+"POT-Creation-Date: 2026-12-12 18:35+0100\n"
 "PO-Revision-Date: 2026-12-09 12:00+0100\n"
 "Last-Translator: Chrono Thumbnails\n"
 "Language-Team: Chrono Thumbnails\n"
@@ -1045,8 +1045,8 @@ msgstr ""
 #: chrono_thumbnails/config/fields.py:330
 #: chrono_thumbnails/config/fields.py:343
 #: chrono_thumbnails/config/fields.py:365
-#: chrono_thumbnails/ui/optionwindows.py:114
-#: chrono_thumbnails/ui/ownwindows.py:53
+#: chrono_thumbnails/ui/optionwindows.py:118
+#: chrono_thumbnails/ui/ownwindows.py:64
 msgid "Colour"
 msgstr "Couleur"
 
@@ -1149,8 +1149,8 @@ msgstr "Afficher le temps (00:00:00)"
 
 #: chrono_thumbnails/config/fields.py:323
 #: chrono_thumbnails/config/fields.py:339
-#: chrono_thumbnails/ui/optionwindows.py:355
-#: chrono_thumbnails/ui/ownwindows.py:68
+#: chrono_thumbnails/ui/optionwindows.py:359
+#: chrono_thumbnails/ui/ownwindows.py:79
 msgid "Choose font"
 msgstr "Choisir la police"
 
@@ -1721,7 +1721,7 @@ msgstr ""
 
 #: chrono_thumbnails/config/fields.py:435
 #: chrono_thumbnails/config/fields.py:437
-#: chrono_thumbnails/ui/settingswindow.py:104
+#: chrono_thumbnails/ui/settingswindow.py:113
 msgid "Check for updates"
 msgstr "Rechercher les mises à jour"
 
@@ -1749,7 +1749,7 @@ msgstr ""
 "récente ; Vérifier maintenant demande tout de suite"
 
 #: chrono_thumbnails/config/fields.py:438
-#: chrono_thumbnails/ui/optionwindows.py:805
+#: chrono_thumbnails/ui/optionwindows.py:862
 msgid "Video Extensions"
 msgstr "Extensions vidéo"
 
@@ -2434,7 +2434,7 @@ msgid "{name} could not read the file"
 msgstr "{name} n'a pas pu lire le fichier"
 
 #: chrono_thumbnails/engine/updates.py:67
-#: chrono_thumbnails/ui/updatewindows.py:49
+#: chrono_thumbnails/ui/updatewindows.py:50
 msgid ""
 "This copy was not installed with an installer, so it can't be updated here."
 msgstr ""
@@ -2512,7 +2512,7 @@ msgstr ""
 "créée sur cet ordinateur"
 
 #: chrono_thumbnails/ui/leaving.py:26
-#: chrono_thumbnails/ui/settingswindow.py:106
+#: chrono_thumbnails/ui/settingswindow.py:115
 msgid "Factory reset"
 msgstr "Réinitialisation"
 
@@ -2536,7 +2536,7 @@ msgstr ""
 msgid "The update could not be started: {reason}"
 msgstr "La mise à jour n'a pas pu être lancée : {reason}"
 
-#: chrono_thumbnails/ui/leaving.py:79 chrono_thumbnails/ui/updatewindows.py:55
+#: chrono_thumbnails/ui/leaving.py:79 chrono_thumbnails/ui/updatewindows.py:56
 msgid "Update"
 msgstr "Mise à jour"
 
@@ -2618,7 +2618,7 @@ msgstr "Déplacer les vidéos choisies en bas de la liste"
 
 #: chrono_thumbnails/ui/mainwindow.py:392
 #: chrono_thumbnails/ui/mainwindow.py:1228
-#: chrono_thumbnails/ui/updatewindows.py:58
+#: chrono_thumbnails/ui/updatewindows.py:59
 msgid "Stop"
 msgstr "Arrêter"
 
@@ -2671,7 +2671,7 @@ msgstr "Démarrer"
 
 #: chrono_thumbnails/ui/mainwindow.py:406
 #: chrono_thumbnails/ui/mainwindow.py:1300
-#: chrono_thumbnails/ui/settingswindow.py:79
+#: chrono_thumbnails/ui/settingswindow.py:85
 msgid "Settings"
 msgstr "Paramètres"
 
@@ -2686,7 +2686,7 @@ msgid "The profile used for every video in the run"
 msgstr "Le profil utilisé pour chaque vidéo de l'exécution"
 
 #: chrono_thumbnails/ui/mainwindow.py:445
-#: chrono_thumbnails/ui/settingswindow.py:280
+#: chrono_thumbnails/ui/settingswindow.py:292
 msgid "Profile:"
 msgstr "Profil :"
 
@@ -2721,7 +2721,7 @@ msgid "Add videos"
 msgstr "Ajouter des vidéos"
 
 #: chrono_thumbnails/ui/mainwindow.py:563
-#: chrono_thumbnails/ui/settingswindow.py:962
+#: chrono_thumbnails/ui/settingswindow.py:975
 #, python-brace-format
 msgid "Videos ({patterns});;All files (*)"
 msgstr "Vidéos ({patterns});;Tous les fichiers (*)"
@@ -2803,7 +2803,7 @@ msgid "Items: {topLevelItemCount}"
 msgstr "Éléments : {topLevelItemCount}"
 
 #: chrono_thumbnails/ui/mainwindow.py:1029
-#: chrono_thumbnails/ui/settingswindow.py:971
+#: chrono_thumbnails/ui/settingswindow.py:984
 msgid "Not available yet"
 msgstr "Pas encore disponible"
 
@@ -2891,94 +2891,99 @@ msgstr ""
 "Les paramètres n'ont pas pu être enregistrés ({reason}) ; la taille des "
 "fenêtres et le dernier profil ne sont pas conservés."
 
-#: chrono_thumbnails/ui/optionwindows.py:72
+#: chrono_thumbnails/ui/optionwindows.py:76
 msgid "Takes effect in a later version."
 msgstr "Prendra effet dans une version ultérieure."
 
-#: chrono_thumbnails/ui/optionwindows.py:80
+#: chrono_thumbnails/ui/optionwindows.py:84
 #, python-brace-format
 msgid "{family}, Bold, {size}"
 msgstr "{family}, gras, {size}"
 
-#: chrono_thumbnails/ui/optionwindows.py:80
+#: chrono_thumbnails/ui/optionwindows.py:84
 #, python-brace-format
 msgid "{family}, {size}"
 msgstr "{family}, {size}"
 
-#: chrono_thumbnails/ui/optionwindows.py:88
+#: chrono_thumbnails/ui/optionwindows.py:92
 msgid "Color"
 msgstr "Couleur"
 
-#: chrono_thumbnails/ui/optionwindows.py:241
+#: chrono_thumbnails/ui/optionwindows.py:245
 msgid "Choose…"
 msgstr "Choisir…"
 
-#: chrono_thumbnails/ui/optionwindows.py:335
+#: chrono_thumbnails/ui/optionwindows.py:339
 #, python-brace-format
 msgid "Change ({choice})"
 msgstr "Modifier ({choice})"
 
-#: chrono_thumbnails/ui/optionwindows.py:403
+#: chrono_thumbnails/ui/optionwindows.py:407
 #, python-brace-format
 msgid "No preset {number}"
 msgstr "Pas de préréglage {number}"
 
-#: chrono_thumbnails/ui/optionwindows.py:436
+#: chrono_thumbnails/ui/optionwindows.py:440
 msgid "Video Extensions…"
 msgstr "Extensions vidéo…"
 
-#: chrono_thumbnails/ui/optionwindows.py:442
+#: chrono_thumbnails/ui/optionwindows.py:446
 #, python-brace-format
 msgid "Video Extensions… ({picked} of {known})"
 msgstr "Extensions vidéo… ({picked} sur {known})"
 
-#: chrono_thumbnails/ui/optionwindows.py:488
+#: chrono_thumbnails/ui/optionwindows.py:492
 msgid "Variables:"
 msgstr "Variables :"
 
-#: chrono_thumbnails/ui/optionwindows.py:506
+#: chrono_thumbnails/ui/optionwindows.py:510
 #, python-brace-format
 msgid "{meaning}: click to put it where the cursor is"
 msgstr "{meaning} : cliquez pour la placer là où se trouve le curseur"
 
-#: chrono_thumbnails/ui/optionwindows.py:518
+#: chrono_thumbnails/ui/optionwindows.py:522
 msgid "Choose image"
 msgstr "Choisir une image"
 
-#: chrono_thumbnails/ui/optionwindows.py:589
+#: chrono_thumbnails/ui/optionwindows.py:596
 #, python-brace-format
 msgid "{reason}. {hover}"
 msgstr "{reason}. {hover}"
 
-#: chrono_thumbnails/ui/optionwindows.py:808
+#: chrono_thumbnails/ui/optionwindows.py:865
 msgid "Add files with the following extensions"
 msgstr "Ajouter les fichiers ayant les extensions suivantes"
 
-#: chrono_thumbnails/ui/ownwindows.py:33
+#: chrono_thumbnails/ui/ownwindows.py:44
 msgid "Pictures (*.png *.jpg *.jpeg *.bmp *.webp);;All files (*)"
 msgstr "Images (*.png *.jpg *.jpeg *.bmp *.webp);;Tous les fichiers (*)"
 
-#: chrono_thumbnails/ui/ownwindows.py:139
+#: chrono_thumbnails/ui/ownwindows.py:150
 msgid "Include subfolders"
 msgstr "Inclure les sous-dossiers"
 
-#: chrono_thumbnails/ui/ownwindows.py:141
+#: chrono_thumbnails/ui/ownwindows.py:152
 msgid "Also the videos in the folders inside the folder you pick"
 msgstr "Aussi les vidéos des dossiers contenus dans le dossier choisi"
 
-#: chrono_thumbnails/ui/settingswindow.py:87
+#: chrono_thumbnails/ui/settingswindow.py:86
+#, python-brace-format
+msgid "{program} - Settings"
+msgstr "{program} - Paramètres"
+
+#: chrono_thumbnails/ui/settingswindow.py:95
 msgid "Profiles"
 msgstr "Profils"
 
-#: chrono_thumbnails/ui/settingswindow.py:105
+#: chrono_thumbnails/ui/settingswindow.py:114
 msgid "Check now"
 msgstr "Vérifier maintenant"
 
-#: chrono_thumbnails/ui/settingswindow.py:107
+#: chrono_thumbnails/ui/settingswindow.py:116
 msgid "Delete all settings"
 msgstr "Supprimer tous les paramètres"
 
-#: chrono_thumbnails/ui/settingswindow.py:108
+#: chrono_thumbnails/ui/settingswindow.py:117
 msgid ""
 "Deletes every profile, every setting and every window size and position, and "
 "starts the program again"
@@ -2986,7 +2991,7 @@ msgstr ""
 "Supprime chaque profil, chaque paramètre et la taille et la position de "
 "chaque fenêtre, puis relance le programme"
 
-#: chrono_thumbnails/ui/settingswindow.py:109
+#: chrono_thumbnails/ui/settingswindow.py:118
 msgid ""
 "Every profile, every setting and every window size and position of Chrono "
 "Thumbnails will be deleted. This cannot be undone. Chrono Thumbnails then "
@@ -2997,7 +3002,7 @@ msgstr ""
 "irréversible. Chrono Thumbnails redémarre ensuite comme à sa première "
 "installation."
 
-#: chrono_thumbnails/ui/settingswindow.py:111
+#: chrono_thumbnails/ui/settingswindow.py:120
 msgid ""
 "\n"
 "\n"
@@ -3007,16 +3012,16 @@ msgstr ""
 "\n"
 "Des miniatures sont en cours de création : cette exécution sera arrêtée."
 
-#: chrono_thumbnails/ui/settingswindow.py:112
+#: chrono_thumbnails/ui/settingswindow.py:121
 msgid "Delete"
 msgstr "Supprimer"
 
-#: chrono_thumbnails/ui/settingswindow.py:159
+#: chrono_thumbnails/ui/settingswindow.py:168
 #, python-brace-format
 msgid "Preview: {title}"
 msgstr "Aperçu : {title}"
 
-#: chrono_thumbnails/ui/settingswindow.py:165
+#: chrono_thumbnails/ui/settingswindow.py:174
 #, python-brace-format
 msgid ""
 "Grid {columns} x {rows}, thumbnails {thumbnail_width} x {thumbnail_height}, "
@@ -3025,75 +3030,77 @@ msgstr ""
 "Grille {columns} x {rows}, vignettes {thumbnail_width} x {thumbnail_height}, "
 "planche {width} x {height} pixels"
 
-#: chrono_thumbnails/ui/settingswindow.py:166
-#: chrono_thumbnails/ui/updatewindows.py:59
+#: chrono_thumbnails/ui/settingswindow.py:175
+#: chrono_thumbnails/ui/updatewindows.py:60
 msgid "Close"
 msgstr "Fermer"
 
-#: chrono_thumbnails/ui/settingswindow.py:263
+#: chrono_thumbnails/ui/settingswindow.py:275
 msgid "The profile the pages under Profiles show and change"
 msgstr "Le profil que montrent et modifient les pages sous Profils"
 
-#: chrono_thumbnails/ui/settingswindow.py:264
+#: chrono_thumbnails/ui/settingswindow.py:276
 msgid "New profile, with the defaults"
 msgstr "Nouveau profil, avec les valeurs par défaut"
 
-#: chrono_thumbnails/ui/settingswindow.py:265
+#: chrono_thumbnails/ui/settingswindow.py:277
 msgid "Rename the profile"
 msgstr "Renommer le profil"
 
-#: chrono_thumbnails/ui/settingswindow.py:266
-#: chrono_thumbnails/ui/settingswindow.py:768
+#: chrono_thumbnails/ui/settingswindow.py:278
+#: chrono_thumbnails/ui/settingswindow.py:781
 msgid "Delete the profile"
 msgstr "Supprimer le profil"
 
-#: chrono_thumbnails/ui/settingswindow.py:268
+#: chrono_thumbnails/ui/settingswindow.py:280
 msgid "Show or hide the drawing of the sheet"
 msgstr "Afficher ou masquer le dessin de la planche"
 
-#: chrono_thumbnails/ui/settingswindow.py:270
+#: chrono_thumbnails/ui/settingswindow.py:282
 msgid "More"
 msgstr "Plus"
 
-#: chrono_thumbnails/ui/settingswindow.py:272
+#: chrono_thumbnails/ui/settingswindow.py:284
 msgid "Save as…"
 msgstr "Enregistrer sous…"
 
-#: chrono_thumbnails/ui/settingswindow.py:273
+#: chrono_thumbnails/ui/settingswindow.py:285
 msgid "Import…"
 msgstr "Importer…"
 
-#: chrono_thumbnails/ui/settingswindow.py:274
+#: chrono_thumbnails/ui/settingswindow.py:286
 msgid "Export…"
 msgstr "Exporter…"
 
-#: chrono_thumbnails/ui/settingswindow.py:319
-#: chrono_thumbnails/ui/settingswindow.py:1017
+#: chrono_thumbnails/ui/settingswindow.py:331
+#: chrono_thumbnails/ui/settingswindow.py:1026
 msgid "Restore Defaults"
 msgstr "Restaurer les valeurs par défaut"
 
-#: chrono_thumbnails/ui/settingswindow.py:323
+#: chrono_thumbnails/ui/settingswindow.py:335
 msgid "OK"
 msgstr "OK"
 
-#: chrono_thumbnails/ui/settingswindow.py:324
+#: chrono_thumbnails/ui/settingswindow.py:336
 msgid "Apply"
 msgstr "Appliquer"
 
-#: chrono_thumbnails/ui/settingswindow.py:325
+#: chrono_thumbnails/ui/settingswindow.py:337
+#: chrono_thumbnails/ui/settingswindow.py:1027
+#: chrono_thumbnails/ui/settingswindow.py:1089
 msgid "Cancel"
 msgstr "Annuler"
 
-#: chrono_thumbnails/ui/settingswindow.py:554
+#: chrono_thumbnails/ui/settingswindow.py:567
 msgid "This value cannot be used; the setting keeps its previous value."
 msgstr ""
 "Cette valeur est inutilisable ; le paramètre garde sa valeur précédente."
 
-#: chrono_thumbnails/ui/settingswindow.py:640
+#: chrono_thumbnails/ui/settingswindow.py:653
 msgid "Profile name:"
 msgstr "Nom du profil :"
 
-#: chrono_thumbnails/ui/settingswindow.py:647
+#: chrono_thumbnails/ui/settingswindow.py:660
 msgid ""
 "A profile name cannot be empty, start or end with a space, start with a dot, "
 "or hold a slash."
@@ -3101,114 +3108,114 @@ msgstr ""
 "Un nom de profil ne peut pas être vide, commencer ou finir par une espace, "
 "commencer par un point ni contenir de barre oblique."
 
-#: chrono_thumbnails/ui/settingswindow.py:649
+#: chrono_thumbnails/ui/settingswindow.py:662
 #, python-brace-format
 msgid "A profile named {name} already exists."
 msgstr "Un profil nommé {name} existe déjà."
 
-#: chrono_thumbnails/ui/settingswindow.py:658
+#: chrono_thumbnails/ui/settingswindow.py:671
 #, python-brace-format
 msgid "The profile could not be saved ({reason})."
 msgstr "Le profil n'a pas pu être enregistré ({reason})."
 
-#: chrono_thumbnails/ui/settingswindow.py:665
-#: chrono_thumbnails/ui/settingswindow.py:667
+#: chrono_thumbnails/ui/settingswindow.py:678
+#: chrono_thumbnails/ui/settingswindow.py:680
 msgid "New profile"
 msgstr "Nouveau profil"
 
-#: chrono_thumbnails/ui/settingswindow.py:674
-#: chrono_thumbnails/ui/settingswindow.py:675
+#: chrono_thumbnails/ui/settingswindow.py:687
+#: chrono_thumbnails/ui/settingswindow.py:688
 msgid "Save the profile as"
 msgstr "Enregistrer le profil sous"
 
-#: chrono_thumbnails/ui/settingswindow.py:674
+#: chrono_thumbnails/ui/settingswindow.py:687
 #, python-brace-format
 msgid "{original} copy"
 msgstr "Copie de {original}"
 
-#: chrono_thumbnails/ui/settingswindow.py:684
-#: chrono_thumbnails/ui/settingswindow.py:690
+#: chrono_thumbnails/ui/settingswindow.py:697
+#: chrono_thumbnails/ui/settingswindow.py:703
 msgid "Rename profile"
 msgstr "Renommer le profil"
 
-#: chrono_thumbnails/ui/settingswindow.py:690
+#: chrono_thumbnails/ui/settingswindow.py:703
 #, python-brace-format
 msgid "The profile could not be renamed ({reason})."
 msgstr "Le profil n'a pas pu être renommé ({reason})."
 
-#: chrono_thumbnails/ui/settingswindow.py:706
-#: chrono_thumbnails/ui/settingswindow.py:711
+#: chrono_thumbnails/ui/settingswindow.py:719
+#: chrono_thumbnails/ui/settingswindow.py:724
 msgid "Delete profile"
 msgstr "Supprimer le profil"
 
-#: chrono_thumbnails/ui/settingswindow.py:706
+#: chrono_thumbnails/ui/settingswindow.py:719
 #, python-brace-format
 msgid "Delete the profile {name}?"
 msgstr "Supprimer le profil {name} ?"
 
-#: chrono_thumbnails/ui/settingswindow.py:711
+#: chrono_thumbnails/ui/settingswindow.py:724
 #, python-brace-format
 msgid "The profile could not be deleted ({reason})."
 msgstr "Le profil n'a pas pu être supprimé ({reason})."
 
-#: chrono_thumbnails/ui/settingswindow.py:722
+#: chrono_thumbnails/ui/settingswindow.py:735
 msgid "Import a profile"
 msgstr "Importer un profil"
 
-#: chrono_thumbnails/ui/settingswindow.py:722
+#: chrono_thumbnails/ui/settingswindow.py:735
 #, python-brace-format
 msgid "Profiles (*{SUFFIX});;All files (*)"
 msgstr "Profils (*{SUFFIX});;Tous les fichiers (*)"
 
-#: chrono_thumbnails/ui/settingswindow.py:729
-#: chrono_thumbnails/ui/settingswindow.py:732
-#: chrono_thumbnails/ui/settingswindow.py:736
-#: chrono_thumbnails/ui/settingswindow.py:741
+#: chrono_thumbnails/ui/settingswindow.py:742
+#: chrono_thumbnails/ui/settingswindow.py:745
+#: chrono_thumbnails/ui/settingswindow.py:749
+#: chrono_thumbnails/ui/settingswindow.py:754
 msgid "Import profile"
 msgstr "Importer le profil"
 
-#: chrono_thumbnails/ui/settingswindow.py:729
+#: chrono_thumbnails/ui/settingswindow.py:742
 #, python-brace-format
 msgid "{chosen} could not be imported: {error}."
 msgstr "{chosen} n'a pas pu être importé : {error}."
 
-#: chrono_thumbnails/ui/settingswindow.py:732
+#: chrono_thumbnails/ui/settingswindow.py:745
 #, python-brace-format
 msgid "{chosen} could not be read ({reason})."
 msgstr "{chosen} n'a pas pu être lu ({reason})."
 
-#: chrono_thumbnails/ui/settingswindow.py:736
+#: chrono_thumbnails/ui/settingswindow.py:749
 #, python-brace-format
 msgid "A profile named {name} already exists. Name of the imported profile:"
 msgstr "Un profil nommé {name} existe déjà. Nom du profil importé :"
 
-#: chrono_thumbnails/ui/settingswindow.py:749
+#: chrono_thumbnails/ui/settingswindow.py:762
 msgid "Export the profile"
 msgstr "Exporter le profil"
 
-#: chrono_thumbnails/ui/settingswindow.py:749
+#: chrono_thumbnails/ui/settingswindow.py:762
 #, python-brace-format
 msgid "Profiles (*{SUFFIX})"
 msgstr "Profils (*{SUFFIX})"
 
-#: chrono_thumbnails/ui/settingswindow.py:756
+#: chrono_thumbnails/ui/settingswindow.py:769
 msgid "Export profile"
 msgstr "Exporter le profil"
 
-#: chrono_thumbnails/ui/settingswindow.py:756
+#: chrono_thumbnails/ui/settingswindow.py:769
 #, python-brace-format
 msgid "The profile could not be written to {path} ({reason})."
 msgstr "Le profil n'a pas pu être écrit dans {path} ({reason})."
 
-#: chrono_thumbnails/ui/settingswindow.py:768
+#: chrono_thumbnails/ui/settingswindow.py:781
 msgid "The last profile cannot be deleted"
 msgstr "Le dernier profil ne peut pas être supprimé"
 
-#: chrono_thumbnails/ui/settingswindow.py:962
+#: chrono_thumbnails/ui/settingswindow.py:975
 msgid "Preview a video"
 msgstr "Aperçu d'une vidéo"
 
-#: chrono_thumbnails/ui/settingswindow.py:972
+#: chrono_thumbnails/ui/settingswindow.py:985
 #, python-brace-format
 msgid ""
 "These settings take effect in a later version:\n"
@@ -3219,37 +3226,34 @@ msgstr ""
 "\n"
 "{settings}"
 
-#: chrono_thumbnails/ui/settingswindow.py:984
+#: chrono_thumbnails/ui/settingswindow.py:997
 msgid "Reading the video…"
 msgstr "Lecture de la vidéo…"
 
-#: chrono_thumbnails/ui/settingswindow.py:989
+#: chrono_thumbnails/ui/settingswindow.py:1002
 #, python-brace-format
 msgid "Frame {done} of {total}…"
 msgstr "Image {done} sur {total}…"
 
-#: chrono_thumbnails/ui/settingswindow.py:999
+#: chrono_thumbnails/ui/settingswindow.py:1012
 #, python-brace-format
 msgid "The preview could not be made: {error}"
 msgstr "L'aperçu n'a pas pu être créé : {error}"
 
-#: chrono_thumbnails/ui/settingswindow.py:1014
-#, python-brace-format
-msgid "Put every setting of {page} back to its default?"
-msgstr "Remettre chaque paramètre de {page} à sa valeur par défaut ?"
+#: chrono_thumbnails/ui/settingswindow.py:1029
+msgid "Restore defaults"
+msgstr "Restaurer les valeurs par défaut"
 
-#: chrono_thumbnails/ui/settingswindow.py:1016
-#, python-brace-format
-msgid "Put every setting of {page} of the profile {name} back to its default?"
-msgstr ""
-"Remettre chaque paramètre de {page} du profil {name} à sa valeur par défaut ?"
+#: chrono_thumbnails/ui/settingswindow.py:1029
+msgid "Restore the default values on this page?"
+msgstr "Restaurer les valeurs par défaut de cette page ?"
 
-#: chrono_thumbnails/ui/settingswindow.py:1044
+#: chrono_thumbnails/ui/settingswindow.py:1057
 #, python-brace-format
 msgid "The profile {name} could not be saved ({reason})."
 msgstr "Le profil {name} n'a pas pu être enregistré ({reason})."
 
-#: chrono_thumbnails/ui/settingswindow.py:1052
+#: chrono_thumbnails/ui/settingswindow.py:1065
 #, python-brace-format
 msgid ""
 "The settings could not be saved ({reason}); they apply until the program "
@@ -3257,6 +3261,22 @@ msgid ""
 msgstr ""
 "Les paramètres n'ont pas pu être enregistrés ({reason}) ; ils s'appliquent "
 "jusqu'à la fermeture du programme."
+
+#: chrono_thumbnails/ui/settingswindow.py:1086
+msgid "Save the changes you made in Settings?"
+msgstr "Enregistrer les modifications apportées dans Paramètres ?"
+
+#: chrono_thumbnails/ui/settingswindow.py:1086
+msgid "Unsaved changes"
+msgstr "Modifications non enregistrées"
+
+#: chrono_thumbnails/ui/settingswindow.py:1087
+msgid "Discard"
+msgstr "Ignorer"
+
+#: chrono_thumbnails/ui/settingswindow.py:1088
+msgid "Save"
+msgstr "Enregistrer"
 
 #: chrono_thumbnails/ui/sheet.py:176
 #, python-brace-format
@@ -3382,61 +3402,63 @@ msgstr "Pas de planche : {error}"
 msgid "Drawing"
 msgstr "Dessin"
 
-#: chrono_thumbnails/ui/updatewindows.py:46
+#: chrono_thumbnails/ui/updatewindows.py:47
 msgid "Checking…"
 msgstr "Vérification…"
 
-#: chrono_thumbnails/ui/updatewindows.py:47
+#: chrono_thumbnails/ui/updatewindows.py:48
 #, python-brace-format
 msgid "You have the newest version, {running}."
 msgstr "Vous avez la version la plus récente, {running}."
 
-#: chrono_thumbnails/ui/updatewindows.py:48
+#: chrono_thumbnails/ui/updatewindows.py:49
 #, python-brace-format
 msgid "Chrono Thumbnails {version} is available."
 msgstr "Chrono Thumbnails {version} est disponible."
 
-#: chrono_thumbnails/ui/updatewindows.py:50
+#: chrono_thumbnails/ui/updatewindows.py:51
 msgid "GitHub could not be reached. Try again later."
 msgstr "GitHub est inaccessible. Réessayez plus tard."
 
-#: chrono_thumbnails/ui/updatewindows.py:51
+#: chrono_thumbnails/ui/updatewindows.py:52
 msgid "GitHub did not answer the question. Try again later."
 msgstr "GitHub n'a pas répondu à la question. Réessayez plus tard."
 
-#: chrono_thumbnails/ui/updatewindows.py:52
+#: chrono_thumbnails/ui/updatewindows.py:53
 msgid "Update available"
 msgstr "Mise à jour disponible"
 
-#: chrono_thumbnails/ui/updatewindows.py:53
+#: chrono_thumbnails/ui/updatewindows.py:54
 #, python-brace-format
 msgid "Chrono Thumbnails {version} is available. You have {running}."
 msgstr "Chrono Thumbnails {version} est disponible. Vous avez {running}."
 
-#: chrono_thumbnails/ui/updatewindows.py:54
+#: chrono_thumbnails/ui/updatewindows.py:55
 #, python-brace-format
 msgid "What is new in Chrono Thumbnails {version} (on GitHub)"
 msgstr "Nouveautés de Chrono Thumbnails {version} (sur GitHub)"
 
-#: chrono_thumbnails/ui/updatewindows.py:56
+#: chrono_thumbnails/ui/updatewindows.py:57
 msgid "Skip this update"
 msgstr "Ignorer cette mise à jour"
 
-#: chrono_thumbnails/ui/updatewindows.py:57
+#: chrono_thumbnails/ui/updatewindows.py:58
 msgid "Later"
 msgstr "Plus tard"
 
-#: chrono_thumbnails/ui/updatewindows.py:60
+#: chrono_thumbnails/ui/updatewindows.py:61
 msgid "Restart"
 msgstr "Redémarrer"
 
-#: chrono_thumbnails/ui/updatewindows.py:61
+#: chrono_thumbnails/ui/updatewindows.py:62
 #, python-brace-format
 msgid ""
 "Chrono Thumbnails {version} is installed. Restart the program to use it."
-msgstr "Chrono Thumbnails {version} est installé. Redémarrez le programme pour l’utiliser."
+msgstr ""
+"Chrono Thumbnails {version} est installé. Redémarrez le programme pour "
+"l’utiliser."
 
-#: chrono_thumbnails/ui/updatewindows.py:62
+#: chrono_thumbnails/ui/updatewindows.py:63
 msgid ""
 "Thumbnails are being made. The update stops this run and starts Chrono "
 "Thumbnails again. Go on?"
@@ -3444,26 +3466,37 @@ msgstr ""
 "Des miniatures sont en cours de création. La mise à jour arrête cette "
 "exécution et relance Chrono Thumbnails. Continuer ?"
 
-#: chrono_thumbnails/ui/updatewindows.py:63
+#: chrono_thumbnails/ui/updatewindows.py:64
 msgid "Downloading the update…"
 msgstr "Téléchargement de la mise à jour…"
 
-#: chrono_thumbnails/ui/updatewindows.py:64
+#: chrono_thumbnails/ui/updatewindows.py:65
 msgid "Downloading the update… {done:,} of {total:,} MB"
 msgstr "Téléchargement de la mise à jour… {done:,} sur {total:,} MB"
 
-#: chrono_thumbnails/ui/updatewindows.py:65
+#: chrono_thumbnails/ui/updatewindows.py:66
 msgid "Installing the update… your system may ask for its password."
 msgstr ""
 "Installation de la mise à jour… votre système peut demander son mot de passe."
 
-#: chrono_thumbnails/ui/updatewindows.py:66
+#: chrono_thumbnails/ui/updatewindows.py:67
 msgid "The download was interrupted. Try again later."
 msgstr "Le téléchargement a été interrompu. Réessayez plus tard."
 
-#: chrono_thumbnails/ui/updatewindows.py:67
+#: chrono_thumbnails/ui/updatewindows.py:68
 msgid "The update could not be downloaded. Try again later."
 msgstr "La mise à jour n'a pas pu être téléchargée. Réessayez plus tard."
+
+#, python-brace-format
+#~ msgid "Put every setting of {page} back to its default?"
+#~ msgstr "Remettre chaque paramètre de {page} à sa valeur par défaut ?"
+
+#, python-brace-format
+#~ msgid ""
+#~ "Put every setting of {page} of the profile {name} back to its default?"
+#~ msgstr ""
+#~ "Remettre chaque paramètre de {page} du profil {name} à sa valeur par "
+#~ "défaut ?"
 
 #~ msgid "Off"
 #~ msgstr "Inactif"

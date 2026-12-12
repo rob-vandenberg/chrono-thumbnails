@@ -16,13 +16,15 @@ from chrono_thumbnails.ui.programscale import program_scale, scaled_size, set_pr
 from chrono_thumbnails.ui.settingswindow import LEAST_INSIDE_HEIGHT, SettingsWindow
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_scaling.py 3.0.141"
+__version__ = "test_ui_scaling.py 3.1.146"
 
 # --- Version history ----------------------------------------------------
+# v3.1.146: Cancel with changes answers Discard (D-037)
 # v3.0.141: The main window has 12 between its edge and its content, scaled (the application requirements, 2.5)
 # v3.0.136: The least height is the inside's, 550 (the owner)
 # v2.0.119: Lines on whole pixels, and the Settings window on its screen at a large scale (the owner's test of 2.0.118)
 # v2.0.118: Initial release (D-031)
+from tests.ui.test_ui_windows import Chooses
 
 
 @pytest.fixture(autouse=True)
@@ -56,8 +58,9 @@ def test_the_slider_runs_from_50_to_200_in_steps_of_5_with_a_mark_every_25(qtbot
     assert slider.value() == 135  # on a step
 
 
-def test_the_scale_applies_when_the_slider_is_let_go_and_cancel_puts_it_back(qtbot: QtBot) -> None:
+def test_the_scale_applies_when_the_slider_is_let_go_and_cancel_puts_it_back(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch) -> None:
     # the owner: at once when the mouse button is let go, not while it is dragged; Cancel puts the scale in use before back
+    Chooses(monkeypatch, "discard")  # Cancel and the end of the test throw the changes away (D-037)
     window = general_window(qtbot)
     slider = window.pages[GENERAL].findChild(QSlider)
     assert isinstance(slider, QSlider)
@@ -129,8 +132,9 @@ def test_the_stored_scale_is_read_back_from_the_settings_file(qtbot: QtBot) -> N
     assert usable_scale(load_settings().program.values.get("ui_scale")) == 175
 
 
-def test_cancel_keeps_the_settings_window_as_large_as_at_the_scale_put_back(qtbot: QtBot) -> None:
+def test_cancel_keeps_the_settings_window_as_large_as_at_the_scale_put_back(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch) -> None:
     # a reviewer of 2.0.118: Cancel saved the window at the size of the scale it took back, so it opened at that size next time
+    Chooses(monkeypatch, "discard")  # Cancel and the end of the test throw the changes away (D-037)
     window = general_window(qtbot)
     window.show()
     qtbot.waitExposed(window)
@@ -160,8 +164,9 @@ def test_a_stored_scale_that_cannot_be_used_shows_100_on_the_slider(qtbot: QtBot
     assert isinstance(slider, QSlider) and slider.value() == 100
 
 
-def test_the_wheel_over_the_slider_scrolls_the_page_until_the_slider_is_chosen(qtbot: QtBot) -> None:
+def test_the_wheel_over_the_slider_scrolls_the_page_until_the_slider_is_chosen(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch) -> None:
     # a reviewer of 2.0.118: scrolling the page past the slider rescaled the whole program
+    Chooses(monkeypatch, "discard")  # Cancel and the end of the test throw the changes away (D-037)
     window = general_window(qtbot)
     window.show()
     qtbot.waitExposed(window)
@@ -211,8 +216,9 @@ def test_every_line_falls_on_a_whole_pixel(qtbot: QtBot, scale: int) -> None:
         assert all(abs(one - other) <= 3 for one, other in zip(part_at_100, part_at_scale, strict=True)), (part_at_100, part_at_scale)
 
 
-def test_at_200_on_a_low_screen_the_settings_window_and_its_buttons_stay_on_it(qtbot: QtBot) -> None:
+def test_at_200_on_a_low_screen_the_settings_window_and_its_buttons_stay_on_it(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch) -> None:
     # the owner, Q227: the least height gives way to the screen, so the buttons stay on it; the test screen is 800 pixels high
+    Chooses(monkeypatch, "discard")  # Cancel and the end of the test throw the changes away (D-037)
     window = general_window(qtbot)
     window.show()
     qtbot.waitExposed(window)

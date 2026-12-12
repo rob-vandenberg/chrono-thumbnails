@@ -22,14 +22,16 @@ from chrono_thumbnails.ui.settingswindow import SettingsWindow
 from tests.test_language import write_mo
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_language.py 3.0.133"
+__version__ = "test_ui_language.py 3.1.146"
 
 # --- Version history ----------------------------------------------------
+# v3.1.146: The Settings window's title names the program (D-037)
 # v3.0.133: The tests of switching languages start in US English, so they are marked english_words (D-034)
 # v2.0.125: Every page of the Settings window opens from its sidebar row in another language
 # v2.0.121: Initial release (D-033)
 
-DUTCH: dict[str, str | tuple[str, ...]] = {"Settings": "Instellingen", "Start": "Beginnen", "Language": "Taal", "General": "Algemeen"}
+DUTCH: dict[str, str | tuple[str, ...]] = {"Settings": "Instellingen", "{program} - Settings": "{program} - Instellingen", "Start": "Beginnen", "Language": "Taal", "General": "Algemeen"}
+from tests.ui.test_ui_windows import Chooses
 
 
 def application() -> QApplication:
@@ -67,13 +69,14 @@ def pick(settings: SettingsWindow, code: str) -> None:
 
 
 @pytest.mark.english_words
-def test_a_language_picked_shows_at_once_in_every_window_and_cancel_puts_the_one_before_back(qtbot: QtBot) -> None:
+def test_a_language_picked_shows_at_once_in_every_window_and_cancel_puts_the_one_before_back(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch) -> None:
+    Chooses(monkeypatch, "discard")  # Cancel and the end of the test throw the changes away (D-037)
     main, settings = windows(qtbot)
-    assert (main.start_button.text(), settings.windowTitle()) == ("Start", "Settings")
+    assert (main.start_button.text(), settings.windowTitle()) == ("Start", "Chrono Thumbnails - Settings")
     pick(settings, "nl")
     assert language.in_use() == "nl"
     assert (main.start_button.text(), main.settings_button.text()) == ("Beginnen", "Instellingen")  # the main window, at once
-    assert settings.windowTitle() == "Instellingen" and settings.items[GENERAL].text(0) == "Algemeen"  # and Settings itself
+    assert settings.windowTitle() == "Chrono Thumbnails - Instellingen" and settings.items[GENERAL].text(0) == "Algemeen"  # and Settings itself
     settings.reject()
     assert language.in_use() == language.DEFAULT_LANGUAGE
     assert (main.start_button.text(), settings.items[GENERAL].text(0)) == ("Start", "General")
@@ -120,8 +123,9 @@ def test_japanese_has_a_font_on_every_computer() -> None:
 
 
 @pytest.mark.english_words
-def test_every_sidebar_row_opens_its_own_page_in_another_language(qtbot: QtBot, dutch_at_hand: Path) -> None:
+def test_every_sidebar_row_opens_its_own_page_in_another_language(qtbot: QtBot, dutch_at_hand: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     # 2.0.125, the owner: in Dutch "Indeling" was lit but General stayed in view, as the window took the row's words for its page
+    Chooses(monkeypatch, "discard")  # Cancel and the end of the test throw the changes away (D-037)
     pages = (*PROFILE_PAGES, *SHARED_PAGES)
     write_mo(dutch_at_hand / "nl.mo", {**DUTCH, **{page: f"NL {page}" for page in pages}})
     _main, settings = windows(qtbot)

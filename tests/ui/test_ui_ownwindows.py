@@ -25,9 +25,10 @@ from chrono_thumbnails.ui.settingswindow import SettingsWindow
 from tests.conftest import VideoSamples
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_ownwindows.py 3.0.134"
+__version__ = "test_ui_ownwindows.py 3.1.146"
 
 # --- Version history ----------------------------------------------------
+# v3.1.146: The Settings window's title names the program (D-037)
 # v3.0.134: A list opens under its box in a window with room for it there; it stays inside its window (the owner)
 # v3.0.133: Tests run in Dutch too: the Include subfolders box is found by its place; a test of the US English words is marked english_words (D-034)
 # v3.0.130: Every file window and Add URL is given the key of its place (D-034)
@@ -351,8 +352,9 @@ def test_the_answer_about_subfolders_is_written_at_once(qtbot: QtBot, monkeypatc
 
 
 @pytest.mark.english_words
-def test_no_window_but_the_main_one_carries_the_programs_name(qtbot: QtBot) -> None:
-    # D-017: the program's name and version stand in the main window's title alone
+def test_no_window_but_the_main_one_and_settings_carries_the_programs_name(qtbot: QtBot) -> None:
+    # D-017: the program's name and version stand in the main window's title; the Settings window is titled "<Program name> -
+    # Settings", without the version (APPLICATION-REQUIREMENTS 1.1, D-037)
     main = MainWindow()
     qtbot.addWidget(main)
     assert "Chrono Thumbnails" in main.windowTitle()
@@ -360,7 +362,7 @@ def test_no_window_but_the_main_one_carries_the_programs_name(qtbot: QtBot) -> N
     save_profile(Profile("A"))
     window = SettingsWindow("A", Settings(), main)
     qtbot.addWidget(window)
-    assert window.windowTitle() == "Settings"
+    assert window.windowTitle() == "Chrono Thumbnails - Settings"
 
 
 def test_the_drop_downs_of_the_program_are_the_ones_that_drop_down(qtbot: QtBot) -> None:

@@ -917,3 +917,11 @@ tests get a 1600 x 1000 screen, as test_ui_windows does; the 800-pixel offscreen
 That screen showed Q256: the first opening gives the pane its least 240, not kept, so it reopened at 320 and the window 92 wider;
 keep_place now keeps the first width. Also 12 pixels: the least width was still stale (977) when restoreGeometry ran; the layout
 is settled first. The new test fails on 3.0.144.
+
+## 3.1.146 (2026-12-12): the Settings window as the requirements say (D-037, step 1)
+The owner's comparison with the application requirements document, points 1 to 6 and the 2-pixel gaps: the title
+"Chrono Thumbnails - Settings"; a window with minimize and maximize; OK, Apply and Cancel in the order Qt's QDialogButtonBox gives
+for the system (ownwindows.in_system_order), none the default; the Unsaved changes and Restore defaults questions made by
+ownwindows.choose, which places buttons at the left and the right edge; 6 pixels between answers one under the other. Tests: a
+question no test answers fails the test (conftest), Chooses answers one. Found on the way: the throw-away button box was also given
+deleteLater while Python owned it, which deleted it twice and crashed the test run now and then; it is freed by Python alone.
