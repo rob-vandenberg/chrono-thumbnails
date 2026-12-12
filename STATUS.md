@@ -1,6 +1,7 @@
 # Status
 
 ## Now
+Version 3.1.151: started with --dark or --light, the Settings window shows that theme, Cancel keeps it, and the stored theme only changes when you choose one in Settings.
 Version 3.1.150 is step 5 (D-037): F1 opens the About window with the name and version, the copyright, the GitHub link, the licence beside its own scroll bar, Check for Update and Close. With it the five steps of the requirements of 2026-12-12 are done, and the release follows.
 Version 3.1.149 is step 4 (D-037): Factory reset warns with the text of the requirements, Reset at the left and Cancel at the right; a file that cannot be deleted is skipped and the program still starts again.
 Version 3.1.148 is step 3 (D-037): the update goes through the steps of the requirements. Update available offers Skip This Update, Update and Close; the download shows only Stop; Update downloaded offers Install and Close; on Linux Installing update shows only Cancel; Update complete offers Restart and Later. A run goes on while the update downloads and installs. The texts name no program, and a copy started from the source folder starts again through its own start file.

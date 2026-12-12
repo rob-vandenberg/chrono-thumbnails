@@ -23,7 +23,7 @@ from chrono_thumbnails.core.language import N_, _
 from chrono_thumbnails.core.videonames import KNOWN_EXTENSIONS
 from chrono_thumbnails.core.webaddress import Video
 from chrono_thumbnails.ui import languageswitch
-from chrono_thumbnails.ui.colours import apply_colours, button_icon
+from chrono_thumbnails.ui.colours import apply_colours, button_icon, forget_theme_of_this_run, theme_of_this_run
 from chrono_thumbnails.ui.leaving import leave
 from chrono_thumbnails.ui.programscale import program_scale, scaled_size, set_program_scale, usable_scale, when_scaled
 from chrono_thumbnails.ui.scaledsizes import (LARGEST_PART_OF_SCREEN, add_scaled_spacing, set_scaled_fixed_width, set_scaled_margins, set_scaled_minimum_width,
@@ -41,9 +41,10 @@ from chrono_thumbnails.ui.sketchpane import (HANDLE_WIDTH, LEAST_WIDTH, OWN_WIDT
                                              draw_dots, draw_info)
 
 # --- Version ------------------------------------------------------------
-__version__ = "settingswindow.py 3.1.149"
+__version__ = "settingswindow.py 3.1.151"
 
 # --- Version history ----------------------------------------------------
+# v3.1.151: Started with --dark or --light, Theme shows that theme; Cancel keeps it; OK without touching Theme keeps the stored one
 # v3.1.149: The Factory reset warning of the requirements: its text, Reset at the left and Cancel at the right, no line about a run
 # v3.1.147: Check Now and Delete All Settings in title case; Restore Defaults on General gives the computer's language (D-037)
 # v3.1.146: Titled "Chrono Thumbnails - Settings", a window with minimize and maximize; OK, Apply and Cancel in the system's order and
@@ -110,6 +111,7 @@ LEAST_INSIDE_WIDTH = 720
 LEAST_INSIDE_HEIGHT = 550
 # the keys of the buttons of the questions this window asks (choose)
 RESTORE, CANCEL, DISCARD, SAVE = "restore", "cancel", "discard", "save"
+THEME_KEY = "colour_scheme"
 
 
 UPDATES_GROUP = N_("Check for updates")  # its group on General (D-032)
@@ -209,6 +211,7 @@ class SettingsWindow(QDialog):
             None, lambda: self.settings.program.text("update_check"), self)
         self.followed: str | None = chosen  # the main window's profile under its current name; None once it is deleted
         self.kept_program: dict[str, FieldValue] = dict(settings.program.values)  # as at the last Apply, for Cancel
+        self.theme_chosen = False  # a theme chosen in this window, which takes the place of the one --dark or --light started with
         self.visited: dict[str, Visited] = {}  # every profile visited, by its name: one record, so its parts come and go together
         self.changed: set[str] = set()  # the profiles with changes that OK or Apply writes
         self.profile: Profile | None = None
@@ -391,7 +394,7 @@ class SettingsWindow(QDialog):
 
         for key, editor in self.editors.items():
             if BY_KEY[key].program:
-                editor.show(settings.program.values[key])
+                editor.show(self.current(key))
         self.fill_names(chosen)
         # what loading the settings reported, and what loading the profile shown first reported: neither hides the other (D-034)
         first = self.visited[self.profile.name].problems if self.profile is not None else ""
@@ -550,12 +553,17 @@ class SettingsWindow(QDialog):
     # --- the values ---------------------------------------------------------------------------------------------------------------
 
     def current(self, key: str) -> FieldValue:
+        """The value shown: started with --dark or --light, Theme shows the theme in use, while the stored one stays (D-037)."""
+        if key == THEME_KEY and not self.theme_chosen and (this_run := theme_of_this_run()) is not None:
+            return this_run
         if BY_KEY[key].program:
             return self.settings.program.values[key]
         return self.profile.values[key] if self.profile is not None else default_of(BY_KEY[key])
 
     def field_changed(self, key: str, value: FieldValue) -> None:
         spec = BY_KEY[key]
+        if key == THEME_KEY:
+            self.theme_chosen = True
         if spec.program:
             try:
                 self.settings.program.set(key, value)
@@ -1029,6 +1037,8 @@ class SettingsWindow(QDialog):
             if spec.tab != page:
                 continue
             if shared:
+                if spec.key == THEME_KEY:
+                    self.theme_chosen = True
                 self.settings.program.set(spec.key, default_of(spec))
                 show_at_once(spec.key, default_of(spec))
             elif self.profile is not None:
@@ -1062,6 +1072,8 @@ class SettingsWindow(QDialog):
         else:
             self.settings.problems.clear()  # the whole file was written with usable values: the load problems are over
             self.kept_program = dict(self.settings.program.values)
+            if self.theme_chosen:
+                forget_theme_of_this_run()  # the theme saved now is the theme of this run too
         self.say("\n".join(failed))
         self.update_buttons()
         if failed:
@@ -1099,6 +1111,8 @@ class SettingsWindow(QDialog):
             for key in AT_ONCE:
                 if shown.get(key) != self.kept_program.get(key):
                     show_at_once(key, self.kept_program.get(key, default_of(BY_KEY[key])))
+        if self.theme_chosen and (this_run := theme_of_this_run()) is not None:
+            apply_colours(this_run)  # Cancel gives back the theme the window opened in, the one --dark or --light started with (D-037)
         self.changed.clear()
         self.keep_place()
         super().reject()

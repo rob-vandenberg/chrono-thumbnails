@@ -15,9 +15,10 @@ from chrono_thumbnails.config.fields import SCHEME_DARK, SCHEME_LIGHT, SCHEME_SY
 from chrono_thumbnails.ui.themes import DARK, LIGHT, palette_of, set_theme_in_use, theme_in_use
 
 # --- Version ------------------------------------------------------------
-__version__ = "colours.py 3.0.140"
+__version__ = "colours.py 3.1.151"
 
 # --- Version history ----------------------------------------------------
+# v3.1.151: The theme of this run, from --dark or --light, is kept apart from the stored one (D-037)
 # v3.0.140: The palette comes from the program's own Dark and Light tables (themes.py); the outline of tick boxes is drawn with them (D-036)
 # v3.0.132: A comment says why _following is module-wide (D-034)
 # v2.0.118: The layer over Fusion moved into the scaled style (scaledstyle.py, D-031); the icons and outlines stay here
@@ -80,6 +81,24 @@ def apply_colours(choice: str) -> None:
 
         hints.colorSchemeChanged.connect(system_switched)
     _paint()
+
+
+_this_run: list[str | None] = [None]  # the theme --dark or --light started this run in; the stored setting stays (D-037)
+
+
+def start_in_theme(choice: str) -> None:
+    """This run in this theme, over the stored one, which stays as it is (APPLICATION-REQUIREMENTS 9.3.8)."""
+    _this_run[0] = choice
+    apply_colours(choice)
+
+
+def theme_of_this_run() -> str | None:
+    """The theme of --dark or --light, until the person saves a theme of their own in Settings."""
+    return _this_run[0]
+
+
+def forget_theme_of_this_run() -> None:
+    _this_run[0] = None
 
 
 def faded(colour: QColor) -> QColor:

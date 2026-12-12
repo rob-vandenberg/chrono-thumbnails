@@ -951,3 +951,9 @@ Points 34 to 38 of the comparison: ui/aboutwindow.py built to section 16 and 11.
 the hard wraps inside its sentences, its own scroll bar beside the field; Check for Update with its answers in 320 pixels. Found
 on the way: End did not reach the end of the licence, because a wrapped paragraph's lines are only counted once it is laid out;
 Home and End move the cursor instead of the scroll bar.
+
+## 3.1.151 (2026-12-12): Settings shows the theme of --dark and --light (D-037 item 14)
+The owner: started with --dark, Settings shows Dark, so Cancel changes nothing. The theme of the run is kept apart in
+colours.py (start_in_theme, theme_of_this_run); Settings shows it under Theme until a theme is chosen there; Cancel gives it
+back; OK and Apply store the theme only when one was chosen, so the stored setting stays otherwise (9.3.8). The new tests fail
+on 3.1.150.

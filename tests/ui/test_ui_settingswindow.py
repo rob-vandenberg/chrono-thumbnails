@@ -27,9 +27,10 @@ from tests.ui.test_ui_sheet import fast_profile
 from tests.ui.test_ui_windows import Answers, Chooses
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_settingswindow.py 3.1.146"
+__version__ = "test_ui_settingswindow.py 3.1.151"
 
 # --- Version history ----------------------------------------------------
+# v3.1.151: Started with --dark, Theme shows Dark, Cancel keeps it, OK keeps the stored theme unless one is chosen (D-037)
 # v3.1.146: The title, minimize and maximize, the system's button order, no default button, the Unsaved changes and Restore defaults questions, 6 between round buttons (D-037)
 # v3.0.144: The short text of the ellipsis test fits beside the buttons in every language
 # v3.0.136: The inside first opens and is at least 720 x 550, scaled; exactly 24 above the buttons; a frame of width 0 is known (the owner)
@@ -451,6 +452,51 @@ def test_cancel_puts_the_colours_back_at_once(qtbot: QtBot, monkeypatch: pytest.
     Chooses(monkeypatch, "discard")
     window.reject()
     assert applied == ["dark", "system"] and load_settings().program.text("colour_scheme") == "system"
+
+
+def started_dark(monkeypatch: pytest.MonkeyPatch) -> list[str]:
+    """The program as --dark starts it, over the stored "Follow the system"; the colours put in use from here are listed."""
+    monkeypatch.setattr(colours, "_this_run", ["dark"])
+    applied: list[str] = []
+    monkeypatch.setattr(settingswindow, "apply_colours", applied.append)
+    return applied
+
+
+def test_started_with_dark_the_theme_shows_dark_and_cancel_changes_nothing(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch) -> None:
+    # the owner, 3.1.151: Settings shows the theme in use; APPLICATION-REQUIREMENTS 9.3.8: the stored setting stays (D-037)
+    applied = started_dark(monkeypatch)
+    window = settings_window(qtbot)
+    assert window.editors["colour_scheme"].options["dark"].isChecked()
+    window.reject()
+    assert applied == [] and load_settings().program.text("colour_scheme") == "system"
+
+
+def test_started_with_dark_cancel_after_another_theme_gives_dark_back(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch) -> None:
+    applied = started_dark(monkeypatch)
+    window = settings_window(qtbot)
+    window.editors["colour_scheme"].options["light"].click()
+    Chooses(monkeypatch, "discard")
+    window.reject()
+    assert applied[0] == "light" and applied[-1] == "dark" and colours.theme_of_this_run() == "dark"
+    assert load_settings().program.text("colour_scheme") == "system"
+
+
+def test_started_with_dark_ok_without_touching_the_theme_keeps_the_stored_one(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch) -> None:
+    started_dark(monkeypatch)
+    window = settings_window(qtbot)
+    window.field_changed("update_check", "weekly")
+    window.ok_button.click()
+    stored = load_settings().program
+    assert stored.text("update_check") == "weekly" and stored.text("colour_scheme") == "system"
+    assert colours.theme_of_this_run() == "dark"
+
+
+def test_started_with_dark_a_theme_chosen_in_settings_is_stored(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch) -> None:
+    started_dark(monkeypatch)
+    window = settings_window(qtbot)
+    window.editors["colour_scheme"].options["light"].click()
+    window.ok_button.click()
+    assert load_settings().program.text("colour_scheme") == "light" and colours.theme_of_this_run() is None
 
 
 def test_colours_chosen_and_kept_apply_at_the_next_start(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch) -> None:
