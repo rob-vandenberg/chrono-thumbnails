@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: Chrono Thumbnails\n"
 "Report-Msgid-Bugs-To: https://github.com/rob-vandenberg/chrono-thumbnails/"
 "issues\n"
-"POT-Creation-Date: 2026-12-12 19:37+0100\n"
+"POT-Creation-Date: 2026-12-12 19:44+0100\n"
 "PO-Revision-Date: 2026-12-09 12:00+0100\n"
 "Last-Translator: Chrono Thumbnails\n"
 "Language-Team: Chrono Thumbnails\n"
@@ -375,13 +375,13 @@ msgid "Sheet border"
 msgstr "シートの枠線"
 
 #: chrono_thumbnails/config/fields.py:183
-#: chrono_thumbnails/ui/mainwindow.py:355
+#: chrono_thumbnails/ui/mainwindow.py:358
 msgid "File"
 msgstr "ファイル"
 
 #: chrono_thumbnails/config/fields.py:183
 #: chrono_thumbnails/config/fields.py:387
-#: chrono_thumbnails/ui/mainwindow.py:311
+#: chrono_thumbnails/ui/mainwindow.py:313
 msgid "Name"
 msgstr "名前"
 
@@ -2413,6 +2413,21 @@ msgstr ""
 msgid "The installation has been cancelled."
 msgstr "インストールはキャンセルされました。"
 
+#: chrono_thumbnails/ui/aboutwindow.py:32
+#, python-brace-format
+msgid "About {program}"
+msgstr "{program} について"
+
+#: chrono_thumbnails/ui/aboutwindow.py:33
+msgid "Check for Update"
+msgstr "更新を確認"
+
+#: chrono_thumbnails/ui/aboutwindow.py:34
+#: chrono_thumbnails/ui/settingswindow.py:177
+#: chrono_thumbnails/ui/updatewindows.py:74
+msgid "Close"
+msgstr "閉じる"
+
 #: chrono_thumbnails/ui/combine.py:37
 #, python-brace-format
 msgid "the sheet {path} could not be read ({errorString})"
@@ -2452,239 +2467,239 @@ msgstr "更新を開始できませんでした: {reason}"
 msgid "Update"
 msgstr "更新"
 
-#: chrono_thumbnails/ui/mainwindow.py:159
+#: chrono_thumbnails/ui/mainwindow.py:161
 msgid "Ready for processing"
 msgstr "処理の準備完了"
 
-#: chrono_thumbnails/ui/mainwindow.py:160
+#: chrono_thumbnails/ui/mainwindow.py:162
 msgid "Skipped: sheet exists"
 msgstr "スキップ: シートが既にあります"
 
-#: chrono_thumbnails/ui/mainwindow.py:161
+#: chrono_thumbnails/ui/mainwindow.py:163
 msgid "Cancelled"
 msgstr "キャンセルしました"
 
-#: chrono_thumbnails/ui/mainwindow.py:162
+#: chrono_thumbnails/ui/mainwindow.py:164
 msgid "Lists of videos (*.txt *.lst);;All files (*)"
 msgstr "動画のリスト (*.txt *.lst);;すべてのファイル (*)"
 
-#: chrono_thumbnails/ui/mainwindow.py:163
+#: chrono_thumbnails/ui/mainwindow.py:165
 msgid "%v of %m frames, %p%"
 msgstr "%v / %m フレーム、%p%"
 
-#: chrono_thumbnails/ui/mainwindow.py:312
+#: chrono_thumbnails/ui/mainwindow.py:314
 msgid "Date"
 msgstr "日付"
 
-#: chrono_thumbnails/ui/mainwindow.py:331
+#: chrono_thumbnails/ui/mainwindow.py:334
 msgid "Add Folders"
 msgstr "フォルダーを追加"
 
-#: chrono_thumbnails/ui/mainwindow.py:332
+#: chrono_thumbnails/ui/mainwindow.py:335
 msgid "Add Files"
 msgstr "ファイルを追加"
 
-#: chrono_thumbnails/ui/mainwindow.py:333
-#: chrono_thumbnails/ui/mainwindow.py:570
+#: chrono_thumbnails/ui/mainwindow.py:336
+#: chrono_thumbnails/ui/mainwindow.py:573
 msgid "Add URL"
 msgstr "URL を追加"
 
-#: chrono_thumbnails/ui/mainwindow.py:334
+#: chrono_thumbnails/ui/mainwindow.py:337
 msgid "Add videos by web address (http, https, ftp, …), one per line"
 msgstr "Web アドレス (http、https、ftp、…) で動画を追加します (1行に1つ)"
 
-#: chrono_thumbnails/ui/mainwindow.py:341
-#: chrono_thumbnails/ui/mainwindow.py:1075
-#: chrono_thumbnails/ui/mainwindow.py:1203
+#: chrono_thumbnails/ui/mainwindow.py:344
+#: chrono_thumbnails/ui/mainwindow.py:1092
+#: chrono_thumbnails/ui/mainwindow.py:1220
 msgid "Progress"
 msgstr "進行状況"
 
-#: chrono_thumbnails/ui/mainwindow.py:342
+#: chrono_thumbnails/ui/mainwindow.py:345
 msgid "Items: 0"
 msgstr "項目: 0"
 
-#: chrono_thumbnails/ui/mainwindow.py:355
+#: chrono_thumbnails/ui/mainwindow.py:358
 msgid "Length"
 msgstr "長さ"
 
-#: chrono_thumbnails/ui/mainwindow.py:355
+#: chrono_thumbnails/ui/mainwindow.py:358
 msgid "Size"
 msgstr "サイズ"
 
-#: chrono_thumbnails/ui/mainwindow.py:383
+#: chrono_thumbnails/ui/mainwindow.py:386
 msgid "Move the chosen videos to the top of the list"
 msgstr "選んだ動画をリストの先頭に移動"
 
-#: chrono_thumbnails/ui/mainwindow.py:385
+#: chrono_thumbnails/ui/mainwindow.py:388
 msgid "Move the chosen videos one place up"
 msgstr "選んだ動画を1つ上に移動"
 
-#: chrono_thumbnails/ui/mainwindow.py:387
+#: chrono_thumbnails/ui/mainwindow.py:390
 msgid "Move the chosen videos one place down"
 msgstr "選んだ動画を1つ下に移動"
 
-#: chrono_thumbnails/ui/mainwindow.py:389
+#: chrono_thumbnails/ui/mainwindow.py:392
 msgid "Move the chosen videos to the bottom of the list"
 msgstr "選んだ動画をリストの末尾に移動"
 
-#: chrono_thumbnails/ui/mainwindow.py:392
-#: chrono_thumbnails/ui/mainwindow.py:1228
+#: chrono_thumbnails/ui/mainwindow.py:395
+#: chrono_thumbnails/ui/mainwindow.py:1245
 #: chrono_thumbnails/ui/updatewindows.py:75
 msgid "Stop"
 msgstr "停止"
 
-#: chrono_thumbnails/ui/mainwindow.py:393
+#: chrono_thumbnails/ui/mainwindow.py:396
 msgid "Stop making sheets; the work waits while you are asked"
 msgstr "シートの作成を停止します。確認中は作業が待機します"
 
-#: chrono_thumbnails/ui/mainwindow.py:394
+#: chrono_thumbnails/ui/mainwindow.py:397
 msgid "Remove"
 msgstr "削除"
 
-#: chrono_thumbnails/ui/mainwindow.py:395
+#: chrono_thumbnails/ui/mainwindow.py:398
 msgid "Clear All"
 msgstr "すべてクリア"
 
-#: chrono_thumbnails/ui/mainwindow.py:396
+#: chrono_thumbnails/ui/mainwindow.py:399
 msgid "Remove every video from the list"
 msgstr "リストからすべての動画を削除"
 
-#: chrono_thumbnails/ui/mainwindow.py:397
+#: chrono_thumbnails/ui/mainwindow.py:400
 msgid "Clear Completed"
 msgstr "完了分をクリア"
 
-#: chrono_thumbnails/ui/mainwindow.py:398
+#: chrono_thumbnails/ui/mainwindow.py:401
 #, python-brace-format
 msgid "Remove the videos marked {mark}"
 msgstr "{mark} の付いた動画を削除"
 
-#: chrono_thumbnails/ui/mainwindow.py:399
+#: chrono_thumbnails/ui/mainwindow.py:402
 msgid "Import List"
 msgstr "リストをインポート"
 
-#: chrono_thumbnails/ui/mainwindow.py:400
+#: chrono_thumbnails/ui/mainwindow.py:403
 msgid "Add the videos of a list file to this list"
 msgstr "リストファイルの動画をこのリストに追加"
 
-#: chrono_thumbnails/ui/mainwindow.py:401
+#: chrono_thumbnails/ui/mainwindow.py:404
 msgid "Export List"
 msgstr "リストをエクスポート"
 
-#: chrono_thumbnails/ui/mainwindow.py:402
+#: chrono_thumbnails/ui/mainwindow.py:405
 msgid "Write this list of videos to a file"
 msgstr "この動画のリストをファイルに書き出す"
 
-#: chrono_thumbnails/ui/mainwindow.py:405
+#: chrono_thumbnails/ui/mainwindow.py:408
 msgid "Start"
 msgstr "開始"
 
-#: chrono_thumbnails/ui/mainwindow.py:406
-#: chrono_thumbnails/ui/mainwindow.py:1300
+#: chrono_thumbnails/ui/mainwindow.py:409
+#: chrono_thumbnails/ui/mainwindow.py:1317
 #: chrono_thumbnails/ui/settingswindow.py:87
 msgid "Settings"
 msgstr "設定"
 
-#: chrono_thumbnails/ui/mainwindow.py:407
 #: chrono_thumbnails/ui/mainwindow.py:410
+#: chrono_thumbnails/ui/mainwindow.py:413
 msgid "The profiles, where the sheets go, and the program's own settings"
 msgstr "プロファイル、シートの保存先、プログラム自体の設定"
 
-#: chrono_thumbnails/ui/mainwindow.py:441
+#: chrono_thumbnails/ui/mainwindow.py:444
 msgid "The profile used for every video in the run"
 msgstr "実行中のすべての動画に使うプロファイル"
 
-#: chrono_thumbnails/ui/mainwindow.py:445
+#: chrono_thumbnails/ui/mainwindow.py:448
 #: chrono_thumbnails/ui/settingswindow.py:294
 msgid "Profile:"
 msgstr "プロファイル:"
 
-#: chrono_thumbnails/ui/mainwindow.py:459
+#: chrono_thumbnails/ui/mainwindow.py:462
 msgid "Sort:"
 msgstr "並べ替え:"
 
-#: chrono_thumbnails/ui/mainwindow.py:474
+#: chrono_thumbnails/ui/mainwindow.py:477
 msgid "How many videos are worked on at the same time"
 msgstr "同時に処理する動画の本数"
 
-#: chrono_thumbnails/ui/mainwindow.py:481
+#: chrono_thumbnails/ui/mainwindow.py:484
 msgid "Videos at the same time:"
 msgstr "同時に処理する動画:"
 
-#: chrono_thumbnails/ui/mainwindow.py:532
+#: chrono_thumbnails/ui/mainwindow.py:535
 #, python-brace-format
 msgid "The default profile could not be saved ({value})."
 msgstr "既定のプロファイルを保存できませんでした ({value})。"
 
-#: chrono_thumbnails/ui/mainwindow.py:550
+#: chrono_thumbnails/ui/mainwindow.py:553
 msgid "Add a folder"
 msgstr "フォルダーを追加"
 
-#: chrono_thumbnails/ui/mainwindow.py:556
+#: chrono_thumbnails/ui/mainwindow.py:559
 #, python-brace-format
 msgid "The settings could not be written ({reason})."
 msgstr "設定を保存できませんでした ({reason})。"
 
-#: chrono_thumbnails/ui/mainwindow.py:563
+#: chrono_thumbnails/ui/mainwindow.py:566
 msgid "Add videos"
 msgstr "動画を追加"
 
-#: chrono_thumbnails/ui/mainwindow.py:563
+#: chrono_thumbnails/ui/mainwindow.py:566
 #: chrono_thumbnails/ui/settingswindow.py:971
 #, python-brace-format
 msgid "Videos ({patterns});;All files (*)"
 msgstr "動画 ({patterns});;すべてのファイル (*)"
 
-#: chrono_thumbnails/ui/mainwindow.py:570
+#: chrono_thumbnails/ui/mainwindow.py:573
 msgid "Web addresses of videos, one per line (http, https, ftp, …):"
 msgstr "動画の Web アドレス (1行に1つ。http、https、ftp、…):"
 
-#: chrono_thumbnails/ui/mainwindow.py:575
+#: chrono_thumbnails/ui/mainwindow.py:578
 #, python-brace-format
 msgid "{address}: not a web address of a video"
 msgstr "{address}: 動画の Web アドレスではありません"
 
-#: chrono_thumbnails/ui/mainwindow.py:602
+#: chrono_thumbnails/ui/mainwindow.py:605
 msgid "Remove this video from the list"
 msgstr "この動画をリストから削除"
 
-#: chrono_thumbnails/ui/mainwindow.py:629
+#: chrono_thumbnails/ui/mainwindow.py:632
 msgid "unreadable"
 msgstr "読み込めません"
 
-#: chrono_thumbnails/ui/mainwindow.py:684
+#: chrono_thumbnails/ui/mainwindow.py:701
 msgid "Export the list of videos"
 msgstr "動画のリストをエクスポート"
 
-#: chrono_thumbnails/ui/mainwindow.py:691
+#: chrono_thumbnails/ui/mainwindow.py:708
 #, python-brace-format
 msgid "The list could not be written ({value})"
 msgstr "リストを書き込めませんでした ({value})"
 
-#: chrono_thumbnails/ui/mainwindow.py:693
+#: chrono_thumbnails/ui/mainwindow.py:710
 #, python-brace-format
 msgid "List written: {name}"
 msgstr "リストを書き込みました: {name}"
 
-#: chrono_thumbnails/ui/mainwindow.py:698
+#: chrono_thumbnails/ui/mainwindow.py:715
 msgid "Import a list of videos"
 msgstr "動画のリストをインポート"
 
-#: chrono_thumbnails/ui/mainwindow.py:704
+#: chrono_thumbnails/ui/mainwindow.py:721
 #, python-brace-format
 msgid "The list could not be read ({value})"
 msgstr "リストを読み込めませんでした ({value})"
 
-#: chrono_thumbnails/ui/mainwindow.py:719
+#: chrono_thumbnails/ui/mainwindow.py:736
 #, python-brace-format
 msgid "{shortened}: not found"
 msgstr "{shortened}: 見つかりません"
 
-#: chrono_thumbnails/ui/mainwindow.py:721
+#: chrono_thumbnails/ui/mainwindow.py:738
 #, python-brace-format
 msgid "{name} holds no videos"
 msgstr "{name} に動画がありません"
 
-#: chrono_thumbnails/ui/mainwindow.py:802
+#: chrono_thumbnails/ui/mainwindow.py:819
 msgid ""
 "Sort the list of files by name; press again to turn it around, and once more "
 "to use the order you added them in"
@@ -2692,7 +2707,7 @@ msgstr ""
 "ファイルのリストを名前で並べ替えます。もう一度押すと逆順になり、さらに押すと"
 "追加した順に戻ります"
 
-#: chrono_thumbnails/ui/mainwindow.py:804
+#: chrono_thumbnails/ui/mainwindow.py:821
 msgid ""
 "Sort the list of files by the file's date and time; press again to turn it "
 "around, and once more to use the order you added them in"
@@ -2700,23 +2715,23 @@ msgstr ""
 "ファイルのリストをファイルの日時で並べ替えます。もう一度押すと逆順になり、さ"
 "らに押すと追加した順に戻ります"
 
-#: chrono_thumbnails/ui/mainwindow.py:967
+#: chrono_thumbnails/ui/mainwindow.py:984
 #, python-brace-format
 msgid "{address}: not a file or folder on this computer"
 msgstr ""
 "{address}: このコンピューター上のファイルまたはフォルダーではありません"
 
-#: chrono_thumbnails/ui/mainwindow.py:1011
+#: chrono_thumbnails/ui/mainwindow.py:1028
 #, python-brace-format
 msgid "Items: {topLevelItemCount}"
 msgstr "項目: {topLevelItemCount}"
 
-#: chrono_thumbnails/ui/mainwindow.py:1029
+#: chrono_thumbnails/ui/mainwindow.py:1046
 #: chrono_thumbnails/ui/settingswindow.py:980
 msgid "Not available yet"
 msgstr "まだ利用できません"
 
-#: chrono_thumbnails/ui/mainwindow.py:1030
+#: chrono_thumbnails/ui/mainwindow.py:1047
 #, python-brace-format
 msgid ""
 "These settings take effect in a later version:\n"
@@ -2731,64 +2746,64 @@ msgstr ""
 "\n"
 "今すぐシートを作るには、プロファイルまたは設定で他の設定を選んでください。"
 
-#: chrono_thumbnails/ui/mainwindow.py:1053
+#: chrono_thumbnails/ui/mainwindow.py:1070
 msgid "Progress: looking for sheets whose video is gone…"
 msgstr "進行状況: 動画がなくなったシートを探しています…"
 
-#: chrono_thumbnails/ui/mainwindow.py:1061
+#: chrono_thumbnails/ui/mainwindow.py:1078
 #, python-brace-format
 msgid "The output folder could not be gone through ({error})"
 msgstr "出力フォルダーを調べられませんでした ({error})"
 
-#: chrono_thumbnails/ui/mainwindow.py:1065
+#: chrono_thumbnails/ui/mainwindow.py:1082
 #, python-brace-format
 msgid "Deleted {count} sheet whose video is gone"
 msgid_plural "Deleted {count} sheets whose video is gone"
 msgstr[0] "動画がなくなったシートを {count} 枚削除しました"
 
-#: chrono_thumbnails/ui/mainwindow.py:1150
+#: chrono_thumbnails/ui/mainwindow.py:1167
 #, python-brace-format
 msgid "{note} (and {count} more)"
 msgid_plural "{note} (and {count} more)"
 msgstr[0] "{note} (ほか {count} 件)"
 
-#: chrono_thumbnails/ui/mainwindow.py:1154
+#: chrono_thumbnails/ui/mainwindow.py:1171
 #, python-brace-format
 msgid "{output} already existed"
 msgstr "{output} は既にありました"
 
-#: chrono_thumbnails/ui/mainwindow.py:1163
+#: chrono_thumbnails/ui/mainwindow.py:1180
 #, python-brace-format
 msgid "Failed: {error}"
 msgstr "失敗: {error}"
 
-#: chrono_thumbnails/ui/mainwindow.py:1189
+#: chrono_thumbnails/ui/mainwindow.py:1206
 msgid "Progress: combining the sheets into one picture…"
 msgstr "進行状況: シートを1枚の画像にまとめています…"
 
-#: chrono_thumbnails/ui/mainwindow.py:1196
+#: chrono_thumbnails/ui/mainwindow.py:1213
 #, python-brace-format
 msgid "Combined picture: {files}"
 msgstr "まとめた画像: {files}"
 
-#: chrono_thumbnails/ui/mainwindow.py:1198
+#: chrono_thumbnails/ui/mainwindow.py:1215
 #, python-brace-format
 msgid "Combine all files into one picture: {error}"
 msgstr "すべてのファイルを1枚の画像にまとめる: {error}"
 
-#: chrono_thumbnails/ui/mainwindow.py:1228
+#: chrono_thumbnails/ui/mainwindow.py:1245
 msgid "Are you sure you want to abort the running process?"
 msgstr "実行中の処理を中止してもよろしいですか?"
 
-#: chrono_thumbnails/ui/mainwindow.py:1229
+#: chrono_thumbnails/ui/mainwindow.py:1246
 msgid "Yes, abort"
 msgstr "はい、中止します"
 
-#: chrono_thumbnails/ui/mainwindow.py:1230
+#: chrono_thumbnails/ui/mainwindow.py:1247
 msgid "Continue processing"
 msgstr "処理を続ける"
 
-#: chrono_thumbnails/ui/mainwindow.py:1300
+#: chrono_thumbnails/ui/mainwindow.py:1317
 #, python-brace-format
 msgid ""
 "The settings could not be written ({reason}); the window sizes and the last "
@@ -2901,7 +2916,9 @@ msgstr ""
 msgid ""
 "Every profile, template and setting will be deleted. Backup your data first "
 "if you want to keep them. A factory reset cannot be undone."
-msgstr "すべてのプロファイル、テンプレート、設定が削除されます。残したい場合は、先にデータをバックアップしてください。初期化は元に戻せません。"
+msgstr ""
+"すべてのプロファイル、テンプレート、設定が削除されます。残したい場合は、先に"
+"データをバックアップしてください。初期化は元に戻せません。"
 
 #: chrono_thumbnails/ui/settingswindow.py:122
 msgid "Reset"
@@ -2920,11 +2937,6 @@ msgid ""
 msgstr ""
 "グリッド {columns} x {rows}、サムネイル {thumbnail_width} x "
 "{thumbnail_height}、シート {width} x {height} ピクセル"
-
-#: chrono_thumbnails/ui/settingswindow.py:177
-#: chrono_thumbnails/ui/updatewindows.py:74
-msgid "Close"
-msgstr "閉じる"
 
 #: chrono_thumbnails/ui/settingswindow.py:277
 msgid "The profile the pages under Profiles show and change"

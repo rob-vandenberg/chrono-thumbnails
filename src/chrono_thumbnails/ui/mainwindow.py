@@ -44,13 +44,15 @@ from chrono_thumbnails.ui.scaledsizes import add_scaled_spacing, set_scaled_marg
 from chrono_thumbnails.ui.scaledstyle import ScaledStyle
 from chrono_thumbnails.ui.settingswindow import SettingsWindow
 from chrono_thumbnails.ui.sheet import clock
+from chrono_thumbnails.ui.aboutwindow import AboutWindow
 from chrono_thumbnails.ui.updatewindows import Updates
 from chrono_thumbnails.ui.sheetjob import SheetResult, make_sheet, not_yet_working, read_source
 
 # --- Version ------------------------------------------------------------
-__version__ = "mainwindow.py 3.0.141"
+__version__ = "mainwindow.py 3.1.150"
 
 # --- Version history ----------------------------------------------------
+# v3.1.150: F1 opens the About window (D-037)
 # v3.0.141: 12 between the window edge and its content, scaled (the application requirements, 2.5)
 # v3.0.139: Videos at the same time 50 pixels narrower (the owner's mock-up)
 # v3.0.132: One _place_rows and _blank_pixmap; queue_items used; orphan_folder and combined_name from below; comments (D-034)
@@ -319,6 +321,7 @@ class MainWindow(QMainWindow):
         self.settings: Settings = load_settings()
         # the automatic check for updates, shortly after the start and then every hour (D-032); started once the window shows
         self.updates = Updates(self, lambda: self.settings.program.text("update_check"), self)
+        self.about: AboutWindow | None = None
         apply_colours(self.settings.program.text("colour_scheme"))  # the saved choice of light or dark windows (D-017)
         self._run: BackgroundRun | None = None
         self._asking = False  # the Stop question stands: a run that takes over meanwhile starts held (D-018 item 15)
@@ -666,16 +669,30 @@ class MainWindow(QMainWindow):
 
     def add_shortcuts(self) -> None:
         """The keys of the reference program (D-018 item 14): Ins adds files, Shift+Ins adds folders, Del removes the chosen rows,
-        Ctrl+Del clears the list, Ctrl+Enter starts, Esc stops, Ctrl+S opens the Settings (D-029)."""
+        Ctrl+Del clears the list, Ctrl+Enter starts, Esc stops, Ctrl+S opens the Settings (D-029), F1 opens the About window (D-037)."""
         # every key presses its own button, so a key can never do what the button cannot do at that moment (a run, for one)
         keys: tuple[tuple[str, Callable[[], None]], ...] = (
             ("Ins", self.add_files_button.click), ("Shift+Ins", self.add_folders_button.click),
             ("Del", self.remove_button.click), ("Ctrl+Del", self.clear_button.click),
             ("Ctrl+Return", self.start_button.click), ("Ctrl+Enter", self.start_button.click),
-            ("Esc", self.stop_button.click), ("Ctrl+S", self.settings_button.click))
+            ("Esc", self.stop_button.click), ("Ctrl+S", self.settings_button.click), ("F1", self.show_about))
         for key, action in keys:
             shortcut = QShortcut(QKeySequence(key), self)
             shortcut.activated.connect(action)
+
+    def show_about(self) -> None:
+        """The About window (APPLICATION-REQUIREMENTS 16): one at a time, brought to the front when it is open already."""
+        if self.about is None:
+            self.about = AboutWindow(self.updates, self)
+            self.about.finished.connect(self._about_closed)
+        self.about.show()
+        self.about.raise_()
+        self.about.activateWindow()
+
+    def _about_closed(self) -> None:
+        if self.about is not None:
+            self.about.deleteLater()
+        self.about = None
 
     def export_list(self) -> None:
         """Export List: every video of the list, one full path or web address per line, in a text file the person chooses, as the

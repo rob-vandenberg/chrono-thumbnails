@@ -945,3 +945,9 @@ through .venv/bin/chrono-thumbnails. The new tests fail on 3.1.147.
 Points 31 to 33 of the comparison: the warning's text word for word, Reset at the left and Cancel at the right (ownwindows.choose),
 no line about a run; a file that cannot be deleted is skipped and the program starts again without a warning. The new tests fail
 on 3.1.148; the test that the warning is a dialog box guards what already worked.
+
+## 3.1.150 (2026-12-12): the About window (D-037, step 5)
+Points 34 to 38 of the comparison: ui/aboutwindow.py built to section 16 and 11.6, opened with F1; the packaged licence without
+the hard wraps inside its sentences, its own scroll bar beside the field; Check for Update with its answers in 320 pixels. Found
+on the way: End did not reach the end of the licence, because a wrapped paragraph's lines are only counted once it is laid out;
+Home and End move the cursor instead of the scroll bar.
