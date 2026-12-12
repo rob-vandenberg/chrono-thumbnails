@@ -1,10 +1,12 @@
 """UI Scaling (D-031): the slider on General, when the scale applies, Cancel, what grows and what keeps its size."""
+from collections import Counter
 from collections.abc import Iterator
 
 import pytest
-from PySide6.QtCore import QPoint, QPointF, Qt
-from PySide6.QtGui import QWheelEvent
-from PySide6.QtWidgets import QApplication, QGroupBox, QPushButton, QSlider, QSpinBox, QWidget
+from PySide6.QtCore import QPoint, QPointF, QRect, Qt
+from PySide6.QtGui import QImage, QWheelEvent
+from PySide6.QtWidgets import (QApplication, QGroupBox, QPushButton, QSlider, QSpinBox, QStyle, QStyleOptionSlider, QVBoxLayout,
+                               QWidget)
 from pytestqt.qtbot import QtBot
 
 from chrono_thumbnails.config.fields import GENERAL
@@ -16,9 +18,10 @@ from chrono_thumbnails.ui.programscale import program_scale, scaled_size, set_pr
 from chrono_thumbnails.ui.settingswindow import LEAST_INSIDE_HEIGHT, SettingsWindow
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_scaling.py 3.1.146"
+__version__ = "test_ui_scaling.py 3.1.152"
 
 # --- Version history ----------------------------------------------------
+# v3.1.152: The slider handle is drawn whole and every tick is one sharp pixel (the owner)
 # v3.1.146: Cancel with changes answers Discard (D-037)
 # v3.0.141: The main window has 12 between its edge and its content, scaled (the application requirements, 2.5)
 # v3.0.136: The least height is the inside's, 550 (the owner)
@@ -214,6 +217,44 @@ def test_every_line_falls_on_a_whole_pixel(qtbot: QtBot, scale: int) -> None:
     for part_at_100, part_at_scale in zip(at_100, at_scale, strict=True):
         # the same pixels within 3 steps of lightness, for the gradients of Fusion; a faint second line differed by 20 and more
         assert all(abs(one - other) <= 3 for one, other in zip(part_at_100, part_at_scale, strict=True)), (part_at_100, part_at_scale)
+
+
+def shown_slider(qtbot: QtBot) -> tuple[QWidget, QSlider, QImage, QRect]:
+    """The UI scaling's slider as General shows it, drawn at its own size: the picture and the place of its handle."""
+    host = QWidget()
+    column = QVBoxLayout(host)
+    slider = QSlider(Qt.Orientation.Horizontal)
+    slider.setRange(50, 200)
+    slider.setTickInterval(25)
+    slider.setTickPosition(QSlider.TickPosition.TicksAbove)
+    slider.setValue(100)
+    column.addWidget(slider)
+    qtbot.addWidget(host)
+    host.resize(470, host.sizeHint().height())
+    host.show()
+    QApplication.processEvents()
+    option = QStyleOptionSlider()
+    slider.initStyleOption(option)
+    handle = slider.style().subControlRect(QStyle.ComplexControl.CC_Slider, option, QStyle.SubControl.SC_SliderHandle, slider)
+    return host, slider, slider.grab().toImage(), handle  # the host too: the slider lives only as long as it does
+
+
+@pytest.mark.parametrize("scale", [100, 150])
+def test_the_slider_handle_is_drawn_whole_and_every_tick_is_one_sharp_pixel(qtbot: QtBot, scale: int) -> None:
+    # the owner, 3.1.152: the handle lost its bottom row, as the slider was one pixel lower than where Fusion puts the handle; the
+    # ticks fell on the line between two pixels and were drawn half in each
+    set_program_scale(scale)
+    _host, slider, image, handle = shown_slider(qtbot)
+    assert handle.bottom() < slider.height()
+    middle = handle.center().x()
+    bottom, above = image.pixelColor(middle, handle.bottom()), image.pixelColor(middle, handle.bottom() - 1)
+    assert bottom.lightness() < above.lightness() - 20  # the outline, darker than the fill just above it
+    row = [image.pixelColor(x, 1).name() for x in range(image.width())]
+    background = Counter(row).most_common(1)[0][0]
+    marks = [x for x, name in enumerate(row) if name != background]
+    runs = [x for x in marks if x - 1 not in marks]
+    assert len(runs) == 7 and len(marks) == 7, marks  # 50 to 200 in marks of 25: seven ticks, each one pixel wide
+    assert len({row[x] for x in marks}) == 1  # all at full strength, never half of two
 
 
 def test_at_200_on_a_low_screen_the_settings_window_and_its_buttons_stay_on_it(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch) -> None:

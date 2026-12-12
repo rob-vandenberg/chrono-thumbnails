@@ -17,9 +17,10 @@ from chrono_thumbnails.ui.programscale import scaled_size
 from chrono_thumbnails.ui.themes import colour
 
 # --- Version ------------------------------------------------------------
-__version__ = "themedraw.py 3.0.140"
+__version__ = "themedraw.py 3.1.152"
 
 # --- Version history ----------------------------------------------------
+# v3.1.152: A slider's tick marks through the middle of their pixels, one sharp pixel wide (the owner)
 # v3.0.140: Initial: buttons, fields, frames, headers, scroll bars, number boxes, dropdowns, sliders and tick boxes in the theme's colours (D-036)
 
 RADIUS_PX: float = 3.0  # the rounding of buttons, fields and frames, at 100 %
@@ -387,17 +388,19 @@ def _draw_ticks(option: QStyleOptionSlider, painter: QPainter, groove: QRect, ho
         return
     rect = _rect(option)
     length = scaled_size(TICK_PX)
-    painter.setPen(QPen(colour("frame"), 1))
-    span = groove.width() if horizontal else groove.height()
+    pen = QPen(colour("frame"), 1)
+    pen.setCapStyle(Qt.PenCapStyle.FlatCap)  # exactly as long as the mark, never half a pixel past its ends
+    painter.setPen(pen)
+    span = (groove.width() if horizontal else groove.height()) - 1  # from the groove's first pixel to its last, never one past it
     value = least
     while value <= most:
         offset = QStyle.sliderPositionFromValue(least, most, value, span, _field(option, "upsideDown", bool))
         if horizontal:
-            x = groove.left() + offset
-            painter.drawLine(x, rect.top(), x, rect.top() + length)
+            x = groove.left() + offset + 0.5  # through the middle of a pixel: one sharp pixel wide, never half of two (the owner, 3.1.152)
+            painter.drawLine(QPointF(x, rect.top()), QPointF(x, rect.top() + length))
         else:
-            y = groove.top() + offset
-            painter.drawLine(rect.left(), y, rect.left() + length, y)
+            y = groove.top() + offset + 0.5
+            painter.drawLine(QPointF(rect.left(), y), QPointF(rect.left() + length, y))
         value += interval
 
 

@@ -957,3 +957,9 @@ The owner: started with --dark, Settings shows Dark, so Cancel changes nothing. 
 colours.py (start_in_theme, theme_of_this_run); Settings shows it under Theme until a theme is chosen there; Cancel gives it
 back; OK and Apply store the theme only when one was chosen, so the stored setting stays otherwise (9.3.8). The new tests fail
 on 3.1.150.
+
+## 3.1.152 (2026-12-12): the slider handle whole and its ticks sharp (D-036)
+The owner saw the UI scaling handle without its bottom outline. Measured: the slider was 20 pixels high while Fusion put the
+15-pixel handle at rows 6 to 20; the style now makes every slider as thick as its handle reaches. The ticks were drawn with
+anti-aliasing on the line between two pixels, half in each; they go through the middle of their pixels now, and end on the
+groove's last pixel, where the last tick was one pixel past it. The new test fails on 3.1.151.

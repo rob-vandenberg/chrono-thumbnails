@@ -10,7 +10,7 @@ from typing import cast, override
 from PySide6.QtCore import QPoint, QPointF, QRect, QRectF, QSize, QSizeF
 from PySide6.QtGui import QFont, QFontInfo, QFontMetrics, QIcon, QImage, QPainter
 from PySide6.QtWidgets import (QApplication, QProxyStyle, QSizePolicy, QStyle, QStyleFactory, QStyleHintReturn, QStyleOption,
-                               QStyleOptionButton, QStyleOptionComboBox, QStyleOptionComplex, QStyleOptionTab,
+                               QStyleOptionButton, QStyleOptionComboBox, QStyleOptionComplex, QStyleOptionSlider, QStyleOptionTab,
                                QStyleOptionTabWidgetFrame, QStyleOptionToolButton, QToolBar, QToolButton, QWidget)
 from PySide6.QtCore import Qt
 
@@ -21,9 +21,10 @@ from chrono_thumbnails.ui.themeicons import theme_icon
 from chrono_thumbnails.ui.programscale import is_measuring_at_full_size, program_scale, scaled_size, set_measuring_at_full_size
 
 # --- Version ------------------------------------------------------------
-__version__ = "scaledstyle.py 3.0.140"
+__version__ = "scaledstyle.py 3.1.152"
 
 # --- Version history ----------------------------------------------------
+# v3.1.152: A slider is as thick as its handle reaches, so its last row of pixels is never cut off (the owner)
 # v3.0.140: Buttons, fields, frames, lists, scroll bars and tick boxes drawn in the theme's colours; every icon the program's own (D-036)
 # v3.0.132: A comment says how many scaled screens there can be (D-034)
 # v2.0.119: Every part drawn at its real size, with Fusion's own sizes scaled through the dots per inch, so lines fall on whole pixels
@@ -31,6 +32,7 @@ __version__ = "scaledstyle.py 3.0.140"
 
 LEAST_LINE_HEIGHT: int = 14  # the least height Qt gives the line of words in a dropdown or a field
 ROUNDED_PARTS: int = 3  # how many parts of a tab are rounded: its ends, its icon and its button
+MOST_HANDLE_STEPS: int = 4  # a slider grows to its handle in a turn or two; the handle never moves with the size more often than this
 ICON_GAP: int = 4  # Qt's own gap between the icon and the word of a tool button, in real pixels at every scale
 
 
@@ -237,6 +239,8 @@ class ScaledStyle(QProxyStyle):
     @override
     def sizeFromContents(self, type: QStyle.ContentsType, option: QStyleOption, size: QSize, widget: QWidget | None = None) -> QSize:  # noqa: A002
         result = self._scaled_size_from_contents(type, option, size, widget)
+        if type == QStyle.ContentsType.CT_Slider and isinstance(option, QStyleOptionSlider):
+            return self._room_for_the_handle(option, result, widget)
         if type != QStyle.ContentsType.CT_ToolButton or not isinstance(option, QStyleOptionToolButton) or not _is_toolbar_button(widget):
             return result
         # At least a square; the arrow of a button with a menu of its own comes on top of it.
@@ -244,6 +248,21 @@ class ScaledStyle(QProxyStyle):
         has_arrow = bool(features & QStyleOptionToolButton.ToolButtonFeature.MenuButtonPopup)
         arrow = self.pixelMetric(QStyle.PixelMetric.PM_MenuButtonIndicator, option, widget) if has_arrow else 0
         return QSize(max(result.width(), result.height() + arrow), result.height())
+
+    def _room_for_the_handle(self, option: QStyleOptionSlider, size: QSize, widget: QWidget | None) -> QSize:
+        """A slider at least as thick as its handle reaches: with tick marks Qt asks for less room than the style puts the handle in,
+        which cut off the handle's last row of pixels (the owner, 3.1.152). The handle stays where the style puts it, on the groove."""
+        horizontal = _field(option, "orientation", Qt.Orientation) == Qt.Orientation.Horizontal
+        placed = QStyleOptionSlider(option)
+        for _step in range(MOST_HANDLE_STEPS):
+            setattr(placed, "rect", QRect(QPoint(0, 0), size))
+            handle = self.subControlRect(QStyle.ComplexControl.CC_Slider, placed, QStyle.SubControl.SC_SliderHandle, widget)
+            reach = handle.bottom() + 1 if horizontal else handle.right() + 1
+            have = size.height() if horizontal else size.width()
+            if reach <= have:
+                break
+            size = QSize(size.width(), reach) if horizontal else QSize(reach, size.height())
+        return size
 
     def _scaled_size_from_contents(self, type: QStyle.ContentsType, option: QStyleOption, contents: QSize,  # noqa: A002
                                    widget: QWidget | None) -> QSize:
