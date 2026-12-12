@@ -29,9 +29,10 @@ from chrono_thumbnails.ui.updatewindows import UpdateWindow, Updates
 from tests.ui.test_ui_windows import Chooses
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_general.py 3.1.148"
+__version__ = "test_ui_general.py 3.1.149"
 
 # --- Version history ----------------------------------------------------
+# v3.1.149: The factory reset warning of the requirements; a file that cannot be deleted is skipped (D-037)
 # v3.1.148: The update in the steps of the requirements: Update downloaded, Installing update, Update complete, Stop and Cancel, no
 #           question about a run; the texts of 11.7 (D-037)
 # v3.1.147: Quarterly, Check Now, the language list and default, Page Up 5 %, --dark and --light, placed_size, the 1920 x 1080 screen (D-037)
@@ -324,12 +325,34 @@ def test_delete_all_settings_deletes_the_settings_folder_and_nothing_else(tmp_pa
         delete_all_settings(tmp_path)  # never a folder of another name
 
 
+@pytest.mark.skipif(sys.platform == "win32", reason="a folder without write permission keeps its files on Linux")
+def test_a_file_that_cannot_be_deleted_is_skipped_and_the_rest_is_deleted(tmp_path: Path) -> None:
+    # APPLICATION-REQUIREMENTS 12.2.7 (D-037)
+    folder = tmp_path / "chrono-thumbnails"
+    locked = folder / "locked"
+    locked.mkdir(parents=True)
+    (locked / "kept.json").write_text("{}", "utf-8")
+    (folder / "settings.json").write_text("{}", "utf-8")
+    locked.chmod(0o500)  # its file cannot be deleted
+    try:
+        delete_all_settings(folder)  # no error
+        assert not (folder / "settings.json").exists() and (locked / "kept.json").exists()
+    finally:
+        locked.chmod(0o700)
+
+
 @pytest.mark.english_words
-def test_factory_reset_asks_first_and_cancel_deletes_nothing(qtbot: QtBot) -> None:
+def test_factory_reset_warns_with_reset_at_the_left_and_cancel_at_the_right_and_cancel_deletes_nothing(
+        qtbot: QtBot, monkeypatch: pytest.MonkeyPatch) -> None:
+    # APPLICATION-REQUIREMENTS 12.1, also during a run: no line about it (D-037)
     window = general_window(qtbot)
     assert window.factory_reset_button.text() == FACTORY_RESET_BUTTON
-    answer_the_next_box(QMessageBox.ButtonRole.RejectRole)  # Cancel
+    chooses = Chooses(monkeypatch, "cancel")
     window.factory_reset_button.click()
+    assert chooses.asked == ["Factory reset"]
+    assert chooses.texts == ["Every profile, template and setting will be deleted. Backup your data first if you want to keep them. "
+                             "A factory reset cannot be undone."]
+    assert chooses.buttons == [(["Reset"], ["Cancel"], "cancel")]
     assert not leaving.LEAVING.asked and config_folder().exists()
 
 
@@ -346,11 +369,34 @@ def test_factory_reset_deletes_every_setting_and_starts_the_program_again_once(q
     monkeypatch.setattr(leaving, "end_the_process", lambda: ended.append(True))
     exits: list[int] = []
     monkeypatch.setattr(leaving.QApplication, "exit", exits.append)  # the test's own Qt keeps running for the tests after it
-    answer_the_next_box(QMessageBox.ButtonRole.DestructiveRole)  # Delete
+    Chooses(monkeypatch, "reset")
     window.factory_reset_button.click()
     assert leaving.LEAVING.asked and leaving.LEAVING.factory_reset and exits == [0]
     leaving.after_the_windows()  # what main() does once the event loop has ended
     assert not config_folder().exists() and len(started) == 1 and ended == [True]
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="a folder without write permission keeps its files on Linux")
+def test_a_factory_reset_that_skipped_a_file_still_starts_the_program_again_without_a_warning(monkeypatch: pytest.MonkeyPatch) -> None:
+    # APPLICATION-REQUIREMENTS 12.2.7 (D-037)
+    locked = config_folder() / "locked"
+    locked.mkdir(parents=True)
+    (locked / "kept.json").write_text("{}", "utf-8")
+    locked.chmod(0o500)  # its file cannot be deleted
+    started: list[list[str]] = []
+    monkeypatch.setattr(leaving, "restart", started.append)
+    monkeypatch.setattr(leaving, "end_the_process", lambda: None)
+    def warn(*_arguments: object) -> None:
+        pytest.fail("a warning was shown")
+
+    monkeypatch.setattr(leaving, "warn", warn)
+    leaving.LEAVING.asked = True
+    leaving.LEAVING.factory_reset = True
+    try:
+        leaving.after_the_windows()
+    finally:
+        locked.chmod(0o700)
+    assert len(started) == 1 and (locked / "kept.json").exists()
 
 
 @pytest.mark.skipif(sys.platform == "win32", reason="the waiter of Linux, /bin/sh")

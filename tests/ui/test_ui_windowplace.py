@@ -12,7 +12,7 @@ from pytestqt.qtbot import QtBot
 
 from chrono_thumbnails.config.profile import Profile, save_profile
 from chrono_thumbnails.config.settings import load_settings
-from chrono_thumbnails.ui import ownwindows, settingswindow
+from chrono_thumbnails.ui import leaving, ownwindows, settingswindow
 from chrono_thumbnails.ui.mainwindow import MainWindow
 from chrono_thumbnails.ui.optionwindows import ExtensionsWindow
 from chrono_thumbnails.ui.runner import BackgroundRun
@@ -27,9 +27,10 @@ from tests.ui.test_ui_sheetfiles import fast_profile, video_in
 from tests.ui.test_ui_windows import Chooses
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_windowplace.py 3.1.146"
+__version__ = "test_ui_windowplace.py 3.1.149"
 
 # --- Version history ----------------------------------------------------
+# v3.1.149: The factory reset warning is made by ownwindows.choose (D-037)
 # v3.1.146: Cancel with changes answers Discard (D-037)
 # v3.0.145: Settings reopens as wide as it was first closed, the pane at its least width (Q256)
 # v3.0.144: Every test has a screen of 1600 x 1000, wider than the main window in every language
@@ -301,6 +302,9 @@ def assert_dialog_box(dialog: QDialog, main: QWidget) -> None:
     assert_centred_on(dialog, main)
 
 
+OWN_CHOOSE = ownwindows._choose  # noqa: SLF001 - taken before a test puts its own answer in its place
+
+
 def answer_on_show(monkeypatch: pytest.MonkeyPatch, kind: type[QDialog], main: QWidget, checked: list[bool]) -> None:
     """Takes the place of exec(): shows the dialog box, checks it, and closes it."""
 
@@ -370,5 +374,7 @@ def test_the_stop_question_and_the_factory_reset_warning_are_dialog_boxes(qtbot:
     checked: list[bool] = []
     answer_on_show(monkeypatch, QMessageBox, main, checked)
     assert not main.ask_to_abort(BackgroundRun([], lambda video, cancelled, run: None, 1))  # closed without Yes, abort
-    parent.factory_reset()  # closed without Delete: nothing is deleted
-    assert checked == [True, True]
+    monkeypatch.setattr(ownwindows, "_choose", OWN_CHOOSE)  # the warning is made by ownwindows.choose (D-037)
+    answer_on_show(monkeypatch, QDialog, main, checked)
+    parent.factory_reset()  # closed without Reset: nothing is deleted
+    assert checked == [True, True] and not leaving.LEAVING.asked

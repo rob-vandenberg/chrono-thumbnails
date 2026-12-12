@@ -15,16 +15,16 @@ from chrono_thumbnails.core.language import N_, _
 from chrono_thumbnails.ui.ownwindows import warn
 
 # --- Version ------------------------------------------------------------
-__version__ = "leaving.py 3.0.132"
+__version__ = "leaving.py 3.1.149"
 
 # --- Version history ----------------------------------------------------
+# v3.1.149: A factory reset that could not delete every file restarts with no warning (D-037)
 # v3.0.132: A comment says why LEAVING is module-wide (D-034)
 # v3.0.130: Its warnings are dialog boxes of a fixed size (D-034)
 # v2.0.121: Every text in the chosen language (D-033)
 # v2.0.120: Initial release (D-032)
 
 NOT_RESET_TITLE: str = N_("Factory reset")
-NOT_RESET_TEXT: str = N_("Not every setting could be deleted, so Chrono Thumbnails did not start again.\n\n{path}\n{reason}")
 NOT_STARTED_TEXT: str = N_("The update could not be started: {reason}")
 
 
@@ -62,21 +62,18 @@ def after_the_windows() -> None:
     at once. Nothing happens when the program was simply closed."""
     if not LEAVING.asked:
         return
-    started_again = True
     if LEAVING.factory_reset:
         try:
-            delete_all_settings()
-        except FactoryResetFailed as error:
-            warn(None, _(NOT_RESET_TITLE), _(NOT_RESET_TEXT).format(path=str(error.path), reason=error.reason))
-            started_again = False
-    if started_again:
-        try:
-            if LEAVING.setup is not None:
-                start_setup(LEAVING.setup)  # Windows: the setup opens Chrono Thumbnails again when it is done
-            else:
-                restart(restart_command())
-        except (UpdateFailed, OSError) as error:
-            warn(None, _(NOT_RESET_TITLE) if LEAVING.factory_reset else _("Update"), _(NOT_STARTED_TEXT).format(reason=str(error)))
+            delete_all_settings()  # a file that cannot be deleted is skipped; the program starts again (APPLICATION-REQUIREMENTS 12.2.7)
+        except FactoryResetFailed:
+            pass  # only ever a folder of another name, which is never deleted
+    try:
+        if LEAVING.setup is not None:
+            start_setup(LEAVING.setup)  # Windows: the setup opens Chrono Thumbnails again when it is done
+        else:
+            restart(restart_command())
+    except (UpdateFailed, OSError) as error:
+        warn(None, _(NOT_RESET_TITLE) if LEAVING.factory_reset else _("Update"), _(NOT_STARTED_TEXT).format(reason=str(error)))
     end_the_process()
 
 

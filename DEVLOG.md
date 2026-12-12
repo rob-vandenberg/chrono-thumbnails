@@ -940,3 +940,8 @@ This Update, Update and Close; the download with only Stop and a Download stoppe
 on Linux Installing update with only Cancel, which asks PackageKit to cancel, an Installation cancelled box, and Install offered
 again after a refused password; Update complete with Restart and Later; no question about a run; a source copy starts again
 through .venv/bin/chrono-thumbnails. The new tests fail on 3.1.147.
+
+## 3.1.149 (2026-12-12): Factory reset as the requirements say (D-037, step 4)
+Points 31 to 33 of the comparison: the warning's text word for word, Reset at the left and Cancel at the right (ownwindows.choose),
+no line about a run; a file that cannot be deleted is skipped and the program starts again without a warning. The new tests fail
+on 3.1.148; the test that the warning is a dialog box guards what already worked.

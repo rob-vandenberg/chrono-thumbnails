@@ -7,9 +7,10 @@ from chrono_thumbnails.config.profile import SETTINGS_FOLDER_NAME, config_folder
 from chrono_thumbnails.core.language import _
 
 # --- Version ------------------------------------------------------------
-__version__ = "factoryreset.py 3.0.132"
+__version__ = "factoryreset.py 3.1.149"
 
 # --- Version history ----------------------------------------------------
+# v3.1.149: A file that cannot be deleted is skipped and the rest is deleted (D-037)
 # v3.0.132: The folder name comes from config.profile, written once (D-034)
 # v2.0.121: Every text in the chosen language (D-033)
 # v2.0.120: Initial release (D-032)
@@ -28,18 +29,15 @@ class FactoryResetFailed(Exception):
 
 def delete_all_settings(folder: Path | None = None) -> None:
     """Delete the settings folder with everything in it. Only a folder called chrono-thumbnails is ever deleted, so a strange setting
-    of the system can never make this delete anything else. A folder that is not there is already reset."""
+    of the system can never make this delete anything else. A folder that is not there is already reset. A file or folder that
+    cannot be deleted is skipped and the rest is deleted."""
     target = config_folder() if folder is None else folder
     if target.name != FOLDER_NAME:
         raise FactoryResetFailed(target, _("not the settings folder of Chrono Thumbnails"))
     if not target.exists():
         return
-    failures: list[FactoryResetFailed] = []
 
-    def failed(_function: object, path: str, error: BaseException) -> None:
-        reason = error.strerror if isinstance(error, OSError) and error.strerror else str(error)
-        failures.append(FactoryResetFailed(Path(path), reason))
+    def skipped(_function: object, _path: str, _error: BaseException) -> None:
+        pass  # a file that cannot be deleted is skipped; the rest is deleted (APPLICATION-REQUIREMENTS 12.2.7, D-037)
 
-    shutil.rmtree(target, onexc=failed)
-    if failures:
-        raise failures[0]
+    shutil.rmtree(target, onexc=skipped)

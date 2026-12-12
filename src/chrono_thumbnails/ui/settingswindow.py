@@ -11,7 +11,7 @@ from typing import Protocol, override, runtime_checkable
 
 from PySide6.QtCore import QByteArray, QEvent, QMargins, QObject, QPoint, QSize, QSizeF, Qt, QTimer
 from PySide6.QtGui import QAction, QGuiApplication, QKeyEvent, QPainter, QPaintEvent, QPalette, QPixmap, QResizeEvent, QScreen, QShowEvent
-from PySide6.QtWidgets import (QApplication, QDialog, QDialogButtonBox, QFrame, QGridLayout, QGroupBox, QHBoxLayout, QLabel, QMenu, QMessageBox, QPushButton, QScrollArea, QSizePolicy, QStackedWidget,
+from PySide6.QtWidgets import (QApplication, QDialog, QDialogButtonBox, QFrame, QGridLayout, QGroupBox, QHBoxLayout, QLabel, QMenu, QPushButton, QScrollArea, QSizePolicy, QStackedWidget,
                                QStyle, QToolButton, QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget)
 
 from chrono_thumbnails.config.fields import BY_KEY, FIELDS, GENERAL, MATRIX_GROUPS, MOMENTS, PROFILE_PAGES, SHARED_PAGES, FieldValue, default_of
@@ -41,9 +41,10 @@ from chrono_thumbnails.ui.sketchpane import (HANDLE_WIDTH, LEAST_WIDTH, OWN_WIDT
                                              draw_dots, draw_info)
 
 # --- Version ------------------------------------------------------------
-__version__ = "settingswindow.py 3.1.147"
+__version__ = "settingswindow.py 3.1.149"
 
 # --- Version history ----------------------------------------------------
+# v3.1.149: The Factory reset warning of the requirements: its text, Reset at the left and Cancel at the right, no line about a run
 # v3.1.147: Check Now and Delete All Settings in title case; Restore Defaults on General gives the computer's language (D-037)
 # v3.1.146: Titled "Chrono Thumbnails - Settings", a window with minimize and maximize; OK, Apply and Cancel in the system's order and
 #           none of them the default, so Enter never presses OK; Cancel, Esc and the cross ask about unsaved changes; the Restore
@@ -116,10 +117,10 @@ CHECK_NOW_TEXT = N_("Check Now")
 FACTORY_RESET = N_("Factory reset")
 FACTORY_RESET_BUTTON = N_("Delete All Settings")
 FACTORY_RESET_HOVER = N_("Deletes every profile, every setting and every window size and position, and starts the program again")
-FACTORY_RESET_TEXT = (N_("Every profile, every setting and every window size and position of Chrono Thumbnails will be deleted. This "
-                      "cannot be undone. Chrono Thumbnails then starts again as it was when it was first installed."))
-FACTORY_RESET_BUSY = N_("\n\nThumbnails are being made: this run will be stopped.")
-FACTORY_RESET_DELETE = N_("Delete")
+FACTORY_RESET_TEXT = N_("Every profile, template and setting will be deleted. Backup your data first if you want to keep them. A factory "
+                        "reset cannot be undone.")  # APPLICATION-REQUIREMENTS 12.1, word for word (D-037)
+FACTORY_RESET_RESET = N_("Reset")
+RESET = "reset"
 
 
 @dataclass
@@ -537,18 +538,12 @@ class SettingsWindow(QDialog):
         return box
 
     def factory_reset(self) -> None:
-        """A warning first, with Cancel as the default; Delete deletes every setting and starts the program again (the owner, Q223)."""
+        """A warning first, Reset at the left and Cancel, the default, at the right; Reset deletes every setting and starts the program
+        again, with no further question (APPLICATION-REQUIREMENTS 12.1, D-037)."""
         main_window = self.parentWidget()
-        busy = isinstance(main_window, LeavesWhileRunning) and main_window.running()
-        warning = QMessageBox(QMessageBox.Icon.Warning, _(FACTORY_RESET), _(FACTORY_RESET_TEXT) + (_(FACTORY_RESET_BUSY) if busy else ""),
-                              QMessageBox.StandardButton.NoButton, self)
-        delete = warning.addButton(_(FACTORY_RESET_DELETE), QMessageBox.ButtonRole.DestructiveRole)
-        cancel = warning.addButton(QMessageBox.StandardButton.Cancel)
-        warning.setDefaultButton(cancel)
-        warning.setEscapeButton(cancel)
-        fixed_dialog(warning)
-        warning.exec()
-        if warning.clickedButton() is not delete:
+        if choose(self, QStyle.StandardPixmap.SP_MessageBoxWarning, _(FACTORY_RESET), _(FACTORY_RESET_TEXT),
+                  (Choice(RESET, _(FACTORY_RESET_RESET)),),
+                  (Choice(CANCEL, _("Cancel"), QStyle.StandardPixmap.SP_DialogCancelButton),), CANCEL, CANCEL) != RESET:
             return
         leave(main_window if isinstance(main_window, LeavesWhileRunning) else None, factory_reset=True)
 
