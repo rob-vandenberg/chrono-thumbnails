@@ -17,15 +17,17 @@ import pytest
 from chrono_thumbnails.config.profile import config_folder
 from chrono_thumbnails.config.fields import UPDATES_DAILY as DAILY, UPDATES_MONTHLY as MONTHLY, UPDATES_OFF as NEVER, UPDATES_WEEKLY as WEEKLY
 from chrono_thumbnails.engine import releases
-from chrono_thumbnails.engine.releases import DownloadStopped, GitHubBusy, GitHubUnreachable, Release, ReleaseFile, UpdateFailed
+from chrono_thumbnails.engine.releases import (DownloadStopped, GitHubBusy, GitHubUnreachable, NotGitHubAnswer, Release, ReleaseFile,
+                                               UpdateFailed)
 from chrono_thumbnails.core.programversion import program_version
 from chrono_thumbnails.engine import updates
 from chrono_thumbnails.engine.updates import DEB, RPM, WINDOWS, UpdateProblem, UpdateState
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_updates.py 2.0.120"
+__version__ = "test_updates.py 3.1.148"
 
 # --- Version history ----------------------------------------------------
+# v3.1.148: An answer that is not GitHub's, the error number, the fingerprint text, the installer by its ending; install cancelled and password refused (D-037)
 # v2.0.120: Initial release, taken from Chrono FTP 1.0.71, with the restart of Chrono Thumbnails (D-032)
 
 DAY: float = 86_400.0
@@ -175,11 +177,15 @@ def test_a_skipped_version_is_offered_again_only_by_hand(github: FakeGitHub) -> 
 def test_github_not_reached_busy_or_elsewhere_is_said_apart(github: FakeGitHub) -> None:
     no_headers: dict[str, str] = {}
     github.answers["/releases"] = (403, b"rate limited", no_headers)
-    with pytest.raises(GitHubBusy):
+    with pytest.raises(GitHubBusy) as busy:
         updates.check(True, address=f"{github.address}/releases", kind=DEB)
+    assert busy.value.status == 403  # said as "error 403" (APPLICATION-REQUIREMENTS 11.7 text 5, D-037)
     github.answers["/away"] = (302, b"", {"Location": "https://example.com/sign-in"})
-    with pytest.raises(GitHubUnreachable):
+    with pytest.raises(NotGitHubAnswer):  # the answer was not GitHub's (11.7 text 4)
         updates.check(True, address=f"{github.address}/away", kind=DEB)
+    github.answers["/portal"] = (200, b"<html>sign in to this network</html>", no_headers)
+    with pytest.raises(NotGitHubAnswer):
+        updates.check(True, address=f"{github.address}/portal", kind=DEB)
     github.close()
     with pytest.raises(GitHubUnreachable):
         updates.check(True, address=f"{github.address}/releases", kind=DEB)
@@ -204,7 +210,7 @@ def test_the_download_is_saved_whole_and_checked(github: FakeGitHub, tmp_path: P
 
 def test_a_download_that_does_not_match_its_fingerprint_is_removed(github: FakeGitHub, tmp_path: Path) -> None:
     address = publish(github, digest="0" * 64)
-    with pytest.raises(UpdateProblem, match="damaged on the way"):
+    with pytest.raises(updates.FingerprintWrong, match="does not match GitHub's fingerprint"):
         updates.fetch("99.0.1", tmp_path, lambda done, size: None, lambda: False, lambda _interrupt: None, address, DEB)
     assert list(tmp_path.iterdir()) == []
 
@@ -230,10 +236,12 @@ def test_a_folder_that_cannot_be_written_is_said_calmly(github: FakeGitHub, tmp_
 
 
 @pytest.mark.parametrize(("kind", "command"), [
-    (DEB, ["/usr/bin/chrono-thumbnails"]), (RPM, ["/usr/bin/chrono-thumbnails"]), ("", [sys.executable, "-m", "chrono_thumbnails.ui.app"]),
+    (DEB, ["/usr/bin/chrono-thumbnails"]), (RPM, ["/usr/bin/chrono-thumbnails"]), ("", [str(Path(sys.executable).parent / "chrono-thumbnails")]),
 ])
 def test_the_program_starts_again_as_it_was_installed_never_through_a_python_that_is_not_there(kind: str, command: list[str]) -> None:
+    # from the source folder through .venv/bin/chrono-thumbnails, never the interpreter (APPLICATION-REQUIREMENTS 11.5, D-037)
     assert updates.restart_command(kind) == command
+    assert Path(command[0]).exists() or kind
 
 
 def test_restart_waits_until_this_program_has_ended_and_then_starts_it(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -264,3 +272,19 @@ def test_restart_on_windows_waits_through_powershell_with_the_path_quoted(monkey
     assert r"-FilePath 'C:\Program Files\Rob''s\chrono-thumbnails.exe'" in script  # a quote in the path is doubled, never ends it
     # without a window and in its own group, never DETACHED_PROCESS (0x8): a detached PowerShell never runs its command (OR-4)
     assert flags == [0x08000000 | 0x00000200]
+
+
+def test_an_installer_is_known_by_the_end_of_its_name_only() -> None:
+    # APPLICATION-REQUIREMENTS 11.3.3: never the start of the name (D-037)
+    assert updates.installer_version("chrono-thumbnails-3.1.148-amd64.deb", DEB) == (3, 1, 148)
+    assert updates.installer_version("ChronoThumbnails-3.1.148-amd64.deb", DEB) == (3, 1, 148)
+    assert updates.installer_version("chrono-thumbnails-3.1.148-x86_64.rpm", DEB) is None
+    release = Release((3, 1, 148), "3.1.148", "", (ReleaseFile("other-name-3.1.148-amd64.deb", 1, "0" * 64, "https://github.com/x"),))
+    assert updates.newest((release,), DEB, (3, 1, 147)) is not None
+
+
+def test_the_texts_of_the_update_never_name_the_program() -> None:
+    # APPLICATION-REQUIREMENTS 11.7: every program uses the same texts (D-037)
+    for text in (updates.NOT_INSTALLED_TEXT, updates.FINGERPRINT_TEXT, updates.GONE_TEXT, updates.NOT_THIS_COMPUTER_TEXT,
+                 updates.PASSWORD_REFUSED_TEXT):
+        assert "Chrono" not in text

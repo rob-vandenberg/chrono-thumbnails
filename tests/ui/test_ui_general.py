@@ -5,7 +5,7 @@ import os
 import subprocess
 import sys
 import time
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from pathlib import Path
 
 import pytest
@@ -20,7 +20,7 @@ from chrono_thumbnails.config.profile import Profile, config_folder, save_profil
 from chrono_thumbnails.config.settings import load_settings
 from chrono_thumbnails.engine import updates
 from chrono_thumbnails.engine.factoryreset import FactoryResetFailed, delete_all_settings
-from chrono_thumbnails.engine.releases import GitHubUnreachable
+from chrono_thumbnails.engine.releases import DownloadStopped, GitHubBusy, GitHubUnreachable, NotGitHubAnswer
 from chrono_thumbnails.ui import app, leaving, settingswindow, updatewindows
 from chrono_thumbnails.ui.fixedplaces import placed_size, reference_factor_for
 from chrono_thumbnails.ui.programscale import scaled_size
@@ -29,9 +29,11 @@ from chrono_thumbnails.ui.updatewindows import UpdateWindow, Updates
 from tests.ui.test_ui_windows import Chooses
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_general.py 3.1.147"
+__version__ = "test_ui_general.py 3.1.148"
 
 # --- Version history ----------------------------------------------------
+# v3.1.148: The update in the steps of the requirements: Update downloaded, Installing update, Update complete, Stop and Cancel, no
+#           question about a run; the texts of 11.7 (D-037)
 # v3.1.147: Quarterly, Check Now, the language list and default, Page Up 5 %, --dark and --light, placed_size, the 1920 x 1080 screen (D-037)
 # v3.0.144: Skip this update stands at the left, Update and Later at the right
 # v3.0.141: On Linux an installed update offers Restart and Close; after Close a check shows Restart again (Q251); 24 above the buttons
@@ -113,7 +115,8 @@ def test_a_stored_choice_that_is_none_of_the_four_is_reported_where_the_settings
 
 @pytest.mark.parametrize(("outcome", "said"), [
     (updates.UpdateCheck(updates.CURRENT, "2.0.120"), "You have the newest version, 2.0.120."),
-    (updates.UpdateCheck(updates.NOT_INSTALLED, "2.0.120"), updatewindows.NOT_INSTALLED_TEXT),
+    (updates.UpdateCheck(updates.NOT_INSTALLED, "2.0.120"),
+     "This copy was not installed from a package, so it cannot update itself. It is version 2.0.120."),
     (GitHubUnreachable("no network"), updatewindows.COULD_NOT_REACH_TEXT),
 ])
 @pytest.mark.english_words
@@ -153,30 +156,33 @@ def test_the_automatic_check_stays_silent_when_it_fails_and_is_not_made_when_off
 
 
 @pytest.mark.english_words
-def test_the_offer_has_update_skip_this_update_and_later_with_update_as_default(qtbot: QtBot) -> None:
+def test_the_offer_has_skip_this_update_update_and_close_with_update_as_default(qtbot: QtBot) -> None:
+    # APPLICATION-REQUIREMENTS 11.4 step 1: the text names no program; Close only closes the dialog box (D-037)
     window = UpdateWindow(FOUND, FakeMainWindow())
     qtbot.addWidget(window)
     window.show()
-    shown = [button.text() for button in (window.update_button, window.skip_button, window.later_button) if button.isVisible()]
-    assert shown == ["Update", "Skip this update", "Later"] and window.update_button.isDefault()
-    assert "2.0.121 is available. You have 2.0.120" in window.message.text()
-    window.later_button.click()
-    assert not window.isVisible() and updates.read_state().skipped == ""  # Later only closes the window (Q228)
+    shown = [button.text() for button in window.buttons if button.isVisible()]
+    assert shown == ["Skip This Update", "Update", "Close"] and window.update_button.isDefault()
+    assert window.windowTitle() == "Update available"
+    assert window.message.text() == "Version 2.0.121 is available. You have version 2.0.120."
+    assert window.message.width() == 420  # the contents are 420 wide at 100 %
+    window.close_button.click()
+    assert not window.isVisible() and updates.read_state().skipped == ""
 
 
-def test_skip_this_update_stands_at_the_left_edge_and_update_and_later_at_the_right(qtbot: QtBot) -> None:
+def test_skip_this_update_stands_at_the_left_edge_and_update_and_close_at_the_right(qtbot: QtBot) -> None:
     window = UpdateWindow(FOUND, FakeMainWindow())
     qtbot.addWidget(window)
     window.show()
     column = window.layout()
     assert column is not None
     margins = column.contentsMargins()
-    skip, update, later = window.skip_button.geometry(), window.update_button.geometry(), window.later_button.geometry()
+    skip, update, later = window.skip_button.geometry(), window.update_button.geometry(), window.close_button.geometry()
     assert skip.left() == margins.left()
     assert later.right() == window.width() - margins.right() - 1
     assert skip.right() < update.left() - 50 and update.right() < later.left()
     assert window.skip_button.nextInFocusChain() is window.update_button  # Tab goes in the order shown
-    assert window.update_button.nextInFocusChain() is window.later_button
+    assert window.update_button.nextInFocusChain() is not window.skip_button
 
 
 def test_skip_this_update_is_kept_so_the_automatic_check_does_not_offer_it_again(qtbot: QtBot) -> None:
@@ -187,19 +193,16 @@ def test_skip_this_update_is_kept_so_the_automatic_check_does_not_offer_it_again
     assert updates.read_state().skipped == "2.0.121" and not window.isVisible()
 
 
-def test_update_during_a_run_asks_first_and_no_starts_nothing(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch) -> None:
-    fetched: list[str] = []
-
-    def fetch(version: str, *_rest: object) -> None:
-        fetched.append(version)
-
-    monkeypatch.setattr(updates, "fetch", fetch)
-    window = UpdateWindow(FOUND, FakeMainWindow(busy=True))
+def test_update_during_a_run_asks_nothing_and_the_run_goes_on(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    # APPLICATION-REQUIREMENTS 11.4, a busy program: the job goes on while the update downloads (D-037)
+    installs = Installs(monkeypatch, tmp_path)
+    main_window = FakeMainWindow(busy=True)
+    window = UpdateWindow(FOUND, main_window)
     qtbot.addWidget(window)
     window.show()
-    answer_the_next_box(QMessageBox.ButtonRole.NoRole)  # No
     window.update_button.click()
-    assert fetched == [] and window.update_button.isVisible()
+    qtbot.waitUntil(lambda: window.install_button.isVisible(), timeout=3000)
+    assert installs.fetched == ["2.0.121"] and main_window.running() and installs.left == []
 
 
 class Installs:
@@ -211,7 +214,8 @@ class Installs:
         self.installed: list[object] = []
         self.left: list[object] = []
         monkeypatch.setattr(updates, "fetch", self.fetch)
-        monkeypatch.setattr(updates, "install_package", self.installed.append)
+        self.answer: Exception | None = None  # what the system's installer does instead of installing
+        monkeypatch.setattr(updates, "install_package", self.install)
         monkeypatch.setattr(updatewindows.sys, "platform", "linux")
         monkeypatch.setattr(updatewindows, "leave", self.leave)
 
@@ -219,23 +223,35 @@ class Installs:
         self.fetched.append(version)
         return self.downloaded
 
+    def install(self, downloaded: updates.Downloaded, cancelled: object) -> None:
+        del cancelled
+        if self.answer is not None:
+            raise self.answer
+        self.installed.append(downloaded)
+
     def leave(self, main_window: object, **_options: object) -> None:
         self.left.append(main_window)
 
 
-def test_on_linux_the_installed_update_offers_restart_as_default_and_close(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch,
-                                                                         tmp_path: Path) -> None:
-    # the application requirements, 7.6: the program no longer starts again by itself
+@pytest.mark.english_words
+def test_on_linux_update_downloads_then_install_installs_and_restart_or_later_follow(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch,
+                                                                                  tmp_path: Path) -> None:
+    # APPLICATION-REQUIREMENTS 11.4 steps 2 to 4: Update downloaded with Install and Close; Update complete with Restart and Later
     installs = Installs(monkeypatch, tmp_path)
     main_window = FakeMainWindow()
     window = UpdateWindow(FOUND, main_window)
     qtbot.addWidget(window)
     window.show()
     window.update_button.click()
+    qtbot.waitUntil(lambda: window.install_button.isVisible(), timeout=3000)
+    assert window.windowTitle() == "Update downloaded" and window.message.text() == "Version 2.0.121 was downloaded and verified."
+    assert [button.text() for button in window.buttons if button.isVisible()] == ["Install", "Close"] and installs.installed == []
+    window.install_button.click()
     qtbot.waitUntil(lambda: window.restart_button.isVisible(), timeout=3000)
     assert installs.installed == [installs.downloaded] and installs.left == []
-    assert window.close_button.isVisible() and window.restart_button.isDefault() and not window.close_button.isDefault()
-    assert not any(button.isVisible() for button in (window.update_button, window.skip_button, window.later_button, window.stop_button))
+    assert window.windowTitle() == "Update complete"
+    assert window.message.text() == "Version 2.0.121 has been installed.\nRestart to use the new version."
+    assert [button.text() for button in window.buttons if button.isVisible()] == ["Restart", "Later"] and window.restart_button.isDefault()
     window.restart_button.click()
     assert installs.left == [main_window]
 
@@ -257,8 +273,10 @@ def test_close_after_the_install_keeps_the_program_and_a_later_check_shows_resta
     assert checks.window is not None
     window = checks.window
     window.update_button.click()
+    qtbot.waitUntil(lambda: window.install_button.isVisible(), timeout=3000)
+    window.install_button.click()
     qtbot.waitUntil(lambda: window.restart_button.isVisible(), timeout=3000)
-    window.close_button.click()
+    window.later_button.click()  # Later closes only the dialog box (11.4 step 4.4)
     qtbot.waitUntil(lambda: checks.window is None, timeout=3000)
     assert installs.left == []
     checks.check_now()
@@ -267,20 +285,17 @@ def test_close_after_the_install_keeps_the_program_and_a_later_check_shows_resta
     assert again is not None and again.restart_button.isVisible() and again.restart_button.isDefault()
     assert not again.update_button.isVisible() and installs.fetched == ["2.0.121"]
     assert said[-1] == updatewindows._(updatewindows.INSTALLED_TEXT).format(version="2.0.121")  # noqa: SLF001
-    again.close_button.click()
+    again.later_button.click()
 
 
-def test_restart_asks_first_about_a_run_started_after_the_install(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+def test_restart_during_a_run_ends_it_without_asking(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    # APPLICATION-REQUIREMENTS 11.4, a busy program: Restart does what the person asked at once (D-037)
     installs = Installs(monkeypatch, tmp_path)
     main_window = FakeMainWindow(busy=True)
     window = UpdateWindow(FOUND, main_window, installed="2.0.121")
     qtbot.addWidget(window)
     window.show()
-    answer_the_next_box(QMessageBox.ButtonRole.NoRole)  # No
-    window.restart_button.click()
-    assert installs.left == [] and window.isVisible()
-    answer_the_next_box(QMessageBox.ButtonRole.YesRole)  # Yes
-    window.restart_button.click()
+    window.restart_button.click()  # a question would wait for ever, and fail the test
     assert installs.left == [main_window]
 
 
@@ -413,12 +428,12 @@ def test_a_failure_of_any_kind_during_the_install_shows_close_and_the_install_ca
     window = UpdateWindow(FOUND, FakeMainWindow())
     qtbot.addWidget(window)
     window.show()
-    window.installing = True
+    window.busy = True
     window.reject()
     window.close()
-    assert window.isVisible()
-    window._show_failure(RuntimeError("the system's installer went away"))  # noqa: SLF001
-    assert window.close_button.isVisible() and not window.installing
+    assert window.isVisible()  # Esc and the cross do nothing while it downloads or installs (11.4 steps 2.4 and 3.5)
+    window._on_failed(RuntimeError("the system's installer went away"))  # noqa: SLF001
+    assert window.close_button.isVisible() and not window.busy
     window.close_button.click()
     assert not window.isVisible()
 
@@ -482,3 +497,107 @@ def test_the_tests_have_a_screen_of_1920_by_1080() -> None:
 
 def test_quarterly_checks_every_90_days() -> None:
     assert updates.INTERVAL_SECONDS[UPDATES_QUARTERLY] == 90 * 86_400
+
+
+class HeldDownload:
+    """A download that goes on until the test stops it, as a person does with Stop."""
+
+    def __init__(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        monkeypatch.setattr(updates, "fetch", self.fetch)
+
+    @staticmethod
+    def fetch(version: str, folder: Path, progress: object, stopped: Callable[[], bool], *_rest: object) -> updates.Downloaded:
+        while not stopped():
+            time.sleep(0.01)
+        raise DownloadStopped("stopped")
+
+
+@pytest.mark.english_words
+def test_stop_ends_the_download_and_says_it_was_stopped(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch) -> None:
+    # APPLICATION-REQUIREMENTS 11.4 step 2: only Stop; Esc and the cross do nothing; Download stopped with only Close (D-037)
+    HeldDownload(monkeypatch)
+    window = UpdateWindow(FOUND, FakeMainWindow())
+    qtbot.addWidget(window)
+    window.show()
+    window.update_button.click()
+    assert [button.text() for button in window.buttons if button.isVisible()] == ["Stop"]
+    assert window.message.text() == "Downloading version 2.0.121"
+    window.reject()
+    window.close()
+    assert window.isVisible()
+    chooses = Chooses(monkeypatch, "close")
+    window.stop_button.click()
+    qtbot.waitUntil(lambda: chooses.asked == ["Download stopped"], timeout=3000)
+    assert chooses.texts == ["The download has been stopped.\nThe partially downloaded file has been removed."]
+    assert chooses.buttons == [([], ["Close"], "close")] and not window.isVisible()
+
+
+@pytest.mark.english_words
+def test_a_cancelled_installation_says_so_and_a_refused_password_offers_install_again(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch,
+                                                                                     tmp_path: Path) -> None:
+    # APPLICATION-REQUIREMENTS 11.4 step 3 (D-037)
+    installs = Installs(monkeypatch, tmp_path)
+    window = UpdateWindow(FOUND, FakeMainWindow())
+    qtbot.addWidget(window)
+    window.show()
+    window.update_button.click()
+    qtbot.waitUntil(lambda: window.install_button.isVisible(), timeout=3000)
+    installs.answer = updates.PasswordRefused(updates.PASSWORD_REFUSED_TEXT)
+    window.install_button.click()
+    qtbot.waitUntil(lambda: window.install_button.isVisible(), timeout=3000)
+    assert window.message.text() == "The update was not installed. Choose Install to try again."
+    installs.answer = updates.InstallCancelled("cancelled")
+    chooses = Chooses(monkeypatch, "close")
+    window.install_button.click()
+    qtbot.waitUntil(lambda: chooses.asked == ["Installation cancelled"], timeout=3000)
+    assert chooses.texts == ["The installation has been cancelled.\nThe update has not been installed."] and not window.isVisible()
+
+
+def test_while_it_installs_only_cancel_shows_and_it_asks_the_installer_to_stop(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch,
+                                                                               tmp_path: Path) -> None:
+    Installs(monkeypatch, tmp_path)
+    asked: list[bool] = []
+
+    def install(downloaded: updates.Downloaded, cancelled: Callable[[], bool]) -> None:
+        while not cancelled():
+            time.sleep(0.01)
+        asked.append(True)
+        raise updates.InstallCancelled("cancelled")
+
+    monkeypatch.setattr(updates, "install_package", install)
+    Chooses(monkeypatch, "close")
+    window = UpdateWindow(FOUND, FakeMainWindow())
+    qtbot.addWidget(window)
+    window.show()
+    window.update_button.click()
+    qtbot.waitUntil(lambda: window.install_button.isVisible(), timeout=3000)
+    window.install_button.click()
+    assert [button for button in window.buttons if button.isVisible()] == [window.cancel_button]
+    window.close()
+    assert window.isVisible()
+    window.cancel_button.click()
+    qtbot.waitUntil(lambda: asked == [True] and not window.isVisible(), timeout=3000)
+
+
+def test_on_windows_install_closes_the_program_and_runs_the_setup(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    # APPLICATION-REQUIREMENTS 11.4 step 3, Windows (D-037)
+    installs = Installs(monkeypatch, tmp_path)
+    monkeypatch.setattr(updatewindows.sys, "platform", "win32")
+    main_window = FakeMainWindow()
+    window = UpdateWindow(FOUND, main_window)
+    qtbot.addWidget(window)
+    window.show()
+    window.update_button.click()
+    qtbot.waitUntil(lambda: window.install_button.isVisible(), timeout=3000)
+    window.install_button.click()
+    assert installs.left == [main_window] and installs.installed == []
+
+
+@pytest.mark.parametrize(("error", "said"), [
+    (NotGitHubAnswer("a sign-in page"), "GitHub could not be reached: the answer was not GitHub's. Try again later."),
+    (GitHubBusy("busy", 503), "GitHub did not answer the question (error 503). Try again later."),
+    (GitHubUnreachable("no network"), "GitHub could not be reached. Is this computer connected to the internet?")])
+@pytest.mark.english_words
+def test_a_failed_check_says_the_texts_of_the_requirements(error: Exception, said: str) -> None:
+    # APPLICATION-REQUIREMENTS 11.7 texts 3 to 5 (D-037)
+    assert updatewindows.answer_of(error) == said

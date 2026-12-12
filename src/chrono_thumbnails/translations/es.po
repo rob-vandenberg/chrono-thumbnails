@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: Chrono Thumbnails\n"
 "Report-Msgid-Bugs-To: https://github.com/rob-vandenberg/chrono-thumbnails/"
 "issues\n"
-"POT-Creation-Date: 2026-12-12 19:07+0100\n"
+"POT-Creation-Date: 2026-12-12 19:25+0100\n"
 "PO-Revision-Date: 2026-12-09 12:00+0100\n"
 "Last-Translator: Chrono Thumbnails\n"
 "Language-Team: Chrono Thumbnails\n"
@@ -1145,7 +1145,7 @@ msgstr "Mostrar la hora (00:00:00)"
 
 #: chrono_thumbnails/config/fields.py:325
 #: chrono_thumbnails/config/fields.py:341
-#: chrono_thumbnails/ui/optionwindows.py:361
+#: chrono_thumbnails/ui/optionwindows.py:363
 #: chrono_thumbnails/ui/ownwindows.py:79
 msgid "Choose font"
 msgstr "Elegir fuente"
@@ -1738,10 +1738,12 @@ msgstr "Nunca"
 #: chrono_thumbnails/config/fields.py:440
 msgid ""
 "How often the program asks GitHub for a newer version; Check Now asks at once"
-msgstr "Con qué frecuencia el programa pregunta a GitHub por una versión más reciente; Buscar ahora pregunta de inmediato"
+msgstr ""
+"Con qué frecuencia el programa pregunta a GitHub por una versión más "
+"reciente; Buscar ahora pregunta de inmediato"
 
 #: chrono_thumbnails/config/fields.py:441
-#: chrono_thumbnails/ui/optionwindows.py:866
+#: chrono_thumbnails/ui/optionwindows.py:887
 msgid "Video Extensions"
 msgstr "Extensiones de vídeo"
 
@@ -2269,52 +2271,52 @@ msgstr "{path}: no se pudo leer ({value})"
 msgid "{path}: could not be deleted ({value})"
 msgstr "{path}: no se pudo eliminar ({value})"
 
-#: chrono_thumbnails/engine/releases.py:51
+#: chrono_thumbnails/engine/releases.py:52
 msgid "The download was stopped"
 msgstr "La descarga se detuvo"
 
-#: chrono_thumbnails/engine/releases.py:128
-#: chrono_thumbnails/engine/releases.py:130
+#: chrono_thumbnails/engine/releases.py:138
+#: chrono_thumbnails/engine/releases.py:140
 msgid "GitHub's list of releases could not be read"
 msgstr "No se pudo leer la lista de versiones de GitHub"
 
-#: chrono_thumbnails/engine/releases.py:154
+#: chrono_thumbnails/engine/releases.py:164
 msgid "An update is only taken from GitHub"
 msgstr "Una actualización solo se toma de GitHub"
 
-#: chrono_thumbnails/engine/releases.py:187
+#: chrono_thumbnails/engine/releases.py:197
 msgid "GitHub passed the request on without saying where"
 msgstr "GitHub redirigió la solicitud sin decir adónde"
 
-#: chrono_thumbnails/engine/releases.py:191
+#: chrono_thumbnails/engine/releases.py:201
 msgid "GitHub passed the request on too often"
 msgstr "GitHub redirigió la solicitud demasiadas veces"
 
-#: chrono_thumbnails/engine/releases.py:203
-#: chrono_thumbnails/engine/releases.py:249
+#: chrono_thumbnails/engine/releases.py:213
+#: chrono_thumbnails/engine/releases.py:259
 #, python-brace-format
 msgid "GitHub answered {status}"
 msgstr "GitHub respondió {status}"
 
-#: chrono_thumbnails/engine/releases.py:212
+#: chrono_thumbnails/engine/releases.py:222
 #, python-brace-format
 msgid "GitHub could not be reached: {error}"
 msgstr "No se pudo acceder a GitHub: {error}"
 
-#: chrono_thumbnails/engine/releases.py:216
+#: chrono_thumbnails/engine/releases.py:226
 msgid "GitHub's list of releases is too large"
 msgstr "La lista de versiones de GitHub es demasiado grande"
 
-#: chrono_thumbnails/engine/releases.py:258
+#: chrono_thumbnails/engine/releases.py:268
 msgid "The download is larger than GitHub said"
 msgstr "La descarga es mayor de lo que dijo GitHub"
 
-#: chrono_thumbnails/engine/releases.py:276
+#: chrono_thumbnails/engine/releases.py:286
 #, python-brace-format
 msgid "The download was interrupted: {error}"
 msgstr "La descarga se interrumpió: {error}"
 
-#: chrono_thumbnails/engine/releases.py:280
+#: chrono_thumbnails/engine/releases.py:290
 msgid "The download was interrupted before it was complete"
 msgstr "La descarga se interrumpió antes de completarse"
 
@@ -2410,56 +2412,62 @@ msgstr "{name} no pudo leer el archivo: {reason}"
 msgid "{name} could not read the file"
 msgstr "{name} no pudo leer el archivo"
 
-#: chrono_thumbnails/engine/updates.py:69
-#: chrono_thumbnails/ui/updatewindows.py:50
-msgid ""
-"This copy was not installed with an installer, so it can't be updated here."
-msgstr ""
-"Esta copia no se instaló con un instalador, así que no se puede actualizar "
-"aquí."
+#: chrono_thumbnails/engine/updates.py:67
+msgid "The update was not installed. Choose Install to try again."
+msgstr "La actualización no se instaló. Elija Instalar para intentarlo de nuevo."
 
-#: chrono_thumbnails/engine/updates.py:70
+#: chrono_thumbnails/engine/updates.py:76
+#, python-brace-format
 msgid ""
-"The update was damaged on the way, so it was removed. Please try again later."
-msgstr ""
-"La actualización se dañó por el camino, así que se eliminó. Inténtelo de "
-"nuevo más tarde."
+"This copy was not installed from a package, so it cannot update itself. It "
+"is version {version}."
+msgstr "Esta copia no se instaló desde un paquete, así que no puede actualizarse sola. Es la versión {version}."
 
-#: chrono_thumbnails/engine/updates.py:71
+#: chrono_thumbnails/engine/updates.py:77
+msgid ""
+"The downloaded file does not match GitHub's fingerprint, so it was not kept "
+"and nothing was installed."
+msgstr "El archivo descargado no coincide con la huella de GitHub, así que no se conservó y no se instaló nada."
+
+#: chrono_thumbnails/engine/updates.py:78
 #, python-brace-format
 msgid "The update could not be saved in {folder}: {reason}"
 msgstr "No se pudo guardar la actualización en {folder}: {reason}"
 
-#: chrono_thumbnails/engine/updates.py:72
+#: chrono_thumbnails/engine/updates.py:79
 #, python-brace-format
-msgid "Chrono Thumbnails {version} is no longer on GitHub."
-msgstr "Chrono Thumbnails {version} ya no está en GitHub."
+msgid "Version {version} is no longer on GitHub."
+msgstr "La versión {version} ya no está en GitHub."
 
-#: chrono_thumbnails/engine/updates.py:73
+#: chrono_thumbnails/engine/updates.py:80
 msgid "The update has changed since it was checked, so it was not installed."
 msgstr ""
 "La actualización ha cambiado desde que se comprobó, así que no se instaló."
 
-#: chrono_thumbnails/engine/updates.py:74
+#: chrono_thumbnails/engine/updates.py:81
 #, python-brace-format
 msgid "The update could not be read: {reason}"
 msgstr "No se pudo leer la actualización: {reason}"
 
-#: chrono_thumbnails/engine/updates.py:75
-msgid "This is not an update of Chrono Thumbnails for this computer."
-msgstr "Esta no es una actualización de Chrono Thumbnails para este equipo."
+#: chrono_thumbnails/engine/updates.py:82
+msgid "This is not an update for this computer."
+msgstr "Esta no es una actualización para este ordenador."
 
-#: chrono_thumbnails/engine/updates.py:76
+#: chrono_thumbnails/engine/updates.py:83
 msgid "The system's software installer could not install the update."
 msgstr ""
 "El instalador de software del sistema no pudo instalar la actualización."
 
-#: chrono_thumbnails/engine/updates.py:77
+#: chrono_thumbnails/engine/updates.py:84
 #, python-brace-format
 msgid "The system's software installer could not install the update: {reason}"
 msgstr ""
 "El instalador de software del sistema no pudo instalar la actualización: "
 "{reason}"
+
+#: chrono_thumbnails/engine/updates.py:377
+msgid "The installation has been cancelled."
+msgstr "La instalación se ha cancelado."
 
 #: chrono_thumbnails/ui/combine.py:37
 #, python-brace-format
@@ -2511,7 +2519,7 @@ msgstr ""
 msgid "The update could not be started: {reason}"
 msgstr "No se pudo iniciar la actualización: {reason}"
 
-#: chrono_thumbnails/ui/leaving.py:79 chrono_thumbnails/ui/updatewindows.py:56
+#: chrono_thumbnails/ui/leaving.py:79 chrono_thumbnails/ui/updatewindows.py:69
 msgid "Update"
 msgstr "Actualizar"
 
@@ -2592,7 +2600,7 @@ msgstr "Mover los vídeos elegidos al final de la lista"
 
 #: chrono_thumbnails/ui/mainwindow.py:392
 #: chrono_thumbnails/ui/mainwindow.py:1228
-#: chrono_thumbnails/ui/updatewindows.py:59
+#: chrono_thumbnails/ui/updatewindows.py:72
 msgid "Stop"
 msgstr "Detener"
 
@@ -2879,48 +2887,48 @@ msgstr "{family}, {size}"
 msgid "Color"
 msgstr "Color"
 
-#: chrono_thumbnails/ui/optionwindows.py:247
+#: chrono_thumbnails/ui/optionwindows.py:249
 msgid "Choose…"
 msgstr "Elegir…"
 
-#: chrono_thumbnails/ui/optionwindows.py:341
+#: chrono_thumbnails/ui/optionwindows.py:343
 #, python-brace-format
 msgid "Change ({choice})"
 msgstr "Cambiar ({choice})"
 
-#: chrono_thumbnails/ui/optionwindows.py:409
+#: chrono_thumbnails/ui/optionwindows.py:411
 #, python-brace-format
 msgid "No preset {number}"
 msgstr "No hay preajuste {number}"
 
-#: chrono_thumbnails/ui/optionwindows.py:442
+#: chrono_thumbnails/ui/optionwindows.py:444
 msgid "Video Extensions…"
 msgstr "Extensiones de vídeo…"
 
-#: chrono_thumbnails/ui/optionwindows.py:448
+#: chrono_thumbnails/ui/optionwindows.py:450
 #, python-brace-format
 msgid "Video Extensions… ({picked} of {known})"
 msgstr "Extensiones de vídeo… ({picked} de {known})"
 
-#: chrono_thumbnails/ui/optionwindows.py:494
+#: chrono_thumbnails/ui/optionwindows.py:496
 msgid "Variables:"
 msgstr "Variables:"
 
-#: chrono_thumbnails/ui/optionwindows.py:512
+#: chrono_thumbnails/ui/optionwindows.py:514
 #, python-brace-format
 msgid "{meaning}: click to put it where the cursor is"
 msgstr "{meaning}: clic para colocarla donde está el cursor"
 
-#: chrono_thumbnails/ui/optionwindows.py:524
+#: chrono_thumbnails/ui/optionwindows.py:526
 msgid "Choose image"
 msgstr "Elegir imagen"
 
-#: chrono_thumbnails/ui/optionwindows.py:598
+#: chrono_thumbnails/ui/optionwindows.py:600
 #, python-brace-format
 msgid "{reason}. {hover}"
 msgstr "{reason}. {hover}"
 
-#: chrono_thumbnails/ui/optionwindows.py:869
+#: chrono_thumbnails/ui/optionwindows.py:890
 msgid "Add files with the following extensions"
 msgstr "Añadir archivos con las siguientes extensiones"
 
@@ -3001,7 +3009,7 @@ msgstr ""
 "{thumbnail_height}, hoja {width} x {height} píxeles"
 
 #: chrono_thumbnails/ui/settingswindow.py:176
-#: chrono_thumbnails/ui/updatewindows.py:60
+#: chrono_thumbnails/ui/updatewindows.py:71
 msgid "Close"
 msgstr "Cerrar"
 
@@ -3058,6 +3066,7 @@ msgstr "Aplicar"
 #: chrono_thumbnails/ui/settingswindow.py:338
 #: chrono_thumbnails/ui/settingswindow.py:1028
 #: chrono_thumbnails/ui/settingswindow.py:1090
+#: chrono_thumbnails/ui/updatewindows.py:74
 msgid "Cancel"
 msgstr "Cancelar"
 
@@ -3369,88 +3378,151 @@ msgstr "Sin hoja: {error}"
 msgid "Drawing"
 msgstr "Dibujo"
 
-#: chrono_thumbnails/ui/updatewindows.py:47
-msgid "Checking…"
-msgstr "Comprobando…"
+#: chrono_thumbnails/ui/updatewindows.py:49
+msgid "Looking for a newer version…"
+msgstr "Buscando una versión más reciente…"
 
-#: chrono_thumbnails/ui/updatewindows.py:48
+#: chrono_thumbnails/ui/updatewindows.py:50
 #, python-brace-format
 msgid "You have the newest version, {running}."
 msgstr "Tiene la versión más reciente, {running}."
 
-#: chrono_thumbnails/ui/updatewindows.py:49
-#, python-brace-format
-msgid "Chrono Thumbnails {version} is available."
-msgstr "Chrono Thumbnails {version} está disponible."
-
 #: chrono_thumbnails/ui/updatewindows.py:51
-msgid "GitHub could not be reached. Try again later."
-msgstr "No se pudo acceder a GitHub. Inténtelo de nuevo más tarde."
+msgid ""
+"GitHub could not be reached. Is this computer connected to the internet?"
+msgstr "No se pudo contactar con GitHub. ¿Está este ordenador conectado a Internet?"
 
 #: chrono_thumbnails/ui/updatewindows.py:52
-msgid "GitHub did not answer the question. Try again later."
-msgstr "GitHub no respondió a la consulta. Inténtelo de nuevo más tarde."
+msgid ""
+"GitHub could not be reached: the answer was not GitHub's. Try again later."
+msgstr "No se pudo contactar con GitHub: la respuesta no era de GitHub. Inténtelo más tarde."
 
 #: chrono_thumbnails/ui/updatewindows.py:53
-msgid "Update available"
-msgstr "Actualización disponible"
-
-#: chrono_thumbnails/ui/updatewindows.py:54
 #, python-brace-format
-msgid "Chrono Thumbnails {version} is available. You have {running}."
-msgstr "Chrono Thumbnails {version} está disponible. Tiene {running}."
+msgid "GitHub did not answer the question (error {status}). Try again later."
+msgstr "GitHub no respondió a la consulta (error {status}). Inténtelo más tarde."
 
 #: chrono_thumbnails/ui/updatewindows.py:55
 #, python-brace-format
-msgid "What is new in Chrono Thumbnails {version} (on GitHub)"
-msgstr "Novedades de Chrono Thumbnails {version} (en GitHub)"
+msgid "Version {version} is available. You have version {running}."
+msgstr "La versión {version} está disponible. Tiene la versión {running}."
+
+#: chrono_thumbnails/ui/updatewindows.py:56
+#, python-brace-format
+msgid "Downloading version {version}"
+msgstr "Descargando la versión {version}"
 
 #: chrono_thumbnails/ui/updatewindows.py:57
-msgid "Skip this update"
-msgstr "Omitir esta actualización"
+msgid ""
+"The download has been stopped.\n"
+"The partially downloaded file has been removed."
+msgstr "La descarga se ha detenido.\nSe ha eliminado el archivo descargado en parte."
 
 #: chrono_thumbnails/ui/updatewindows.py:58
-msgid "Later"
-msgstr "Más tarde"
+#, python-brace-format
+msgid "Version {version} was downloaded and verified."
+msgstr "La versión {version} se descargó y se verificó."
+
+#: chrono_thumbnails/ui/updatewindows.py:59
+#, python-brace-format
+msgid "Installing version {version}."
+msgstr "Instalando la versión {version}."
+
+#: chrono_thumbnails/ui/updatewindows.py:60
+#, python-brace-format
+msgid ""
+"Version {version} has been installed.\n"
+"Restart to use the new version."
+msgstr "Se ha instalado la versión {version}.\nReinicie para usar la nueva versión."
 
 #: chrono_thumbnails/ui/updatewindows.py:61
+msgid ""
+"The installation has been cancelled.\n"
+"The update has not been installed."
+msgstr "La instalación se ha cancelado.\nLa actualización no se ha instalado."
+
+#: chrono_thumbnails/ui/updatewindows.py:62
+msgid "Update available"
+msgstr "Actualización disponible"
+
+#: chrono_thumbnails/ui/updatewindows.py:63
+msgid "Download stopped"
+msgstr "Descarga detenida"
+
+#: chrono_thumbnails/ui/updatewindows.py:64
+msgid "Update downloaded"
+msgstr "Actualización descargada"
+
+#: chrono_thumbnails/ui/updatewindows.py:65
+msgid "Installing update"
+msgstr "Instalando actualización"
+
+#: chrono_thumbnails/ui/updatewindows.py:66
+msgid "Installation cancelled"
+msgstr "Instalación cancelada"
+
+#: chrono_thumbnails/ui/updatewindows.py:67
+msgid "Update complete"
+msgstr "Actualización completada"
+
+#: chrono_thumbnails/ui/updatewindows.py:68
+#, python-brace-format
+msgid "What is new in version {version} (on GitHub)"
+msgstr "Novedades de la versión {version} (en GitHub)"
+
+#: chrono_thumbnails/ui/updatewindows.py:70
+msgid "Skip This Update"
+msgstr "Omitir esta actualización"
+
+#: chrono_thumbnails/ui/updatewindows.py:73
+msgid "Install"
+msgstr "Instalar"
+
+#: chrono_thumbnails/ui/updatewindows.py:75
 msgid "Restart"
 msgstr "Reiniciar"
 
-#: chrono_thumbnails/ui/updatewindows.py:62
-#, python-brace-format
-msgid ""
-"Chrono Thumbnails {version} is installed. Restart the program to use it."
-msgstr ""
-"Chrono Thumbnails {version} está instalado. Reinicie el programa para usarlo."
+#: chrono_thumbnails/ui/updatewindows.py:76
+msgid "Later"
+msgstr "Más tarde"
 
-#: chrono_thumbnails/ui/updatewindows.py:63
-msgid ""
-"Thumbnails are being made. The update stops this run and starts Chrono "
-"Thumbnails again. Go on?"
-msgstr ""
-"Se están creando miniaturas. La actualización detiene esta ejecución y "
-"reinicia Chrono Thumbnails. ¿Continuar?"
-
-#: chrono_thumbnails/ui/updatewindows.py:64
-msgid "Downloading the update…"
-msgstr "Descargando la actualización…"
-
-#: chrono_thumbnails/ui/updatewindows.py:65
-msgid "Downloading the update… {done:,} of {total:,} MB"
-msgstr "Descargando la actualización… {done:,} de {total:,} MB"
-
-#: chrono_thumbnails/ui/updatewindows.py:66
-msgid "Installing the update… your system may ask for its password."
-msgstr "Instalando la actualización… el sistema puede pedir su contraseña."
-
-#: chrono_thumbnails/ui/updatewindows.py:67
+#: chrono_thumbnails/ui/updatewindows.py:77
 msgid "The download was interrupted. Try again later."
 msgstr "La descarga se interrumpió. Inténtelo de nuevo más tarde."
 
-#: chrono_thumbnails/ui/updatewindows.py:68
+#: chrono_thumbnails/ui/updatewindows.py:78
 msgid "The update could not be downloaded. Try again later."
 msgstr "No se pudo descargar la actualización. Inténtelo de nuevo más tarde."
+
+#~ msgid ""
+#~ "The update was damaged on the way, so it was removed. Please try again "
+#~ "later."
+#~ msgstr ""
+#~ "La actualización se dañó por el camino, así que se eliminó. Inténtelo de "
+#~ "nuevo más tarde."
+
+#~ msgid "Checking…"
+#~ msgstr "Comprobando…"
+
+#, python-brace-format
+#~ msgid "Chrono Thumbnails {version} is available."
+#~ msgstr "Chrono Thumbnails {version} está disponible."
+
+#~ msgid ""
+#~ "Thumbnails are being made. The update stops this run and starts Chrono "
+#~ "Thumbnails again. Go on?"
+#~ msgstr ""
+#~ "Se están creando miniaturas. La actualización detiene esta ejecución y "
+#~ "reinicia Chrono Thumbnails. ¿Continuar?"
+
+#~ msgid "Downloading the update…"
+#~ msgstr "Descargando la actualización…"
+
+#~ msgid "Downloading the update… {done:,} of {total:,} MB"
+#~ msgstr "Descargando la actualización… {done:,} de {total:,} MB"
+
+#~ msgid "Installing the update… your system may ask for its password."
+#~ msgstr "Instalando la actualización… el sistema puede pedir su contraseña."
 
 #~ msgid "The language of every window of the program"
 #~ msgstr "El idioma de todas las ventanas del programa"

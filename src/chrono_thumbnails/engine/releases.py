@@ -16,9 +16,10 @@ from chrono_thumbnails.core.language import _
 
 
 # --- Version ------------------------------------------------------------
-__version__ = "releases.py 3.0.132"
+__version__ = "releases.py 3.1.148"
 
 # --- Version history ----------------------------------------------------
+# v3.1.148: NotGitHubAnswer for an answer that is not GitHub's; GitHubBusy keeps its HTTP status (D-037)
 # v3.0.132: One _stopped() for every stop of the download (D-034)
 # v2.0.121: Every text in the chosen language (D-033)
 # v2.0.120: Initial release, taken from Chrono FTP 1.0.71 (Q220, D-032)
@@ -60,7 +61,16 @@ class DownloadInterrupted(GitHubUnreachable):
 
 
 class GitHubBusy(UpdateFailed):
-    """GitHub answered, but not with what was asked (too many questions from this network, an outage)."""
+    """GitHub answered, but not with what was asked (too many questions from this network, an outage): status is its HTTP answer."""
+
+    def __init__(self, text: str, status: int) -> None:
+        super().__init__(text)
+        self.status = status
+
+
+class NotGitHubAnswer(UpdateFailed):
+    """An answer came, but not GitHub's: passed on elsewhere (a network's own sign-in page), or no list of releases at all
+    (APPLICATION-REQUIREMENTS 11.7 text 4, D-037)."""
 
 
 class _WriteFailed(Exception):
@@ -125,9 +135,9 @@ def parse_releases(body: bytes) -> tuple[Release, ...]:
     try:
         data: object = json.loads(body.decode("utf-8"))
     except (ValueError, UnicodeDecodeError):
-        raise UpdateFailed(_("GitHub's list of releases could not be read")) from None
+        raise NotGitHubAnswer(_("GitHub's list of releases could not be read")) from None
     if not isinstance(data, list):
-        raise UpdateFailed(_("GitHub's list of releases could not be read"))
+        raise NotGitHubAnswer(_("GitHub's list of releases could not be read"))
     releases: list[Release] = []
     for item in cast(list[object], data)[:MAXIMUM_RELEASES]:
         if not isinstance(item, dict):
@@ -151,7 +161,7 @@ def _allowed(address: str) -> urllib.parse.SplitResult:
     host = parts.hostname or ""
     if (parts.scheme == "https" and host in GITHUB_HOSTS) or (parts.scheme == "http" and host in LOCAL_HOSTS):
         return parts
-    raise GitHubUnreachable(_("An update is only taken from GitHub"))  # passed on elsewhere (a network's own sign-in page): GitHub was not reached
+    raise NotGitHubAnswer(_("An update is only taken from GitHub"))  # passed on elsewhere (a network's own sign-in page)
 
 
 def _response(
@@ -184,7 +194,7 @@ def _response(
             location = response.getheader("Location") or ""
             connection.close()
             if not location:
-                raise GitHubBusy(_("GitHub passed the request on without saying where"))
+                raise GitHubBusy(_("GitHub passed the request on without saying where"), response.status)
             address = urllib.parse.urljoin(address, location)
             continue
         return connection, response
@@ -200,7 +210,7 @@ def fetch_releases(
         connection, response = _response(address, "application/vnd.github+json", user_agent, timeout, connected, stopped)
         try:
             if response.status != http.HTTPStatus.OK:
-                raise GitHubBusy(_('GitHub answered {status}').format(status=response.status))
+                raise GitHubBusy(_('GitHub answered {status}').format(status=response.status), response.status)
             body = response.read(MAXIMUM_LIST_BYTES + 1)
         finally:
             connection.close()
@@ -246,7 +256,7 @@ def download(
         connection, response = _response(file.address, "application/octet-stream", user_agent, timeout, connected, stopped)
         try:
             if response.status != http.HTTPStatus.OK:
-                raise GitHubBusy(_('GitHub answered {status}').format(status=response.status))
+                raise GitHubBusy(_('GitHub answered {status}').format(status=response.status), response.status)
             while True:
                 if stopped():
                     raise _stopped()

@@ -932,3 +932,11 @@ for updates list 30 % wider than its longest entry; no hover on Language; the La
 computer's language as the default (language.matching; the Windows setup writes language.txt); --dark and --light; Page Up and
 Down 5 %; ui/fixedplaces.py translated from Chrono IP Scanner; the tests on a 1920 x 1080 offscreen screen, two tests of a narrow
 screen given one of 800 x 800 themselves. The new tests fail on 3.1.146.
+
+## 3.1.148 (2026-12-12): the update sequence as the requirements say (D-037, step 3)
+Points 20 to 30 of the comparison: the installer found by the end of its file name; contents 420 pixels wide; the texts of the
+table in 11.7, none naming the program, with "the answer was not GitHub's" and the error number new; Update available with Skip
+This Update, Update and Close; the download with only Stop and a Download stopped box; Update downloaded with Install and Close;
+on Linux Installing update with only Cancel, which asks PackageKit to cancel, an Installation cancelled box, and Install offered
+again after a refused password; Update complete with Restart and Later; no question about a run; a source copy starts again
+through .venv/bin/chrono-thumbnails. The new tests fail on 3.1.147.

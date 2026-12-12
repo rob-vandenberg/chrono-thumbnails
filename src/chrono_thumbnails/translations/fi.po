@@ -7,7 +7,7 @@ msgstr ""
 "Project-Id-Version: Chrono Thumbnails\n"
 "Report-Msgid-Bugs-To: https://github.com/rob-vandenberg/chrono-thumbnails/"
 "issues\n"
-"POT-Creation-Date: 2026-12-12 19:07+0100\n"
+"POT-Creation-Date: 2026-12-12 19:25+0100\n"
 "PO-Revision-Date: 2026-12-09 12:00+0100\n"
 "Last-Translator: Chrono Thumbnails\n"
 "Language-Team: Chrono Thumbnails\n"
@@ -1132,7 +1132,7 @@ msgstr "Näytä aika (00:00:00)"
 
 #: chrono_thumbnails/config/fields.py:325
 #: chrono_thumbnails/config/fields.py:341
-#: chrono_thumbnails/ui/optionwindows.py:361
+#: chrono_thumbnails/ui/optionwindows.py:363
 #: chrono_thumbnails/ui/ownwindows.py:79
 msgid "Choose font"
 msgstr "Valitse fontti"
@@ -1716,10 +1716,12 @@ msgstr "Ei koskaan"
 #: chrono_thumbnails/config/fields.py:440
 msgid ""
 "How often the program asks GitHub for a newer version; Check Now asks at once"
-msgstr "Kuinka usein ohjelma kysyy GitHubilta uudempaa versiota; Tarkista nyt kysyy heti"
+msgstr ""
+"Kuinka usein ohjelma kysyy GitHubilta uudempaa versiota; Tarkista nyt kysyy "
+"heti"
 
 #: chrono_thumbnails/config/fields.py:441
-#: chrono_thumbnails/ui/optionwindows.py:866
+#: chrono_thumbnails/ui/optionwindows.py:887
 msgid "Video Extensions"
 msgstr "Videoiden tiedostopäätteet"
 
@@ -2240,52 +2242,52 @@ msgstr "{path}: ei voitu lukea ({value})"
 msgid "{path}: could not be deleted ({value})"
 msgstr "{path}: ei voitu poistaa ({value})"
 
-#: chrono_thumbnails/engine/releases.py:51
+#: chrono_thumbnails/engine/releases.py:52
 msgid "The download was stopped"
 msgstr "Lataus pysäytettiin"
 
-#: chrono_thumbnails/engine/releases.py:128
-#: chrono_thumbnails/engine/releases.py:130
+#: chrono_thumbnails/engine/releases.py:138
+#: chrono_thumbnails/engine/releases.py:140
 msgid "GitHub's list of releases could not be read"
 msgstr "GitHubin julkaisuluetteloa ei voitu lukea"
 
-#: chrono_thumbnails/engine/releases.py:154
+#: chrono_thumbnails/engine/releases.py:164
 msgid "An update is only taken from GitHub"
 msgstr "Päivitys haetaan vain GitHubista"
 
-#: chrono_thumbnails/engine/releases.py:187
+#: chrono_thumbnails/engine/releases.py:197
 msgid "GitHub passed the request on without saying where"
 msgstr "GitHub ohjasi pyynnön eteenpäin kertomatta minne"
 
-#: chrono_thumbnails/engine/releases.py:191
+#: chrono_thumbnails/engine/releases.py:201
 msgid "GitHub passed the request on too often"
 msgstr "GitHub ohjasi pyynnön eteenpäin liian monta kertaa"
 
-#: chrono_thumbnails/engine/releases.py:203
-#: chrono_thumbnails/engine/releases.py:249
+#: chrono_thumbnails/engine/releases.py:213
+#: chrono_thumbnails/engine/releases.py:259
 #, python-brace-format
 msgid "GitHub answered {status}"
 msgstr "GitHub vastasi {status}"
 
-#: chrono_thumbnails/engine/releases.py:212
+#: chrono_thumbnails/engine/releases.py:222
 #, python-brace-format
 msgid "GitHub could not be reached: {error}"
 msgstr "GitHubiin ei saatu yhteyttä: {error}"
 
-#: chrono_thumbnails/engine/releases.py:216
+#: chrono_thumbnails/engine/releases.py:226
 msgid "GitHub's list of releases is too large"
 msgstr "GitHubin julkaisuluettelo on liian suuri"
 
-#: chrono_thumbnails/engine/releases.py:258
+#: chrono_thumbnails/engine/releases.py:268
 msgid "The download is larger than GitHub said"
 msgstr "Lataus on suurempi kuin GitHub ilmoitti"
 
-#: chrono_thumbnails/engine/releases.py:276
+#: chrono_thumbnails/engine/releases.py:286
 #, python-brace-format
 msgid "The download was interrupted: {error}"
 msgstr "Lataus keskeytyi: {error}"
 
-#: chrono_thumbnails/engine/releases.py:280
+#: chrono_thumbnails/engine/releases.py:290
 msgid "The download was interrupted before it was complete"
 msgstr "Lataus keskeytyi ennen kuin se valmistui"
 
@@ -2387,52 +2389,59 @@ msgstr "{name} ei voinut lukea tiedostoa: {reason}"
 msgid "{name} could not read the file"
 msgstr "{name} ei voinut lukea tiedostoa"
 
-#: chrono_thumbnails/engine/updates.py:69
-#: chrono_thumbnails/ui/updatewindows.py:50
-msgid ""
-"This copy was not installed with an installer, so it can't be updated here."
-msgstr ""
-"Tätä kopiota ei ole asennettu asennusohjelmalla, joten sitä ei voi päivittää "
-"täällä."
+#: chrono_thumbnails/engine/updates.py:67
+msgid "The update was not installed. Choose Install to try again."
+msgstr "Päivitystä ei asennettu. Yritä uudelleen valitsemalla Asenna."
 
-#: chrono_thumbnails/engine/updates.py:70
+#: chrono_thumbnails/engine/updates.py:76
+#, python-brace-format
 msgid ""
-"The update was damaged on the way, so it was removed. Please try again later."
-msgstr ""
-"Päivitys vioittui matkalla, joten se poistettiin. Yritä myöhemmin uudelleen."
+"This copy was not installed from a package, so it cannot update itself. It "
+"is version {version}."
+msgstr "Tätä kopiota ei asennettu paketista, joten se ei voi päivittää itseään. Se on versio {version}."
 
-#: chrono_thumbnails/engine/updates.py:71
+#: chrono_thumbnails/engine/updates.py:77
+msgid ""
+"The downloaded file does not match GitHub's fingerprint, so it was not kept "
+"and nothing was installed."
+msgstr "Ladattu tiedosto ei vastaa GitHubin sormenjälkeä, joten sitä ei säilytetty eikä mitään asennettu."
+
+#: chrono_thumbnails/engine/updates.py:78
 #, python-brace-format
 msgid "The update could not be saved in {folder}: {reason}"
 msgstr "Päivitystä ei voitu tallentaa kansioon {folder}: {reason}"
 
-#: chrono_thumbnails/engine/updates.py:72
+#: chrono_thumbnails/engine/updates.py:79
 #, python-brace-format
-msgid "Chrono Thumbnails {version} is no longer on GitHub."
-msgstr "Chrono Thumbnails {version} ei ole enää GitHubissa."
+msgid "Version {version} is no longer on GitHub."
+msgstr "Versiota {version} ei ole enää GitHubissa."
 
-#: chrono_thumbnails/engine/updates.py:73
+#: chrono_thumbnails/engine/updates.py:80
 msgid "The update has changed since it was checked, so it was not installed."
 msgstr "Päivitys on muuttunut tarkistuksen jälkeen, joten sitä ei asennettu."
 
-#: chrono_thumbnails/engine/updates.py:74
+#: chrono_thumbnails/engine/updates.py:81
 #, python-brace-format
 msgid "The update could not be read: {reason}"
 msgstr "Päivitystä ei voitu lukea: {reason}"
 
-#: chrono_thumbnails/engine/updates.py:75
-msgid "This is not an update of Chrono Thumbnails for this computer."
-msgstr "Tämä ei ole Chrono Thumbnailsin päivitys tälle tietokoneelle."
+#: chrono_thumbnails/engine/updates.py:82
+msgid "This is not an update for this computer."
+msgstr "Tämä ei ole päivitys tälle tietokoneelle."
 
-#: chrono_thumbnails/engine/updates.py:76
+#: chrono_thumbnails/engine/updates.py:83
 msgid "The system's software installer could not install the update."
 msgstr "Järjestelmän ohjelmien asennusohjelma ei voinut asentaa päivitystä."
 
-#: chrono_thumbnails/engine/updates.py:77
+#: chrono_thumbnails/engine/updates.py:84
 #, python-brace-format
 msgid "The system's software installer could not install the update: {reason}"
 msgstr ""
 "Järjestelmän ohjelmien asennusohjelma ei voinut asentaa päivitystä: {reason}"
+
+#: chrono_thumbnails/engine/updates.py:377
+msgid "The installation has been cancelled."
+msgstr "Asennus on peruttu."
 
 #: chrono_thumbnails/ui/combine.py:37
 #, python-brace-format
@@ -2484,7 +2493,7 @@ msgstr ""
 msgid "The update could not be started: {reason}"
 msgstr "Päivitystä ei voitu käynnistää: {reason}"
 
-#: chrono_thumbnails/ui/leaving.py:79 chrono_thumbnails/ui/updatewindows.py:56
+#: chrono_thumbnails/ui/leaving.py:79 chrono_thumbnails/ui/updatewindows.py:69
 msgid "Update"
 msgstr "Päivitä"
 
@@ -2566,7 +2575,7 @@ msgstr "Siirrä valitut videot luettelon loppuun"
 
 #: chrono_thumbnails/ui/mainwindow.py:392
 #: chrono_thumbnails/ui/mainwindow.py:1228
-#: chrono_thumbnails/ui/updatewindows.py:59
+#: chrono_thumbnails/ui/updatewindows.py:72
 msgid "Stop"
 msgstr "Pysäytä"
 
@@ -2855,48 +2864,48 @@ msgstr "{family}, {size}"
 msgid "Color"
 msgstr "Väri"
 
-#: chrono_thumbnails/ui/optionwindows.py:247
+#: chrono_thumbnails/ui/optionwindows.py:249
 msgid "Choose…"
 msgstr "Valitse…"
 
-#: chrono_thumbnails/ui/optionwindows.py:341
+#: chrono_thumbnails/ui/optionwindows.py:343
 #, python-brace-format
 msgid "Change ({choice})"
 msgstr "Muuta ({choice})"
 
-#: chrono_thumbnails/ui/optionwindows.py:409
+#: chrono_thumbnails/ui/optionwindows.py:411
 #, python-brace-format
 msgid "No preset {number}"
 msgstr "Ei esiasetusta {number}"
 
-#: chrono_thumbnails/ui/optionwindows.py:442
+#: chrono_thumbnails/ui/optionwindows.py:444
 msgid "Video Extensions…"
 msgstr "Videoiden tiedostopäätteet…"
 
-#: chrono_thumbnails/ui/optionwindows.py:448
+#: chrono_thumbnails/ui/optionwindows.py:450
 #, python-brace-format
 msgid "Video Extensions… ({picked} of {known})"
 msgstr "Videoiden tiedostopäätteet… ({picked} / {known})"
 
-#: chrono_thumbnails/ui/optionwindows.py:494
+#: chrono_thumbnails/ui/optionwindows.py:496
 msgid "Variables:"
 msgstr "Muuttujat:"
 
-#: chrono_thumbnails/ui/optionwindows.py:512
+#: chrono_thumbnails/ui/optionwindows.py:514
 #, python-brace-format
 msgid "{meaning}: click to put it where the cursor is"
 msgstr "{meaning}: napsauta lisätäksesi kohdistimen kohtaan"
 
-#: chrono_thumbnails/ui/optionwindows.py:524
+#: chrono_thumbnails/ui/optionwindows.py:526
 msgid "Choose image"
 msgstr "Valitse kuva"
 
-#: chrono_thumbnails/ui/optionwindows.py:598
+#: chrono_thumbnails/ui/optionwindows.py:600
 #, python-brace-format
 msgid "{reason}. {hover}"
 msgstr "{reason}. {hover}"
 
-#: chrono_thumbnails/ui/optionwindows.py:869
+#: chrono_thumbnails/ui/optionwindows.py:890
 msgid "Add files with the following extensions"
 msgstr "Lisää tiedostot, joilla on seuraavat tiedostopäätteet"
 
@@ -2976,7 +2985,7 @@ msgstr ""
 "{thumbnail_height}, arkki {width} x {height} pikseliä"
 
 #: chrono_thumbnails/ui/settingswindow.py:176
-#: chrono_thumbnails/ui/updatewindows.py:60
+#: chrono_thumbnails/ui/updatewindows.py:71
 msgid "Close"
 msgstr "Sulje"
 
@@ -3033,6 +3042,7 @@ msgstr "Käytä"
 #: chrono_thumbnails/ui/settingswindow.py:338
 #: chrono_thumbnails/ui/settingswindow.py:1028
 #: chrono_thumbnails/ui/settingswindow.py:1090
+#: chrono_thumbnails/ui/updatewindows.py:74
 msgid "Cancel"
 msgstr "Peruuta"
 
@@ -3346,89 +3356,151 @@ msgstr "Ei arkkia: {error}"
 msgid "Drawing"
 msgstr "Piirros"
 
-#: chrono_thumbnails/ui/updatewindows.py:47
-msgid "Checking…"
-msgstr "Tarkistetaan…"
+#: chrono_thumbnails/ui/updatewindows.py:49
+msgid "Looking for a newer version…"
+msgstr "Etsitään uudempaa versiota…"
 
-#: chrono_thumbnails/ui/updatewindows.py:48
+#: chrono_thumbnails/ui/updatewindows.py:50
 #, python-brace-format
 msgid "You have the newest version, {running}."
 msgstr "Sinulla on uusin versio, {running}."
 
-#: chrono_thumbnails/ui/updatewindows.py:49
-#, python-brace-format
-msgid "Chrono Thumbnails {version} is available."
-msgstr "Chrono Thumbnails {version} on saatavilla."
-
 #: chrono_thumbnails/ui/updatewindows.py:51
-msgid "GitHub could not be reached. Try again later."
-msgstr "GitHubiin ei saatu yhteyttä. Yritä myöhemmin uudelleen."
+msgid ""
+"GitHub could not be reached. Is this computer connected to the internet?"
+msgstr "GitHubiin ei saatu yhteyttä. Onko tämä tietokone yhteydessä internetiin?"
 
 #: chrono_thumbnails/ui/updatewindows.py:52
-msgid "GitHub did not answer the question. Try again later."
-msgstr "GitHub ei vastannut kysymykseen. Yritä myöhemmin uudelleen."
+msgid ""
+"GitHub could not be reached: the answer was not GitHub's. Try again later."
+msgstr "GitHubiin ei saatu yhteyttä: vastaus ei tullut GitHubilta. Yritä myöhemmin uudelleen."
 
 #: chrono_thumbnails/ui/updatewindows.py:53
-msgid "Update available"
-msgstr "Päivitys saatavilla"
-
-#: chrono_thumbnails/ui/updatewindows.py:54
 #, python-brace-format
-msgid "Chrono Thumbnails {version} is available. You have {running}."
-msgstr "Chrono Thumbnails {version} on saatavilla. Sinulla on {running}."
+msgid "GitHub did not answer the question (error {status}). Try again later."
+msgstr "GitHub ei vastannut kyselyyn (virhe {status}). Yritä myöhemmin uudelleen."
 
 #: chrono_thumbnails/ui/updatewindows.py:55
 #, python-brace-format
-msgid "What is new in Chrono Thumbnails {version} (on GitHub)"
-msgstr "Mitä uutta Chrono Thumbnails {version} sisältää (GitHubissa)"
+msgid "Version {version} is available. You have version {running}."
+msgstr "Versio {version} on saatavilla. Sinulla on versio {running}."
+
+#: chrono_thumbnails/ui/updatewindows.py:56
+#, python-brace-format
+msgid "Downloading version {version}"
+msgstr "Ladataan versiota {version}"
 
 #: chrono_thumbnails/ui/updatewindows.py:57
-msgid "Skip this update"
-msgstr "Ohita tämä päivitys"
+msgid ""
+"The download has been stopped.\n"
+"The partially downloaded file has been removed."
+msgstr "Lataus on pysäytetty.\nOsittain ladattu tiedosto on poistettu."
 
 #: chrono_thumbnails/ui/updatewindows.py:58
-msgid "Later"
-msgstr "Myöhemmin"
+#, python-brace-format
+msgid "Version {version} was downloaded and verified."
+msgstr "Versio {version} ladattiin ja tarkistettiin."
+
+#: chrono_thumbnails/ui/updatewindows.py:59
+#, python-brace-format
+msgid "Installing version {version}."
+msgstr "Asennetaan versiota {version}."
+
+#: chrono_thumbnails/ui/updatewindows.py:60
+#, python-brace-format
+msgid ""
+"Version {version} has been installed.\n"
+"Restart to use the new version."
+msgstr "Versio {version} on asennettu.\nKäynnistä uudelleen ottaaksesi uuden version käyttöön."
 
 #: chrono_thumbnails/ui/updatewindows.py:61
+msgid ""
+"The installation has been cancelled.\n"
+"The update has not been installed."
+msgstr "Asennus on peruttu.\nPäivitystä ei ole asennettu."
+
+#: chrono_thumbnails/ui/updatewindows.py:62
+msgid "Update available"
+msgstr "Päivitys saatavilla"
+
+#: chrono_thumbnails/ui/updatewindows.py:63
+msgid "Download stopped"
+msgstr "Lataus pysäytetty"
+
+#: chrono_thumbnails/ui/updatewindows.py:64
+msgid "Update downloaded"
+msgstr "Päivitys ladattu"
+
+#: chrono_thumbnails/ui/updatewindows.py:65
+msgid "Installing update"
+msgstr "Asennetaan päivitystä"
+
+#: chrono_thumbnails/ui/updatewindows.py:66
+msgid "Installation cancelled"
+msgstr "Asennus peruttu"
+
+#: chrono_thumbnails/ui/updatewindows.py:67
+msgid "Update complete"
+msgstr "Päivitys valmis"
+
+#: chrono_thumbnails/ui/updatewindows.py:68
+#, python-brace-format
+msgid "What is new in version {version} (on GitHub)"
+msgstr "Uutta versiossa {version} (GitHubissa)"
+
+#: chrono_thumbnails/ui/updatewindows.py:70
+msgid "Skip This Update"
+msgstr "Ohita tämä päivitys"
+
+#: chrono_thumbnails/ui/updatewindows.py:73
+msgid "Install"
+msgstr "Asenna"
+
+#: chrono_thumbnails/ui/updatewindows.py:75
 msgid "Restart"
 msgstr "Käynnistä uudelleen"
 
-#: chrono_thumbnails/ui/updatewindows.py:62
-#, python-brace-format
-msgid ""
-"Chrono Thumbnails {version} is installed. Restart the program to use it."
-msgstr ""
-"Chrono Thumbnails {version} on asennettu. Käynnistä ohjelma uudelleen, niin "
-"voit käyttää sitä."
+#: chrono_thumbnails/ui/updatewindows.py:76
+msgid "Later"
+msgstr "Myöhemmin"
 
-#: chrono_thumbnails/ui/updatewindows.py:63
-msgid ""
-"Thumbnails are being made. The update stops this run and starts Chrono "
-"Thumbnails again. Go on?"
-msgstr ""
-"Pikkukuvia tehdään. Päivitys pysäyttää tämän ajon ja käynnistää Chrono "
-"Thumbnailsin uudelleen. Jatketaanko?"
-
-#: chrono_thumbnails/ui/updatewindows.py:64
-msgid "Downloading the update…"
-msgstr "Ladataan päivitystä…"
-
-#: chrono_thumbnails/ui/updatewindows.py:65
-msgid "Downloading the update… {done:,} of {total:,} MB"
-msgstr "Ladataan päivitystä… {done:,} / {total:,} MB"
-
-#: chrono_thumbnails/ui/updatewindows.py:66
-msgid "Installing the update… your system may ask for its password."
-msgstr "Asennetaan päivitystä… järjestelmä saattaa kysyä salasanaansa."
-
-#: chrono_thumbnails/ui/updatewindows.py:67
+#: chrono_thumbnails/ui/updatewindows.py:77
 msgid "The download was interrupted. Try again later."
 msgstr "Lataus keskeytyi. Yritä myöhemmin uudelleen."
 
-#: chrono_thumbnails/ui/updatewindows.py:68
+#: chrono_thumbnails/ui/updatewindows.py:78
 msgid "The update could not be downloaded. Try again later."
 msgstr "Päivitystä ei voitu ladata. Yritä myöhemmin uudelleen."
+
+#~ msgid ""
+#~ "The update was damaged on the way, so it was removed. Please try again "
+#~ "later."
+#~ msgstr ""
+#~ "Päivitys vioittui matkalla, joten se poistettiin. Yritä myöhemmin "
+#~ "uudelleen."
+
+#~ msgid "Checking…"
+#~ msgstr "Tarkistetaan…"
+
+#, python-brace-format
+#~ msgid "Chrono Thumbnails {version} is available."
+#~ msgstr "Chrono Thumbnails {version} on saatavilla."
+
+#~ msgid ""
+#~ "Thumbnails are being made. The update stops this run and starts Chrono "
+#~ "Thumbnails again. Go on?"
+#~ msgstr ""
+#~ "Pikkukuvia tehdään. Päivitys pysäyttää tämän ajon ja käynnistää Chrono "
+#~ "Thumbnailsin uudelleen. Jatketaanko?"
+
+#~ msgid "Downloading the update…"
+#~ msgstr "Ladataan päivitystä…"
+
+#~ msgid "Downloading the update… {done:,} of {total:,} MB"
+#~ msgstr "Ladataan päivitystä… {done:,} / {total:,} MB"
+
+#~ msgid "Installing the update… your system may ask for its password."
+#~ msgstr "Asennetaan päivitystä… järjestelmä saattaa kysyä salasanaansa."
 
 #~ msgid "The language of every window of the program"
 #~ msgstr "Ohjelman jokaisen ikkunan kieli"
