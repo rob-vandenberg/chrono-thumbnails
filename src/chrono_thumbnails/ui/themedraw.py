@@ -17,9 +17,10 @@ from chrono_thumbnails.ui.programscale import scaled_size
 from chrono_thumbnails.ui.themes import colour
 
 # --- Version ------------------------------------------------------------
-__version__ = "themedraw.py 3.1.152"
+__version__ = "themedraw.py 3.1.153"
 
 # --- Version history ----------------------------------------------------
+# v3.1.153: A slider's tick marks under the middle of the handle at their value, as Fusion places them (the owner)
 # v3.1.152: A slider's tick marks through the middle of their pixels, one sharp pixel wide (the owner)
 # v3.0.140: Initial: buttons, fields, frames, headers, scroll bars, number boxes, dropdowns, sliders and tick boxes in the theme's colours (D-036)
 
@@ -372,7 +373,7 @@ def _draw_slider(style: QStyle, option: QStyleOptionSlider, painter: QPainter, w
     painter.drawRoundedRect(bar, thick / 2, thick / 2)
     painter.setBrush(colour("highlight" if enabled else "disabled_text"))
     painter.drawRoundedRect(done, thick / 2, thick / 2)
-    _draw_ticks(option, painter, groove, horizontal)
+    _draw_ticks(style, option, painter, widget, horizontal)
     lit = enabled and _active(option, SC.SC_SliderHandle) and _on(option, State.State_Sunken)  # while it is held down
     painter.restore()
     # a box with straight sides on whole pixels, as Fusion placed it: a round knob's edge moved with the UI scaling (D-031)
@@ -380,7 +381,9 @@ def _draw_slider(style: QStyle, option: QStyleOptionSlider, painter: QPainter, w
          colour("focus" if lit else "button_border"), HANDLE_RADIUS_PX)
 
 
-def _draw_ticks(option: QStyleOptionSlider, painter: QPainter, groove: QRect, horizontal: bool) -> None:
+def _draw_ticks(style: QStyle, option: QStyleOptionSlider, painter: QPainter, widget: QWidget | None, horizontal: bool) -> None:
+    """A mark for every interval, each under the middle of the handle as it stands at that value, as Fusion places them (the owner,
+    3.1.153), and through the middle of a pixel: one sharp pixel wide, never half of two (3.1.152)."""
     where = _field(option, "tickPosition", int)
     interval = _field(option, "tickInterval", int) or _field(option, "pageStep", int)
     least, most = _field(option, "minimum", int), _field(option, "maximum", int)
@@ -391,15 +394,16 @@ def _draw_ticks(option: QStyleOptionSlider, painter: QPainter, groove: QRect, ho
     pen = QPen(colour("frame"), 1)
     pen.setCapStyle(Qt.PenCapStyle.FlatCap)  # exactly as long as the mark, never half a pixel past its ends
     painter.setPen(pen)
-    span = (groove.width() if horizontal else groove.height()) - 1  # from the groove's first pixel to its last, never one past it
+    at_value = QStyleOptionSlider(option)
     value = least
     while value <= most:
-        offset = QStyle.sliderPositionFromValue(least, most, value, span, _field(option, "upsideDown", bool))
+        setattr(at_value, "sliderPosition", value)
+        handle = _part_rect(style, CC.CC_Slider, at_value, SC.SC_SliderHandle, widget)
         if horizontal:
-            x = groove.left() + offset + 0.5  # through the middle of a pixel: one sharp pixel wide, never half of two (the owner, 3.1.152)
+            x = handle.left() + handle.width() // 2 + 0.5
             painter.drawLine(QPointF(x, rect.top()), QPointF(x, rect.top() + length))
         else:
-            y = groove.top() + offset + 0.5
+            y = handle.top() + handle.height() // 2 + 0.5
             painter.drawLine(QPointF(rect.left(), y), QPointF(rect.left() + length, y))
         value += interval
 

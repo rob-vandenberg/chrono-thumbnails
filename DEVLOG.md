@@ -963,3 +963,7 @@ The owner saw the UI scaling handle without its bottom outline. Measured: the sl
 15-pixel handle at rows 6 to 20; the style now makes every slider as thick as its handle reaches. The ticks were drawn with
 anti-aliasing on the line between two pixels, half in each; they go through the middle of their pixels now, and end on the
 groove's last pixel, where the last tick was one pixel past it. The new test fails on 3.1.151.
+
+## 3.1.153 (2026-12-12): the slider's ticks under the handle's middle (D-036)
+Each tick is placed where the style puts the handle's middle at that value, as Fusion does; before, they ran over the whole groove,
+2 pixels beside the handle at 100 and 7 at the ends. The new test fails on 3.1.152.

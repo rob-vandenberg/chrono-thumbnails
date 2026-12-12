@@ -18,9 +18,10 @@ from chrono_thumbnails.ui.programscale import program_scale, scaled_size, set_pr
 from chrono_thumbnails.ui.settingswindow import LEAST_INSIDE_HEIGHT, SettingsWindow
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_scaling.py 3.1.152"
+__version__ = "test_ui_scaling.py 3.1.153"
 
 # --- Version history ----------------------------------------------------
+# v3.1.153: The tick of a value stands under the middle of the handle at that value (the owner)
 # v3.1.152: The slider handle is drawn whole and every tick is one sharp pixel (the owner)
 # v3.1.146: Cancel with changes answers Discard (D-037)
 # v3.0.141: The main window has 12 between its edge and its content, scaled (the application requirements, 2.5)
@@ -219,7 +220,7 @@ def test_every_line_falls_on_a_whole_pixel(qtbot: QtBot, scale: int) -> None:
         assert all(abs(one - other) <= 3 for one, other in zip(part_at_100, part_at_scale, strict=True)), (part_at_100, part_at_scale)
 
 
-def shown_slider(qtbot: QtBot) -> tuple[QWidget, QSlider, QImage, QRect]:
+def shown_slider(qtbot: QtBot, value: int = 100) -> tuple[QWidget, QSlider, QImage, QRect]:
     """The UI scaling's slider as General shows it, drawn at its own size: the picture and the place of its handle."""
     host = QWidget()
     column = QVBoxLayout(host)
@@ -227,7 +228,7 @@ def shown_slider(qtbot: QtBot) -> tuple[QWidget, QSlider, QImage, QRect]:
     slider.setRange(50, 200)
     slider.setTickInterval(25)
     slider.setTickPosition(QSlider.TickPosition.TicksAbove)
-    slider.setValue(100)
+    slider.setValue(value)
     column.addWidget(slider)
     qtbot.addWidget(host)
     host.resize(470, host.sizeHint().height())
@@ -255,6 +256,18 @@ def test_the_slider_handle_is_drawn_whole_and_every_tick_is_one_sharp_pixel(qtbo
     runs = [x for x in marks if x - 1 not in marks]
     assert len(runs) == 7 and len(marks) == 7, marks  # 50 to 200 in marks of 25: seven ticks, each one pixel wide
     assert len({row[x] for x in marks}) == 1  # all at full strength, never half of two
+
+
+@pytest.mark.parametrize("scale", [100, 150])
+@pytest.mark.parametrize("value", [50, 100, 200])
+def test_the_tick_of_a_value_stands_under_the_middle_of_the_handle_at_that_value(qtbot: QtBot, scale: int, value: int) -> None:
+    # the owner, 3.1.153: the ticks ran over the whole groove, up to 7 pixels beside the handle's middle at the ends
+    set_program_scale(scale)
+    _host, _slider, image, handle = shown_slider(qtbot, value)
+    middle = handle.left() + handle.width() // 2
+    row = [image.pixelColor(x, 1).name() for x in range(image.width())]
+    background = Counter(row).most_common(1)[0][0]
+    assert row[middle] != background and row[middle - 1] == background and row[middle + 1] == background
 
 
 def test_at_200_on_a_low_screen_the_settings_window_and_its_buttons_stay_on_it(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch) -> None:
