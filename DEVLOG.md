@@ -995,3 +995,8 @@ window and of the Settings window with its keys, × and +, the question for a ke
 key. Ctrl+B opens and closes the drawing pane; PgUp and PgDn go to the previous and next section, except in a number box or a
 dropdown; the UI scaling slider no longer moves with them. The keys are kept in the settings file and work at once after OK or
 Apply. The new texts are in all 12 languages. The new tests fail on 3.1.157.
+
+## 3.1.159 (2026-12-13): the licence field's border as a group frame (16.1)
+
+The About box's licence field has the colour (`frame`) and the rounded corners of a group frame, as section 16.1 item 6 of the
+application requirements now says; it was a square border in the colour of a field's outline. Only how it looks: no reviewers.

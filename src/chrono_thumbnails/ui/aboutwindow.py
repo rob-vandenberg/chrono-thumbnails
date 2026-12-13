@@ -6,8 +6,8 @@ import sys
 from pathlib import Path
 from typing import override
 
-from PySide6.QtCore import QFileInfo, QMargins, QSize, Qt
-from PySide6.QtGui import QFont, QIcon, QKeyEvent, QPainter, QPaintEvent, QShowEvent, QTextCursor
+from PySide6.QtCore import QFileInfo, QMargins, QRectF, QSize, Qt
+from PySide6.QtGui import QFont, QIcon, QKeyEvent, QPainter, QPaintEvent, QPen, QShowEvent, QTextCursor
 from PySide6.QtWidgets import (QAbstractSlider, QDialog, QFileIconProvider, QFrame, QGridLayout, QHBoxLayout, QLabel, QPlainTextEdit,
                                QPushButton, QScrollBar, QSizePolicy, QVBoxLayout, QWidget)
 
@@ -18,14 +18,16 @@ from chrono_thumbnails.ui import languageswitch
 from chrono_thumbnails.ui.programscale import program_font_at_full_size, scaled_font, scaled_size, when_scaled
 from chrono_thumbnails.ui.scaledsizes import (set_scaled_fixed_size, set_scaled_fixed_width, set_scaled_margins, set_scaled_minimum_height,
                                               set_scaled_minimum_width, set_scaled_window_size)
+from chrono_thumbnails.ui.themedraw import GROUP_RADIUS_PX
 from chrono_thumbnails.ui.themes import colour
 from chrono_thumbnails.ui.updatewindows import Updates
 from chrono_thumbnails.ui.windowplace import remember_place
 
 # --- Version ------------------------------------------------------------
-__version__ = "aboutwindow.py 3.1.150"
+__version__ = "aboutwindow.py 3.1.159"
 
 # --- Version history ----------------------------------------------------
+# v3.1.159: The licence field's border has the colour and the rounded corners of a group frame (16.1 item 6)
 # v3.1.150: Initial release (D-037)
 
 PROGRAM = "Chrono Thumbnails"
@@ -103,7 +105,8 @@ def program_icon() -> QIcon:
 
 
 class LicenceField(QFrame):
-    """The text box of the licence: its 1 px border in the colour of a field's outline, 12 px between the border and the text."""
+    """The text box of the licence: its 1 px border with the colour and the rounded corners of a group frame (16.1 item 6), 12 px
+    between the border and the text."""
 
     def __init__(self, text: QPlainTextEdit) -> None:
         super().__init__()
@@ -114,11 +117,11 @@ class LicenceField(QFrame):
     @override
     def paintEvent(self, event: QPaintEvent) -> None:
         painter = QPainter(self)
-        painter.fillRect(self.rect(), colour("base"))
-        painter.setPen(colour("field_border"))
-        border = scaled_size(FIELD_BORDER)
-        for step in range(border):
-            painter.drawRect(self.rect().adjusted(step, step, -1 - step, -1 - step))
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        painter.setPen(QPen(colour("frame"), FIELD_BORDER))
+        painter.setBrush(colour("base"))
+        corner = float(scaled_size(GROUP_RADIUS_PX))
+        painter.drawRoundedRect(QRectF(self.rect()).adjusted(0.5, 0.5, -0.5, -0.5), corner, corner)  # the line on whole pixels
 
 
 class LicenceText(QPlainTextEdit):

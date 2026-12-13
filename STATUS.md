@@ -1,7 +1,7 @@
 # Status
 
 ## Now
-Version 3.1.158: Settings > Keyboard shortcuts lets you give every action its own keys; Ctrl+B opens and closes the drawing, and PgUp and PgDn go to the previous and next section.
+Version 3.1.159: the licence field of the About box has the rounded border of a group frame.
 Version 3.1.157: the tab of the drawing pane's strip is clearly seen in Dark and Light, and fills the window's margin.
 Version 3.1.156: the strip beside the drawing pane in Settings stays while the pane is open; its triangle points right to open the pane and left to close it, and it answers a click only, never a drag.
 Version 3.1.155: every gap in Settings is as the application requirements say, and the window's least height, 559 pixels inside at 100 %, is worked out from those gaps, so the General page ends exactly level with the sidebar.
