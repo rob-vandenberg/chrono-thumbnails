@@ -979,3 +979,8 @@ Every gap in Settings is now as section 4 of the application requirements says, 
 heading, 12 inside a frame on all four sides, 6 between round buttons, 12 from the slider to its percentage. The least height is
 worked out from the General page with these gaps, so its last frame ends on the sidebar's bottom line: 760 x 559 at 100 %. The new
 tests fail on 3.1.154.
+
+## 3.1.156 (2026-12-13): the drawing pane's strip, as Chrono IP Scanner's (D-029)
+The strip right of the pages stays while the drawing pane is open, right of the pane; its triangle points right to open and left to
+close, and it answers a click on its tab only, no longer a drag. The handle between page and pane keeps the window's width, and the
+window's edge widens the open pane or the page, as before, now held by a test. The new strip tests fail on 3.1.155.

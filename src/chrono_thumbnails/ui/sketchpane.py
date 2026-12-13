@@ -6,9 +6,9 @@ from fractions import Fraction
 from pathlib import Path
 from typing import override
 
-from PySide6.QtCore import QEvent, QPoint, QPointF, QRect, QRectF, QSize, Qt, QTime, Signal
+from PySide6.QtCore import QEvent, QPointF, QRect, QRectF, QSize, Qt, QTime, Signal
 from PySide6.QtGui import QColor, QEnterEvent, QFont, QMouseEvent, QPainter, QPainterPath, QPaintEvent, QPalette, QPen
-from PySide6.QtWidgets import (QAbstractButton, QApplication, QHBoxLayout, QLabel, QPushButton, QSizePolicy, QSplitter, QSplitterHandle,
+from PySide6.QtWidgets import (QAbstractButton, QHBoxLayout, QLabel, QPushButton, QSizePolicy, QSplitter, QSplitterHandle,
                                QTimeEdit, QVBoxLayout, QWidget)
 
 from chrono_thumbnails.config.fields import at_right, at_top
@@ -25,9 +25,11 @@ from chrono_thumbnails.ui.themes import colour as theme_colour
 from chrono_thumbnails.core.language import _, ngettext
 
 # --- Version ------------------------------------------------------------
-__version__ = "sketchpane.py 3.0.140"
+__version__ = "sketchpane.py 3.1.156"
 
 # --- Version history ----------------------------------------------------
+# v3.1.156: The strip stays while the pane is open, its triangle pointing where a click takes the pane; clicked only, never dragged
+#           (the owner, as Chrono IP Scanner)
 # v3.0.140: The tiles and marks of the drawing take their colours from the theme table (D-036)
 # v3.0.132: The shape is kept as data of its entry, never read from the words shown; one constant for the default;
 #           allow_preview and show_progress (D-034)
@@ -316,22 +318,25 @@ class PaneSplitter(QSplitter):
         return _Handle(self.orientation(), self)
 
 
-class ClosedPaneStrip(QWidget):
-    """Right of the pages while the pane is closed, in the window's margin: dragged to the left it opens the pane to where it is
-    let go; its tab with a small left-pointing triangle opens it when clicked."""
+class PaneStrip(QWidget):
+    """Right of the pages while the pane is closed, right of the pane while it is open, in the window's margin: its tab opens the pane
+    when clicked, a small triangle pointing right, as the pane opens outward; while the pane is open the triangle points left and a
+    click closes it. It is clicked only, never dragged: so close to the window's edge a drag is taken for the edge's (the owner)."""
 
     clicked = Signal()
-    dragged = Signal(int)  # the pane's left edge follows the mouse, at this place on the screen
-    drag_ended = Signal()
 
     def __init__(self) -> None:
         super().__init__()
         set_scaled_fixed_width(self, STRIP_WIDTH)
         self.setMouseTracking(True)
-        self.setCursor(Qt.CursorShape.SplitHCursor)
         self.setToolTip(_("Drawing"))
-        self._press: QPoint | None = None
-        self._dragging = False
+        self._press_on_tab = False
+        self.pane_open = False
+
+    def show_pane_open(self, pane_open: bool) -> None:
+        """The triangle points to where a click takes the pane: right to open it, left to close it."""
+        self.pane_open = pane_open
+        self.update()
 
     def tab(self) -> QRect:
         wide = min(self.width(), scaled_size(TAB_WIDTH))
@@ -346,10 +351,11 @@ class ClosedPaneStrip(QWidget):
         painter.fillRect(place, self.palette().color(QPalette.ColorRole.Button).darker(112))
         size = place.width() * 0.45
         centre = QRectF(place).center()
+        point, back = (-size / 2, size / 2) if self.pane_open else (size / 2, -size / 2)
         arrow = QPainterPath()
-        arrow.moveTo(centre.x() - size / 2, centre.y())
-        arrow.lineTo(centre.x() + size / 2, centre.y() - size)
-        arrow.lineTo(centre.x() + size / 2, centre.y() + size)
+        arrow.moveTo(centre.x() + point, centre.y())
+        arrow.lineTo(centre.x() + back, centre.y() - size)
+        arrow.lineTo(centre.x() + back, centre.y() + size)
         arrow.closeSubpath()
         painter.fillPath(arrow, self.palette().color(QPalette.ColorRole.PlaceholderText))
         painter.end()
@@ -357,30 +363,19 @@ class ClosedPaneStrip(QWidget):
     @override
     def mousePressEvent(self, event: QMouseEvent) -> None:
         if event.button() == Qt.MouseButton.LeftButton:
-            self._press = event.position().toPoint()
-            self._dragging = False
+            self._press_on_tab = self.tab().contains(event.position().toPoint())
 
     @override
     def mouseMoveEvent(self, event: QMouseEvent) -> None:
-        at = event.position().toPoint()
-        if self._press is None or not event.buttons() & Qt.MouseButton.LeftButton:
-            self.setCursor(Qt.CursorShape.PointingHandCursor if self.tab().contains(at) else Qt.CursorShape.SplitHCursor)
-            return
-        if not self._dragging and (at - self._press).manhattanLength() >= QApplication.startDragDistance():
-            self._dragging = True
-        if self._dragging:
-            self.dragged.emit(round(event.globalPosition().x()))
+        over_tab = self.tab().contains(event.position().toPoint())
+        self.setCursor(Qt.CursorShape.PointingHandCursor if over_tab else Qt.CursorShape.ArrowCursor)
 
     @override
     def mouseReleaseEvent(self, event: QMouseEvent) -> None:
-        if event.button() != Qt.MouseButton.LeftButton or self._press is None:
+        if event.button() != Qt.MouseButton.LeftButton:
             return
-        on_tab = self.tab().contains(self._press)
-        self._press = None
-        if self._dragging:
-            self._dragging = False
-            self.drag_ended.emit()
-        elif on_tab:
+        pressed, self._press_on_tab = self._press_on_tab, False
+        if pressed and self.tab().contains(event.position().toPoint()):
             self.clicked.emit()
 
 

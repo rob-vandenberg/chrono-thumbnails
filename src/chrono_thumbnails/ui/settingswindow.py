@@ -37,13 +37,14 @@ from chrono_thumbnails.ui.sheetjob import Sheet, make_sheet_image, not_yet_worki
 from chrono_thumbnails.ui.updatewindows import Updates
 from chrono_thumbnails.ui.windowplace import fixed_dialog, remember_place
 from chrono_thumbnails.ui.themes import colour
-from chrono_thumbnails.ui.sketchpane import (HANDLE_WIDTH, LEAST_WIDTH, OWN_WIDTH, STRIP_WIDTH, ClosedPaneStrip, PaneSplitter, RoundButton, SketchPane,
+from chrono_thumbnails.ui.sketchpane import (HANDLE_WIDTH, LEAST_WIDTH, OWN_WIDTH, STRIP_WIDTH, PaneSplitter, PaneStrip, RoundButton, SketchPane,
                                              draw_dots, draw_info)
 
 # --- Version ------------------------------------------------------------
-__version__ = "settingswindow.py 3.1.155"
+__version__ = "settingswindow.py 3.1.156"
 
 # --- Version history ----------------------------------------------------
+# v3.1.156: The strip stays while the pane is open and a click on it closes the pane; it is no longer dragged (the owner)
 # v3.1.155: As the application requirements 4.3: 18 pixels from a frame to the next heading, Factory reset a Settings group; the least
 #           inside 760 wide and as high as General needs, so the sidebar ends level with its last frame (the owner)
 # v3.1.151: Started with --dark or --light, Theme shows that theme; Cancel keeps it; OK without touching Theme keeps the stored one
@@ -222,7 +223,6 @@ class SettingsWindow(QDialog):
         self._placed = False
         self._pane_short = 0  # what the screen could not give when the pane appeared, so its going gives back only what was grown
         self._pane_coming: int | None = None  # the width the pane is opened at while it appears; None: the width it was left at
-        self._drag_from: int | None = None  # where a drag on the strip started: the pane is as wide as the mouse went from there
         # the window's width while the pane is not on screen: the pane adds its width to that. Qt widens the window to the least
         # width of a profile page before the pane on it appears, so the width of that moment is not the one to add to
         self._width_without: int | None = None
@@ -314,15 +314,12 @@ class SettingsWindow(QDialog):
         self.splitter.setCollapsible(1, True)  # dragged past its least width, the pane closes
         self.splitter.setStretchFactor(0, 0)  # a wider or narrower window changes the open pane, the page only when it is closed
         self.splitter.setStretchFactor(1, 1)  # or at its least (the owner, 2.0.105)
-        self.strip = ClosedPaneStrip()
-        self.margin = QWidget()
-        set_scaled_fixed_width(self.margin, STRIP_WIDTH)
+        self.strip = PaneStrip()  # in the window's right margin, right of the pages or of the open pane (the owner, 3.1.156)
         work = QHBoxLayout()
         work.setContentsMargins(0, 0, 0, 0)
         work.setSpacing(0)
         work.addWidget(self.splitter, 1)
         work.addWidget(self.strip)
-        work.addWidget(self.margin)
         profile_area = QWidget()
         area = QVBoxLayout(profile_area)
         area.setContentsMargins(0, 0, 0, 0)
@@ -386,9 +383,7 @@ class SettingsWindow(QDialog):
         self.info_button.clicked.connect(self.info_toggled)  # only a click of the person: setChecked by the program fires nothing
         self.splitter.splitterMoved.connect(self.handle_moved)
         self.splitter.let_go.connect(self.handle_let_go)
-        self.strip.clicked.connect(lambda: self.open_pane(self.pane_width()))
-        self.strip.dragged.connect(self.strip_dragged)
-        self.strip.drag_ended.connect(self.strip_let_go)
+        self.strip.clicked.connect(self.strip_clicked)
         self.pane.sample_changed.connect(self.sample_changed)
         self.pane.preview_asked.connect(self.ask_preview)
         self.defaults_button.clicked.connect(self.restore_defaults)
@@ -800,15 +795,10 @@ class SettingsWindow(QDialog):
 
     # --- the drawing pane ---------------------------------------------------------------------------------------------------------
 
-    def open_pane(self, width: int, dragging: bool = False) -> None:
-        """The pane open at this width, at least its least one; while the strip is dragged the strip stays, as a widget that
-        hides loses the mouse, and the pane follows the drag until it is let go."""
+    def open_pane(self, width: int) -> None:
+        """The pane open at this width, at least its least one; the strip stays right of it, its triangle pointing left."""
         width = max(scaled_size(LEAST_WIDTH), width)
-        if dragging and self.pane.isVisible() and self._sized_by_the_pane():  # the window follows the drag (the owner, 3.0.135)
-            self._give_the_pane(width, self.width() - self._taken_by_the_pane())
-        if not dragging:
-            self.strip.hide()
-            self.margin.show()
+        self.strip.show_pane_open(True)
         self._pane_coming = width
         self.pane.show()  # appearing, it widens the window: pane_appeared
         self._pane_coming = None
@@ -925,8 +915,7 @@ class SettingsWindow(QDialog):
     def close_pane(self) -> None:
         self.pane.hide()  # going, it narrows the window: pane_went
         self._fit_the_screen()
-        self.margin.hide()
-        self.strip.show()  # in the window's margin, so the pages keep their width (D-029)
+        self.strip.show_pane_open(False)  # in the window's margin, so the pages keep their width (D-029)
         self.info_button.setChecked(False)
         self.settings.sketch_open = False
 
@@ -954,23 +943,12 @@ class SettingsWindow(QDialog):
         if self.pane.isVisible() and self.splitter.sizes()[1] <= 0:
             self.close_pane()
 
-    def strip_dragged(self, global_x: int) -> None:
-        if self._drag_from is None or not self.pane.isVisible():  # from where the drag started, as the window widens with the pane
-            self._drag_from = self.splitter.mapToGlobal(QPoint(self.splitter.width(), 0)).x()
-        width = self._drag_from - global_x
-        if width > 0:
-            self.open_pane(width, dragging=True)
-
-    def strip_let_go(self) -> None:
-        self._drag_from = None
-        if not self.pane.isVisible():
-            return
-        if self.splitter.sizes()[1] < scaled_size(LEAST_WIDTH):
+    def strip_clicked(self) -> None:
+        """A click on the strip's tab opens the closed pane and closes the open one, as the (i) does."""
+        if self.pane.isVisible():
             self.close_pane()
         else:
-            self.strip.hide()
-            self.margin.show()
-            self._keep_pane_width(self.splitter.sizes()[1])
+            self.open_pane(self.pane_width())
 
     def sample_changed(self) -> None:
         self.settings.sketch_seconds = self.pane.seconds()

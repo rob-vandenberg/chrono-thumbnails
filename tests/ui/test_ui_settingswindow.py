@@ -28,9 +28,10 @@ from tests.ui.test_ui_sheet import fast_profile
 from tests.ui.test_ui_windows import Answers, Chooses
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_settingswindow.py 3.1.155"
+__version__ = "test_ui_settingswindow.py 3.1.156"
 
 # --- Version history ----------------------------------------------------
+# v3.1.156: The strip stays with the pane open, its triangle points where a click takes the pane, clicked only; the handle keeps the window's width
 # v3.1.155: The least inside 760 x 559, worked out from the gaps of the application requirements 4, in the program's own style
 # v3.1.151: Started with --dark, Theme shows Dark, Cancel keeps it, OK keeps the stored theme unless one is chosen (D-037)
 # v3.1.146: The title, minimize and maximize, the system's button order, no default button, the Unsaved changes and Restore defaults questions, 6 between round buttons (D-037)
@@ -601,21 +602,63 @@ def test_the_window_keeps_its_place_and_a_settings_file_with_problems_is_never_w
 # --- the drawing pane ---------------------------------------------------------------------------------------------------------------
 
 
+def triangle_points_right(strip: QWidget) -> bool:
+    """Whether the strip's triangle points right: its broad side, with the most drawn pixels, is then at the left of its tab."""
+    assert isinstance(strip, settingswindow.PaneStrip)
+    image = strip.grab().toImage()
+    tab = strip.tab()
+    background = image.pixel(tab.left() + 1, tab.top() + 1)
+
+    def drawn(x: int) -> int:
+        return sum(1 for y in range(tab.top(), tab.bottom() + 1) if image.pixel(x, y) != background)
+
+    columns = [x for x in range(tab.left(), tab.right() + 1) if drawn(x)]
+    assert columns, "no triangle drawn"
+    return drawn(columns[0]) > drawn(columns[-1])
+
+
 def test_the_pane_starts_open_closes_by_its_button_and_the_strip_opens_it_again(qtbot: QtBot) -> None:
-    # D-029: behind the (i); closed, a strip in the window's margin reopens it; open or closed is kept
+    # D-029: behind the (i); a strip in the window's margin opens and closes it; open or closed is kept. Since 3.1.156 (the owner,
+    # as Chrono IP Scanner) the strip stays while the pane is open, right of it, its triangle pointing left; closed it points right
     window = settings_window(qtbot, shown=True)
     qtbot.waitUntil(lambda: window.pane.isVisible())
-    assert window.info_button.isChecked() and not window.strip.isVisible()
+    assert window.info_button.isChecked() and window.strip.isVisible() and not triangle_points_right(window.strip)
+    assert window.strip.mapTo(window, QPoint(0, 0)).x() >= window.pane.mapTo(window, QPoint(window.pane.width(), 0)).x()
     page_width = window.profile_stack.width()
     window.info_button.click()
     assert not window.pane.isVisible() and window.strip.isVisible() and not window.info_button.isChecked()
+    assert triangle_points_right(window.strip)
     qtbot.waitUntil(lambda: window.profile_stack.width() > page_width)  # the page takes the room of the pane
     window.ok_button.click()
     assert load_settings().sketch_open is False
     again = settings_window(qtbot, settings=load_settings(), shown=True)
     assert not again.pane.isVisible() and again.strip.isVisible()
     again.strip.clicked.emit()
-    assert again.pane.isVisible() and again.info_button.isChecked() and not again.strip.isVisible()
+    assert again.pane.isVisible() and again.info_button.isChecked() and again.strip.isVisible()
+    again.strip.clicked.emit()  # a click on the open pane's strip closes it
+    assert not again.pane.isVisible() and not again.info_button.isChecked() and again.strip.isVisible()
+
+
+def test_the_strip_answers_a_click_on_its_tab_and_nothing_else(qtbot: QtBot) -> None:
+    # 3.1.156, the owner: clicked only, never dragged; the pointer over it is the normal one, a hand over the tab
+    window = settings_window(qtbot, shown=True)
+    qtbot.waitUntil(lambda: window.pane.isVisible())
+    strip = window.strip
+    assert isinstance(strip, settingswindow.PaneStrip)
+    tab = strip.tab().center()
+    beside = QPoint(tab.x(), max(0, strip.tab().top() - 20))
+    qtbot.mousePress(strip, Qt.MouseButton.LeftButton, pos=beside)
+    qtbot.mouseMove(strip, QPoint(beside.x() - 200, beside.y()))
+    qtbot.mouseRelease(strip, Qt.MouseButton.LeftButton, pos=QPoint(beside.x() - 200, beside.y()))
+    assert window.pane.isVisible()  # a drag beside the tab does nothing
+    qtbot.mouseMove(strip, beside)
+    assert strip.cursor().shape() == Qt.CursorShape.ArrowCursor
+    qtbot.mouseMove(strip, tab)
+    assert strip.cursor().shape() == Qt.CursorShape.PointingHandCursor
+    qtbot.mouseClick(strip, Qt.MouseButton.LeftButton, pos=tab)
+    assert not window.pane.isVisible()
+    qtbot.mouseClick(strip, Qt.MouseButton.LeftButton, pos=tab)
+    assert window.pane.isVisible()
 
 
 def test_the_pane_dragged_past_its_least_width_closes_and_its_width_is_kept(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -631,21 +674,11 @@ def test_the_pane_dragged_past_its_least_width_closes_and_its_width_is_kept(qtbo
     assert window.pane.isVisible() and window.splitter.sizes()[1] == 0  # 2.0.109: folded, not closed, while the mouse is held
     window.splitter.setSizes([total - LEAST_WIDTH - 20, LEAST_WIDTH + 20])  # the mouse goes back to the left, still held
     window.splitter.splitterMoved.emit(total - LEAST_WIDTH - 20, 1)
-    assert window.pane.isVisible() and window.splitter.sizes()[1] >= LEAST_WIDTH and not window.strip.isVisible()
+    assert window.pane.isVisible() and window.splitter.sizes()[1] >= LEAST_WIDTH and window.strip.isVisible()
     window.splitter.setSizes([total, 0])
     window.splitter.splitterMoved.emit(total, 1)
     window.splitter.let_go.emit()  # let go at nothing: closed, with its strip
     assert not window.pane.isVisible() and window.strip.isVisible() and window.settings.sketch_open is False
-    window.resize(window.width() + 200, window.height())  # room for a wider pane
-    qtbot.waitUntil(lambda: window.splitter.width() > window.profile_stack.minimumSizeHint().width() + LEAST_WIDTH + 100)
-    right = window.splitter.mapToGlobal(QPoint(window.splitter.width(), 0)).x()
-    window.strip.dragged.emit(right - 30)  # a drag on the strip opens the pane, at its least width at the narrowest
-    assert window.pane.isVisible() and window.splitter.sizes()[1] >= LEAST_WIDTH and window.settings.sketch_open
-    assert window.strip.isVisible()  # review of 2.0.100: a strip that hid at once lost the mouse, so the pane stopped following
-    window.strip.dragged.emit(right - LEAST_WIDTH - 60)
-    assert window.splitter.sizes()[1] >= LEAST_WIDTH + 50  # it follows the drag
-    window.strip.drag_ended.emit()
-    assert not window.strip.isVisible() and window.settings.sketch_width == window.splitter.sizes()[1]
 
 
 def test_the_pane_stands_on_the_profile_pages_only(qtbot: QtBot) -> None:
@@ -1061,8 +1094,9 @@ def wider_than_the_least_inside(qtbot: QtBot, window: SettingsWindow) -> None:
     """The page 100 wider than its least, so the window without the pane stays above the least width of the inside (3.0.136) and
     the pane alone decides how far it narrows."""
     qtbot.waitUntil(lambda: window.pane.isVisible())
-    window.info_button.click()
-    qtbot.waitUntil(lambda: window.width() == window.minimumWidth())
+    open_width = window.width()
+    window.info_button.click()  # the window narrows one turn later: until then its least width is still the one with the pane
+    qtbot.waitUntil(lambda: window.width() < open_width and window.width() == window.minimumWidth())
     window.resize(window.width() + 100, window.height())
     window.info_button.click()
     qtbot.waitUntil(lambda: window.pane.isVisible() and window.width() > window.minimumWidth() + 90)
@@ -1101,8 +1135,9 @@ def test_on_a_screen_without_room_the_window_grows_by_what_fits_and_gives_back_o
     monkeypatch.setattr(settingswindow, "available_width", screen_of)
     window = settings_window(qtbot, shown=True)
     qtbot.waitUntil(lambda: window.pane.isVisible())
-    window.info_button.click()
-    qtbot.waitUntil(lambda: window.width() < window.minimumWidth() + 1)  # narrowed by the pane
+    open_width = window.width()
+    window.info_button.click()  # narrowed by the pane one turn later
+    qtbot.waitUntil(lambda: window.width() < open_width and window.width() < window.minimumWidth() + 1)
     window.resize(room - window.frame_size().width() - 100, window.height())  # 100 pixels from the edge of the screen
     qtbot.waitUntil(lambda: window.width() == room - window.frame_size().width() - 100)
     before, page = window.width(), window.profile_stack.width()
@@ -1112,24 +1147,33 @@ def test_on_a_screen_without_room_the_window_grows_by_what_fits_and_gives_back_o
     qtbot.waitUntil(lambda: window.width() == before and window.profile_stack.width() == page)  # only what it grew
 
 
-def test_a_pane_dragged_open_from_the_strip_widens_the_window_as_it_opens(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch) -> None:
-    # 3.0.135, the owner: the one rule holds for a drag too: the window widens by the pane as it opens under the mouse, and narrows
-    # by it again when it closes; the page keeps its width
+def test_the_handle_shares_the_window_s_width_and_the_window_s_edge_widens_the_pane_or_the_page(qtbot: QtBot,
+                                                                                                    monkeypatch: pytest.MonkeyPatch) -> None:
+    # 3.1.156, the owner: the handle between the page and the pane never changes the window's width; a wider window gives the extra
+    # width to the open pane, and to the page while the pane is closed
     wide_screen(monkeypatch)
     window = settings_window(qtbot, shown=True)
     qtbot.waitUntil(lambda: window.pane.isVisible())
+    first = window.pane.width()
+    window.resize(window.width() + 200, window.height())
+    qtbot.waitUntil(lambda: window.pane.width() == first + 200)
+    wide, page, pane = window.width(), window.profile_stack.width(), window.pane.width()
+    handle = window.splitter.handle(1)
+    middle = QPoint(handle.width() // 2, handle.height() // 2)
+    qtbot.mousePress(handle, Qt.MouseButton.LeftButton, pos=middle)
+    qtbot.mouseMove(handle, QPoint(middle.x() + 100, middle.y()))
+    qtbot.mouseRelease(handle, Qt.MouseButton.LeftButton, pos=QPoint(middle.x() + 100, middle.y()))
+    qtbot.waitUntil(lambda: window.profile_stack.width() == page + 100)
+    assert (window.width(), window.pane.width()) == (wide, pane - 100)  # the page took from the pane; the window kept its width
+    page, pane = window.profile_stack.width(), window.pane.width()
+    window.resize(window.width() + 50, window.height())
+    qtbot.waitUntil(lambda: window.pane.width() == pane + 50)
+    assert window.profile_stack.width() == page
     window.info_button.click()
-    qtbot.waitUntil(lambda: window.width() == window.minimumWidth())
-    narrow, page = window.width(), window.profile_stack.width()
-    right = window.splitter.mapToGlobal(QPoint(window.splitter.width(), 0)).x()
-    window.strip.dragged.emit(right - LEAST_WIDTH - 20)
-    assert window.pane.isVisible() and window.width() == narrow + window.splitter.handleWidth() + LEAST_WIDTH + 20
-    window.strip.dragged.emit(right - LEAST_WIDTH - 60)  # measured from where the drag started, though the window grew
-    assert window.width() == narrow + window.splitter.handleWidth() + LEAST_WIDTH + 60
-    window.strip.drag_ended.emit()
-    qtbot.waitUntil(lambda: (window.profile_stack.width(), window.pane.width()) == (page, LEAST_WIDTH + 60))
-    window.info_button.click()
-    qtbot.waitUntil(lambda: window.width() == narrow and window.profile_stack.width() == page)
+    qtbot.waitUntil(lambda: not window.pane.isVisible() and window.width() < wide)
+    page = window.profile_stack.width()
+    window.resize(window.width() + 50, window.height())
+    qtbot.waitUntil(lambda: window.profile_stack.width() == page + 50)
 
 
 def test_a_page_without_the_pane_narrows_the_window_by_it_and_a_profile_page_widens_it_again(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch) -> None:
