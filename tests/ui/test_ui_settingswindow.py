@@ -1,5 +1,5 @@
 import json
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from pathlib import Path
 
 import pytest
@@ -28,9 +28,10 @@ from tests.ui.test_ui_sheet import fast_profile
 from tests.ui.test_ui_windows import Answers, Chooses
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_settingswindow.py 3.1.151"
+__version__ = "test_ui_settingswindow.py 3.1.155"
 
 # --- Version history ----------------------------------------------------
+# v3.1.155: The least inside 760 x 559, worked out from the gaps of the application requirements 4, in the program's own style
 # v3.1.151: Started with --dark, Theme shows Dark, Cancel keeps it, OK keeps the stored theme unless one is chosen (D-037)
 # v3.1.146: The title, minimize and maximize, the system's button order, no default button, the Unsaved changes and Restore defaults questions, 6 between round buttons (D-037)
 # v3.0.144: The short text of the ellipsis test fits beside the buttons in every language
@@ -148,19 +149,36 @@ def test_the_spacing_follows_the_application_requirements(qtbot: QtBot) -> None:
     assert window.height() - (window.ok_button.mapTo(window, QPoint(0, 0)).y() + window.ok_button.height()) == 12
 
 
-def test_the_inside_first_opens_and_is_at_least_720_by_550_scaled(qtbot: QtBot) -> None:
-    # 3.0.136, the owner: the size of the inside, the part the program controls; on General as small as that, at 100 % and 110 %
+@pytest.fixture
+def programs_style() -> Iterator[None]:
+    """The program's own style, which sets the gaps the least height is worked out from (3.1.155); the style of before afterwards."""
+    application = QApplication.instance()
+    assert isinstance(application, QApplication)
+    earlier = application.style().name()
+    scaledstyle.use_fusion(application, "linux")
+    try:
+        yield
+    finally:
+        application.setStyle(earlier)
+
+
+@pytest.mark.usefixtures("programs_style")
+def test_the_inside_first_opens_and_is_at_least_760_by_559_scaled(qtbot: QtBot) -> None:
+    # 3.0.136, the owner: the size of the inside, the part the program controls; on General as small as that, at 100 % and 110 %;
+    # since 3.1.155 760 wide and as high as General needs by the gaps of the application requirements 4.3: 559 at 100 %
     from chrono_thumbnails.ui.programscale import program_scale, set_program_scale
 
     was = program_scale()
     try:
-        for scale, size in ((100, QSize(720, 550)), (110, QSize(792, 605))):  # a larger scale would not fit the 800 pixel test screen
+        for scale in (100, 110):
             set_program_scale(scale)
             save_profile(Profile("A"))
             window = SettingsWindow("A", load_settings(), None, GENERAL)
             qtbot.addWidget(window)
             window.show()
             qtbot.waitExposed(window)
+            size = QSize(round(760 * scale / 100), window.least_inside_height())
+            assert scale != 100 or size == QSize(760, 559)
             qtbot.waitUntil(lambda: window.size() == size)
             assert window.minimumSize() == size
             window.reject()
@@ -217,12 +235,13 @@ def narrow_screen(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(QScreen, "availableGeometry", narrow)
 
 
-def test_the_window_opens_at_its_least_width_with_the_pane_open_and_550_high_inside(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch) -> None:
+@pytest.mark.usefixtures("programs_style")
+def test_the_window_opens_at_its_least_width_with_the_pane_open_and_559_high_inside(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch) -> None:
     # 2.0.105, the owner: the page place never narrower than PAGE_WIDTH (515 since 2.0.113); 3.0.136: the inside 550 high, the
-    # title bar and frame on top
+    # title bar and frame on top; 559, as high as General needs, since 3.1.155
     wide_screen(monkeypatch)
     window = settings_window(qtbot, shown=True)
-    assert window.height() == window.minimumHeight() == 550
+    assert window.height() == window.minimumHeight() == 559
     assert window.pane.isVisible() and window.width() == window.minimumWidth()
     assert (window.profile_stack.width(), window.pane.width()) == (515, LEAST_WIDTH)  # the owner, 2.0.113
     window.resize(window.minimumSize())

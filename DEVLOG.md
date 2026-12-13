@@ -973,3 +973,9 @@ QMessageBox is forbidden by the application requirements, as it stays 500 pixels
 of the C++ CMessageBox 1.0.3 is written in the shared code folder and copied into the program; the messages, the warnings,
 the yes/no questions and the Stop question now use it, set up at the start with the program's scaling and icons. The new
 scaling tests fail on 3.1.153.
+
+## 3.1.155 (2026-12-13): the Settings gaps of the application requirements 4 (D-037)
+Every gap in Settings is now as section 4 of the application requirements says, measured from what is drawn: 6 and 18 around a
+heading, 12 inside a frame on all four sides, 6 between round buttons, 12 from the slider to its percentage. The least height is
+worked out from the General page with these gaps, so its last frame ends on the sidebar's bottom line: 760 x 559 at 100 %. The new
+tests fail on 3.1.154.

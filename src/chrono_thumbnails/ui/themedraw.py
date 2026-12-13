@@ -17,9 +17,11 @@ from chrono_thumbnails.ui.programscale import scaled_size
 from chrono_thumbnails.ui.themes import colour
 
 # --- Version ------------------------------------------------------------
-__version__ = "themedraw.py 3.1.153"
+__version__ = "themedraw.py 3.1.155"
 
 # --- Version history ----------------------------------------------------
+# v3.1.155: As Chrono Disk Map: tick marks 3 pixels long, the first and last 4 from the slider's top; the groove through the handle's middle; a
+#           group's frame rounded by 4 pixels (the owner)
 # v3.1.153: A slider's tick marks under the middle of the handle at their value, as Fusion places them (the owner)
 # v3.1.152: A slider's tick marks through the middle of their pixels, one sharp pixel wide (the owner)
 # v3.0.140: Initial: buttons, fields, frames, headers, scroll bars, number boxes, dropdowns, sliders and tick boxes in the theme's colours (D-036)
@@ -27,8 +29,11 @@ __version__ = "themedraw.py 3.1.153"
 RADIUS_PX: float = 3.0  # the rounding of buttons, fields and frames, at 100 %
 ARROW_PX: float = 4.0  # half the width of a small arrow, at 100 %
 GROOVE_PX: float = 4.0  # the thickness of a slider's groove, at 100 %
-TICK_PX: float = 4.0  # the length of a slider's tick mark, at 100 %
-HANDLE_RADIUS_PX: float = 1.5  # a slider handle's rounding at every scale: it stands below the middle, which must be a straight side
+TICK_PX: float = 3.0  # the length of a slider's tick mark, at 100 % (as Chrono Disk Map)
+END_TICK_PX: float = 4.0  # the first and the last tick mark are a pixel longer, upwards, as Fusion draws them (as Chrono Disk Map); they
+# start at the slider's top, the others end where they end
+GROUP_RADIUS_PX: float = 4.0  # the rounding of a group's frame, at 100 % (as Chrono Disk Map)
+HANDLE_RADIUS_PX: float = 4.0  # a slider handle's rounding, at 100 % (as Chrono Disk Map)
 State = QStyle.StateFlag
 PE = QStyle.PrimitiveElement
 CE = QStyle.ControlElement
@@ -194,7 +199,9 @@ def draw_own_primitive(element: QStyle.PrimitiveElement, option: QStyleOption, p
         _box(painter, _rect(option), None, _field_border(option))
     elif element == PE.PE_Frame:
         _box(painter, _rect(option), None, colour("view_border"), 0.0)
-    elif element in (PE.PE_FrameGroupBox, PE.PE_FrameTabWidget):
+    elif element == PE.PE_FrameGroupBox:
+        _box(painter, _rect(option), None, colour("frame"), float(scaled_size(GROUP_RADIUS_PX)))
+    elif element == PE.PE_FrameTabWidget:
         _box(painter, _rect(option), None, colour("frame"))
     elif element == PE.PE_PanelMenu:
         _box(painter, _rect(option), colour("menu_base"), colour("frame"), 0.0)
@@ -359,7 +366,7 @@ def _draw_slider(style: QStyle, option: QStyleOptionSlider, painter: QPainter, w
     handle = _part_rect(style, CC.CC_Slider, option, SC.SC_SliderHandle, widget)
     horizontal = _field(option, "orientation", Qt.Orientation) == Qt.Orientation.Horizontal
     thick = float(scaled_size(GROOVE_PX))
-    centre = QRectF(groove).center()
+    centre = QRectF(handle).center() if horizontal else QRectF(groove).center()  # the groove through the handle's middle
     if horizontal:
         bar = QRectF(groove.left(), centre.y() - thick / 2, groove.width(), thick)
         done = QRectF(bar.left(), bar.top(), QRectF(handle).center().x() - bar.left(), thick)
@@ -378,7 +385,7 @@ def _draw_slider(style: QStyle, option: QStyleOptionSlider, painter: QPainter, w
     painter.restore()
     # a box with straight sides on whole pixels, as Fusion placed it: a round knob's edge moved with the UI scaling (D-031)
     _box(painter, handle, _button_fill(handle, False) if enabled else QBrush(colour("window")),
-         colour("focus" if lit else "button_border"), HANDLE_RADIUS_PX)
+         colour("focus" if lit else "button_border"), float(scaled_size(HANDLE_RADIUS_PX)))
 
 
 def _draw_ticks(style: QStyle, option: QStyleOptionSlider, painter: QPainter, widget: QWidget | None, horizontal: bool) -> None:
@@ -396,15 +403,19 @@ def _draw_ticks(style: QStyle, option: QStyleOptionSlider, painter: QPainter, wi
     painter.setPen(pen)
     at_value = QStyleOptionSlider(option)
     value = least
+    long_length = scaled_size(END_TICK_PX)
     while value <= most:
         setattr(at_value, "sliderPosition", value)
+        at_an_end = value in (least, most)
+        start = 0 if at_an_end else long_length - length  # every mark ends on the same row
+        mark = long_length if at_an_end else length
         handle = _part_rect(style, CC.CC_Slider, at_value, SC.SC_SliderHandle, widget)
         if horizontal:
             x = handle.left() + handle.width() // 2 + 0.5
-            painter.drawLine(QPointF(x, rect.top()), QPointF(x, rect.top() + length))
+            painter.drawLine(QPointF(x, rect.top() + start), QPointF(x, rect.top() + start + mark))
         else:
             y = handle.top() + handle.height() // 2 + 0.5
-            painter.drawLine(QPointF(rect.left(), y), QPointF(rect.left() + length, y))
+            painter.drawLine(QPointF(rect.left() + start, y), QPointF(rect.left() + start + mark, y))
         value += interval
 
 

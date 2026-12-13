@@ -28,8 +28,8 @@ from chrono_thumbnails.ui.leaving import leave
 from chrono_thumbnails.ui.programscale import program_scale, scaled_size, set_program_scale, usable_scale, when_scaled
 from chrono_thumbnails.ui.scaledsizes import (LARGEST_PART_OF_SCREEN, add_scaled_spacing, set_scaled_fixed_width, set_scaled_margins, set_scaled_minimum_width,
                                               set_scaled_spacing)
-from chrono_thumbnails.ui.scaledstyle import scale_factor
-from chrono_thumbnails.ui.optionwindows import PAGE_WIDTH, FieldEditor, group_box, groups_of, show_idle, show_what_applies
+from chrono_thumbnails.ui.scaledstyle import headed_group, scale_factor
+from chrono_thumbnails.ui.optionwindows import INSIDE_FRAME, PAGE_WIDTH, FieldEditor, group_box, groups_of, show_idle, show_what_applies
 from chrono_thumbnails.ui.ownwindows import (Choice, DropsDown, ask_open_file, ask_save_file, ask_text, ask_yes_no, choose, in_system_order,
                                              tell)
 from chrono_thumbnails.ui.runner import BackgroundRun
@@ -41,9 +41,11 @@ from chrono_thumbnails.ui.sketchpane import (HANDLE_WIDTH, LEAST_WIDTH, OWN_WIDT
                                              draw_dots, draw_info)
 
 # --- Version ------------------------------------------------------------
-__version__ = "settingswindow.py 3.1.151"
+__version__ = "settingswindow.py 3.1.155"
 
 # --- Version history ----------------------------------------------------
+# v3.1.155: As the application requirements 4.3: 18 pixels from a frame to the next heading, Factory reset a Settings group; the least
+#           inside 760 wide and as high as General needs, so the sidebar ends level with its last frame (the owner)
 # v3.1.151: Started with --dark or --light, Theme shows that theme; Cancel keeps it; OK without touching Theme keeps the stored one
 # v3.1.149: The Factory reset warning of the requirements: its text, Reset at the left and Cancel at the right, no line about a run
 # v3.1.147: Check Now and Delete All Settings in title case; Restore Defaults on General gives the computer's language (D-037)
@@ -107,8 +109,8 @@ SIDEBAR_WIDTH = 160  # pixels at 100 % scaling (the owner, 2.0.101); wider only 
 SIDEBAR_AIR = 12  # pixels at 100 %: room after the longest name, so it never touches the edge
 # The inside of the window, without the title bar and frame the desktop draws around it: the part the program controls (the owner,
 # 3.0.136). The window first opens this large and is never smaller; wider where its parts need it, the open pane on a profile page.
-LEAST_INSIDE_WIDTH = 720
-LEAST_INSIDE_HEIGHT = 550
+LEAST_INSIDE_WIDTH = 760  # the owner, 3.1.155; the least height is worked out from the General page (least_inside_height)
+BETWEEN_GROUPS = 18  # pixels at 100 % from the bottom of a frame to the next heading (application requirements 4.3 B)
 # the keys of the buttons of the questions this window asks (choose)
 RESTORE, CANCEL, DISCARD, SAVE = "restore", "cancel", "discard", "save"
 THEME_KEY = "colour_scheme"
@@ -352,7 +354,9 @@ class SettingsWindow(QDialog):
                                        (self.cancel_button, role.RejectRole))):
             bottom.addWidget(button, 0, Qt.AlignmentFlag.AlignBottom)
 
+        self.bottom_row = bottom
         layout = QGridLayout(self)  # the sidebar beside the pages only: it ends level with them, above the buttons (2.0.101)
+        self.grid = layout
         set_scaled_margins(layout, QMargins(EDGE, EDGE, 0, EDGE))  # the right margin is the pages' own, so the closed pane's strip can lie in it
 
         def spaced() -> None:
@@ -498,7 +502,7 @@ class SettingsWindow(QDialog):
         widget = QWidget()
         column = QVBoxLayout(widget)
         column.setContentsMargins(0, 0, 0, 0)
-        set_scaled_spacing(column, EDGE)
+        set_scaled_spacing(column, BETWEEN_GROUPS)
         for box in boxes.values():
             column.addWidget(box)
         column.addStretch(1)  # the groups keep their own height; the room left over stays below them
@@ -530,8 +534,9 @@ class SettingsWindow(QDialog):
     def _factory_reset_box(self) -> QWidget:
         """Factory reset under its own heading, as on Chrono IP Scanner's General page (D-032)."""
         box = QGroupBox(_(FACTORY_RESET))
+        headed_group(box)
         line = QHBoxLayout(box)
-        set_scaled_margins(line, QMargins(12, 6, 12, 12))
+        set_scaled_margins(line, QMargins(INSIDE_FRAME, INSIDE_FRAME, INSIDE_FRAME, INSIDE_FRAME))
         self.factory_reset_button = QPushButton(_(FACTORY_RESET_BUTTON))
         self.factory_reset_button.setAutoDefault(False)
         self.factory_reset_button.setToolTip(_(FACTORY_RESET_HOVER))
@@ -1174,15 +1179,23 @@ class SettingsWindow(QDialog):
             frame = QSize(0, self.style().pixelMetric(QStyle.PixelMetric.PM_TitleBarHeight))
         return frame.expandedTo(QSize(0, 0))
 
+    def least_inside_height(self) -> int:
+        """The least height of the inside: the margin above, the General page with every group at its own height, the room above the
+        buttons, the buttons and the margin below; so on General the sidebar ends on the bottom line of the Factory reset frame (the
+        owner, 3.1.155). Worked out from the gaps of the application requirements 4.3, at the UI scaling in use."""
+        margins = self.grid.contentsMargins()
+        page = self.pages[GENERAL].sizeHint().height()
+        return margins.top() + page + self.grid.verticalSpacing() + self.bottom_row.sizeHint().height() + margins.bottom()
+
     def _sizes(self, first: bool) -> None:
-        """The least size of the inside, LEAST_INSIDE_WIDTH by LEAST_INSIDE_HEIGHT, wider where the page place of PAGE_WIDTH pixels,
+        """The least size of the inside, LEAST_INSIDE_WIDTH by least_inside_height(), wider where the page place of PAGE_WIDTH pixels,
         the sidebar and the open pane need it (2.0.105, the owner, 3.0.136). The first time it opens at that least size. A page that
         does not fit scrolls in its own place."""
         frame = self.frame_size()
         self._fit_the_screen()
         # The window's inside scales, its frame is the system's (D-031); on a screen not as high as the inside and the frame, the least
         # height gives way to the screen, so the buttons stay on it and a page that does not fit scrolls in its own place (Q227).
-        least = min(scaled_size(LEAST_INSIDE_HEIGHT), available_height(self) - frame.height())  # its title bar stays on the screen
+        least = min(self.least_inside_height(), available_height(self) - frame.height())  # its title bar stays on the screen
         self.setMinimumHeight(least)
         if first:
             self.resize(1, least)  # Qt keeps it at its least width

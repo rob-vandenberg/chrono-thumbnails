@@ -7,7 +7,7 @@ of tick boxes and round buttons and its own button icons (D-030)."""
 import sys
 from typing import cast, override
 
-from PySide6.QtCore import QPoint, QPointF, QRect, QRectF, QSize, QSizeF
+from PySide6.QtCore import QCoreApplication, QEvent, QPoint, QPointF, QRect, QRectF, QSize, QSizeF
 from PySide6.QtGui import QFont, QFontInfo, QFontMetrics, QIcon, QImage, QPainter
 from PySide6.QtWidgets import (QApplication, QProxyStyle, QSizePolicy, QStyle, QStyleFactory, QStyleHintReturn, QStyleOption,
                                QStyleOptionButton, QStyleOptionComboBox, QStyleOptionComplex, QStyleOptionSlider, QStyleOptionTab,
@@ -21,9 +21,11 @@ from chrono_thumbnails.ui.themeicons import theme_icon
 from chrono_thumbnails.ui.programscale import is_measuring_at_full_size, program_scale, scaled_size, set_measuring_at_full_size
 
 # --- Version ------------------------------------------------------------
-__version__ = "scaledstyle.py 3.1.152"
+__version__ = "scaledstyle.py 3.1.155"
 
 # --- Version history ----------------------------------------------------
+# v3.1.155: A Settings group: its heading, 6 pixels, then its frame, its contents inside the outline; a slider 19 pixels high, from
+#           its longest tick mark to the bottom of its handle (application requirements 4.3, the owner)
 # v3.1.152: A slider is as thick as its handle reaches, so its last row of pixels is never cut off (the owner)
 # v3.0.140: Buttons, fields, frames, lists, scroll bars and tick boxes drawn in the theme's colours; every icon the program's own (D-036)
 # v3.0.132: A comment says how many scaled screens there can be (D-034)
@@ -46,6 +48,40 @@ def _field[T](option: QStyleOption, name: str, kind: type[T]) -> T:
     """A field of a style option: the stub of QStyleOption gives its fields no type."""
     del kind
     return cast(T, getattr(option, name))
+
+
+HEADED_GROUP = "headed_group"  # the property of a group box that is a Settings group: its heading above its frame
+HEADING_TO_FRAME_PX = 6  # between a group's heading and its frame, at 100 % (as Chrono Disk Map)
+SLIDER_PX = 19  # the height of a horizontal slider, at 100 %: from the top of its longest tick mark to the bottom of its handle, so
+# the gaps around it are measured from what is drawn (application requirements 4.3)
+SLIDER_HANDLE_PX = 13  # the height of a slider's handle, at 100 %, standing at the bottom of the slider
+
+
+def headed_group(box: QWidget) -> QWidget:
+    """Makes a group box a Settings group: its heading in the normal font at the top left, 6 pixels below it the frame, and inside the
+    frame the contents with the margins of its layout (application requirements 4.2, the owner)."""
+    box.setProperty(HEADED_GROUP, True)
+    # Qt asks the style where the frame and the contents stand when the box is made and when the style changes; the mark changes the
+    # style's answer, so the box is told, as a change of style tells it
+    QCoreApplication.sendEvent(box, QEvent(QEvent.Type.StyleChange))
+    return box
+
+
+def _headed_group_part(opt: QStyleOptionComplex, sc: QStyle.SubControl) -> QRect:
+    rect = _field(opt, "rect", QRect)
+    text = _field(opt, "text", str)
+    metrics = _field(opt, "fontMetrics", QFontMetrics)
+    heading = metrics.height() if text else 0
+    frame = QRect(rect)
+    if text:
+        frame.setTop(rect.top() + heading + scaled_size(HEADING_TO_FRAME_PX))
+    if sc == QStyle.SubControl.SC_GroupBoxLabel:
+        return QRect(rect.left(), rect.top(), metrics.horizontalAdvance(text), heading) if text else QRect()
+    if sc == QStyle.SubControl.SC_GroupBoxFrame:
+        return frame
+    if sc == QStyle.SubControl.SC_GroupBoxContents:
+        return frame.adjusted(1, 1, -1, -1)  # inside the outline of 1 pixel: the layout's margins are the gap as drawn (4.3 C)
+    return QRect()
 
 
 def _part(widget: QWidget | None) -> QWidget:
@@ -250,9 +286,12 @@ class ScaledStyle(QProxyStyle):
         return QSize(max(result.width(), result.height() + arrow), result.height())
 
     def _room_for_the_handle(self, option: QStyleOptionSlider, size: QSize, widget: QWidget | None) -> QSize:
-        """A slider at least as thick as its handle reaches: with tick marks Qt asks for less room than the style puts the handle in,
-        which cut off the handle's last row of pixels (the owner, 3.1.152). The handle stays where the style puts it, on the groove."""
+        """A horizontal slider is 20 pixels high at 100 %, its handle at the bottom (as Chrono Disk Map, the owner, 3.1.155). Any other at
+        least as thick as its handle reaches: with tick marks Qt asks for less room than the style puts the handle in, which cut off the
+        handle's last row of pixels (the owner, 3.1.152)."""
         horizontal = _field(option, "orientation", Qt.Orientation) == Qt.Orientation.Horizontal
+        if horizontal:
+            return QSize(size.width(), scaled_size(SLIDER_PX))
         placed = QStyleOptionSlider(option)
         for _step in range(MOST_HANDLE_STEPS):
             setattr(placed, "rect", QRect(QPoint(0, 0), size))
@@ -293,6 +332,17 @@ class ScaledStyle(QProxyStyle):
                        widget: QWidget | None = None) -> QRect:
         # Where the style puts the parts of a control (the arrow of a dropdown, the buttons of a number box, the handle of a slider)
         # is asked at 100 % and scaled, so it matches what is drawn.
+        if cc == QStyle.ComplexControl.CC_GroupBox and widget is not None and widget.property(HEADED_GROUP) is True:
+            return _headed_group_part(opt, sc)
+        place = self._style_place(cc, opt, sc, widget)
+        if (cc == QStyle.ComplexControl.CC_Slider and sc == QStyle.SubControl.SC_SliderHandle and isinstance(opt, QStyleOptionSlider)
+                and _field(opt, "orientation", Qt.Orientation) == Qt.Orientation.Horizontal):
+            # the handle at the bottom of the slider, the tick marks above it (as Chrono Disk Map)
+            bottom = _field(opt, "rect", QRect).top() + scaled_size(SLIDER_PX)
+            place = QRect(place.left(), bottom - scaled_size(SLIDER_HANDLE_PX), place.width(), scaled_size(SLIDER_HANDLE_PX))
+        return place
+
+    def _style_place(self, cc: QStyle.ComplexControl, opt: QStyleOptionComplex, sc: QStyle.SubControl, widget: QWidget | None) -> QRect:
         factor = scale_factor()
         if factor == 1.0 or is_measuring_at_full_size():
             return super().subControlRect(cc, opt, sc, _part(widget))

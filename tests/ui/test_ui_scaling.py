@@ -5,22 +5,23 @@ from collections.abc import Iterator
 import pytest
 from PySide6.QtCore import QPoint, QPointF, QRect, Qt
 from PySide6.QtGui import QImage, QWheelEvent
-from PySide6.QtWidgets import (QApplication, QGroupBox, QPushButton, QSlider, QSpinBox, QStyle, QStyleOptionSlider, QVBoxLayout,
-                               QWidget)
+from PySide6.QtWidgets import (QApplication, QComboBox, QGroupBox, QLabel, QPushButton, QRadioButton, QSlider, QSpinBox, QStyle, QStyleOptionGroupBox,
+                               QStyleOptionSlider, QVBoxLayout, QWidget)
 from pytestqt.qtbot import QtBot
 
 from chrono_thumbnails.config.fields import GENERAL
 from chrono_thumbnails.config.profile import Profile, save_profile
 from chrono_thumbnails.config.settings import load_settings, save_settings
-from chrono_thumbnails.ui import scaledstyle
+from chrono_thumbnails.ui import scaledstyle, themedraw
 from chrono_thumbnails.ui.mainwindow import MainWindow
 from chrono_thumbnails.ui.programscale import program_scale, scaled_size, set_program_scale, usable_scale
-from chrono_thumbnails.ui.settingswindow import LEAST_INSIDE_HEIGHT, SettingsWindow
+from chrono_thumbnails.ui.settingswindow import SettingsWindow
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_scaling.py 3.1.153"
+__version__ = "test_ui_scaling.py 3.1.155"
 
 # --- Version history ----------------------------------------------------
+# v3.1.155: The gaps of the application requirements 4.3 as drawn; General ends level with the sidebar at 760 x 559 (the owner)
 # v3.1.153: The tick of a value stands under the middle of the handle at that value (the owner)
 # v3.1.152: The slider handle is drawn whole and every tick is one sharp pixel (the owner)
 # v3.1.146: Cancel with changes answers Discard (D-037)
@@ -196,6 +197,10 @@ def edge_pixels(qtbot: QtBot, widget: QWidget) -> list[int]:
     QApplication.processEvents()
     image = widget.grab().toImage()
     middle = image.height() // 2
+    if isinstance(widget, QSlider):  # the middle of its handle, where its sides are straight: its corners round with the scale (3.1.155)
+        option = QStyleOptionSlider()
+        widget.initStyleOption(option)
+        middle = widget.style().subControlRect(QStyle.ComplexControl.CC_Slider, option, QStyle.SubControl.SC_SliderHandle, widget).center().y()
     return ([image.pixelColor(x, middle).lightness() for x in range(4)]
             + [image.pixelColor(image.width() - 1 - x, middle).lightness() for x in range(4)])
 
@@ -240,6 +245,11 @@ def shown_slider(qtbot: QtBot, value: int = 100) -> tuple[QWidget, QSlider, QIma
     return host, slider, slider.grab().toImage(), handle  # the host too: the slider lives only as long as it does
 
 
+def tick_row() -> int:
+    """A row through the middle of every tick mark, at the scale in use."""
+    return scaled_size(themedraw.END_TICK_PX) - scaled_size(themedraw.TICK_PX) + scaled_size(themedraw.TICK_PX) // 2
+
+
 @pytest.mark.parametrize("scale", [100, 150])
 def test_the_slider_handle_is_drawn_whole_and_every_tick_is_one_sharp_pixel(qtbot: QtBot, scale: int) -> None:
     # the owner, 3.1.152: the handle lost its bottom row, as the slider was one pixel lower than where Fusion puts the handle; the
@@ -250,7 +260,7 @@ def test_the_slider_handle_is_drawn_whole_and_every_tick_is_one_sharp_pixel(qtbo
     middle = handle.center().x()
     bottom, above = image.pixelColor(middle, handle.bottom()), image.pixelColor(middle, handle.bottom() - 1)
     assert bottom.lightness() < above.lightness() - 20  # the outline, darker than the fill just above it
-    row = [image.pixelColor(x, 1).name() for x in range(image.width())]
+    row = [image.pixelColor(x, tick_row()).name() for x in range(image.width())]
     background = Counter(row).most_common(1)[0][0]
     marks = [x for x, name in enumerate(row) if name != background]
     runs = [x for x in marks if x - 1 not in marks]
@@ -265,7 +275,7 @@ def test_the_tick_of_a_value_stands_under_the_middle_of_the_handle_at_that_value
     set_program_scale(scale)
     _host, _slider, image, handle = shown_slider(qtbot, value)
     middle = handle.left() + handle.width() // 2
-    row = [image.pixelColor(x, 1).name() for x in range(image.width())]
+    row = [image.pixelColor(x, tick_row()).name() for x in range(image.width())]
     background = Counter(row).most_common(1)[0][0]
     assert row[middle] != background and row[middle - 1] == background and row[middle + 1] == background
 
@@ -281,7 +291,9 @@ def test_at_200_on_a_low_screen_the_settings_window_and_its_buttons_stay_on_it(q
     slider = window.pages[GENERAL].findChild(QSlider)
     assert isinstance(slider, QSlider)
     slider.setValue(200)
-    qtbot.waitUntil(lambda: window.height() >= screen.height() - window.frame_size().height(), timeout=3000)
+    # as high as General needs at 200 %, or as the screen when that is lower (3.1.155: the least height is worked out, not fixed)
+    qtbot.waitUntil(lambda: window.height() >= min(window.least_inside_height(), screen.height() - window.frame_size().height()),
+                    timeout=3000)
     qtbot.wait(20)  # the turn after it grew, when it moves onto its screen
     assert window.frameGeometry().height() <= screen.height() and window.frameGeometry().bottom() <= screen.bottom()
     assert window.y() >= screen.top()
@@ -290,14 +302,14 @@ def test_at_200_on_a_low_screen_the_settings_window_and_its_buttons_stay_on_it(q
     window.reject()
 
 
-def test_at_100_the_least_height_of_the_inside_is_550_on_a_screen_high_enough(qtbot: QtBot) -> None:
+def test_at_100_the_least_height_of_the_inside_is_559_on_a_screen_high_enough(qtbot: QtBot) -> None:
     # 3.0.136, the owner: the inside, without the title bar and frame the desktop draws
     window = general_window(qtbot)
     window.show()
     qtbot.waitExposed(window)
     qtbot.wait(20)
-    assert window.screen().availableGeometry().height() >= LEAST_INSIDE_HEIGHT + window.frame_size().height()
-    assert window.minimumHeight() == LEAST_INSIDE_HEIGHT == 550
+    assert window.screen().availableGeometry().height() >= window.least_inside_height() + window.frame_size().height()
+    assert window.minimumHeight() == window.least_inside_height() == 559  # as General needs by the gaps of 4.3 (3.1.155)
     window.reject()
 
 
@@ -330,3 +342,106 @@ def test_the_main_window_has_12_between_its_edge_and_its_content_scaled(qtbot: Q
     edge = scaled_size(12)
     box = window.items_box.geometry()
     assert (box.left(), box.top(), central.width() - box.right() - 1, central.height() - box.bottom() - 1) == (edge, edge, edge, edge)
+
+
+def shown_general(qtbot: QtBot) -> SettingsWindow:
+    window = general_window(qtbot)
+    window.show()
+    qtbot.waitExposed(window)
+    qtbot.waitUntil(lambda: window.size() == window.minimumSize())
+    return window
+
+
+def bottom_in(window: QWidget, part: QWidget) -> int:
+    return part.mapTo(window, part.rect().bottomLeft()).y()
+
+
+def test_at_its_least_size_the_general_page_ends_on_the_sidebar_s_bottom_line(qtbot: QtBot) -> None:
+    # the owner, 3.1.155: the least height worked out from the gaps of 4.3, so the sidebar's bottom line is the Factory reset frame's
+    window = shown_general(qtbot)
+    assert (window.width(), window.height()) == (760, 559)
+    groups = [box for box in window.pages[GENERAL].findChildren(QGroupBox) if box.isVisible()]
+    last = max(groups, key=lambda box: bottom_in(window, box))
+    assert bottom_in(window, window.sidebar) == bottom_in(window, last)
+    window.reject()
+
+
+def drawn_runs(line: list[bool]) -> list[tuple[int, int]]:
+    """The first and last place of every run of drawn pixels."""
+    runs: list[tuple[int, int]] = []
+    for place, drawn in enumerate(line):
+        if drawn and (not runs or runs[-1][1] != place - 1):
+            runs.append((place, place))
+        elif drawn:
+            runs[-1] = (runs[-1][0], place)
+    return runs
+
+
+@pytest.mark.parametrize("scale", [100, 150])
+def test_every_gap_of_the_general_page_is_as_the_requirements_say_measured_as_drawn(qtbot: QtBot, scale: int) -> None:
+    # the owner, 3.1.155, application requirements 4.3: A 6, B 18, C 12, D 6, E 6, F 12, from the edge of what is drawn
+    set_program_scale(scale)
+    window = shown_general(qtbot)
+    page = window.pages[GENERAL]
+    groups = sorted((box for box in page.findChildren(QGroupBox) if box.isVisible()), key=lambda box: box.y())
+    image = page.grab().toImage()
+    background = image.pixel(0, image.height() - 1)
+    for box in groups:
+        option = QStyleOptionGroupBox()
+        box.initStyleOption(option)
+        frame = box.style().subControlRect(QStyle.ComplexControl.CC_GroupBox, option, QStyle.SubControl.SC_GroupBoxFrame, box)
+        assert frame.top() == box.fontMetrics().height() + scaled_size(6)  # A: from the heading's line to the outline
+        top, bottom, right = box.y() + frame.top(), box.y() + frame.bottom(), box.width() - 1
+
+        def drawn(x: int, y: int) -> bool:  # anything but the background, inside the outline (which is known by where it is)
+            return 0 < x < right and top < y < bottom and image.pixel(x, y) != background
+
+        assert image.pixel(right // 3, top) != background and image.pixel(right // 3, bottom) != background  # the outline
+        away = scaled_size(6)  # rows away from the rounded corners of the frame
+        first_drawn = min(next(x for x in range(1, right) if drawn(x, y)) for y in range(top + away, bottom - away)
+                          if any(drawn(x, y) for x in range(1, right)))
+        assert first_drawn - 1 == scaled_size(12)  # C, on the left: from the outline in the first column to the controls
+        if box is groups[1]:  # Theme: three round buttons of one line each, D apart
+            lines = sorted((radio.mapTo(box, QPoint(0, 0)).y(), radio.mapTo(box, QPoint(0, radio.height() - 1)).y())
+                           for radio in box.findChildren(QRadioButton))
+            assert lines[0][0] - frame.top() - 1 == scaled_size(12)  # C, to the line of the first round button
+            assert all(lower[0] - upper[1] - 1 == scaled_size(6) for upper, lower in zip(lines, lines[1:]))  # D
+            assert frame.bottom() - lines[-1][1] - 1 == scaled_size(12)
+        else:
+            rows = [y for y in range(top + 1, bottom) if any(drawn(x, y) for x in range(1 + away, right - away))]
+            assert rows[0] - top - 1 == scaled_size(12) and bottom - rows[-1] - 1 == scaled_size(12)  # C, above and below
+    for upper, lower in zip(groups, groups[1:]):
+        option = QStyleOptionGroupBox()
+        upper.initStyleOption(option)
+        frame = upper.style().subControlRect(QStyle.ComplexControl.CC_GroupBox, option, QStyle.SubControl.SC_GroupBoxFrame, upper)
+        assert lower.y() - (upper.y() + frame.bottom()) - 1 == scaled_size(18)  # B, from the outline to the next heading's line
+    dropdown, check_now = window.editors["update_check"].widget, window.check_now_button
+    assert isinstance(dropdown, QComboBox)
+    assert check_now.mapTo(page, QPoint(0, 0)).x() - dropdown.mapTo(page, QPoint(dropdown.width(), 0)).x() == scaled_size(6)  # E
+    slider = page.findChild(QSlider)
+    assert isinstance(slider, QSlider)
+    corner = slider.mapTo(page, QPoint(0, 0))
+    columns = [x for x in range(corner.x(), page.width())
+               if any(image.pixel(x, y) != background for y in range(corner.y(), corner.y() + slider.height()))]
+    runs = drawn_runs([x in columns for x in range(page.width())])
+    slider_end = corner.x() + slider.width() - 1
+    groove_end = max(end for start, end in runs if start <= slider_end)  # the last pixel the slider draws
+    holder = slider.parentWidget()
+    assert holder is not None
+    percent = next(label for label in holder.findChildren(QLabel) if label.isVisible())
+    # F, to the percentage's line of text, as A and B are measured to the heading's line: the glyphs' own side bearing is the font's
+    assert percent.mapTo(page, QPoint(0, 0)).x() - groove_end - 1 == scaled_size(12)
+    window.reject()
+
+
+def test_the_slider_is_19_high_its_handle_13_at_the_bottom_and_its_ticks_from_the_top(qtbot: QtBot) -> None:
+    # the owner, 3.1.155: ticks 3 long, the end ones 4 from the top, the handle at the bottom, so it is as high as it is drawn
+    _host, slider, image, handle = shown_slider(qtbot)
+    assert slider.height() == 19 and (handle.top(), handle.height(), handle.width()) == (6, 13, 15)
+    background = Counter(image.pixelColor(x, 2).name() for x in range(image.width())).most_common(1)[0][0]
+
+    def marked(row: int) -> list[int]:
+        return [x for x in range(image.width()) if image.pixelColor(x, row).name() != background]
+
+    assert len(marked(1)) == len(marked(2)) == len(marked(3)) == 7 and not marked(4) and not marked(5)
+    assert len(marked(0)) == 2 and marked(0) == [marked(1)[0], marked(1)[-1]]  # 50 % and 200 % a pixel longer, upwards

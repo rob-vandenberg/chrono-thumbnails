@@ -20,6 +20,7 @@ from chrono_thumbnails.config.fields import (EXTENSIONS, HEADER_FONT, MENU, PICT
 from chrono_thumbnails.core.headertext import VARIABLES
 from chrono_thumbnails.core.language import N_, _, listed_languages
 from chrono_thumbnails.ui.programscale import LARGEST_SCALE, SCALE_STEP, SMALLEST_SCALE, scaled_size, usable_scale, when_scaled
+from chrono_thumbnails.ui.scaledstyle import headed_group
 from chrono_thumbnails.ui.scaledsizes import (add_scaled_spacing, set_scaled_fixed_width, set_scaled_margins, set_scaled_maximum_width,
                                               set_scaled_minimum_width, set_scaled_spacing)
 from chrono_thumbnails.core.specialgrid import PRESETS, layout_picture
@@ -29,9 +30,11 @@ from chrono_thumbnails.ui.windowplace import fixed_dialog
 from chrono_thumbnails.ui.ownwindows import PICTURES, DropsDown, ask_colour, ask_open_file, own_font_window
 
 # --- Version ------------------------------------------------------------
-__version__ = "optionwindows.py 3.1.147"
+__version__ = "optionwindows.py 3.1.155"
 
 # --- Version history ----------------------------------------------------
+# v3.1.155: As the application requirements 4.3: a group's heading 6 pixels above its frame, 12 pixels inside its outline; round
+#           buttons and tick boxes one line high; 12 pixels from the slider to its percentage (the owner)
 # v3.1.147: Check for updates 30 % wider than its longest entry; the language list with the one in use first, again after a switch; Page Up and Down 5 % (D-037)
 # v3.1.146: Answers one under the other, and below their label, 6 pixels apart instead of 2 (D-037)
 # v3.0.143: The percentage box of Move each frame is 40 wide, made for 2 digits (the owner)
@@ -170,6 +173,7 @@ class FieldEditor:
                 self._show = show_on_off
             case Kind.BOOL:
                 box = QCheckBox(_(spec.label))
+                one_line_high(box)
                 box.toggled.connect(changed)
 
                 def show_bool(value: FieldValue) -> None:
@@ -267,6 +271,7 @@ class FieldEditor:
         buttons = self.options
         for value, text in spec.choices:
             radio = QRadioButton(_(text))
+            one_line_high(radio)
             group.addButton(radio)
             line = QHBoxLayout()
             set_scaled_spacing(line, 6)
@@ -314,6 +319,7 @@ class FieldEditor:
         percent = QLabel()
         layout.addWidget(slider, 1)
         layout.addWidget(percent)
+        set_scaled_spacing(layout, SLIDER_TO_PERCENT)  # from the slider's end to the percentage, as drawn (application requirements 4.3 F)
 
         def moved(value: int) -> None:
             on_step = (value + SLIDER_STEP // 2) // SLIDER_STEP * SLIDER_STEP
@@ -743,14 +749,25 @@ def _words_of(spec: Field, editor: FieldEditor) -> list[QWidget]:
     return words
 
 
+INSIDE_FRAME = 12  # between a group's outline and its contents as drawn, on all four sides, at 100 % (application requirements 4.3 C)
+SLIDER_TO_PERCENT = 12  # pixels at 100 % between the UI scaling slider and its percentage, as drawn (application requirements 4.3 F)
+
+
+def one_line_high(button: QWidget) -> None:
+    """A round button or tick box exactly one line of text high, the height it is drawn in, so the gap of 6 pixels between controls
+    under one another is the gap as drawn (application requirements 4.3 D)."""
+    when_scaled(button, lambda: button.setFixedHeight(button.fontMetrics().height()))
+
+
 def group_box(title: str, specs: list[Field], editors: dict[str, FieldEditor], on_change: Changed, current: Current) -> QGroupBox:
     """One group of fields in compact lines: a checkbox carries its own label, every other field follows its label and is followed
     by its words after the box, a field of BESIDE shares the line of the field before it, and a field of AFTER_OPTION joins the line
     of its answer (D-029). A field of a later version is greyed out and says so in its hover text."""
     box = QGroupBox("" if title in UNTITLED else _(title))
+    headed_group(box)
     lines = QVBoxLayout(box)
     set_scaled_spacing(lines, 6)
-    set_scaled_margins(lines, QMargins(12, 6, 12, 12))
+    set_scaled_margins(lines, QMargins(INSIDE_FRAME, INSIDE_FRAME, INSIDE_FRAME, INSIDE_FRAME))
     line: QHBoxLayout | None = None
     placed: list[tuple[AnswersOfLabel, QHBoxLayout]] = []  # every label with its answers one under the other, and its line
     for spec in specs:
