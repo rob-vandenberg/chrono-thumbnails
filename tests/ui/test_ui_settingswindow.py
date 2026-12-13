@@ -6,11 +6,12 @@ import pytest
 from PySide6.QtCore import QByteArray, QPoint, QRect, QSize, Qt
 from PySide6.QtGui import QFontMetrics, QImage, QScreen, QShortcut
 from PySide6.QtWidgets import (
-    QApplication, QComboBox, QGroupBox, QLabel, QMessageBox, QPlainTextEdit, QProgressBar, QPushButton, QRadioButton, QSpinBox,
+    QApplication, QComboBox, QGroupBox, QLabel, QPlainTextEdit, QProgressBar, QPushButton, QRadioButton, QSpinBox,
     QWidget,
 )
 from pytestqt.qtbot import QtBot
 
+from chrono_thumbnails.ui.c_message_box import CMessageBox
 from chrono_thumbnails.config.applies import STEP
 from chrono_thumbnails.config.fields import BY_KEY, FIELDS, GENERAL, LAYOUT, PROFILE_PAGES, SHARED_PAGES
 from chrono_thumbnails.config.profile import Profile, file_of, list_profiles, load_profile, save_profile
@@ -322,7 +323,7 @@ def test_what_does_not_apply_is_greyed_and_says_why(qtbot: QtBot) -> None:
 @pytest.mark.english_words
 def test_new_save_as_rename_and_delete_act_at_once(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch) -> None:
     # D-029: + makes a profile with the defaults, Save as a copy of the profile shown, ✎ renames, ✕ asks and deletes
-    answers = Answers(monkeypatch, QMessageBox.StandardButton.Yes)
+    answers = Answers(monkeypatch, CMessageBox.StandardButton.Yes)
     typed(monkeypatch, "New one", "Copied", "Renamed")
     window = settings_window(qtbot)
     window.field_changed("margin", 17)
@@ -342,7 +343,7 @@ def test_new_save_as_rename_and_delete_act_at_once(qtbot: QtBot, monkeypatch: py
 
 def test_a_rename_may_keep_the_name_or_change_only_its_case(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch) -> None:
     # review of 2.0.100: OK on the name as it stood said that the profile already exists; on Windows a change of case did too
-    answers = Answers(monkeypatch, QMessageBox.StandardButton.Yes)
+    answers = Answers(monkeypatch, CMessageBox.StandardButton.Yes)
     typed(monkeypatch, "movies", "Movies")
     window = settings_window(qtbot, chosen="movies")
     window.rename_button.click()
@@ -353,7 +354,7 @@ def test_a_rename_may_keep_the_name_or_change_only_its_case(qtbot: QtBot, monkey
 
 @pytest.mark.english_words
 def test_the_last_profile_cannot_be_deleted(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch) -> None:
-    answers = Answers(monkeypatch, QMessageBox.StandardButton.Yes)
+    answers = Answers(monkeypatch, CMessageBox.StandardButton.Yes)
     window = settings_window(qtbot)
     assert not window.delete_button.isEnabled() and "last" in window.delete_button.toolTip()
     window.delete_current()
@@ -362,7 +363,7 @@ def test_the_last_profile_cannot_be_deleted(qtbot: QtBot, monkeypatch: pytest.Mo
 
 @pytest.mark.english_words
 def test_a_name_that_exists_is_asked_again(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch) -> None:
-    answers = Answers(monkeypatch, QMessageBox.StandardButton.Yes)
+    answers = Answers(monkeypatch, CMessageBox.StandardButton.Yes)
     typed(monkeypatch, "A", "B")
     window = settings_window(qtbot)
     window.new_button.click()
@@ -371,7 +372,7 @@ def test_a_name_that_exists_is_asked_again(qtbot: QtBot, monkeypatch: pytest.Mon
 
 def test_the_window_opens_on_the_chosen_profile_and_leaves_the_main_windows_choice(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch) -> None:
     # D-029: changing the dropdown here does not change the main window's choice; a rename is followed, a delete gives the first
-    Answers(monkeypatch, QMessageBox.StandardButton.Yes)
+    Answers(monkeypatch, CMessageBox.StandardButton.Yes)
     for name in ("A", "M", "Z"):
         save_profile(Profile(name))
     main = MainWindow()
@@ -537,7 +538,7 @@ def test_restore_defaults_puts_back_the_page_in_view_after_a_question(qtbot: QtB
 @pytest.mark.english_words
 def test_a_profile_that_cannot_be_written_keeps_the_window_open(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch) -> None:
     # OR-4: a full or read-only disk may not swallow the person's work; the window stays so they can try again
-    answers = Answers(monkeypatch, QMessageBox.StandardButton.Yes)
+    answers = Answers(monkeypatch, CMessageBox.StandardButton.Yes)
     window = settings_window(qtbot, shown=True)
 
     def refuse(profile: object) -> None:
@@ -826,7 +827,7 @@ def test_the_mosaic_shows_the_preset_and_the_own_sets(qtbot: QtBot) -> None:
 def test_export_writes_the_profile_as_shown_and_import_adds_it_under_a_new_name(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch,
                                                                                 tmp_path: Path) -> None:
     # D-027: Export takes the values on screen; Import of a name that exists asks for another name
-    Answers(monkeypatch, QMessageBox.StandardButton.Yes)
+    Answers(monkeypatch, CMessageBox.StandardButton.Yes)
     window = settings_window(qtbot)
     window.field_changed("margin", 17)
     monkeypatch.setattr(settingswindow, "ask_save_file", file_answer(tmp_path / "exported"))
@@ -844,7 +845,7 @@ def test_export_writes_the_profile_as_shown_and_import_adds_it_under_a_new_name(
 @pytest.mark.english_words
 def test_a_file_that_is_no_profile_is_not_imported(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     # OR-4: it fails alone with a clear message
-    answers = Answers(monkeypatch, QMessageBox.StandardButton.Yes)
+    answers = Answers(monkeypatch, CMessageBox.StandardButton.Yes)
     window = settings_window(qtbot)
     bad = tmp_path / "notes.json"
     bad.write_text("[1, 2, 3]", encoding="utf-8")

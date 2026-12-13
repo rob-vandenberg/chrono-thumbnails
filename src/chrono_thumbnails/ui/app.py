@@ -15,13 +15,15 @@ from chrono_thumbnails.ui.scaledstyle import use_fusion
 from chrono_thumbnails.ui.colours import start_in_theme
 from chrono_thumbnails.ui.leaving import after_the_windows
 from chrono_thumbnails.ui.mainwindow import MainWindow
+from chrono_thumbnails.ui.ownwindows import use_own_message_boxes
 from chrono_thumbnails.ui.popupplace import keep_popups_inside
 from chrono_thumbnails.ui.singlecopy import SingleCopy, socket_name, tell_running_copy
 
 # --- Version ------------------------------------------------------------
-__version__ = "app.py 3.1.151"
+__version__ = "app.py 3.1.154"
 
 # --- Version history ----------------------------------------------------
+# v3.1.154: Every message box scales with the program and shows its own icons, set up before the first window (D-038)
 # v3.1.151: The theme of --dark or --light is kept as the theme of this run, which Settings shows (D-037)
 # v3.1.147: The computer's language is the default language; --dark and --light start in that theme for this run only (D-037)
 # v3.0.138: Noto Sans at 10 points is the font of every window, on Linux and Windows (the owner)
@@ -102,6 +104,7 @@ def main() -> int:
     program = load_settings().program.values
     start_language(application, program.get("language"))  # before the first window, so every text comes in it (D-033)
     set_program_scale(usable_scale(program.get("ui_scale")))  # before the first window (D-031)
+    use_own_message_boxes()  # every message box a CMessageBox that scales with the program (D-038)
     window = MainWindow()
     forced = theme_for_this_run(sys.argv[1:])
     if forced is not None:

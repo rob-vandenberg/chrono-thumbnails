@@ -5,15 +5,17 @@ or minimize button, and opens centred on the main window."""
 from typing import override
 
 from PySide6.QtCore import QEvent, QObject, QPoint, QRect, QSize, Qt
-from PySide6.QtWidgets import QApplication, QDialog, QLayout, QMainWindow, QMessageBox, QWidget
+from PySide6.QtWidgets import QApplication, QDialog, QLayout, QMainWindow, QWidget
 
 from chrono_thumbnails.config.settings import Settings, load_settings, save_settings
+from chrono_thumbnails.ui.c_message_box import CMessageBox
 from chrono_thumbnails.ui.programscale import program_scale
 
 # --- Version ------------------------------------------------------------
-__version__ = "windowplace.py 3.0.131"
+__version__ = "windowplace.py 3.1.154"
 
 # --- Version history ----------------------------------------------------
+# v3.1.154: A CMessageBox sets its own fixed size from its text and the UI scaling (D-038)
 # v3.0.131: The filters are held while their window lives, so Qt never calls one whose fields are gone (D-034)
 # v3.0.130: Initial: every window remembers its size and place under a fixed key, every dialog box is fixed (D-034)
 
@@ -219,7 +221,7 @@ def fixed_dialog(dialog: QDialog, size: QSize | None = None) -> None:
         if layout is not None:  # a layout that keeps its own least and largest size would undo the size given when it shows
             layout.setSizeConstraint(QLayout.SizeConstraint.SetNoConstraint)
         dialog.setFixedSize(size)
-    elif not isinstance(dialog, QMessageBox):
+    elif not isinstance(dialog, CMessageBox):
         layout = dialog.layout()
         if layout is not None:
             layout.setSizeConstraint(QLayout.SizeConstraint.SetFixedSize)

@@ -4,9 +4,10 @@ shows."""
 from collections.abc import Iterator
 
 import pytest
-from PySide6.QtWidgets import QApplication, QMessageBox, QWidget
+from PySide6.QtWidgets import QApplication, QWidget
 from pytestqt.qtbot import QtBot
 
+from chrono_thumbnails.ui.c_message_box import CMessageBox
 from chrono_thumbnails.config.profile import Profile, save_profile
 from chrono_thumbnails.config.settings import load_settings
 from chrono_thumbnails.core import language
@@ -33,9 +34,9 @@ def application() -> QApplication:
 @pytest.fixture(autouse=True)
 def every_message_answered(monkeypatch: pytest.MonkeyPatch) -> None:
     """A message the program shows is answered, so no test stands waiting for a person."""
-    def message(icon: QMessageBox.Icon, parent: QWidget | None, title: str, text: str, buttons: QMessageBox.StandardButton,
-                default: QMessageBox.StandardButton) -> QMessageBox.StandardButton:
-        return QMessageBox.StandardButton.Ok
+    def message(icon: CMessageBox.Icon, parent: QWidget | None, title: str, text: str, buttons: CMessageBox.StandardButton,
+                default: CMessageBox.StandardButton) -> CMessageBox.StandardButton:
+        return CMessageBox.StandardButton.Ok
 
     monkeypatch.setattr(ownwindows, "_message", message)
 

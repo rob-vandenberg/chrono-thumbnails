@@ -1,6 +1,7 @@
 # Status
 
 ## Now
+Version 3.1.154: every message box is a CMessageBox, which grows and shrinks with the UI scaling, where Qt's own message box stayed 500 pixels wide at every scale (D-038). The Python version of CMessageBox is in the shared code of the application requirements.
 Version 3.1.153: each tick mark of the UI scaling slider stands under the middle of the handle at that value.
 Version 3.1.152: the UI scaling slider shows its handle whole and its tick marks one sharp pixel wide.
 Version 3.1.151: started with --dark or --light, the Settings window shows that theme, Cancel keeps it, and the stored theme only changes when you choose one in Settings.

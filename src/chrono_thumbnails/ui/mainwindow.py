@@ -15,7 +15,7 @@ from PySide6.QtGui import (QColor, QIcon, QKeySequence, QShortcut, QCloseEvent, 
                            QPalette, QPixmap, QPolygonF)
 from PySide6.QtSvg import QSvgRenderer
 from PySide6.QtWidgets import (QAbstractItemView, QApplication, QBoxLayout, QCheckBox, QComboBox, QGridLayout, QGroupBox, QHBoxLayout, QHeaderView, QInputDialog, QLabel,
-                               QMainWindow, QMessageBox, QProgressBar, QProxyStyle, QPushButton, QSizePolicy, QSpacerItem, QSpinBox, QStyle, QStyleFactory, QStyleOption,
+                               QMainWindow, QProgressBar, QProxyStyle, QPushButton, QSizePolicy, QSpacerItem, QSpinBox, QStyle, QStyleFactory, QStyleOption,
                                QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget)
 
 from chrono_thumbnails.config.fields import GENERAL, LAYOUT
@@ -33,6 +33,7 @@ from chrono_thumbnails.engine.orphans import delete_orphans, orphan_folder
 from chrono_thumbnails.engine.probe import probe_video
 from chrono_thumbnails.ui.colours import apply_colours, faded, readable_on
 from chrono_thumbnails.ui import languageswitch
+from chrono_thumbnails.ui.c_message_box import CMessageBox
 from chrono_thumbnails.ui.combine import combine_sheets
 from chrono_thumbnails.ui.ownwindows import (
     DropsDown, ask_folder_and_subfolders, ask_lines, ask_open_file, ask_open_files, ask_save_file, tell, warn,
@@ -49,9 +50,10 @@ from chrono_thumbnails.ui.updatewindows import Updates
 from chrono_thumbnails.ui.sheetjob import SheetResult, make_sheet, not_yet_working, read_source
 
 # --- Version ------------------------------------------------------------
-__version__ = "mainwindow.py 3.1.150"
+__version__ = "mainwindow.py 3.1.154"
 
 # --- Version history ----------------------------------------------------
+# v3.1.154: The Stop question is a CMessageBox, which scales with the program (D-038)
 # v3.1.150: F1 opens the About window (D-037)
 # v3.0.141: 12 between the window edge and its content, scaled (the application requirements, 2.5)
 # v3.0.139: Videos at the same time 50 pixels narrower (the owner's mock-up)
@@ -1242,9 +1244,9 @@ class MainWindow(QMainWindow):
         """Holds the run and asks whether to throw it away; True when the person answered Yes, abort. Stop asks this, and so
         does the window's own cross while a run is going, so the two can never drift apart (D-018 item 15)."""
         run.hold()  # no new frame and no new video starts while the question stands
-        question = QMessageBox(QMessageBox.Icon.Question, _("Stop"), _("Are you sure you want to abort the running process?"), parent=self)
-        abort = question.addButton(_("Yes, abort"), QMessageBox.ButtonRole.DestructiveRole)
-        go_on = question.addButton(_("Continue processing"), QMessageBox.ButtonRole.RejectRole)
+        question = CMessageBox(CMessageBox.Icon.Question, _("Stop"), _("Are you sure you want to abort the running process?"), parent=self)
+        abort = question.addButton(_("Yes, abort"), CMessageBox.ButtonRole.DestructiveRole)
+        go_on = question.addButton(_("Continue processing"), CMessageBox.ButtonRole.RejectRole)
         question.setDefaultButton(go_on)  # Esc and the question's own cross answer with this one, so a stray key throws nothing away
         question.setEscapeButton(go_on)
         fixed_dialog(question)

@@ -42,3 +42,4 @@ through a Proceed. A changed decision keeps its number; its older wording moves 
 | [D-035](decisions/D-035.md) | Lists and menus inside their window, and the pane that widens and narrows the window |
 | [D-036](decisions/D-036.md) | The program's own Dark and Light themes |
 | [D-037](decisions/D-037.md) | The Settings window, the updates, Factory reset and the About box as the requirements say |
+| [D-038](decisions/D-038.md) | Every message box is a CMessageBox |

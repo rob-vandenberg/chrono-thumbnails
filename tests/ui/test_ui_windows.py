@@ -6,9 +6,10 @@ import pytest
 from PySide6.QtCore import QEvent, QMimeData, QPoint, QPointF, QRect, QSize, Qt, QTimer, QUrl
 from PySide6.QtGui import (QShortcut, QColor, QGuiApplication, QImage, QDragEnterEvent, QDragLeaveEvent, QDropEvent, QFont, QFontDatabase, QPalette, QScreen)
 from PySide6.QtTest import QTest
-from PySide6.QtWidgets import QApplication, QDialog, QFontDialog, QMessageBox, QPlainTextEdit, QProgressBar, QPushButton, QWidget
+from PySide6.QtWidgets import QApplication, QDialog, QFontDialog, QPlainTextEdit, QProgressBar, QPushButton, QWidget
 from pytestqt.qtbot import QtBot
 
+from chrono_thumbnails.ui.c_message_box import CMessageBox
 from chrono_thumbnails.config.profile import Profile, list_profiles, save_profile
 from chrono_thumbnails.config.settings import ProgramSettings, Settings, load_settings, save_settings
 from chrono_thumbnails.engine.jobs import Cancelled
@@ -94,14 +95,14 @@ __version__ = "test_ui_windows.py 3.1.146"
 class Answers:
     """Answers every message box a test causes, and remembers them."""
 
-    def __init__(self, monkeypatch: pytest.MonkeyPatch, answer: QMessageBox.StandardButton) -> None:
+    def __init__(self, monkeypatch: pytest.MonkeyPatch, answer: CMessageBox.StandardButton) -> None:
         self.shown: list[str] = []
         self.answer = answer
 
-        def message(icon: QMessageBox.Icon, parent: QWidget | None, title: str, text: str, buttons: QMessageBox.StandardButton,
-                    default: QMessageBox.StandardButton) -> QMessageBox.StandardButton:
+        def message(icon: CMessageBox.Icon, parent: QWidget | None, title: str, text: str, buttons: CMessageBox.StandardButton,
+                    default: CMessageBox.StandardButton) -> CMessageBox.StandardButton:
             self.shown.append(text)
-            return QMessageBox.StandardButton.Ok if buttons == QMessageBox.StandardButton.Ok else self.answer
+            return CMessageBox.StandardButton.Ok if buttons == CMessageBox.StandardButton.Ok else self.answer
 
         monkeypatch.setattr(ownwindows, "_message", message)  # every message and question of the program goes through it (D-034)
 
@@ -133,7 +134,7 @@ def stop_watching_questions() -> None:
     _question_watch[0] += 1
 
 
-def when_the_question_stands(what: Callable[[QMessageBox], None], tries: int = 300, watch: int | None = None) -> None:
+def when_the_question_stands(what: Callable[[CMessageBox], None], tries: int = 300, watch: int | None = None) -> None:
     """Does `what` with the Stop question as soon as it stands on screen: the question has its own event loop, so it may take a
     turn of the loop before it is there. The watch belongs to the test that started it and dies with it."""
     mine = _question_watch[0] if watch is None else watch
@@ -142,7 +143,7 @@ def when_the_question_stands(what: Callable[[QMessageBox], None], tries: int = 3
         if _question_watch[0] != mine:
             return  # the test that asked to watch is over
         box = QApplication.activeModalWidget()
-        if isinstance(box, QMessageBox):
+        if isinstance(box, CMessageBox):
             try:
                 what(box)
             finally:  # whatever goes wrong in the check, the question is answered: a test must fail, never stand waiting
@@ -163,11 +164,11 @@ def when_the_question_stands(what: Callable[[QMessageBox], None], tries: int = 3
     QTimer.singleShot(10, look)
 
 
-YES_ABORT = QMessageBox.ButtonRole.DestructiveRole  # the Stop question's Yes, abort, found by its role in every language (D-034)
-CONTINUE_PROCESSING = QMessageBox.ButtonRole.RejectRole  # and its Continue processing
+YES_ABORT = CMessageBox.ButtonRole.DestructiveRole  # the Stop question's Yes, abort, found by its role in every language (D-034)
+CONTINUE_PROCESSING = CMessageBox.ButtonRole.RejectRole  # and its Continue processing
 
 
-def answer_the_question(box: QMessageBox, wanted: QMessageBox.ButtonRole) -> None:
+def answer_the_question(box: CMessageBox, wanted: CMessageBox.ButtonRole) -> None:
     """Presses the button with this role, as the person does; the role is the same in every language (D-034)."""
     for button in box.buttons():
         if box.buttonRole(button) == wanted:
@@ -180,7 +181,7 @@ def press_stop(window: MainWindow, abort: bool) -> str:
     """Presses Stop and answers its question as the person would; gives the question that was asked (D-018 item 15)."""
     asked: list[str] = []
 
-    def answer(box: QMessageBox) -> None:
+    def answer(box: CMessageBox) -> None:
         asked.append(box.text())
         answer_the_question(box, YES_ABORT if abort else CONTINUE_PROCESSING)
 
@@ -311,7 +312,7 @@ def test_a_first_start_makes_the_default_profile(qtbot: QtBot) -> None:
 
 @pytest.mark.english_words
 def test_a_run_makes_a_sheet_per_video_and_a_bad_video_fails_alone(qtbot: QtBot, test_videos: VideoSamples, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    answers = Answers(monkeypatch, QMessageBox.StandardButton.Yes)
+    answers = Answers(monkeypatch, CMessageBox.StandardButton.Yes)
     videos = []
     for name, source in (("a.mp4", test_videos.plain), ("b.mp4", test_videos.rotated[180]), ("c.mp4", test_videos.broken)):
         (tmp_path / name).write_bytes(source.read_bytes())
@@ -332,7 +333,7 @@ def test_a_run_makes_a_sheet_per_video_and_a_bad_video_fails_alone(qtbot: QtBot,
 
 
 def test_a_profile_with_a_later_choice_starts_no_run(qtbot: QtBot, test_videos: VideoSamples, monkeypatch: pytest.MonkeyPatch) -> None:
-    answers = Answers(monkeypatch, QMessageBox.StandardButton.Yes)
+    answers = Answers(monkeypatch, CMessageBox.StandardButton.Yes)
     profile = fast_profile()
     save_profile(profile)
     settings = Settings()
@@ -350,7 +351,7 @@ def test_a_profile_with_a_later_choice_starts_no_run(qtbot: QtBot, test_videos: 
 def test_the_videos_of_one_run_share_the_folder_of_the_run(qtbot: QtBot, test_videos: VideoSamples, tmp_path: Path,
                                                           monkeypatch: pytest.MonkeyPatch) -> None:
     # D-026 item 3: Create a new folder for each run: one folder per Start, named after its date and time, for every video in it
-    answers = Answers(monkeypatch, QMessageBox.StandardButton.Yes)
+    answers = Answers(monkeypatch, CMessageBox.StandardButton.Yes)
     settings = Settings()
     settings.program.set("folder_per_run", True)
     save_settings(settings)
@@ -370,7 +371,7 @@ def test_the_videos_of_one_run_share_the_folder_of_the_run(qtbot: QtBot, test_vi
 
 def test_a_profile_with_the_simple_matrix_makes_its_sheet(qtbot: QtBot, test_videos: VideoSamples, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     # D-022: the Simple matrix takes effect, so its run starts
-    answers = Answers(monkeypatch, QMessageBox.StandardButton.Yes)
+    answers = Answers(monkeypatch, CMessageBox.StandardButton.Yes)
     profile = fast_profile()
     profile.set("grid_mode", "simple")
     save_profile(profile)
@@ -419,9 +420,9 @@ def test_closing_during_a_run_asks_the_same_question_as_stop(qtbot: QtBot, test_
     window.start_button.click()
     run = window._run
     assert run is not None
-    asked: list[tuple[str, QMessageBox.ButtonRole, QMessageBox.ButtonRole]] = []
+    asked: list[tuple[str, CMessageBox.ButtonRole, CMessageBox.ButtonRole]] = []
 
-    def look(box: QMessageBox) -> None:
+    def look(box: CMessageBox) -> None:
         default, escape = box.defaultButton(), box.escapeButton()
         assert default is not None and escape is not None
         asked.append((box.text(), box.buttonRole(default), box.buttonRole(escape)))
@@ -491,9 +492,9 @@ def test_escape_on_the_closing_question_keeps_the_window_and_the_run(qtbot: QtBo
     window.start_button.click()
     run = window._run
     assert run is not None
-    buttons: list[set[QMessageBox.ButtonRole]] = []
+    buttons: list[set[CMessageBox.ButtonRole]] = []
 
-    def press_escape(box: QMessageBox) -> None:
+    def press_escape(box: CMessageBox) -> None:
         buttons.append({box.buttonRole(button) for button in box.buttons()})
         escape = box.escapeButton()
         assert escape is not None and box.buttonRole(escape) == CONTINUE_PROCESSING  # what Esc answers with
@@ -723,7 +724,7 @@ def test_a_dropped_video_already_in_the_queue_is_not_added_again(qtbot: QtBot, t
 
 def test_a_drop_during_a_run_is_not_taken(qtbot: QtBot, test_videos: VideoSamples, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     folder = drop_folder(tmp_path, test_videos)
-    Answers(monkeypatch, QMessageBox.StandardButton.Yes)  # a failure closes the window during the run: its question is answered
+    Answers(monkeypatch, CMessageBox.StandardButton.Yes)  # a failure closes the window during the run: its question is answered
     release = threading.Event()
 
     def held_sheet(video: Path, profile: Profile, program: ProgramSettings, cancelled: threading.Event, progress: object = None,
@@ -1034,7 +1035,7 @@ def test_yes_abort_also_ends_a_run_that_took_over_while_the_question_stood(qtbot
     assert first is not None
     later = BackgroundRun([video], lambda path, cancelled, run: None, 1)  # stands in for the Combine run that takes over
 
-    def answer(box: QMessageBox) -> None:
+    def answer(box: CMessageBox) -> None:
         window._run = later  # the run was taken over while the question stood
         answer_the_question(box, YES_ABORT)
 
@@ -1060,9 +1061,9 @@ def test_esc_and_the_cross_on_the_stop_question_never_throw_the_run_away(qtbot: 
     window.start_button.click()
     run = window._run
     assert run is not None
-    seen: list[tuple[QMessageBox.ButtonRole, QMessageBox.ButtonRole]] = []
+    seen: list[tuple[CMessageBox.ButtonRole, CMessageBox.ButtonRole]] = []
 
-    def press_escape(box: QMessageBox) -> None:
+    def press_escape(box: CMessageBox) -> None:
         default, escape = box.defaultButton(), box.escapeButton()
         assert default is not None and escape is not None
         seen.append((box.buttonRole(default), box.buttonRole(escape)))
@@ -1073,7 +1074,7 @@ def test_esc_and_the_cross_on_the_stop_question_never_throw_the_run_away(qtbot: 
     assert seen == [(CONTINUE_PROCESSING, CONTINUE_PROCESSING)]  # both the pre-chosen and the Esc answer
     assert not run.cancelled.is_set() and not run.held  # Esc let the run go on
 
-    def close_the_question(box: QMessageBox) -> None:
+    def close_the_question(box: CMessageBox) -> None:
         box.close()  # the question's own cross
 
     assert window.stop_button.isEnabled() and window.running()  # there is still work: the question can be asked again
@@ -1201,7 +1202,7 @@ def test_a_run_that_takes_over_while_the_question_stands_starts_held(qtbot: QtBo
     assert run is not None
     taken: list[BackgroundRun] = []
 
-    def answer(box: QMessageBox) -> None:
+    def answer(box: CMessageBox) -> None:
         assert window._asking  # the window knows a question stands
         later = window.taken_over(BackgroundRun([video], lambda path, cancelled, one: None, 1))
         taken.append(later)
@@ -1234,7 +1235,7 @@ def test_the_escape_key_presses_stop(qtbot: QtBot, test_videos: VideoSamples, tm
     assert run is not None
     asked: list[str] = []
 
-    def answer(box: QMessageBox) -> None:
+    def answer(box: CMessageBox) -> None:
         asked.append(box.text())
         QTest.keyClick(box, Qt.Key.Key_Escape)
 
@@ -1424,7 +1425,7 @@ def test_the_item_list_shows_mark_length_full_path_size_and_a_remove_mark(qtbot:
 
 @pytest.mark.english_words
 def test_the_size_cell_shows_ready_then_the_frames_then_the_size_again(qtbot: QtBot, tmp_path: Path, test_videos: VideoSamples, monkeypatch: pytest.MonkeyPatch) -> None:
-    Answers(monkeypatch, QMessageBox.StandardButton.Yes)  # a failing test may close the window during its run: the question is answered
+    Answers(monkeypatch, CMessageBox.StandardButton.Yes)  # a failing test may close the window during its run: the question is answered
     release = threading.Event()
 
     def slow_sheet(video: Path, profile: Profile, program: ProgramSettings, cancelled: threading.Event,
@@ -1466,7 +1467,7 @@ def test_the_size_cell_shows_ready_then_the_frames_then_the_size_again(qtbot: Qt
 
 
 def test_the_remove_mark_removes_its_row_but_not_during_a_run(qtbot: QtBot, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    Answers(monkeypatch, QMessageBox.StandardButton.Yes)  # a failing test may close the window during its run: the question is answered
+    Answers(monkeypatch, CMessageBox.StandardButton.Yes)  # a failing test may close the window during its run: the question is answered
     release = threading.Event()
 
     def held_sheet(video: Path, profile: Profile, program: ProgramSettings, cancelled: threading.Event, progress: object = None,
@@ -1496,7 +1497,7 @@ def test_the_remove_mark_removes_its_row_but_not_during_a_run(qtbot: QtBot, tmp_
 
 
 def test_clear_completed_removes_only_finished_rows_and_start_makes_every_row_again(qtbot: QtBot, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    Answers(monkeypatch, QMessageBox.StandardButton.Yes)  # a failing test may close the window during its run: the question is answered
+    Answers(monkeypatch, CMessageBox.StandardButton.Yes)  # a failing test may close the window during its run: the question is answered
     made: list[str] = []
 
     def sheet(video: Path, profile: Profile, program: ProgramSettings, cancelled: threading.Event, progress: object = None,
@@ -1530,7 +1531,7 @@ def test_clear_completed_removes_only_finished_rows_and_start_makes_every_row_ag
 @pytest.mark.english_words
 def test_start_can_run_a_list_again_when_every_row_is_finished(qtbot: QtBot, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     # D-018: after a profile change the same list is made again; "Progress" names the bar
-    Answers(monkeypatch, QMessageBox.StandardButton.Yes)  # a failing test may close the window during its run: the question is answered
+    Answers(monkeypatch, CMessageBox.StandardButton.Yes)  # a failing test may close the window during its run: the question is answered
     made: list[str] = []
 
     def sheet(video: Path, profile: Profile, program: ProgramSettings, cancelled: threading.Event, progress: object = None,
@@ -1553,7 +1554,7 @@ def test_start_can_run_a_list_again_when_every_row_is_finished(qtbot: QtBot, tmp
 
 def test_the_list_follows_the_work_during_a_run(qtbot: QtBot, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     # D-018: each video that starts comes into view, so the rows being worked on are always visible
-    Answers(monkeypatch, QMessageBox.StandardButton.Yes)  # a failing test may close the window during its run: the question is answered
+    Answers(monkeypatch, CMessageBox.StandardButton.Yes)  # a failing test may close the window during its run: the question is answered
 
     def sheet(video: Path, profile: Profile, program: ProgramSettings, cancelled: threading.Event, progress: object = None,
                    run_started: object = None, web_folder: str = "") -> SheetResult:
@@ -1581,7 +1582,7 @@ def test_the_list_follows_the_work_during_a_run(qtbot: QtBot, tmp_path: Path, mo
 
 def test_no_row_is_selected_during_a_run(qtbot: QtBot, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     # D-018: a selection is of no use during a run and would hide a row's progress; after the run selecting works again
-    Answers(monkeypatch, QMessageBox.StandardButton.Yes)  # a failing test may close the window during its run: the question is answered
+    Answers(monkeypatch, CMessageBox.StandardButton.Yes)  # a failing test may close the window during its run: the question is answered
     release = threading.Event()
 
     def sheet(video: Path, profile: Profile, program: ProgramSettings, cancelled: threading.Event, progress: object = None,

@@ -7,22 +7,24 @@ from pathlib import Path
 from typing import override
 
 from PySide6.QtCore import QMargins, QPoint, QSize, Qt
-from PySide6.QtGui import QColor, QFont
+from PySide6.QtGui import QColor, QFont, QIcon
 from PySide6.QtWidgets import (QCheckBox, QComboBox, QColorDialog, QDialog, QDialogButtonBox, QFileDialog, QFontDialog, QGridLayout,
-                               QHBoxLayout, QInputDialog, QLabel, QListView, QMessageBox, QPushButton, QStyle, QVBoxLayout, QWidget)
+                               QHBoxLayout, QInputDialog, QLabel, QListView, QPushButton, QStyle, QVBoxLayout, QWidget)
 from chrono_thumbnails.core.language import N_, _
+from chrono_thumbnails.ui.c_message_box import CMessageBox
 from chrono_thumbnails.ui.colours import button_icon
-from chrono_thumbnails.ui.programscale import when_scaled
+from chrono_thumbnails.ui.programscale import scaled_size, when_scaled
 from chrono_thumbnails.ui.scaledsizes import set_scaled_fixed_width, set_scaled_margins, set_scaled_spacing
 from chrono_thumbnails.ui.exactfont import hide_exact_fonts
 from chrono_thumbnails.ui.popupplace import keep_inside
-from chrono_thumbnails.ui.themeicons import OwnFileIcons
+from chrono_thumbnails.ui.themeicons import OwnFileIcons, theme_icon
 from chrono_thumbnails.ui.windowplace import fixed_dialog, remember_place
 
 # --- Version ------------------------------------------------------------
-__version__ = "ownwindows.py 3.1.146"
+__version__ = "ownwindows.py 3.1.154"
 
 # --- Version history ----------------------------------------------------
+# v3.1.154: Every message box a CMessageBox, which scales with the program; use_own_message_boxes() at the start (D-038)
 # v3.1.146: choose(), a question with buttons at the left and at the right edge; in_system_order(), buttons in the system's order (D-037)
 # v3.0.140: The file windows show the program's own icons of folders, files and drives (D-036)
 # v3.0.134: The list stays inside its window (the owner)
@@ -224,36 +226,56 @@ class DropsDown(QComboBox):
         keep_inside(popup)  # moved after the filter of popupplace saw it show, so it is kept inside again
 
 
-def _message(icon: QMessageBox.Icon, parent: QWidget | None, title: str, text: str, buttons: QMessageBox.StandardButton,
-             default: QMessageBox.StandardButton) -> QMessageBox.StandardButton:
-    box = QMessageBox(icon, title, text, buttons, own_window(parent))
-    if default != QMessageBox.StandardButton.NoButton:
+BOX_ICONS: dict[CMessageBox.Icon, QStyle.StandardPixmap] = {
+    CMessageBox.Icon.Information: QStyle.StandardPixmap.SP_MessageBoxInformation,
+    CMessageBox.Icon.Question: QStyle.StandardPixmap.SP_MessageBoxQuestion,
+    CMessageBox.Icon.Warning: QStyle.StandardPixmap.SP_MessageBoxWarning,
+    CMessageBox.Icon.Critical: QStyle.StandardPixmap.SP_MessageBoxCritical}
+
+
+def box_icon(icon: CMessageBox.Icon) -> QIcon:
+    """The program's own icon of a kind of message box, in the colours of the theme in use (D-036)."""
+    which = BOX_ICONS.get(icon)
+    return theme_icon(which) if which is not None else QIcon()
+
+
+def use_own_message_boxes() -> None:
+    """At the start, before the first box: every message box scales with the program's UI scaling and shows the program's own icons
+    (APPLICATION-REQUIREMENTS 2.1, D-038)."""
+    CMessageBox.setScaling(scaled_size)
+    CMessageBox.setIcons(box_icon)
+
+
+def _message(icon: CMessageBox.Icon, parent: QWidget | None, title: str, text: str, buttons: CMessageBox.StandardButton,
+             default: CMessageBox.StandardButton) -> CMessageBox.StandardButton:
+    box = CMessageBox(icon, title, text, buttons, own_window(parent))
+    if default != CMessageBox.StandardButton.NoButton:
         box.setDefaultButton(default)
     fixed_dialog(box)
     try:
         box.exec()
         clicked = box.clickedButton()
-        return box.standardButton(clicked) if clicked is not None else QMessageBox.StandardButton.NoButton
+        return box.standardButton(clicked) if clicked is not None else CMessageBox.StandardButton.NoButton
     finally:
         box.deleteLater()
 
 
 def tell(parent: QWidget | None, title: str, text: str) -> None:
     """A message with OK: a dialog box of a fixed size, centred on the main window (D-034)."""
-    _message(QMessageBox.Icon.Information, parent, title, text, QMessageBox.StandardButton.Ok, QMessageBox.StandardButton.NoButton)
+    _message(CMessageBox.Icon.Information, parent, title, text, CMessageBox.StandardButton.Ok, CMessageBox.StandardButton.NoButton)
 
 
 def warn(parent: QWidget | None, title: str, text: str) -> None:
     """A warning with OK, as tell()."""
-    _message(QMessageBox.Icon.Warning, parent, title, text, QMessageBox.StandardButton.Ok, QMessageBox.StandardButton.NoButton)
+    _message(CMessageBox.Icon.Warning, parent, title, text, CMessageBox.StandardButton.Ok, CMessageBox.StandardButton.NoButton)
 
 
 def ask_yes_no(parent: QWidget | None, title: str, text: str,
-               default: QMessageBox.StandardButton = QMessageBox.StandardButton.NoButton) -> bool:
+               default: CMessageBox.StandardButton = CMessageBox.StandardButton.NoButton) -> bool:
     """A question with Yes and No, as tell(); True for Yes."""
-    answer = _message(QMessageBox.Icon.Question, parent, title, text, QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+    answer = _message(CMessageBox.Icon.Question, parent, title, text, CMessageBox.StandardButton.Yes | CMessageBox.StandardButton.No,
                       default)
-    return answer == QMessageBox.StandardButton.Yes
+    return answer == CMessageBox.StandardButton.Yes
 
 
 @dataclass(frozen=True)

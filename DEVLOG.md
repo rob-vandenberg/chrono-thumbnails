@@ -967,3 +967,9 @@ groove's last pixel, where the last tick was one pixel past it. The new test fai
 ## 3.1.153 (2026-12-12): the slider's ticks under the handle's middle (D-036)
 Each tick is placed where the style puts the handle's middle at that value, as Fusion does; before, they ran over the whole groove,
 2 pixels beside the handle at 100 and 7 at the ends. The new test fails on 3.1.152.
+
+## 3.1.154 (2026-12-13): every message box a CMessageBox (D-038)
+QMessageBox is forbidden by the application requirements, as it stays 500 pixels wide at every UI scaling. The Python version
+of the C++ CMessageBox 1.0.3 is written in the shared code folder and copied into the program; the messages, the warnings,
+the yes/no questions and the Stop question now use it, set up at the start with the program's scaling and icons. The new
+scaling tests fail on 3.1.153.

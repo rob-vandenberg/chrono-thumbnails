@@ -7,9 +7,10 @@ from pathlib import Path
 import pytest
 from PySide6.QtCore import QPoint, QRect, QSize, Qt
 from PySide6.QtGui import QColor, QScreen
-from PySide6.QtWidgets import QColorDialog, QDialog, QFileDialog, QFontDialog, QInputDialog, QMessageBox, QPushButton, QWidget
+from PySide6.QtWidgets import QColorDialog, QDialog, QFileDialog, QFontDialog, QInputDialog, QPushButton, QWidget
 from pytestqt.qtbot import QtBot
 
+from chrono_thumbnails.ui.c_message_box import CMessageBox
 from chrono_thumbnails.config.profile import Profile, save_profile
 from chrono_thumbnails.config.settings import load_settings
 from chrono_thumbnails.ui import leaving, ownwindows, settingswindow
@@ -360,7 +361,7 @@ def test_every_message_and_question_is_a_dialog_box(qtbot: QtBot, monkeypatch: p
     main = main_window(qtbot)
     parent = settings_window(qtbot, main)
     checked: list[bool] = []
-    answer_on_show(monkeypatch, QMessageBox, main, checked)
+    answer_on_show(monkeypatch, CMessageBox, main, checked)
     ownwindows.tell(parent, "Import profile", "The file could not be read, as it is not a profile of Chrono Thumbnails at all.")
     ownwindows.warn(None, "Factory reset", "Not every setting could be deleted.")
     assert not ownwindows.ask_yes_no(parent, "Delete profile", "Delete the profile A?")
@@ -372,7 +373,7 @@ def test_the_stop_question_and_the_factory_reset_warning_are_dialog_boxes(qtbot:
     main = main_window(qtbot)
     parent = settings_window(qtbot, main)
     checked: list[bool] = []
-    answer_on_show(monkeypatch, QMessageBox, main, checked)
+    answer_on_show(monkeypatch, CMessageBox, main, checked)
     assert not main.ask_to_abort(BackgroundRun([], lambda video, cancelled, run: None, 1))  # closed without Yes, abort
     monkeypatch.setattr(ownwindows, "_choose", OWN_CHOOSE)  # the warning is made by ownwindows.choose (D-037)
     answer_on_show(monkeypatch, QDialog, main, checked)

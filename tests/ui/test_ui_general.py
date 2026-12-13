@@ -11,9 +11,10 @@ from pathlib import Path
 import pytest
 from PySide6.QtCore import QTimer
 from PySide6.QtGui import QFont
-from PySide6.QtWidgets import QApplication, QComboBox, QMessageBox, QPushButton, QSlider
+from PySide6.QtWidgets import QApplication, QComboBox, QPushButton, QSlider
 from pytestqt.qtbot import QtBot
 
+from chrono_thumbnails.ui.c_message_box import CMessageBox
 from chrono_thumbnails.config.fields import GENERAL, UPDATES_DAILY, UPDATES_QUARTERLY
 from chrono_thumbnails.core import language
 from chrono_thumbnails.config.profile import Profile, config_folder, save_profile
@@ -78,12 +79,12 @@ def general_window(qtbot: QtBot) -> SettingsWindow:
     return window
 
 
-def answer_the_next_box(role: QMessageBox.ButtonRole) -> None:
+def answer_the_next_box(role: CMessageBox.ButtonRole) -> None:
     """The next message box that opens is answered with the button of this role, the same in every language (D-034)."""
 
     def answer() -> None:
         box = QApplication.activeModalWidget()
-        if isinstance(box, QMessageBox):
+        if isinstance(box, CMessageBox):
             for button in box.buttons():
                 if box.buttonRole(button) == role and isinstance(button, QPushButton):
                     button.click()

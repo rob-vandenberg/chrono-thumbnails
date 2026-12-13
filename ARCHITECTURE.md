@@ -72,6 +72,7 @@ A module imports only from its own layer or a lower one; only `ui` imports PySid
 | `ui/bundledfonts.py` | The fonts that come with the program, in `ui/fonts/`: Roboto Mono, the header's default (D-020) |
 | `ui/languageswitch.py` | A change of language shows at once: every text from `_()` is set again, Qt's own words too (D-033) |
 | `ui/updatewindows.py` | The automatic check, Check now, and the update's dialog box through its steps: Update available, the download, Update downloaded, Installing update, Update complete (D-032, D-037) |
+| `ui/c_message_box.py` | CMessageBox, the message box in place of QMessageBox, which scales with the program; copied unchanged from the shared code of the application requirements (D-038) |
 | `ui/aboutwindow.py` | The About window, opened with F1: name and version, copyright, the GitHub link, the packaged licence beside its own scroll bar, Check for Update and Close (D-037) |
 | `ui/leaving.py` | The end of the program for an update or a factory reset: nothing can keep it running; then the restart (D-032) |
 | `ui/app.py` | Starts the program (`chrono-thumbnails`); a second start ends at once (D-019); registers the fonts that come with it; the computer's language as the default, `--dark` and `--light` (D-037) |

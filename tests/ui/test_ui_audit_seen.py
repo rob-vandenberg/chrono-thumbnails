@@ -5,9 +5,10 @@ from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
-from PySide6.QtWidgets import QApplication, QComboBox, QMessageBox, QPushButton, QWidget
+from PySide6.QtWidgets import QApplication, QComboBox, QPushButton, QWidget
 from pytestqt.qtbot import QtBot
 
+from chrono_thumbnails.ui.c_message_box import CMessageBox
 from chrono_thumbnails.config.fields import GENERAL
 from chrono_thumbnails.config.profile import Profile, save_profile
 from chrono_thumbnails.config.settings import Settings, load_settings
@@ -44,10 +45,10 @@ def every_message_answered(monkeypatch: pytest.MonkeyPatch) -> list[str]:
     """A message the program shows is noted and answered, so no test stands waiting for a person."""
     shown: list[str] = []
 
-    def message(icon: QMessageBox.Icon, parent: QWidget | None, title: str, text: str, buttons: QMessageBox.StandardButton,
-                default: QMessageBox.StandardButton) -> QMessageBox.StandardButton:
+    def message(icon: CMessageBox.Icon, parent: QWidget | None, title: str, text: str, buttons: CMessageBox.StandardButton,
+                default: CMessageBox.StandardButton) -> CMessageBox.StandardButton:
         shown.append(text)
-        return QMessageBox.StandardButton.Ok
+        return CMessageBox.StandardButton.Ok
 
     monkeypatch.setattr(ownwindows, "_message", message)
     return shown
