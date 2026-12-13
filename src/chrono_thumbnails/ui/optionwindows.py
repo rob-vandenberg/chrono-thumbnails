@@ -6,7 +6,7 @@ from collections.abc import Callable, Sequence
 from typing import override
 
 from PySide6.QtCore import QMargins, QObject, QSize, Qt, Slot
-from PySide6.QtGui import QAction, QColor, QFont, QResizeEvent, QTextDocument, QWheelEvent
+from PySide6.QtGui import QAction, QColor, QFont, QKeyEvent, QResizeEvent, QTextDocument, QWheelEvent
 from PySide6.QtWidgets import (QButtonGroup, QCheckBox, QComboBox, QDialog, QDialogButtonBox, QDoubleSpinBox, QGridLayout, QGroupBox,
                                QHBoxLayout, QLabel, QLayout, QLineEdit, QMenu, QPlainTextEdit, QPushButton, QPlainTextDocumentLayout, QRadioButton,
                                QSizePolicy, QSlider, QSpinBox, QStyle, QStyleOptionComboBox, QVBoxLayout, QWidget)
@@ -30,9 +30,10 @@ from chrono_thumbnails.ui.windowplace import fixed_dialog
 from chrono_thumbnails.ui.ownwindows import PICTURES, DropsDown, ask_colour, ask_open_file, own_font_window
 
 # --- Version ------------------------------------------------------------
-__version__ = "optionwindows.py 3.1.155"
+__version__ = "optionwindows.py 3.1.158"
 
 # --- Version history ----------------------------------------------------
+# v3.1.158: The UI scaling slider no longer moves with Page Up and Page Down (the owner)
 # v3.1.155: As the application requirements 4.3: a group's heading 6 pixels above its frame, 12 pixels inside its outline; round
 #           buttons and tick boxes one line high; 12 pixels from the slider to its percentage (the owner)
 # v3.1.147: Check for updates 30 % wider than its longest entry; the language list with the one in use first, again after a switch; Page Up and Down 5 % (D-037)
@@ -142,6 +143,13 @@ class ScaleSlider(QSlider):
             super().wheelEvent(event)
         else:
             event.ignore()  # the page around it scrolls
+
+    @override
+    def keyPressEvent(self, event: QKeyEvent) -> None:
+        if event.key() in (Qt.Key.Key_PageUp, Qt.Key.Key_PageDown):  # never the slider's: by default they go to another section (the owner, 3.1.158)
+            event.ignore()
+            return
+        super().keyPressEvent(event)
 
 
 class FieldEditor:
@@ -315,7 +323,7 @@ class FieldEditor:
         slider.setTickInterval(SLIDER_MARKS)
         slider.setTickPosition(QSlider.TickPosition.TicksAbove)
         slider.setSingleStep(SLIDER_STEP)
-        slider.setPageStep(SLIDER_STEP)  # Page Up and Page Down move one step of 5 %, as the arrow keys (APPLICATION-REQUIREMENTS 10.2.7)
+        slider.setPageStep(SLIDER_STEP)  # a click beside the handle moves one step of 5 %, as the arrow keys; Page Up and Page Down not (3.1.158)
         percent = QLabel()
         layout.addWidget(slider, 1)
         layout.addWidget(percent)

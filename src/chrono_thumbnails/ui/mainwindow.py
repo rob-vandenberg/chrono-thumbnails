@@ -20,6 +20,7 @@ from PySide6.QtWidgets import (QAbstractItemView, QApplication, QBoxLayout, QChe
 
 from chrono_thumbnails.config.fields import GENERAL, LAYOUT
 from chrono_thumbnails.config.profile import QT_INT_LIMIT, Profile, list_profiles, load_profile, reason_of, save_profile
+from chrono_thumbnails.config.shortcuts import ESCAPE_KEY
 from chrono_thumbnails.config.settings import ITEM_COLUMNS, ProgramSettings, Settings, load_settings, save_settings
 from chrono_thumbnails.core.language import N_, _, ngettext
 from chrono_thumbnails.core.programversion import program_version
@@ -50,9 +51,10 @@ from chrono_thumbnails.ui.updatewindows import Updates
 from chrono_thumbnails.ui.sheetjob import SheetResult, make_sheet, not_yet_working, read_source
 
 # --- Version ------------------------------------------------------------
-__version__ = "mainwindow.py 3.1.154"
+__version__ = "mainwindow.py 3.1.158"
 
 # --- Version history ----------------------------------------------------
+# v3.1.158: Every key but Esc is the one Settings > Keyboard shortcuts gives its action (D-039)
 # v3.1.154: The Stop question is a CMessageBox, which scales with the program (D-038)
 # v3.1.150: F1 opens the About window (D-037)
 # v3.0.141: 12 between the window edge and its content, scaled (the application requirements, 2.5)
@@ -546,6 +548,7 @@ class MainWindow(QMainWindow):
         and follows a rename, and a deleted one gives the first."""
         window = SettingsWindow(self.profile_box.currentText(), self.settings, self, opening)
         window.exec()
+        self.follow_shortcuts()  # the keys OK or Apply kept; Cancel gave the earlier ones back
         self.fill_profiles(window.followed or "")
         window.deleteLater()
 
@@ -670,17 +673,29 @@ class MainWindow(QMainWindow):
         self.update_buttons()
 
     def add_shortcuts(self) -> None:
-        """The keys of the reference program (D-018 item 14): Ins adds files, Shift+Ins adds folders, Del removes the chosen rows,
-        Ctrl+Del clears the list, Ctrl+Enter starts, Esc stops, Ctrl+S opens the Settings (D-029), F1 opens the About window (D-037)."""
+        """Esc stops, always (the application requirements 19.3.2); every other key is the one Settings > Keyboard shortcuts gives its
+        action (D-039), by default those of the reference program (D-018 item 14)."""
+        stop = QShortcut(QKeySequence(ESCAPE_KEY), self)
+        stop.activated.connect(self.stop_button.click)
+        self.shortcuts: list[QShortcut] = []
+        self.follow_shortcuts()
+
+    def follow_shortcuts(self) -> None:
+        """The keys as the settings hold them now: after Settings closed, the keys OK or Apply kept."""
         # every key presses its own button, so a key can never do what the button cannot do at that moment (a run, for one)
-        keys: tuple[tuple[str, Callable[[], None]], ...] = (
-            ("Ins", self.add_files_button.click), ("Shift+Ins", self.add_folders_button.click),
-            ("Del", self.remove_button.click), ("Ctrl+Del", self.clear_button.click),
-            ("Ctrl+Return", self.start_button.click), ("Ctrl+Enter", self.start_button.click),
-            ("Esc", self.stop_button.click), ("Ctrl+S", self.settings_button.click), ("F1", self.show_about))
-        for key, action in keys:
-            shortcut = QShortcut(QKeySequence(key), self)
-            shortcut.activated.connect(action)
+        actions: dict[str, Callable[[], None]] = {
+            "add_files": self.add_files_button.click, "add_folders": self.add_folders_button.click, "remove": self.remove_button.click,
+            "clear": self.clear_button.click, "start": self.start_button.click, "settings": self.settings_button.click,
+            "about": self.show_about}
+        for shortcut in self.shortcuts:
+            shortcut.setEnabled(False)
+            shortcut.deleteLater()
+        self.shortcuts = []
+        for action, run in actions.items():
+            for key in self.settings.shortcuts.get(action, []):
+                shortcut = QShortcut(QKeySequence(key, QKeySequence.SequenceFormat.PortableText), self)
+                shortcut.activated.connect(run)
+                self.shortcuts.append(shortcut)
 
     def show_about(self) -> None:
         """The About window (APPLICATION-REQUIREMENTS 16): one at a time, brought to the front when it is open already."""

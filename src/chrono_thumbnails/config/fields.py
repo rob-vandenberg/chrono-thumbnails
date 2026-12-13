@@ -11,9 +11,10 @@ from chrono_thumbnails.core.videonames import DEFAULT_EXTENSIONS
 from chrono_thumbnails.core.specialgrid import LAYOUT_HELP
 
 # --- Version ------------------------------------------------------------
-__version__ = "fields.py 3.1.147"
+__version__ = "fields.py 3.1.158"
 
 # --- Version history ----------------------------------------------------
+# v3.1.158: The page Keyboard shortcuts, last (D-039)
 # v3.1.147: UI scaling; Quarterly; no hover on Language; the language's default is the computer's (default_of) (D-037)
 # v3.0.137: Name and Videos whose sheets exist on Files: the answers one under the other (the owner)
 # v3.0.134: Check for updates offers Never where it offered Off; the stored value stays off (the owner)
@@ -161,8 +162,9 @@ PRESET = "preset"  # the number of a preset of the Mosaic, shown with its pictur
 # The pages of the Settings window (D-029): five belong to a profile, in the order a sheet is made; three are the same for every profile
 LAYOUT, MOMENTS, TILES, HEADER, BACKGROUND = N_("Layout"), N_("Moments"), N_("Tiles"), N_("Header"), N_("Background")
 GENERAL, FILES, EXTRA_FILES, PROGRAM = N_("General"), N_("Files"), N_("Extra files"), N_("Program")
+KEYBOARD = N_("Keyboard shortcuts")  # a page without fields: its own list of keys, last (D-039, the owner, Q31)
 PROFILE_PAGES: tuple[str, ...] = (LAYOUT, MOMENTS, TILES, HEADER, BACKGROUND)
-SHARED_PAGES: tuple[str, ...] = (GENERAL, FILES, EXTRA_FILES, PROGRAM)  # General stands first, above Profiles; the others below (D-030)
+SHARED_PAGES: tuple[str, ...] = (GENERAL, FILES, EXTRA_FILES, PROGRAM, KEYBOARD)  # General stands first, above Profiles; the others below (D-030)
 TYPE = N_("Type")  # the group of the layout type; it shows no title (D-029)
 SHEET = N_("Sheet")  # the group every layout type uses: the sheet size, the gaps and the margin (D-015)
 AUTOMATIC, SIMPLE, SPECIAL = N_("Automatic"), N_("Fixed"), N_("Mosaic")  # the group of each layout type (D-015, D-029)

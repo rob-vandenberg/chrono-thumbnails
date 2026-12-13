@@ -10,12 +10,14 @@ from pathlib import Path
 from chrono_thumbnails.config.choices import program_choices
 from chrono_thumbnails.config.fields import BY_KEY, PROGRAM_FIELDS, FieldValue, default_of
 from chrono_thumbnails.config.profile import SETTINGS_FILE_NAME, FieldValues, checked, config_folder
+from chrono_thumbnails.config.shortcuts import checked_shortcuts, default_shortcuts
 from chrono_thumbnails.core.language import _
 
 # --- Version ------------------------------------------------------------
-__version__ = "settings.py 3.1.147"
+__version__ = "settings.py 3.1.158"
 
 # --- Version history ----------------------------------------------------
+# v3.1.158: The keys of every action (D-039)
 # v3.1.147: A setting not stored takes default_of: the language the computer's (D-037)
 # v3.0.132: The default shape of the drawing pane's sample video is one constant (D-034)
 # v3.0.130: A window's place is kept by a fixed key of its own, never its title (D-034)
@@ -61,6 +63,7 @@ class Settings:
     sketch_width: int = 0  # its width in pixels; 0 gives its own
     sketch_seconds: int = 5400  # the length of the video it draws for, in seconds
     sketch_shape: str = SKETCH_SHAPE  # and that video's shape
+    shortcuts: dict[str, list[str]] = field(default_factory=default_shortcuts)  # the keys of every action (D-039)
     program: ProgramSettings = field(default_factory=ProgramSettings)
     problems: list[str] = field(default_factory=list)  # one line per program setting that fell back to its default; never saved
     unknown: dict[str, object] = field(default_factory=dict)  # entries of a newer version, kept unchanged
@@ -93,6 +96,7 @@ def load_settings() -> Settings:
     settings.unknown = {str(name): value for name, value in data.items() if name not in (*KNOWN, "program", "environment")}
     if settings.parallel_videos < 1:
         settings.parallel_videos = default_parallel()
+    settings.shortcuts = checked_shortcuts(data.get("shortcuts"))
     places = settings.window_places  # a damaged place is simply dropped: a window then opens at its own size (OR-4)
     settings.window_places = {str(name): value for name, value in places.items() if isinstance(value, str)} if isinstance(places, dict) else {}
     widths = settings.item_columns

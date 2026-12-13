@@ -51,6 +51,7 @@ A module imports only from its own layer or a lower one; only `ui` imports PySid
 | `config/choices.py` | The merged choices: what the engine reads from each, and how the fields of older profiles and settings become them, by the old rules (D-029) |
 | `config/applies.py` | Which settings do nothing with the others as they stand, and why; the Settings window greys them (D-029) |
 | `config/profile.py` | Profile files: read, write, list, rename, delete, import and export; old, new and damaged files (D-007, D-012, D-027) |
+| `config/shortcuts.py` | Every action that can be given a key, its window, its keys by default, and the reserved keys (D-039) |
 | `config/settings.py` | The program's own settings, the shared pages of the Settings window among them, all under "program" (D-017, D-029) |
 | `ui/sheet.py` | Draws the sheet: header (D-020), thumbnails, time text (D-004), with the effects of `ui/sheeteffects.py`; one frame as a frame file (D-027); says where every thumbnail landed, for the block the sheet carries (D-028) |
 | `ui/sheeteffects.py` | The tile effects, the outside border, the own background and the watermark: read and checked per video, and drawn (D-025) |
@@ -63,6 +64,7 @@ A module imports only from its own layer or a lower one; only `ui` imports PySid
 | `ui/runner.py` | Runs work in the background and reports to the window through Qt signals |
 | `ui/mainwindow.py` | The queue with Add URL and dropped web links, the profile for the run, Start and Stop, the Settings button, the combined picture after a run (D-018, D-027, D-029) |
 | `ui/settingswindow.py` | The one Settings window: the sidebar, the profile row with its actions, the pages, the bottom row, the preview (D-029, D-027) |
+| `ui/shortcutpage.py` | The Settings section Keyboard shortcuts: the list, the dialog box that asks for a key, and its two questions (D-039) |
 | `ui/sketchpane.py` | The drawing pane: the sheet of a profile as numbered rectangles for a sample video, its handle and its closed strip (D-029) |
 | `ui/optionwindows.py` | The widget of every field kind, the groups of the pages, the greying of what does not apply, the Video Extensions window (D-015, D-029) |
 | `ui/ownwindows.py` | The colour, font, file, folder and text windows of the program itself, and every message and question; `choose`, a question with buttons at the left and the right edge, and `in_system_order`, buttons in the system's order (D-017, D-034, D-037) |

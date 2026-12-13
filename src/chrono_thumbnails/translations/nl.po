@@ -7,7 +7,7 @@ msgstr ""
 "Project-Id-Version: Chrono Thumbnails\n"
 "Report-Msgid-Bugs-To: https://github.com/rob-vandenberg/chrono-thumbnails/"
 "issues\n"
-"POT-Creation-Date: 2026-12-12 19:44+0100\n"
+"POT-Creation-Date: 2026-12-13 12:00+0100\n"
 "PO-Revision-Date: 2026-12-09 12:00+0100\n"
 "Last-Translator: Chrono Thumbnails\n"
 "Language-Team: Chrono Thumbnails\n"
@@ -158,254 +158,259 @@ msgid "Does nothing while the videos whose sheets exist are skipped"
 msgstr ""
 "Doet niets zolang de video's waarvan de sheets bestaan worden overgeslagen"
 
-#: chrono_thumbnails/config/fields.py:137
-#: chrono_thumbnails/config/fields.py:141
+#: chrono_thumbnails/config/fields.py:138
+#: chrono_thumbnails/config/fields.py:142
 msgid "Bottom Left"
 msgstr "Linksonder"
 
-#: chrono_thumbnails/config/fields.py:137
-#: chrono_thumbnails/config/fields.py:140
+#: chrono_thumbnails/config/fields.py:138
+#: chrono_thumbnails/config/fields.py:141
 msgid "Bottom Right"
 msgstr "Rechtsonder"
 
-#: chrono_thumbnails/config/fields.py:137
-#: chrono_thumbnails/config/fields.py:140
+#: chrono_thumbnails/config/fields.py:138
+#: chrono_thumbnails/config/fields.py:141
 msgid "Top Left"
 msgstr "Linksboven"
 
-#: chrono_thumbnails/config/fields.py:137
-#: chrono_thumbnails/config/fields.py:140
+#: chrono_thumbnails/config/fields.py:138
+#: chrono_thumbnails/config/fields.py:141
 msgid "Top Right"
 msgstr "Rechtsboven"
 
-#: chrono_thumbnails/config/fields.py:138
 #: chrono_thumbnails/config/fields.py:139
-#: chrono_thumbnails/config/fields.py:336
+#: chrono_thumbnails/config/fields.py:140
+#: chrono_thumbnails/config/fields.py:338
 msgid "%"
 msgstr "%"
 
-#: chrono_thumbnails/config/fields.py:138
+#: chrono_thumbnails/config/fields.py:139
 msgid "sec"
 msgstr "sec"
 
-#: chrono_thumbnails/config/fields.py:139
-#: chrono_thumbnails/config/fields.py:244
+#: chrono_thumbnails/config/fields.py:140
+#: chrono_thumbnails/config/fields.py:246
 msgid "seconds"
 msgstr "seconden"
 
-#: chrono_thumbnails/config/fields.py:141
+#: chrono_thumbnails/config/fields.py:142
 msgid "TL + BR"
 msgstr "LB + RO"
 
-#: chrono_thumbnails/config/fields.py:141
+#: chrono_thumbnails/config/fields.py:142
 msgid "TR + BL"
 msgstr "RB + LO"
 
-#: chrono_thumbnails/config/fields.py:143
+#: chrono_thumbnails/config/fields.py:144
 msgid "1 min"
 msgstr "1 min"
 
-#: chrono_thumbnails/config/fields.py:143
+#: chrono_thumbnails/config/fields.py:144
 msgid "1.5 min"
 msgstr "1,5 min"
 
-#: chrono_thumbnails/config/fields.py:143
+#: chrono_thumbnails/config/fields.py:144
 msgid "15 sec"
 msgstr "15 sec"
 
-#: chrono_thumbnails/config/fields.py:143
+#: chrono_thumbnails/config/fields.py:144
 msgid "2 min"
 msgstr "2 min"
 
-#: chrono_thumbnails/config/fields.py:143
+#: chrono_thumbnails/config/fields.py:144
 msgid "30 sec"
 msgstr "30 sec"
 
-#: chrono_thumbnails/config/fields.py:143
+#: chrono_thumbnails/config/fields.py:144
 msgid "45 sec"
 msgstr "45 sec"
 
-#: chrono_thumbnails/config/fields.py:144
+#: chrono_thumbnails/config/fields.py:145
 msgid "10 min"
 msgstr "10 min"
 
-#: chrono_thumbnails/config/fields.py:144
+#: chrono_thumbnails/config/fields.py:145
 msgid "3 min"
 msgstr "3 min"
 
-#: chrono_thumbnails/config/fields.py:144
+#: chrono_thumbnails/config/fields.py:145
 msgid "4 min"
 msgstr "4 min"
 
-#: chrono_thumbnails/config/fields.py:144
+#: chrono_thumbnails/config/fields.py:145
 msgid "5 min"
 msgstr "5 min"
 
-#: chrono_thumbnails/config/fields.py:144
+#: chrono_thumbnails/config/fields.py:145
 msgid "7 min"
 msgstr "7 min"
 
-#: chrono_thumbnails/config/fields.py:144
+#: chrono_thumbnails/config/fields.py:145
 msgid "9 min"
 msgstr "9 min"
 
-#: chrono_thumbnails/config/fields.py:145
+#: chrono_thumbnails/config/fields.py:146
 msgid "12 min"
 msgstr "12 min"
 
-#: chrono_thumbnails/config/fields.py:145
+#: chrono_thumbnails/config/fields.py:146
 msgid "15 min"
 msgstr "15 min"
 
-#: chrono_thumbnails/config/fields.py:145
+#: chrono_thumbnails/config/fields.py:146
 msgid "20 min"
 msgstr "20 min"
 
-#: chrono_thumbnails/config/fields.py:146
+#: chrono_thumbnails/config/fields.py:147
 msgid "denser"
 msgstr "dichter"
 
-#: chrono_thumbnails/config/fields.py:146
+#: chrono_thumbnails/config/fields.py:147
 msgid "every"
 msgstr "elke"
 
-#: chrono_thumbnails/config/fields.py:146
+#: chrono_thumbnails/config/fields.py:147
 msgid "rarer"
 msgstr "schaarser"
 
-#: chrono_thumbnails/config/fields.py:162
+#: chrono_thumbnails/config/fields.py:163
 msgid "Background"
 msgstr "Achtergrond"
 
-#: chrono_thumbnails/config/fields.py:162
+#: chrono_thumbnails/config/fields.py:163
 msgid "Header"
 msgstr "Koptekst"
 
-#: chrono_thumbnails/config/fields.py:162
+#: chrono_thumbnails/config/fields.py:163
 msgid "Layout"
 msgstr "Indeling"
 
-#: chrono_thumbnails/config/fields.py:162
+#: chrono_thumbnails/config/fields.py:163
 msgid "Moments"
 msgstr "Momenten"
 
-#: chrono_thumbnails/config/fields.py:162
+#: chrono_thumbnails/config/fields.py:163
 msgid "Tiles"
 msgstr "Tegels"
 
-#: chrono_thumbnails/config/fields.py:163
+#: chrono_thumbnails/config/fields.py:164
 msgid "Extra files"
 msgstr "Extra bestanden"
 
-#: chrono_thumbnails/config/fields.py:163
+#: chrono_thumbnails/config/fields.py:164
 msgid "Files"
 msgstr "Bestanden"
 
-#: chrono_thumbnails/config/fields.py:163
+#: chrono_thumbnails/config/fields.py:164
 msgid "General"
 msgstr "Algemeen"
 
-#: chrono_thumbnails/config/fields.py:163
+#: chrono_thumbnails/config/fields.py:164
 msgid "Program"
 msgstr "Programma"
 
-#: chrono_thumbnails/config/fields.py:166
+#: chrono_thumbnails/config/fields.py:165
+#: chrono_thumbnails/ui/shortcutpage.py:25
+msgid "Keyboard shortcuts"
+msgstr "Sneltoetsen"
+
+#: chrono_thumbnails/config/fields.py:168
 msgid "Type"
 msgstr "Type"
 
-#: chrono_thumbnails/config/fields.py:167
+#: chrono_thumbnails/config/fields.py:169
 msgid "Sheet"
 msgstr "Sheet"
 
-#: chrono_thumbnails/config/fields.py:168
-#: chrono_thumbnails/config/fields.py:187
+#: chrono_thumbnails/config/fields.py:170
+#: chrono_thumbnails/config/fields.py:189
 msgid "Automatic"
 msgstr "Automatisch"
 
-#: chrono_thumbnails/config/fields.py:168
-#: chrono_thumbnails/config/fields.py:187
+#: chrono_thumbnails/config/fields.py:170
+#: chrono_thumbnails/config/fields.py:189
 msgid "Fixed"
 msgstr "Vast"
 
-#: chrono_thumbnails/config/fields.py:168
-#: chrono_thumbnails/config/fields.py:187
+#: chrono_thumbnails/config/fields.py:170
+#: chrono_thumbnails/config/fields.py:189
 msgid "Mosaic"
 msgstr "Mozaïek"
 
-#: chrono_thumbnails/config/fields.py:170
-#: chrono_thumbnails/config/fields.py:342
+#: chrono_thumbnails/config/fields.py:172
+#: chrono_thumbnails/config/fields.py:344
 msgid "Header font"
 msgstr "Lettertype van de koptekst"
 
-#: chrono_thumbnails/config/fields.py:170
-#: chrono_thumbnails/config/fields.py:339
+#: chrono_thumbnails/config/fields.py:172
+#: chrono_thumbnails/config/fields.py:341
 msgid "Header text"
 msgstr "Tekst van de koptekst"
 
-#: chrono_thumbnails/config/fields.py:171
+#: chrono_thumbnails/config/fields.py:173
 msgid "Look"
 msgstr "Uiterlijk"
 
-#: chrono_thumbnails/config/fields.py:171
+#: chrono_thumbnails/config/fields.py:173
 msgid "Time on each tile"
 msgstr "Tijd op elke tegel"
 
-#: chrono_thumbnails/config/fields.py:181
+#: chrono_thumbnails/config/fields.py:183
 msgid "Frames"
 msgstr "Frames"
 
-#: chrono_thumbnails/config/fields.py:181
+#: chrono_thumbnails/config/fields.py:183
 msgid "Intro and outro"
 msgstr "Intro en outro"
 
-#: chrono_thumbnails/config/fields.py:181
+#: chrono_thumbnails/config/fields.py:183
 msgid "Order and choice"
 msgstr "Volgorde en keuze"
 
-#: chrono_thumbnails/config/fields.py:181
+#: chrono_thumbnails/config/fields.py:183
 msgid "Start and end"
 msgstr "Begin en einde"
 
-#: chrono_thumbnails/config/fields.py:182
+#: chrono_thumbnails/config/fields.py:184
 msgid "Background and watermark"
 msgstr "Achtergrond en watermerk"
 
-#: chrono_thumbnails/config/fields.py:182
+#: chrono_thumbnails/config/fields.py:184
 msgid "Sheet border"
 msgstr "Sheetrand"
 
-#: chrono_thumbnails/config/fields.py:183
-#: chrono_thumbnails/ui/mainwindow.py:358
+#: chrono_thumbnails/config/fields.py:185
+#: chrono_thumbnails/ui/mainwindow.py:362
 msgid "File"
 msgstr "Bestand"
 
-#: chrono_thumbnails/config/fields.py:183
-#: chrono_thumbnails/config/fields.py:387
-#: chrono_thumbnails/ui/mainwindow.py:313
+#: chrono_thumbnails/config/fields.py:185
+#: chrono_thumbnails/config/fields.py:389
+#: chrono_thumbnails/ui/mainwindow.py:317
 msgid "Name"
 msgstr "Naam"
 
-#: chrono_thumbnails/config/fields.py:183
+#: chrono_thumbnails/config/fields.py:185
 msgid "Sheets that are already there"
 msgstr "Sheets die er al zijn"
 
-#: chrono_thumbnails/config/fields.py:183
+#: chrono_thumbnails/config/fields.py:185
 msgid "Where"
 msgstr "Waar"
 
-#: chrono_thumbnails/config/fields.py:184
+#: chrono_thumbnails/config/fields.py:186
 msgid "Each frame as a picture"
 msgstr "Elk frame als afbeelding"
 
-#: chrono_thumbnails/config/fields.py:184
+#: chrono_thumbnails/config/fields.py:186
 msgid "One picture"
 msgstr "Eén afbeelding"
 
-#: chrono_thumbnails/config/fields.py:186
+#: chrono_thumbnails/config/fields.py:188
 msgid "Type:"
 msgstr "Type:"
 
-#: chrono_thumbnails/config/fields.py:188
+#: chrono_thumbnails/config/fields.py:190
 msgid ""
 "Automatic works out the grid per video from its length and shape; Fixed uses "
 "the columns and rows below; Mosaic uses a preset or a layout of your own. "
@@ -416,15 +421,15 @@ msgstr ""
 "of een eigen indeling. De groep onder de sheetgrootte bevat de instellingen "
 "van het gekozen type"
 
-#: chrono_thumbnails/config/fields.py:190
+#: chrono_thumbnails/config/fields.py:192
 msgid "Layout type"
 msgstr "Type indeling"
 
-#: chrono_thumbnails/config/fields.py:191
+#: chrono_thumbnails/config/fields.py:193
 msgid "Sheet size, at most"
 msgstr "Sheetgrootte, ten hoogste"
 
-#: chrono_thumbnails/config/fields.py:192
+#: chrono_thumbnails/config/fields.py:194
 msgid ""
 "The largest width and height of the sheet in pixels; Automatic takes their "
 "shape as the shape to aim for"
@@ -432,65 +437,65 @@ msgstr ""
 "De grootste breedte en hoogte van de sheet in pixels; Automatisch neemt hun "
 "verhouding als de vorm om na te streven"
 
-#: chrono_thumbnails/config/fields.py:193
+#: chrono_thumbnails/config/fields.py:195
 msgid "Largest sheet width"
 msgstr "Grootste sheetbreedte"
 
-#: chrono_thumbnails/config/fields.py:194
+#: chrono_thumbnails/config/fields.py:196
 msgid "Largest sheet height"
 msgstr "Grootste sheethoogte"
 
-#: chrono_thumbnails/config/fields.py:194
+#: chrono_thumbnails/config/fields.py:196
 msgid "x"
 msgstr "x"
 
-#: chrono_thumbnails/config/fields.py:195
+#: chrono_thumbnails/config/fields.py:197
 msgid "Gap across"
 msgstr "Tussenruimte horizontaal"
 
-#: chrono_thumbnails/config/fields.py:195
+#: chrono_thumbnails/config/fields.py:197
 msgid "Gaps"
 msgstr "Tussenruimtes"
 
-#: chrono_thumbnails/config/fields.py:195
+#: chrono_thumbnails/config/fields.py:197
 msgid "across"
 msgstr "horizontaal"
 
-#: chrono_thumbnails/config/fields.py:196
+#: chrono_thumbnails/config/fields.py:198
 msgid "Gap down"
 msgstr "Tussenruimte verticaal"
 
-#: chrono_thumbnails/config/fields.py:196
+#: chrono_thumbnails/config/fields.py:198
 msgid "down"
 msgstr "verticaal"
 
-#: chrono_thumbnails/config/fields.py:197
+#: chrono_thumbnails/config/fields.py:199
 msgid "Around the whole sheet"
 msgstr "Rondom de hele sheet"
 
-#: chrono_thumbnails/config/fields.py:197
+#: chrono_thumbnails/config/fields.py:199
 msgid "Margin"
 msgstr "Marge"
 
-#: chrono_thumbnails/config/fields.py:199
+#: chrono_thumbnails/config/fields.py:201
 msgid "Longest time between frames"
 msgstr "Langste tijd tussen frames"
 
-#: chrono_thumbnails/config/fields.py:199
+#: chrono_thumbnails/config/fields.py:201
 msgid "s"
 msgstr "s"
 
-#: chrono_thumbnails/config/fields.py:200
+#: chrono_thumbnails/config/fields.py:202
 #: chrono_thumbnails/core/autogrid.py:160
 #: chrono_thumbnails/core/autogrid.py:163
 msgid "Fewest rows for a square video"
 msgstr "Minste rijen voor een vierkante video"
 
-#: chrono_thumbnails/config/fields.py:200
+#: chrono_thumbnails/config/fields.py:202
 msgid "Rows for a square video:"
 msgstr "Rijen voor een vierkante video:"
 
-#: chrono_thumbnails/config/fields.py:201
+#: chrono_thumbnails/config/fields.py:203
 msgid ""
 "The rows of the smallest grid for a square video; other shapes get this "
 "times the square root of their shape: 3 gives 5x4 for 16:9 and 8x2 for 9:16"
@@ -499,16 +504,16 @@ msgstr ""
 "krijgen dit maal de wortel uit hun vorm: 3 geeft 5x4 voor 16:9 en 8x2 voor "
 "9:16"
 
-#: chrono_thumbnails/config/fields.py:203
+#: chrono_thumbnails/config/fields.py:205
 #: chrono_thumbnails/core/autogrid.py:162
 msgid "Most rows for a square video"
 msgstr "Meeste rijen voor een vierkante video"
 
-#: chrono_thumbnails/config/fields.py:203
+#: chrono_thumbnails/config/fields.py:205
 msgid "to"
 msgstr "tot"
 
-#: chrono_thumbnails/config/fields.py:204
+#: chrono_thumbnails/config/fields.py:206
 msgid ""
 "The rows of the largest grid for a square video, the same way: 9 gives 15x12 "
 "for 16:9; a longer video gets its frames further apart"
@@ -517,15 +522,15 @@ msgstr ""
 "manier: 9 geeft 15x12 voor 16:9; een langere video krijgt zijn frames verder "
 "uit elkaar"
 
-#: chrono_thumbnails/config/fields.py:206
+#: chrono_thumbnails/config/fields.py:208
 msgid "% empty"
 msgstr "% leeg"
 
-#: chrono_thumbnails/config/fields.py:206
+#: chrono_thumbnails/config/fields.py:208
 msgid "Add a column when a tile would stay at least"
 msgstr "Een kolom toevoegen als een tegel minstens"
 
-#: chrono_thumbnails/config/fields.py:207
+#: chrono_thumbnails/config/fields.py:209
 msgid ""
 "When at least this share of a tile's width would stay empty, a column more "
 "is taken and the tiles get a bit smaller"
@@ -533,45 +538,45 @@ msgstr ""
 "Als minstens dit aandeel van de breedte van een tegel leeg zou blijven, "
 "wordt er een kolom meer genomen en worden de tegels iets kleiner"
 
-#: chrono_thumbnails/config/fields.py:209
+#: chrono_thumbnails/config/fields.py:211
 msgid "Columns"
 msgstr "Kolommen"
 
-#: chrono_thumbnails/config/fields.py:210
+#: chrono_thumbnails/config/fields.py:212
 msgid "Rows"
 msgstr "Rijen"
 
-#: chrono_thumbnails/config/fields.py:211
+#: chrono_thumbnails/config/fields.py:213
 #: chrono_thumbnails/core/simplegrid.py:135
 #: chrono_thumbnails/core/simplegrid.py:144
 msgid "Tile width"
 msgstr "Tegelbreedte"
 
-#: chrono_thumbnails/config/fields.py:212
+#: chrono_thumbnails/config/fields.py:214
 msgid "Tile height:"
 msgstr "Tegelhoogte:"
 
-#: chrono_thumbnails/config/fields.py:213
+#: chrono_thumbnails/config/fields.py:215
 msgid "as large as fits the sheet"
 msgstr "zo groot als op de sheet past"
 
-#: chrono_thumbnails/config/fields.py:213
+#: chrono_thumbnails/config/fields.py:215
 msgid "from the video's shape"
 msgstr "naar de vorm van de video"
 
-#: chrono_thumbnails/config/fields.py:213
+#: chrono_thumbnails/config/fields.py:215
 msgid "the video's own size"
 msgstr "de eigen grootte van de video"
 
-#: chrono_thumbnails/config/fields.py:214
+#: chrono_thumbnails/config/fields.py:216
 msgid "16:9 with bars in"
 msgstr "16:9 met balken in"
 
-#: chrono_thumbnails/config/fields.py:214
+#: chrono_thumbnails/config/fields.py:216
 msgid "fixed"
 msgstr "vast"
 
-#: chrono_thumbnails/config/fields.py:215
+#: chrono_thumbnails/config/fields.py:217
 msgid ""
 "From the video's shape: the height follows the tile width. The video's own "
 "size: the tiles at the video's size, the width too. As large as fits the "
@@ -588,23 +593,23 @@ msgstr ""
 "behoudt zijn vorm erin met balken eromheen. Vast: het frame wordt naar deze "
 "hoogte uitgerekt"
 
-#: chrono_thumbnails/config/fields.py:218
+#: chrono_thumbnails/config/fields.py:220
 msgid "Tile height"
 msgstr "Tegelhoogte"
 
-#: chrono_thumbnails/config/fields.py:219
+#: chrono_thumbnails/config/fields.py:221
 msgid "black"
 msgstr "zwart"
 
-#: chrono_thumbnails/config/fields.py:219
+#: chrono_thumbnails/config/fields.py:221
 msgid "the background colour"
 msgstr "de achtergrondkleur"
 
-#: chrono_thumbnails/config/fields.py:220
+#: chrono_thumbnails/config/fields.py:222
 msgid "Bars in"
 msgstr "Balken in"
 
-#: chrono_thumbnails/config/fields.py:220
+#: chrono_thumbnails/config/fields.py:222
 msgid ""
 "The bars around the frame: black, or the background colour of the Background "
 "page"
@@ -612,29 +617,29 @@ msgstr ""
 "De balken rond het frame: zwart, of de achtergrondkleur van de pagina "
 "Achtergrond"
 
-#: chrono_thumbnails/config/fields.py:221
+#: chrono_thumbnails/config/fields.py:223
 msgid "Fixed tile height"
 msgstr "Vaste tegelhoogte"
 
-#: chrono_thumbnails/config/fields.py:221
-#: chrono_thumbnails/config/fields.py:305
+#: chrono_thumbnails/config/fields.py:223
+#: chrono_thumbnails/config/fields.py:307
 msgid "px"
 msgstr "px"
 
-#: chrono_thumbnails/config/fields.py:222
+#: chrono_thumbnails/config/fields.py:224
 msgid "Swap width and height for vertical videos"
 msgstr "Breedte en hoogte omwisselen voor staande video's"
 
-#: chrono_thumbnails/config/fields.py:223
+#: chrono_thumbnails/config/fields.py:225
 msgid "Tile width 400 gives 224x400 instead of 400x224 for a vertical video"
 msgstr ""
 "Tegelbreedte 400 geeft 224x400 in plaats van 400x224 voor een staande video"
 
-#: chrono_thumbnails/config/fields.py:224
+#: chrono_thumbnails/config/fields.py:226
 msgid "Fit the columns and rows to the sheet's shape"
 msgstr "De kolommen en rijen aanpassen aan de vorm van de sheet"
 
-#: chrono_thumbnails/config/fields.py:225
+#: chrono_thumbnails/config/fields.py:227
 msgid ""
 "For videos that are not 16:9: the columns x rows tiles are laid out in the "
 "columns and rows whose sheet comes closest to the shape of the sheet size"
@@ -643,67 +648,67 @@ msgstr ""
 "de kolommen en rijen waarvan de sheet het dichtst bij de vorm van de "
 "sheetgrootte komt"
 
-#: chrono_thumbnails/config/fields.py:228
+#: chrono_thumbnails/config/fields.py:230
 msgid "Use"
 msgstr "Gebruik"
 
-#: chrono_thumbnails/config/fields.py:229
-#: chrono_thumbnails/config/fields.py:234
+#: chrono_thumbnails/config/fields.py:231
+#: chrono_thumbnails/config/fields.py:236
 msgid "Construction Set"
 msgstr "Bouwset"
 
-#: chrono_thumbnails/config/fields.py:229
-#: chrono_thumbnails/config/fields.py:232
+#: chrono_thumbnails/config/fields.py:231
+#: chrono_thumbnails/config/fields.py:234
 msgid "Preset"
 msgstr "Voorinstelling"
 
-#: chrono_thumbnails/config/fields.py:229
-#: chrono_thumbnails/config/fields.py:235
+#: chrono_thumbnails/config/fields.py:231
+#: chrono_thumbnails/config/fields.py:237
 msgid "Slot 1"
 msgstr "Slot 1"
 
-#: chrono_thumbnails/config/fields.py:229
-#: chrono_thumbnails/config/fields.py:236
+#: chrono_thumbnails/config/fields.py:231
+#: chrono_thumbnails/config/fields.py:238
 msgid "Slot 2"
 msgstr "Slot 2"
 
-#: chrono_thumbnails/config/fields.py:230
-#: chrono_thumbnails/config/fields.py:237
+#: chrono_thumbnails/config/fields.py:232
+#: chrono_thumbnails/config/fields.py:239
 msgid "Slot 3"
 msgstr "Slot 3"
 
-#: chrono_thumbnails/config/fields.py:230
+#: chrono_thumbnails/config/fields.py:232
 msgid "The layout of the Mosaic: the preset below, or one of your own layouts"
 msgstr ""
 "De indeling van het Mozaïek: de voorinstelling hieronder, of een van uw "
 "eigen indelingen"
 
-#: chrono_thumbnails/config/fields.py:231
+#: chrono_thumbnails/config/fields.py:233
 msgid "Mosaic, use"
 msgstr "Mozaïek, gebruik"
 
-#: chrono_thumbnails/config/fields.py:233
+#: chrono_thumbnails/config/fields.py:235
 msgid "The presets 1 to 30; # is a small tile, a letter a larger one"
 msgstr ""
 "De voorinstellingen 1 tot 30; # is een kleine tegel, een letter een grotere"
 
-#: chrono_thumbnails/config/fields.py:239
+#: chrono_thumbnails/config/fields.py:241
 msgid "Frames:"
 msgstr "Frames:"
 
-#: chrono_thumbnails/config/fields.py:239
+#: chrono_thumbnails/config/fields.py:241
 msgid "one every"
 msgstr "één per"
 
-#: chrono_thumbnails/config/fields.py:239
+#: chrono_thumbnails/config/fields.py:241
 msgid "spread evenly"
 msgstr "gelijkmatig verdeeld"
 
-#: chrono_thumbnails/config/fields.py:240
+#: chrono_thumbnails/config/fields.py:242
 msgid "One frame every so many seconds"
 msgstr "Eén frame om de zoveel seconden"
 
-#: chrono_thumbnails/config/fields.py:241
+#: chrono_thumbnails/config/fields.py:243
 msgid ""
 "Spread evenly: the grid decides how many frames, spread over the video. One "
 "every so many seconds: the first frame at the end of Skip the first with "
@@ -716,31 +721,31 @@ msgstr ""
 "voorbij het eind van de video worden niet genomen, dus plaatsen kunnen leeg "
 "blijven"
 
-#: chrono_thumbnails/config/fields.py:244
+#: chrono_thumbnails/config/fields.py:246
 msgid "Seconds between frames"
 msgstr "Seconden tussen frames"
 
-#: chrono_thumbnails/config/fields.py:245
+#: chrono_thumbnails/config/fields.py:247
 msgid "When they do not fit:"
 msgstr "Als ze niet passen:"
 
-#: chrono_thumbnails/config/fields.py:246
+#: chrono_thumbnails/config/fields.py:248
 msgid "leave out what does not fit"
 msgstr "weglaten wat niet past"
 
-#: chrono_thumbnails/config/fields.py:246
+#: chrono_thumbnails/config/fields.py:248
 msgid "make the grid larger"
 msgstr "het raster groter maken"
 
-#: chrono_thumbnails/config/fields.py:246
+#: chrono_thumbnails/config/fields.py:248
 msgid "several sheets"
 msgstr "meerdere sheets"
 
-#: chrono_thumbnails/config/fields.py:247
+#: chrono_thumbnails/config/fields.py:249
 msgid "several sheets plus one with all frames"
 msgstr "meerdere sheets plus één met alle frames"
 
-#: chrono_thumbnails/config/fields.py:248
+#: chrono_thumbnails/config/fields.py:250
 msgid ""
 "Leave out: the frames that do not fit are not taken; a Fixed grid loses rows "
 "when the frames do not fill them. Larger: Automatic picks a larger grid, "
@@ -757,51 +762,51 @@ msgstr ""
 "een hoek; plus één met alle frames: ook de ene sheet die elk frame bevat, "
 "onder de gewone naam"
 
-#: chrono_thumbnails/config/fields.py:252
+#: chrono_thumbnails/config/fields.py:254
 msgid "When they do not fit"
 msgstr "Als ze niet passen"
 
-#: chrono_thumbnails/config/fields.py:253
+#: chrono_thumbnails/config/fields.py:255
 msgid "Skip the first"
 msgstr "Eerste overslaan"
 
-#: chrono_thumbnails/config/fields.py:254
+#: chrono_thumbnails/config/fields.py:256
 #: chrono_thumbnails/core/positions.py:40
 msgid "Skip the first, %"
 msgstr "Eerste overslaan, %"
 
-#: chrono_thumbnails/config/fields.py:255
+#: chrono_thumbnails/config/fields.py:257
 #: chrono_thumbnails/core/positions.py:40
 msgid "Skip the first, seconds"
 msgstr "Eerste overslaan, seconden"
 
-#: chrono_thumbnails/config/fields.py:256
+#: chrono_thumbnails/config/fields.py:258
 msgid "Skip the first, the unit"
 msgstr "Eerste overslaan, de eenheid"
 
-#: chrono_thumbnails/config/fields.py:257
+#: chrono_thumbnails/config/fields.py:259
 msgid "Skip the last"
 msgstr "Laatste overslaan"
 
-#: chrono_thumbnails/config/fields.py:258
+#: chrono_thumbnails/config/fields.py:260
 #: chrono_thumbnails/core/positions.py:41
 msgid "Skip the last, %"
 msgstr "Laatste overslaan, %"
 
-#: chrono_thumbnails/config/fields.py:259
+#: chrono_thumbnails/config/fields.py:261
 #: chrono_thumbnails/core/positions.py:41
 msgid "Skip the last, seconds"
 msgstr "Laatste overslaan, seconden"
 
-#: chrono_thumbnails/config/fields.py:260
+#: chrono_thumbnails/config/fields.py:262
 msgid "Skip the last, the unit"
 msgstr "Laatste overslaan, de eenheid"
 
-#: chrono_thumbnails/config/fields.py:261
+#: chrono_thumbnails/config/fields.py:263
 msgid "Take the very first frame"
 msgstr "Het allereerste frame nemen"
 
-#: chrono_thumbnails/config/fields.py:262
+#: chrono_thumbnails/config/fields.py:264
 msgid ""
 "The first frame sits at the start of the video, or at the end of Skip the "
 "first when that is on; off, the first frame sits one step in. The step "
@@ -815,11 +820,11 @@ msgstr ""
 "met beide aan wordt het deel tussen de overslagen gedeeld door de frames min "
 "één, met één van beide door de frames, met geen van beide door één meer"
 
-#: chrono_thumbnails/config/fields.py:265
+#: chrono_thumbnails/config/fields.py:267
 msgid "Take the very last frame"
 msgstr "Het allerlaatste frame nemen"
 
-#: chrono_thumbnails/config/fields.py:266
+#: chrono_thumbnails/config/fields.py:268
 msgid ""
 "The last frame sits at the end of the video, or at the start of Skip the "
 "last when that is on"
@@ -827,27 +832,27 @@ msgstr ""
 "Het laatste frame staat aan het eind van de video, of aan het begin van "
 "Laatste overslaan als dat aan staat"
 
-#: chrono_thumbnails/config/fields.py:267
+#: chrono_thumbnails/config/fields.py:269
 msgid "Order:"
 msgstr "Volgorde:"
 
-#: chrono_thumbnails/config/fields.py:268
+#: chrono_thumbnails/config/fields.py:270
 msgid "column by column"
 msgstr "kolom voor kolom"
 
-#: chrono_thumbnails/config/fields.py:268
+#: chrono_thumbnails/config/fields.py:270
 msgid "row by row"
 msgstr "rij voor rij"
 
-#: chrono_thumbnails/config/fields.py:268
+#: chrono_thumbnails/config/fields.py:270
 msgid "shuffled"
 msgstr "willekeurig"
 
-#: chrono_thumbnails/config/fields.py:269
+#: chrono_thumbnails/config/fields.py:271
 msgid "Order"
 msgstr "Volgorde"
 
-#: chrono_thumbnails/config/fields.py:270
+#: chrono_thumbnails/config/fields.py:272
 msgid ""
 "The order in which the frames fill the tiles, for every layout type: column "
 "by column goes by the left edges of the tiles, then their tops; shuffled "
@@ -857,11 +862,11 @@ msgstr ""
 "voor kolom gaat langs de linkerranden van de tegels, dan langs hun "
 "bovenkanten; willekeurig geeft dezelfde video elke keer dezelfde volgorde"
 
-#: chrono_thumbnails/config/fields.py:272
+#: chrono_thumbnails/config/fields.py:274
 msgid "Move each frame by chance, at most"
 msgstr "Elk frame willekeurig verschuiven, ten hoogste"
 
-#: chrono_thumbnails/config/fields.py:273
+#: chrono_thumbnails/config/fields.py:275
 msgid ""
 "Each step between two frames is stretched or shortened by chance, by up to "
 "half this share of the step, so the frames shift along the video; every run "
@@ -871,23 +876,23 @@ msgstr ""
 "hoogste de helft van dit deel van de stap, zodat de frames langs de video "
 "verschuiven; elke run wordt opnieuw geloot"
 
-#: chrono_thumbnails/config/fields.py:274
+#: chrono_thumbnails/config/fields.py:276
 msgid "Move each frame by chance"
 msgstr "Elk frame willekeurig verschuiven"
 
-#: chrono_thumbnails/config/fields.py:275
+#: chrono_thumbnails/config/fields.py:277
 msgid "% of the step"
 msgstr "% van de stap"
 
-#: chrono_thumbnails/config/fields.py:275 chrono_thumbnails/core/timeline.py:82
+#: chrono_thumbnails/config/fields.py:277 chrono_thumbnails/core/timeline.py:82
 msgid "Move each frame, %"
 msgstr "Elk frame verschuiven, %"
 
-#: chrono_thumbnails/config/fields.py:276
+#: chrono_thumbnails/config/fields.py:278
 msgid "Try another frame when a frame is of one colour"
 msgstr "Een ander frame proberen als een frame uit één kleur bestaat"
 
-#: chrono_thumbnails/config/fields.py:277
+#: chrono_thumbnails/config/fields.py:279
 msgid ""
 "A frame of one colour (black, white or any other) is replaced by the frame "
 "from the middle of the step to the next frame; when that one is of one "
@@ -897,11 +902,11 @@ msgstr ""
 "frame uit het midden van de stap naar het volgende frame; als dat ook uit "
 "één kleur bestaat, blijft het frame"
 
-#: chrono_thumbnails/config/fields.py:279
+#: chrono_thumbnails/config/fields.py:281
 msgid "Count the first"
 msgstr "Tel de eerste"
 
-#: chrono_thumbnails/config/fields.py:280
+#: chrono_thumbnails/config/fields.py:282
 msgid ""
 "The first part of the video gets its own step between the frames. \"rarer\" "
 "always counts, and the middle then takes the frames the intro no longer "
@@ -915,48 +920,48 @@ msgstr ""
 "de zoveel seconden, en bij een Mozaïek alleen als de frames die niet passen "
 "het raster groter maken of meer sheets geven"
 
-#: chrono_thumbnails/config/fields.py:283 chrono_thumbnails/core/timeline.py:70
+#: chrono_thumbnails/config/fields.py:285 chrono_thumbnails/core/timeline.py:70
 msgid "Intro, %"
 msgstr "Intro, %"
 
-#: chrono_thumbnails/config/fields.py:284 chrono_thumbnails/core/timeline.py:70
+#: chrono_thumbnails/config/fields.py:286 chrono_thumbnails/core/timeline.py:70
 msgid "Intro, seconds"
 msgstr "Intro, seconden"
 
-#: chrono_thumbnails/config/fields.py:285
+#: chrono_thumbnails/config/fields.py:287
 msgid "Intro, the unit"
 msgstr "Intro, de eenheid"
 
-#: chrono_thumbnails/config/fields.py:285
+#: chrono_thumbnails/config/fields.py:287
 msgid "as intro"
 msgstr "als intro"
 
-#: chrono_thumbnails/config/fields.py:286
+#: chrono_thumbnails/config/fields.py:288
 msgid "Intro, the answer"
 msgstr "Intro, het antwoord"
 
-#: chrono_thumbnails/config/fields.py:286
-#: chrono_thumbnails/config/fields.py:298
+#: chrono_thumbnails/config/fields.py:288
+#: chrono_thumbnails/config/fields.py:300
 msgid "and take frames"
 msgstr "en neem frames"
 
-#: chrono_thumbnails/config/fields.py:287 chrono_thumbnails/core/timeline.py:71
+#: chrono_thumbnails/config/fields.py:289 chrono_thumbnails/core/timeline.py:71
 msgid "Intro, denser"
 msgstr "Intro, dichter"
 
-#: chrono_thumbnails/config/fields.py:288 chrono_thumbnails/core/timeline.py:71
+#: chrono_thumbnails/config/fields.py:290 chrono_thumbnails/core/timeline.py:71
 msgid "Intro, rarer"
 msgstr "Intro, schaarser"
 
-#: chrono_thumbnails/config/fields.py:289 chrono_thumbnails/core/timeline.py:72
+#: chrono_thumbnails/config/fields.py:291 chrono_thumbnails/core/timeline.py:72
 msgid "Intro, every"
 msgstr "Intro, elke"
 
-#: chrono_thumbnails/config/fields.py:290
+#: chrono_thumbnails/config/fields.py:292
 msgid "Count the last"
 msgstr "Tel de laatste"
 
-#: chrono_thumbnails/config/fields.py:291
+#: chrono_thumbnails/config/fields.py:293
 msgid ""
 "The last part of the video gets its own step between the frames, from the "
 "frame whose next one would fall in it. \"rarer\" always counts, and the "
@@ -971,43 +976,43 @@ msgstr ""
 "en bij een Mozaïek alleen als de frames die niet passen het raster groter "
 "maken of meer sheets geven"
 
-#: chrono_thumbnails/config/fields.py:295 chrono_thumbnails/core/timeline.py:73
+#: chrono_thumbnails/config/fields.py:297 chrono_thumbnails/core/timeline.py:73
 msgid "Outro, %"
 msgstr "Outro, %"
 
-#: chrono_thumbnails/config/fields.py:296 chrono_thumbnails/core/timeline.py:73
+#: chrono_thumbnails/config/fields.py:298 chrono_thumbnails/core/timeline.py:73
 msgid "Outro, seconds"
 msgstr "Outro, seconden"
 
-#: chrono_thumbnails/config/fields.py:297
+#: chrono_thumbnails/config/fields.py:299
 msgid "Outro, the unit"
 msgstr "Outro, de eenheid"
 
-#: chrono_thumbnails/config/fields.py:297
+#: chrono_thumbnails/config/fields.py:299
 msgid "as outro"
 msgstr "als outro"
 
-#: chrono_thumbnails/config/fields.py:298
+#: chrono_thumbnails/config/fields.py:300
 msgid "Outro, the answer"
 msgstr "Outro, het antwoord"
 
-#: chrono_thumbnails/config/fields.py:299 chrono_thumbnails/core/timeline.py:74
+#: chrono_thumbnails/config/fields.py:301 chrono_thumbnails/core/timeline.py:74
 msgid "Outro, denser"
 msgstr "Outro, dichter"
 
-#: chrono_thumbnails/config/fields.py:300 chrono_thumbnails/core/timeline.py:74
+#: chrono_thumbnails/config/fields.py:302 chrono_thumbnails/core/timeline.py:74
 msgid "Outro, rarer"
 msgstr "Outro, schaarser"
 
-#: chrono_thumbnails/config/fields.py:301 chrono_thumbnails/core/timeline.py:75
+#: chrono_thumbnails/config/fields.py:303 chrono_thumbnails/core/timeline.py:75
 msgid "Outro, every"
 msgstr "Outro, elke"
 
-#: chrono_thumbnails/config/fields.py:303
+#: chrono_thumbnails/config/fields.py:305
 msgid "White border"
 msgstr "Witte rand"
 
-#: chrono_thumbnails/config/fields.py:304
+#: chrono_thumbnails/config/fields.py:306
 msgid ""
 "A white band of this many pixels around the frame of each tile: the frame is "
 "that much smaller than its tile"
@@ -1015,15 +1020,15 @@ msgstr ""
 "Een witte band van zoveel pixels rond het frame van elke tegel: het frame is "
 "zoveel kleiner dan zijn tegel"
 
-#: chrono_thumbnails/config/fields.py:305
+#: chrono_thumbnails/config/fields.py:307
 msgid "White border width"
 msgstr "Breedte van de witte rand"
 
-#: chrono_thumbnails/config/fields.py:306
+#: chrono_thumbnails/config/fields.py:308
 msgid "Outline"
 msgstr "Omlijning"
 
-#: chrono_thumbnails/config/fields.py:307
+#: chrono_thumbnails/config/fields.py:309
 msgid ""
 "A line of the outline width in pixels at the very edge of each tile, inside "
 "the tile"
@@ -1031,35 +1036,35 @@ msgstr ""
 "Een lijn van de omlijningsbreedte in pixels aan de uiterste rand van elke "
 "tegel, binnen de tegel"
 
-#: chrono_thumbnails/config/fields.py:308
-#: chrono_thumbnails/config/fields.py:312
-#: chrono_thumbnails/config/fields.py:329
-#: chrono_thumbnails/config/fields.py:332
-#: chrono_thumbnails/config/fields.py:345
-#: chrono_thumbnails/config/fields.py:367
-#: chrono_thumbnails/ui/optionwindows.py:119
-#: chrono_thumbnails/ui/ownwindows.py:64
+#: chrono_thumbnails/config/fields.py:310
+#: chrono_thumbnails/config/fields.py:314
+#: chrono_thumbnails/config/fields.py:331
+#: chrono_thumbnails/config/fields.py:334
+#: chrono_thumbnails/config/fields.py:347
+#: chrono_thumbnails/config/fields.py:369
+#: chrono_thumbnails/ui/optionwindows.py:123
+#: chrono_thumbnails/ui/ownwindows.py:66
 msgid "Colour"
 msgstr "Kleur"
 
-#: chrono_thumbnails/config/fields.py:308
+#: chrono_thumbnails/config/fields.py:310
 msgid "Outline colour"
 msgstr "Kleur van de omlijning"
 
-#: chrono_thumbnails/config/fields.py:309
+#: chrono_thumbnails/config/fields.py:311
 msgid "Outline width"
 msgstr "Breedte van de omlijning"
 
-#: chrono_thumbnails/config/fields.py:309
-#: chrono_thumbnails/config/fields.py:333
+#: chrono_thumbnails/config/fields.py:311
+#: chrono_thumbnails/config/fields.py:335
 msgid "Width"
 msgstr "Breedte"
 
-#: chrono_thumbnails/config/fields.py:310
+#: chrono_thumbnails/config/fields.py:312
 msgid "Drop shadow"
 msgstr "Slagschaduw"
 
-#: chrono_thumbnails/config/fields.py:311
+#: chrono_thumbnails/config/fields.py:313
 msgid ""
 "The tile's shape in the shadow colour behind each tile, moved the offset in "
 "pixels to the bottom right"
@@ -1067,15 +1072,15 @@ msgstr ""
 "De vorm van de tegel in de schaduwkleur achter elke tegel, verschoven met de "
 "afstand in pixels naar rechtsonder"
 
-#: chrono_thumbnails/config/fields.py:312
+#: chrono_thumbnails/config/fields.py:314
 msgid "Shadow colour"
 msgstr "Schaduwkleur"
 
-#: chrono_thumbnails/config/fields.py:313
+#: chrono_thumbnails/config/fields.py:315
 msgid "All around"
 msgstr "Rondom"
 
-#: chrono_thumbnails/config/fields.py:314
+#: chrono_thumbnails/config/fields.py:316
 msgid ""
 "The shadow lies around the whole tile, the offset wide on every side, "
 "instead of to the bottom right"
@@ -1083,34 +1088,34 @@ msgstr ""
 "De schaduw ligt rond de hele tegel, de afstand breed aan elke kant, in "
 "plaats van naar rechtsonder"
 
-#: chrono_thumbnails/config/fields.py:315
-#: chrono_thumbnails/config/fields.py:361
+#: chrono_thumbnails/config/fields.py:317
+#: chrono_thumbnails/config/fields.py:363
 msgid "0 is invisible, 100 is solid"
 msgstr "0 is onzichtbaar, 100 is dekkend"
 
-#: chrono_thumbnails/config/fields.py:315
-#: chrono_thumbnails/config/fields.py:335
-#: chrono_thumbnails/config/fields.py:361
+#: chrono_thumbnails/config/fields.py:317
+#: chrono_thumbnails/config/fields.py:337
+#: chrono_thumbnails/config/fields.py:363
 msgid "Opacity"
 msgstr "Dekking"
 
-#: chrono_thumbnails/config/fields.py:315
+#: chrono_thumbnails/config/fields.py:317
 msgid "Shadow opacity"
 msgstr "Dekking van de schaduw"
 
-#: chrono_thumbnails/config/fields.py:316
+#: chrono_thumbnails/config/fields.py:318
 msgid "Offset"
 msgstr "Afstand"
 
-#: chrono_thumbnails/config/fields.py:316
+#: chrono_thumbnails/config/fields.py:318
 msgid "Shadow offset"
 msgstr "Afstand van de schaduw"
 
-#: chrono_thumbnails/config/fields.py:317
+#: chrono_thumbnails/config/fields.py:319
 msgid "Cut corners"
 msgstr "Afgesneden hoeken"
 
-#: chrono_thumbnails/config/fields.py:318
+#: chrono_thumbnails/config/fields.py:320
 msgid ""
 "A corner of each tile is cut off straight, like the folded corner of a page, "
 "as big as a fifth of the tile's height; the background shows in the cut"
@@ -1119,111 +1124,111 @@ msgstr ""
 "een pagina, zo groot als een vijfde van de hoogte van de tegel; de "
 "achtergrond is te zien in de snede"
 
-#: chrono_thumbnails/config/fields.py:320
+#: chrono_thumbnails/config/fields.py:322
 msgid "Which corners"
 msgstr "Welke hoeken"
 
-#: chrono_thumbnails/config/fields.py:321
+#: chrono_thumbnails/config/fields.py:323
 msgid "Which corners are cut: one of the four, or two opposite ones"
 msgstr ""
 "Welke hoeken worden afgesneden: een van de vier, of twee tegenover elkaar"
 
-#: chrono_thumbnails/config/fields.py:322
+#: chrono_thumbnails/config/fields.py:324
 msgid "Grey scale"
 msgstr "Grijstinten"
 
-#: chrono_thumbnails/config/fields.py:322
+#: chrono_thumbnails/config/fields.py:324
 msgid "The frames in grey; the time keeps its colour"
 msgstr "De frames in grijs; de tijd behoudt zijn kleur"
 
-#: chrono_thumbnails/config/fields.py:324
+#: chrono_thumbnails/config/fields.py:326
 msgid "Show the time (00:00:00)"
 msgstr "De tijd tonen (00:00:00)"
 
-#: chrono_thumbnails/config/fields.py:325
-#: chrono_thumbnails/config/fields.py:341
-#: chrono_thumbnails/ui/optionwindows.py:363
-#: chrono_thumbnails/ui/ownwindows.py:79
+#: chrono_thumbnails/config/fields.py:327
+#: chrono_thumbnails/config/fields.py:343
+#: chrono_thumbnails/ui/optionwindows.py:377
+#: chrono_thumbnails/ui/ownwindows.py:81
 msgid "Choose font"
 msgstr "Lettertype kiezen"
 
-#: chrono_thumbnails/config/fields.py:326
+#: chrono_thumbnails/config/fields.py:328
 msgid "The largest font size; a wider time gets a smaller font"
 msgstr ""
 "De grootste lettergrootte; een bredere tijd krijgt een kleiner lettertype"
 
-#: chrono_thumbnails/config/fields.py:326
+#: chrono_thumbnails/config/fields.py:328
 msgid "Time font"
 msgstr "Lettertype van de tijd"
 
-#: chrono_thumbnails/config/fields.py:327
-#: chrono_thumbnails/config/fields.py:343
+#: chrono_thumbnails/config/fields.py:329
+#: chrono_thumbnails/config/fields.py:345
 msgid "Font size"
 msgstr "Lettergrootte"
 
-#: chrono_thumbnails/config/fields.py:327
+#: chrono_thumbnails/config/fields.py:329
 msgid "Time font size"
 msgstr "Lettergrootte van de tijd"
 
-#: chrono_thumbnails/config/fields.py:328
-#: chrono_thumbnails/config/fields.py:344
+#: chrono_thumbnails/config/fields.py:330
+#: chrono_thumbnails/config/fields.py:346
 msgid "Bold"
 msgstr "Vet"
 
-#: chrono_thumbnails/config/fields.py:328
+#: chrono_thumbnails/config/fields.py:330
 msgid "Time bold"
 msgstr "Tijd vet"
 
-#: chrono_thumbnails/config/fields.py:329
+#: chrono_thumbnails/config/fields.py:331
 msgid "Time colour"
 msgstr "Kleur van de tijd"
 
-#: chrono_thumbnails/config/fields.py:330
-#: chrono_thumbnails/config/fields.py:362
+#: chrono_thumbnails/config/fields.py:332
+#: chrono_thumbnails/config/fields.py:364
 msgid "Corner"
 msgstr "Hoek"
 
-#: chrono_thumbnails/config/fields.py:330
+#: chrono_thumbnails/config/fields.py:332
 msgid "Time corner"
 msgstr "Hoek van de tijd"
 
-#: chrono_thumbnails/config/fields.py:331
+#: chrono_thumbnails/config/fields.py:333
 msgid "Contour"
 msgstr "Contour"
 
-#: chrono_thumbnails/config/fields.py:332
+#: chrono_thumbnails/config/fields.py:334
 msgid "Contour colour"
 msgstr "Kleur van de contour"
 
-#: chrono_thumbnails/config/fields.py:334
+#: chrono_thumbnails/config/fields.py:336
 msgid "Contour 1"
 msgstr "Contour 1"
 
-#: chrono_thumbnails/config/fields.py:334
+#: chrono_thumbnails/config/fields.py:336
 msgid "Contour 2"
 msgstr "Contour 2"
 
-#: chrono_thumbnails/config/fields.py:334
+#: chrono_thumbnails/config/fields.py:336
 msgid "Contour 3"
 msgstr "Contour 3"
 
-#: chrono_thumbnails/config/fields.py:334
+#: chrono_thumbnails/config/fields.py:336
 msgid "Contour width"
 msgstr "Breedte van de contour"
 
-#: chrono_thumbnails/config/fields.py:335
+#: chrono_thumbnails/config/fields.py:337
 msgid "Time opacity"
 msgstr "Dekking van de tijd"
 
-#: chrono_thumbnails/config/fields.py:336
+#: chrono_thumbnails/config/fields.py:338
 msgid "Widest share of the tile"
 msgstr "Breedste deel van de tegel"
 
-#: chrono_thumbnails/config/fields.py:337
+#: chrono_thumbnails/config/fields.py:339
 msgid "A wider time gets a smaller font"
 msgstr "Een bredere tijd krijgt een kleiner lettertype"
 
-#: chrono_thumbnails/config/fields.py:340
+#: chrono_thumbnails/config/fields.py:342
 msgid ""
 "Each line is a line of the header; a click on a variable in the list puts it "
 "where the cursor is. Empty: no header"
@@ -1231,43 +1236,43 @@ msgstr ""
 "Elke regel is een regel van de koptekst; een klik op een variabele in de "
 "lijst zet die waar de cursor staat. Leeg: geen koptekst"
 
-#: chrono_thumbnails/config/fields.py:343
+#: chrono_thumbnails/config/fields.py:345
 msgid "Header font size"
 msgstr "Lettergrootte van de koptekst"
 
-#: chrono_thumbnails/config/fields.py:344
+#: chrono_thumbnails/config/fields.py:346
 msgid "Header bold"
 msgstr "Koptekst vet"
 
-#: chrono_thumbnails/config/fields.py:345
+#: chrono_thumbnails/config/fields.py:347
 msgid "Header colour"
 msgstr "Kleur van de koptekst"
 
-#: chrono_thumbnails/config/fields.py:346
+#: chrono_thumbnails/config/fields.py:348
 msgid "Header position"
 msgstr "Positie van de koptekst"
 
-#: chrono_thumbnails/config/fields.py:346
+#: chrono_thumbnails/config/fields.py:348
 msgid "Position"
 msgstr "Positie"
 
-#: chrono_thumbnails/config/fields.py:347
+#: chrono_thumbnails/config/fields.py:349
 msgid "Separate thousands by spaces (2 324 MB)"
 msgstr "Duizendtallen scheiden met spaties (2 324 MB)"
 
-#: chrono_thumbnails/config/fields.py:348
+#: chrono_thumbnails/config/fields.py:350
 msgid "The file size in the header in bytes, MB and GB"
 msgstr "De bestandsgrootte in de koptekst in bytes, MB en GB"
 
-#: chrono_thumbnails/config/fields.py:350
+#: chrono_thumbnails/config/fields.py:352
 msgid "Background colour"
 msgstr "Achtergrondkleur"
 
-#: chrono_thumbnails/config/fields.py:351
+#: chrono_thumbnails/config/fields.py:353
 msgid "Your background"
 msgstr "Eigen achtergrond"
 
-#: chrono_thumbnails/config/fields.py:352
+#: chrono_thumbnails/config/fields.py:354
 msgid ""
 "The picture behind the tiles and the header, centred: a larger picture is "
 "scaled down to cover the sheet, a smaller one keeps its size unless Zoom in "
@@ -1278,15 +1283,15 @@ msgstr ""
 "grootte tenzij Afbeeldingen die kleiner zijn dan hun ruimte vergroten aan "
 "staat"
 
-#: chrono_thumbnails/config/fields.py:354
+#: chrono_thumbnails/config/fields.py:356
 msgid "Background picture"
 msgstr "Achtergrondafbeelding"
 
-#: chrono_thumbnails/config/fields.py:355
+#: chrono_thumbnails/config/fields.py:357
 msgid "Watermark"
 msgstr "Watermerk"
 
-#: chrono_thumbnails/config/fields.py:356
+#: chrono_thumbnails/config/fields.py:358
 msgid ""
 "The picture over the whole sheet in the chosen corner, inside the margin: a "
 "larger picture is scaled down to fit, a smaller one keeps its size unless "
@@ -1297,15 +1302,15 @@ msgstr ""
 "grootte tenzij Afbeeldingen die kleiner zijn dan hun ruimte vergroten aan "
 "staat"
 
-#: chrono_thumbnails/config/fields.py:358
+#: chrono_thumbnails/config/fields.py:360
 msgid "Watermark picture"
 msgstr "Afbeelding van het watermerk"
 
-#: chrono_thumbnails/config/fields.py:359
+#: chrono_thumbnails/config/fields.py:361
 msgid "Transparent colour"
 msgstr "Transparante kleur"
 
-#: chrono_thumbnails/config/fields.py:360
+#: chrono_thumbnails/config/fields.py:362
 msgid ""
 "Pixels of exactly this colour become transparent; the picture's own "
 "transparency is kept too"
@@ -1313,19 +1318,19 @@ msgstr ""
 "Pixels van precies deze kleur worden transparant; de eigen transparantie van "
 "de afbeelding blijft ook behouden"
 
-#: chrono_thumbnails/config/fields.py:361
+#: chrono_thumbnails/config/fields.py:363
 msgid "Watermark opacity"
 msgstr "Dekking van het watermerk"
 
-#: chrono_thumbnails/config/fields.py:362
+#: chrono_thumbnails/config/fields.py:364
 msgid "Watermark corner"
 msgstr "Hoek van het watermerk"
 
-#: chrono_thumbnails/config/fields.py:363
+#: chrono_thumbnails/config/fields.py:365
 msgid "Zoom in pictures smaller than their room"
 msgstr "Afbeeldingen die kleiner zijn dan hun ruimte vergroten"
 
-#: chrono_thumbnails/config/fields.py:364
+#: chrono_thumbnails/config/fields.py:366
 msgid ""
 "Your background and the watermark: a picture smaller than its room is scaled "
 "up to fill it"
@@ -1333,37 +1338,37 @@ msgstr ""
 "Eigen achtergrond en het watermerk: een afbeelding die kleiner is dan haar "
 "ruimte wordt vergroot tot ze die vult"
 
-#: chrono_thumbnails/config/fields.py:365
+#: chrono_thumbnails/config/fields.py:367
 msgid "A line around the whole sheet"
 msgstr "Een lijn om de hele sheet"
 
-#: chrono_thumbnails/config/fields.py:366
+#: chrono_thumbnails/config/fields.py:368
 msgid ""
 "A line of one pixel in this colour around the whole sheet, at its very edge"
 msgstr ""
 "Een lijn van één pixel in deze kleur om de hele sheet, aan de uiterste rand"
 
-#: chrono_thumbnails/config/fields.py:367
+#: chrono_thumbnails/config/fields.py:369
 msgid "Sheet border colour"
 msgstr "Kleur van de sheetrand"
 
-#: chrono_thumbnails/config/fields.py:369
+#: chrono_thumbnails/config/fields.py:371
 msgid "Save sheets:"
 msgstr "Sheets opslaan:"
 
-#: chrono_thumbnails/config/fields.py:369
+#: chrono_thumbnails/config/fields.py:371
 msgid "in this folder"
 msgstr "in deze map"
 
-#: chrono_thumbnails/config/fields.py:369
+#: chrono_thumbnails/config/fields.py:371
 msgid "next to each video"
 msgstr "naast elke video"
 
-#: chrono_thumbnails/config/fields.py:370
+#: chrono_thumbnails/config/fields.py:372
 msgid "Save sheets in this folder"
 msgstr "Sheets in deze map opslaan"
 
-#: chrono_thumbnails/config/fields.py:371
+#: chrono_thumbnails/config/fields.py:373
 msgid ""
 "Next to each video, or every sheet in one folder; the folder is made when it "
 "is missing"
@@ -1371,15 +1376,15 @@ msgstr ""
 "Naast elke video, of elke sheet in één map; de map wordt gemaakt als die "
 "ontbreekt"
 
-#: chrono_thumbnails/config/fields.py:372
+#: chrono_thumbnails/config/fields.py:374
 msgid "The folder for the sheets"
 msgstr "De map voor de sheets"
 
-#: chrono_thumbnails/config/fields.py:373
+#: chrono_thumbnails/config/fields.py:375
 msgid "Keep the folder structure"
 msgstr "De mapstructuur behouden"
 
-#: chrono_thumbnails/config/fields.py:374
+#: chrono_thumbnails/config/fields.py:376
 msgid ""
 "The video's own folders are made again inside the folder, from the disk or "
 "share the video sits on, so videos of the same name from different folders "
@@ -1389,11 +1394,11 @@ msgstr ""
 "schijf of share waarop de video staat, zodat video's met dezelfde naam uit "
 "verschillende mappen hun sheets gescheiden houden"
 
-#: chrono_thumbnails/config/fields.py:376
+#: chrono_thumbnails/config/fields.py:378
 msgid "Delete sheets whose video is gone"
 msgstr "Sheets verwijderen waarvan de video weg is"
 
-#: chrono_thumbnails/config/fields.py:377
+#: chrono_thumbnails/config/fields.py:379
 msgid ""
 "At Start every picture in the folder whose video has gone is deleted; a "
 "picture is kept while its video's folder cannot be reached, and one that "
@@ -1403,11 +1408,11 @@ msgstr ""
 "verwijderd; een afbeelding blijft behouden zolang de map van haar video niet "
 "bereikbaar is, en een afbeelding die geen video bevat wordt nooit aangeraakt"
 
-#: chrono_thumbnails/config/fields.py:379
+#: chrono_thumbnails/config/fields.py:381
 msgid "A folder for each video"
 msgstr "Een map voor elke video"
 
-#: chrono_thumbnails/config/fields.py:380
+#: chrono_thumbnails/config/fields.py:382
 msgid ""
 "Each video's sheets go to a folder of their own, named after the sheet "
 "(clip.mp4); when a file of that name is there already, after the video "
@@ -1417,11 +1422,11 @@ msgstr ""
 "(clip.mp4); als er al een bestand met die naam is, naar de video zonder "
 "extensie, en anders clip.mp4_folder"
 
-#: chrono_thumbnails/config/fields.py:382
+#: chrono_thumbnails/config/fields.py:384
 msgid "A new folder for each run"
 msgstr "Een nieuwe map voor elke run"
 
-#: chrono_thumbnails/config/fields.py:383
+#: chrono_thumbnails/config/fields.py:385
 msgid ""
 "Each Start puts its sheets in a new folder Run_000001, counting up from the "
 "numbers already in that folder"
@@ -1429,23 +1434,23 @@ msgstr ""
 "Elke Start zet zijn sheets in een nieuwe map Run_000001, doortellend vanaf "
 "de nummers die al in die map staan"
 
-#: chrono_thumbnails/config/fields.py:384
+#: chrono_thumbnails/config/fields.py:386
 msgid "Name:"
 msgstr "Naam:"
 
-#: chrono_thumbnails/config/fields.py:385
+#: chrono_thumbnails/config/fields.py:387
 msgid "both"
 msgstr "beide"
 
-#: chrono_thumbnails/config/fields.py:385
+#: chrono_thumbnails/config/fields.py:387
 msgid "the folder's name with a number"
 msgstr "de naam van de map met een nummer"
 
-#: chrono_thumbnails/config/fields.py:385
+#: chrono_thumbnails/config/fields.py:387
 msgid "the video's name"
 msgstr "de naam van de video"
 
-#: chrono_thumbnails/config/fields.py:386
+#: chrono_thumbnails/config/fields.py:388
 msgid ""
 "The video's name: clip.mp4.jpg; the folder's name with a number: the name of "
 "the video's folder with a number per sheet in that folder "
@@ -1455,15 +1460,15 @@ msgstr ""
 "naam van de map van de video met een nummer per sheet in die map "
 "(Holiday_0001.jpg); beide: Holiday_clip.mp4.jpg"
 
-#: chrono_thumbnails/config/fields.py:388
+#: chrono_thumbnails/config/fields.py:390
 msgid "Remove the video extension"
 msgstr "De extensie van de video verwijderen"
 
-#: chrono_thumbnails/config/fields.py:389
+#: chrono_thumbnails/config/fields.py:391
 msgid "Add a suffix"
 msgstr "Een achtervoegsel toevoegen"
 
-#: chrono_thumbnails/config/fields.py:390
+#: chrono_thumbnails/config/fields.py:392
 msgid ""
 "The text is added to the name just before the extension, exactly as typed "
 "(clip.mp4_sheet.jpg)"
@@ -1471,23 +1476,23 @@ msgstr ""
 "De tekst wordt aan de naam toegevoegd vlak voor de extensie, precies zoals "
 "getypt (clip.mp4_sheet.jpg)"
 
-#: chrono_thumbnails/config/fields.py:391
+#: chrono_thumbnails/config/fields.py:393
 msgid "Suffix"
 msgstr "Achtervoegsel"
 
-#: chrono_thumbnails/config/fields.py:392
+#: chrono_thumbnails/config/fields.py:394
 msgid "Videos whose sheets exist:"
 msgstr "Video's waarvan de sheets bestaan:"
 
-#: chrono_thumbnails/config/fields.py:392
+#: chrono_thumbnails/config/fields.py:394
 msgid "make them again"
 msgstr "opnieuw maken"
 
-#: chrono_thumbnails/config/fields.py:392
+#: chrono_thumbnails/config/fields.py:394
 msgid "skip them"
 msgstr "overslaan"
 
-#: chrono_thumbnails/config/fields.py:393
+#: chrono_thumbnails/config/fields.py:395
 msgid ""
 "Skip them: a video is skipped when every file it would make is there "
 "already; only the names are looked at, not what is in the files"
@@ -1495,27 +1500,27 @@ msgstr ""
 "Overslaan: een video wordt overgeslagen als elk bestand dat hij zou maken er "
 "al is; alleen de namen worden bekeken, niet wat er in de bestanden staat"
 
-#: chrono_thumbnails/config/fields.py:394
+#: chrono_thumbnails/config/fields.py:396
 msgid "Videos whose sheets exist"
 msgstr "Video's waarvan de sheets bestaan"
 
-#: chrono_thumbnails/config/fields.py:395
+#: chrono_thumbnails/config/fields.py:397
 msgid "When the name is taken:"
 msgstr "Als de naam bezet is:"
 
-#: chrono_thumbnails/config/fields.py:396
+#: chrono_thumbnails/config/fields.py:398
 msgid "add a number if it is another video's sheet"
 msgstr "een nummer toevoegen als het de sheet van een andere video is"
 
-#: chrono_thumbnails/config/fields.py:396
+#: chrono_thumbnails/config/fields.py:398
 msgid "write over it"
 msgstr "eroverheen schrijven"
 
-#: chrono_thumbnails/config/fields.py:397
+#: chrono_thumbnails/config/fields.py:399
 msgid "always add a number"
 msgstr "altijd een nummer toevoegen"
 
-#: chrono_thumbnails/config/fields.py:398
+#: chrono_thumbnails/config/fields.py:400
 msgid ""
 "Write over it: the file is replaced. Another video's sheet: the first free "
 "number is added (clip.mp4_(COPY_0001).jpg), a sheet of this video itself is "
@@ -1527,31 +1532,31 @@ msgstr ""
 "een sheet van deze video zelf wordt opnieuw gemaakt. Altijd: een sheet "
 "vervangt nooit een bestand, de volgende run krijgt het volgende nummer"
 
-#: chrono_thumbnails/config/fields.py:400
+#: chrono_thumbnails/config/fields.py:402
 msgid "When the name is taken"
 msgstr "Als de naam bezet is"
 
-#: chrono_thumbnails/config/fields.py:401
+#: chrono_thumbnails/config/fields.py:403
 msgid "File type"
 msgstr "Bestandstype"
 
-#: chrono_thumbnails/config/fields.py:402
+#: chrono_thumbnails/config/fields.py:404
 msgid "BMP"
 msgstr "BMP"
 
-#: chrono_thumbnails/config/fields.py:402
+#: chrono_thumbnails/config/fields.py:404
 msgid "JPG"
 msgstr "JPG"
 
-#: chrono_thumbnails/config/fields.py:402
+#: chrono_thumbnails/config/fields.py:404
 msgid "PNG"
 msgstr "PNG"
 
-#: chrono_thumbnails/config/fields.py:402
+#: chrono_thumbnails/config/fields.py:404
 msgid "TIFF"
 msgstr "TIFF"
 
-#: chrono_thumbnails/config/fields.py:403
+#: chrono_thumbnails/config/fields.py:405
 msgid ""
 "The file type of the sheets, the frame files and the combined picture; BMP "
 "and TIFF files are many times larger than JPG"
@@ -1559,27 +1564,27 @@ msgstr ""
 "Het bestandstype van de sheets, de framebestanden en de gecombineerde "
 "afbeelding; BMP- en TIFF-bestanden zijn vele malen groter dan JPG"
 
-#: chrono_thumbnails/config/fields.py:405
+#: chrono_thumbnails/config/fields.py:407
 msgid "JPEG quality"
 msgstr "JPEG-kwaliteit"
 
-#: chrono_thumbnails/config/fields.py:405
+#: chrono_thumbnails/config/fields.py:407
 msgid "Quality"
 msgstr "Kwaliteit"
 
-#: chrono_thumbnails/config/fields.py:406
+#: chrono_thumbnails/config/fields.py:408
 msgid "Give the files the video's date and time"
 msgstr "De bestanden de datum en tijd van de video geven"
 
-#: chrono_thumbnails/config/fields.py:407
+#: chrono_thumbnails/config/fields.py:409
 msgid "The sheet gets the date and time of the video's last change"
 msgstr "De sheet krijgt de datum en tijd van de laatste wijziging van de video"
 
-#: chrono_thumbnails/config/fields.py:409
+#: chrono_thumbnails/config/fields.py:411
 msgid "Also save each frame as a picture"
 msgstr "Elk frame ook als afbeelding opslaan"
 
-#: chrono_thumbnails/config/fields.py:410
+#: chrono_thumbnails/config/fields.py:412
 msgid ""
 "Each frame of a sheet is also saved as a picture of its own next to the "
 "sheet, named after it with the frame's number from 0000: clip.mp4.0002.jpg"
@@ -1588,11 +1593,11 @@ msgstr ""
 "sheet, genoemd naar de sheet met het nummer van het frame vanaf 0000: "
 "clip.mp4.0002.jpg"
 
-#: chrono_thumbnails/config/fields.py:412
+#: chrono_thumbnails/config/fields.py:414
 msgid "With the tile effects"
 msgstr "Met de tegeleffecten"
 
-#: chrono_thumbnails/config/fields.py:413
+#: chrono_thumbnails/config/fields.py:415
 msgid ""
 "Each frame file gets the tile effects and the time of the profile, as its "
 "tile on the sheet; the shadow lies outside the tile and is left out"
@@ -1600,32 +1605,32 @@ msgstr ""
 "Elk framebestand krijgt de tegeleffecten en de tijd van het profiel, zoals "
 "zijn tegel op de sheet; de schaduw ligt buiten de tegel en blijft weg"
 
-#: chrono_thumbnails/config/fields.py:415
+#: chrono_thumbnails/config/fields.py:417
 msgid "With the watermark"
 msgstr "Met het watermerk"
 
-#: chrono_thumbnails/config/fields.py:416
+#: chrono_thumbnails/config/fields.py:418
 msgid ""
 "Each frame file gets the profile's watermark, when it is on, in its corner"
 msgstr ""
 "Elk framebestand krijgt het watermerk van het profiel, als dat aan staat, in "
 "zijn hoek"
 
-#: chrono_thumbnails/config/fields.py:417
+#: chrono_thumbnails/config/fields.py:419
 msgid "At the video's own size"
 msgstr "Op de eigen grootte van de video"
 
-#: chrono_thumbnails/config/fields.py:418
+#: chrono_thumbnails/config/fields.py:420
 msgid "Each frame file at the video's own size instead of the size of its tile"
 msgstr ""
 "Elk framebestand op de eigen grootte van de video in plaats van de grootte "
 "van zijn tegel"
 
-#: chrono_thumbnails/config/fields.py:419
+#: chrono_thumbnails/config/fields.py:421
 msgid "The time in the name"
 msgstr "De tijd in de naam"
 
-#: chrono_thumbnails/config/fields.py:420
+#: chrono_thumbnails/config/fields.py:422
 msgid ""
 "The frame's time is added to the name of each frame file: clip.mp4.0002 - "
 "00-01-05.jpg"
@@ -1633,11 +1638,11 @@ msgstr ""
 "De tijd van het frame wordt toegevoegd aan de naam van elk framebestand: "
 "clip.mp4.0002 - 00-01-05.jpg"
 
-#: chrono_thumbnails/config/fields.py:421
+#: chrono_thumbnails/config/fields.py:423
 msgid "Also put all sheets of a run in one picture"
 msgstr "Alle sheets van een run ook in één afbeelding zetten"
 
-#: chrono_thumbnails/config/fields.py:422
+#: chrono_thumbnails/config/fields.py:424
 msgid ""
 "After a run, the sheets it made are put in one picture, named after the "
 "folder the first video is in (_Holiday.all.jpg), in the folder of the first "
@@ -1647,19 +1652,19 @@ msgstr ""
 "naar de map waarin de eerste video staat (_Holiday.all.jpg), in de map van "
 "de eerste sheet"
 
-#: chrono_thumbnails/config/fields.py:424
+#: chrono_thumbnails/config/fields.py:426
 msgid "Side by side"
 msgstr "Naast elkaar"
 
-#: chrono_thumbnails/config/fields.py:425
+#: chrono_thumbnails/config/fields.py:427
 msgid "The sheets side by side in one row; otherwise one under the other"
 msgstr "De sheets naast elkaar in één rij; anders onder elkaar"
 
-#: chrono_thumbnails/config/fields.py:426
+#: chrono_thumbnails/config/fields.py:428
 msgid "Sheets per picture"
 msgstr "Sheets per afbeelding"
 
-#: chrono_thumbnails/config/fields.py:427
+#: chrono_thumbnails/config/fields.py:429
 msgid ""
 "All: every sheet of the run in one picture; a number: a picture per so many "
 "sheets, numbered (_Holiday.all_pack.0001.jpg)"
@@ -1667,37 +1672,37 @@ msgstr ""
 "Alle: elke sheet van de run in één afbeelding; een getal: een afbeelding per "
 "zoveel sheets, genummerd (_Holiday.all_pack.0001.jpg)"
 
-#: chrono_thumbnails/config/fields.py:430
+#: chrono_thumbnails/config/fields.py:432
 msgid "Language"
 msgstr "Taal"
 
-#: chrono_thumbnails/config/fields.py:432
-#: chrono_thumbnails/config/fields.py:433
+#: chrono_thumbnails/config/fields.py:434
+#: chrono_thumbnails/config/fields.py:435
 msgid "Theme"
 msgstr "Thema"
 
-#: chrono_thumbnails/config/fields.py:433
+#: chrono_thumbnails/config/fields.py:435
 msgid "Dark"
 msgstr "Donker"
 
-#: chrono_thumbnails/config/fields.py:433
+#: chrono_thumbnails/config/fields.py:435
 msgid "Follow the system"
 msgstr "Systeem volgen"
 
-#: chrono_thumbnails/config/fields.py:433
+#: chrono_thumbnails/config/fields.py:435
 msgid "Light"
 msgstr "Licht"
 
-#: chrono_thumbnails/config/fields.py:434
+#: chrono_thumbnails/config/fields.py:436
 msgid "Light or dark windows; Follow the system switches along with the system"
 msgstr ""
 "Lichte of donkere vensters; Systeem volgen schakelt mee met het systeem"
 
-#: chrono_thumbnails/config/fields.py:435
+#: chrono_thumbnails/config/fields.py:437
 msgid "UI scaling"
 msgstr "Schaal van de interface"
 
-#: chrono_thumbnails/config/fields.py:436
+#: chrono_thumbnails/config/fields.py:438
 msgid ""
 "How large every window of the program is drawn: its text, buttons, boxes and "
 "spacing"
@@ -1705,49 +1710,49 @@ msgstr ""
 "Hoe groot elk venster van het programma wordt getekend: zijn tekst, knoppen, "
 "vakken en ruimte"
 
-#: chrono_thumbnails/config/fields.py:437
-#: chrono_thumbnails/config/fields.py:440
-#: chrono_thumbnails/ui/settingswindow.py:115
+#: chrono_thumbnails/config/fields.py:439
+#: chrono_thumbnails/config/fields.py:442
+#: chrono_thumbnails/ui/settingswindow.py:123
 msgid "Check for updates"
 msgstr "Controleren op updates"
 
-#: chrono_thumbnails/config/fields.py:438
+#: chrono_thumbnails/config/fields.py:440
 msgid "Daily"
 msgstr "Dagelijks"
 
-#: chrono_thumbnails/config/fields.py:438
+#: chrono_thumbnails/config/fields.py:440
 msgid "Monthly"
 msgstr "Maandelijks"
 
-#: chrono_thumbnails/config/fields.py:438
+#: chrono_thumbnails/config/fields.py:440
 msgid "Quarterly"
 msgstr "Elk kwartaal"
 
-#: chrono_thumbnails/config/fields.py:438
+#: chrono_thumbnails/config/fields.py:440
 msgid "Weekly"
 msgstr "Wekelijks"
 
-#: chrono_thumbnails/config/fields.py:439
+#: chrono_thumbnails/config/fields.py:441
 msgid "Never"
 msgstr "Nooit"
 
-#: chrono_thumbnails/config/fields.py:440
+#: chrono_thumbnails/config/fields.py:442
 msgid ""
 "How often the program asks GitHub for a newer version; Check Now asks at once"
 msgstr ""
 "Hoe vaak het programma GitHub naar een nieuwere versie vraagt; Nu "
 "controleren vraagt het meteen"
 
-#: chrono_thumbnails/config/fields.py:441
-#: chrono_thumbnails/ui/optionwindows.py:887
+#: chrono_thumbnails/config/fields.py:443
+#: chrono_thumbnails/ui/optionwindows.py:912
 msgid "Video Extensions"
 msgstr "Video-extensies"
 
-#: chrono_thumbnails/config/fields.py:441
+#: chrono_thumbnails/config/fields.py:443
 msgid "Videos"
 msgstr "Video's"
 
-#: chrono_thumbnails/config/fields.py:442
+#: chrono_thumbnails/config/fields.py:444
 msgid ""
 "The extensions a file must have to count as a video, for Add Folders, Add "
 "Files and a drop on the window; the button opens the list to tick them"
@@ -1756,15 +1761,15 @@ msgstr ""
 "toevoegen, Bestanden toevoegen en een drop op het venster; de knop opent de "
 "lijst om ze aan te vinken"
 
-#: chrono_thumbnails/config/fields.py:444
+#: chrono_thumbnails/config/fields.py:446
 msgid "Longest time for one sheet"
 msgstr "Langste tijd voor één sheet"
 
-#: chrono_thumbnails/config/fields.py:444
+#: chrono_thumbnails/config/fields.py:446
 msgid "Timeouts"
 msgstr "Time-outs"
 
-#: chrono_thumbnails/config/fields.py:445
+#: chrono_thumbnails/config/fields.py:447
 msgid ""
 "A video whose sheet takes longer than this is stopped and fails with a "
 "message; the run goes on with the next video. One call to ffprobe or ffmpeg "
@@ -1863,11 +1868,71 @@ msgstr "{new!r} kan geen profielnaam zijn"
 msgid "a profile named {new} already exists"
 msgstr "er bestaat al een profiel met de naam {new}"
 
-#: chrono_thumbnails/config/settings.py:120
+#: chrono_thumbnails/config/settings.py:124
 #, python-brace-format
 msgid "{tab}: {name} had an unusable value; it is back at its default"
 msgstr ""
 "{tab}: {name} had een onbruikbare waarde; die staat weer op zijn standaard"
+
+#: chrono_thumbnails/config/shortcuts.py:14
+msgid "Main window"
+msgstr "Hoofdvenster"
+
+#: chrono_thumbnails/config/shortcuts.py:14
+msgid "Settings window"
+msgstr "Instellingenvenster"
+
+#: chrono_thumbnails/config/shortcuts.py:15
+#: chrono_thumbnails/ui/mainwindow.py:399
+#: chrono_thumbnails/ui/mainwindow.py:1262
+#: chrono_thumbnails/ui/updatewindows.py:75
+msgid "Stop"
+msgstr "Stoppen"
+
+#: chrono_thumbnails/config/shortcuts.py:28
+msgid "Add files"
+msgstr "Bestanden toevoegen"
+
+#: chrono_thumbnails/config/shortcuts.py:29
+msgid "Add folders"
+msgstr "Mappen toevoegen"
+
+#: chrono_thumbnails/config/shortcuts.py:30
+#: chrono_thumbnails/ui/mainwindow.py:401
+msgid "Remove"
+msgstr "Verwijderen"
+
+#: chrono_thumbnails/config/shortcuts.py:31
+msgid "Clear the list"
+msgstr "De lijst leegmaken"
+
+#: chrono_thumbnails/config/shortcuts.py:32
+#: chrono_thumbnails/ui/mainwindow.py:412
+msgid "Start"
+msgstr "Start"
+
+#: chrono_thumbnails/config/shortcuts.py:33
+#: chrono_thumbnails/ui/mainwindow.py:413
+#: chrono_thumbnails/ui/mainwindow.py:1334
+#: chrono_thumbnails/ui/settingswindow.py:94
+msgid "Settings"
+msgstr "Instellingen"
+
+#: chrono_thumbnails/config/shortcuts.py:34
+msgid "About"
+msgstr "Over"
+
+#: chrono_thumbnails/config/shortcuts.py:35
+msgid "Show or hide the drawing"
+msgstr "De tekening tonen of verbergen"
+
+#: chrono_thumbnails/config/shortcuts.py:36
+msgid "Previous section"
+msgstr "Vorige sectie"
+
+#: chrono_thumbnails/config/shortcuts.py:37
+msgid "Next section"
+msgstr "Volgende sectie"
 
 #: chrono_thumbnails/core/autogrid.py:61
 msgid "a gap, the margin or the header is below zero"
@@ -2484,7 +2549,7 @@ msgid "Check for Update"
 msgstr "Controleren op update"
 
 #: chrono_thumbnails/ui/aboutwindow.py:34
-#: chrono_thumbnails/ui/settingswindow.py:177
+#: chrono_thumbnails/ui/settingswindow.py:185
 #: chrono_thumbnails/ui/updatewindows.py:74
 msgid "Close"
 msgstr "Sluiten"
@@ -2515,7 +2580,7 @@ msgstr ""
 "deze computer te maken"
 
 #: chrono_thumbnails/ui/leaving.py:27
-#: chrono_thumbnails/ui/settingswindow.py:117
+#: chrono_thumbnails/ui/settingswindow.py:125
 msgid "Factory reset"
 msgstr "Fabrieksinstellingen"
 
@@ -2528,243 +2593,223 @@ msgstr "De update kon niet worden gestart: {reason}"
 msgid "Update"
 msgstr "Bijwerken"
 
-#: chrono_thumbnails/ui/mainwindow.py:161
+#: chrono_thumbnails/ui/mainwindow.py:165
 msgid "Ready for processing"
 msgstr "Klaar voor verwerking"
 
-#: chrono_thumbnails/ui/mainwindow.py:162
+#: chrono_thumbnails/ui/mainwindow.py:166
 msgid "Skipped: sheet exists"
 msgstr "Overgeslagen: sheet bestaat"
 
-#: chrono_thumbnails/ui/mainwindow.py:163
+#: chrono_thumbnails/ui/mainwindow.py:167
 msgid "Cancelled"
 msgstr "Geannuleerd"
 
-#: chrono_thumbnails/ui/mainwindow.py:164
+#: chrono_thumbnails/ui/mainwindow.py:168
 msgid "Lists of videos (*.txt *.lst);;All files (*)"
 msgstr "Lijsten met video's (*.txt *.lst);;Alle bestanden (*)"
 
-#: chrono_thumbnails/ui/mainwindow.py:165
+#: chrono_thumbnails/ui/mainwindow.py:169
 msgid "%v of %m frames, %p%"
 msgstr "%v van %m frames, %p%"
 
-#: chrono_thumbnails/ui/mainwindow.py:314
+#: chrono_thumbnails/ui/mainwindow.py:318
 msgid "Date"
 msgstr "Datum"
 
-#: chrono_thumbnails/ui/mainwindow.py:334
+#: chrono_thumbnails/ui/mainwindow.py:338
 msgid "Add Folders"
 msgstr "Mappen toevoegen"
 
-#: chrono_thumbnails/ui/mainwindow.py:335
+#: chrono_thumbnails/ui/mainwindow.py:339
 msgid "Add Files"
 msgstr "Bestanden toevoegen"
 
-#: chrono_thumbnails/ui/mainwindow.py:336
-#: chrono_thumbnails/ui/mainwindow.py:573
+#: chrono_thumbnails/ui/mainwindow.py:340
+#: chrono_thumbnails/ui/mainwindow.py:578
 msgid "Add URL"
 msgstr "URL toevoegen"
 
-#: chrono_thumbnails/ui/mainwindow.py:337
+#: chrono_thumbnails/ui/mainwindow.py:341
 msgid "Add videos by web address (http, https, ftp, …), one per line"
 msgstr ""
 "Video's toevoegen via een webadres (http, https, ftp, …), één per regel"
 
-#: chrono_thumbnails/ui/mainwindow.py:344
-#: chrono_thumbnails/ui/mainwindow.py:1092
-#: chrono_thumbnails/ui/mainwindow.py:1220
+#: chrono_thumbnails/ui/mainwindow.py:348
+#: chrono_thumbnails/ui/mainwindow.py:1109
+#: chrono_thumbnails/ui/mainwindow.py:1237
 msgid "Progress"
 msgstr "Voortgang"
 
-#: chrono_thumbnails/ui/mainwindow.py:345
+#: chrono_thumbnails/ui/mainwindow.py:349
 msgid "Items: 0"
 msgstr "Items: 0"
 
-#: chrono_thumbnails/ui/mainwindow.py:358
+#: chrono_thumbnails/ui/mainwindow.py:362
 msgid "Length"
 msgstr "Lengte"
 
-#: chrono_thumbnails/ui/mainwindow.py:358
+#: chrono_thumbnails/ui/mainwindow.py:362
 msgid "Size"
 msgstr "Grootte"
 
-#: chrono_thumbnails/ui/mainwindow.py:386
+#: chrono_thumbnails/ui/mainwindow.py:390
 msgid "Move the chosen videos to the top of the list"
 msgstr "De gekozen video's naar boven in de lijst verplaatsen"
 
-#: chrono_thumbnails/ui/mainwindow.py:388
+#: chrono_thumbnails/ui/mainwindow.py:392
 msgid "Move the chosen videos one place up"
 msgstr "De gekozen video's één plaats omhoog verplaatsen"
 
-#: chrono_thumbnails/ui/mainwindow.py:390
+#: chrono_thumbnails/ui/mainwindow.py:394
 msgid "Move the chosen videos one place down"
 msgstr "De gekozen video's één plaats omlaag verplaatsen"
 
-#: chrono_thumbnails/ui/mainwindow.py:392
+#: chrono_thumbnails/ui/mainwindow.py:396
 msgid "Move the chosen videos to the bottom of the list"
 msgstr "De gekozen video's naar onderen in de lijst verplaatsen"
 
-#: chrono_thumbnails/ui/mainwindow.py:395
-#: chrono_thumbnails/ui/mainwindow.py:1245
-#: chrono_thumbnails/ui/updatewindows.py:75
-msgid "Stop"
-msgstr "Stoppen"
-
-#: chrono_thumbnails/ui/mainwindow.py:396
+#: chrono_thumbnails/ui/mainwindow.py:400
 msgid "Stop making sheets; the work waits while you are asked"
 msgstr ""
 "Stoppen met sheets maken; het werk wacht terwijl er een vraag openstaat"
 
-#: chrono_thumbnails/ui/mainwindow.py:397
-msgid "Remove"
-msgstr "Verwijderen"
-
-#: chrono_thumbnails/ui/mainwindow.py:398
+#: chrono_thumbnails/ui/mainwindow.py:402
 msgid "Clear All"
 msgstr "Alles wissen"
 
-#: chrono_thumbnails/ui/mainwindow.py:399
+#: chrono_thumbnails/ui/mainwindow.py:403
 msgid "Remove every video from the list"
 msgstr "Elke video uit de lijst verwijderen"
 
-#: chrono_thumbnails/ui/mainwindow.py:400
+#: chrono_thumbnails/ui/mainwindow.py:404
 msgid "Clear Completed"
 msgstr "Voltooide wissen"
 
-#: chrono_thumbnails/ui/mainwindow.py:401
+#: chrono_thumbnails/ui/mainwindow.py:405
 #, python-brace-format
 msgid "Remove the videos marked {mark}"
 msgstr "De video's met de markering {mark} verwijderen"
 
-#: chrono_thumbnails/ui/mainwindow.py:402
+#: chrono_thumbnails/ui/mainwindow.py:406
 msgid "Import List"
 msgstr "Lijst importeren"
 
-#: chrono_thumbnails/ui/mainwindow.py:403
+#: chrono_thumbnails/ui/mainwindow.py:407
 msgid "Add the videos of a list file to this list"
 msgstr "De video's van een lijstbestand aan deze lijst toevoegen"
 
-#: chrono_thumbnails/ui/mainwindow.py:404
+#: chrono_thumbnails/ui/mainwindow.py:408
 msgid "Export List"
 msgstr "Lijst exporteren"
 
-#: chrono_thumbnails/ui/mainwindow.py:405
+#: chrono_thumbnails/ui/mainwindow.py:409
 msgid "Write this list of videos to a file"
 msgstr "Deze lijst met video's naar een bestand schrijven"
 
-#: chrono_thumbnails/ui/mainwindow.py:408
-msgid "Start"
-msgstr "Start"
-
-#: chrono_thumbnails/ui/mainwindow.py:409
-#: chrono_thumbnails/ui/mainwindow.py:1317
-#: chrono_thumbnails/ui/settingswindow.py:87
-msgid "Settings"
-msgstr "Instellingen"
-
-#: chrono_thumbnails/ui/mainwindow.py:410
-#: chrono_thumbnails/ui/mainwindow.py:413
+#: chrono_thumbnails/ui/mainwindow.py:414
+#: chrono_thumbnails/ui/mainwindow.py:417
 msgid "The profiles, where the sheets go, and the program's own settings"
 msgstr ""
 "De profielen, waar de sheets heen gaan en de eigen instellingen van het "
 "programma"
 
-#: chrono_thumbnails/ui/mainwindow.py:444
+#: chrono_thumbnails/ui/mainwindow.py:448
 msgid "The profile used for every video in the run"
 msgstr "Het profiel dat voor elke video in de run wordt gebruikt"
 
-#: chrono_thumbnails/ui/mainwindow.py:448
-#: chrono_thumbnails/ui/settingswindow.py:294
+#: chrono_thumbnails/ui/mainwindow.py:452
+#: chrono_thumbnails/ui/settingswindow.py:303
 msgid "Profile:"
 msgstr "Profiel:"
 
-#: chrono_thumbnails/ui/mainwindow.py:462
+#: chrono_thumbnails/ui/mainwindow.py:466
 msgid "Sort:"
 msgstr "Sorteren:"
 
-#: chrono_thumbnails/ui/mainwindow.py:477
+#: chrono_thumbnails/ui/mainwindow.py:481
 msgid "How many videos are worked on at the same time"
 msgstr "Aan hoeveel video's tegelijk wordt gewerkt"
 
-#: chrono_thumbnails/ui/mainwindow.py:484
+#: chrono_thumbnails/ui/mainwindow.py:488
 msgid "Videos at the same time:"
 msgstr "Video's tegelijk:"
 
-#: chrono_thumbnails/ui/mainwindow.py:535
+#: chrono_thumbnails/ui/mainwindow.py:539
 #, python-brace-format
 msgid "The default profile could not be saved ({value})."
 msgstr "Het standaardprofiel kon niet worden opgeslagen ({value})."
 
-#: chrono_thumbnails/ui/mainwindow.py:553
+#: chrono_thumbnails/ui/mainwindow.py:558
 msgid "Add a folder"
 msgstr "Een map toevoegen"
 
-#: chrono_thumbnails/ui/mainwindow.py:559
+#: chrono_thumbnails/ui/mainwindow.py:564
 #, python-brace-format
 msgid "The settings could not be written ({reason})."
 msgstr "De instellingen konden niet worden opgeslagen ({reason})."
 
-#: chrono_thumbnails/ui/mainwindow.py:566
+#: chrono_thumbnails/ui/mainwindow.py:571
 msgid "Add videos"
 msgstr "Video's toevoegen"
 
-#: chrono_thumbnails/ui/mainwindow.py:566
-#: chrono_thumbnails/ui/settingswindow.py:971
+#: chrono_thumbnails/ui/mainwindow.py:571
+#: chrono_thumbnails/ui/settingswindow.py:976
 #, python-brace-format
 msgid "Videos ({patterns});;All files (*)"
 msgstr "Video's ({patterns});;Alle bestanden (*)"
 
-#: chrono_thumbnails/ui/mainwindow.py:573
+#: chrono_thumbnails/ui/mainwindow.py:578
 msgid "Web addresses of videos, one per line (http, https, ftp, …):"
 msgstr "Webadressen van video's, één per regel (http, https, ftp, …):"
 
-#: chrono_thumbnails/ui/mainwindow.py:578
+#: chrono_thumbnails/ui/mainwindow.py:583
 #, python-brace-format
 msgid "{address}: not a web address of a video"
 msgstr "{address}: geen webadres van een video"
 
-#: chrono_thumbnails/ui/mainwindow.py:605
+#: chrono_thumbnails/ui/mainwindow.py:610
 msgid "Remove this video from the list"
 msgstr "Deze video uit de lijst verwijderen"
 
-#: chrono_thumbnails/ui/mainwindow.py:632
+#: chrono_thumbnails/ui/mainwindow.py:637
 msgid "unreadable"
 msgstr "onleesbaar"
 
-#: chrono_thumbnails/ui/mainwindow.py:701
+#: chrono_thumbnails/ui/mainwindow.py:718
 msgid "Export the list of videos"
 msgstr "De lijst met video's exporteren"
 
-#: chrono_thumbnails/ui/mainwindow.py:708
+#: chrono_thumbnails/ui/mainwindow.py:725
 #, python-brace-format
 msgid "The list could not be written ({value})"
 msgstr "De lijst kon niet worden geschreven ({value})"
 
-#: chrono_thumbnails/ui/mainwindow.py:710
+#: chrono_thumbnails/ui/mainwindow.py:727
 #, python-brace-format
 msgid "List written: {name}"
 msgstr "Lijst geschreven: {name}"
 
-#: chrono_thumbnails/ui/mainwindow.py:715
+#: chrono_thumbnails/ui/mainwindow.py:732
 msgid "Import a list of videos"
 msgstr "Een lijst met video's importeren"
 
-#: chrono_thumbnails/ui/mainwindow.py:721
+#: chrono_thumbnails/ui/mainwindow.py:738
 #, python-brace-format
 msgid "The list could not be read ({value})"
 msgstr "De lijst kon niet worden gelezen ({value})"
 
-#: chrono_thumbnails/ui/mainwindow.py:736
+#: chrono_thumbnails/ui/mainwindow.py:753
 #, python-brace-format
 msgid "{shortened}: not found"
 msgstr "{shortened}: niet gevonden"
 
-#: chrono_thumbnails/ui/mainwindow.py:738
+#: chrono_thumbnails/ui/mainwindow.py:755
 #, python-brace-format
 msgid "{name} holds no videos"
 msgstr "{name} bevat geen video's"
 
-#: chrono_thumbnails/ui/mainwindow.py:819
+#: chrono_thumbnails/ui/mainwindow.py:836
 msgid ""
 "Sort the list of files by name; press again to turn it around, and once more "
 "to use the order you added them in"
@@ -2772,7 +2817,7 @@ msgstr ""
 "De lijst met bestanden op naam sorteren; druk opnieuw om de volgorde om te "
 "keren, en nog eens om de volgorde van toevoegen te gebruiken"
 
-#: chrono_thumbnails/ui/mainwindow.py:821
+#: chrono_thumbnails/ui/mainwindow.py:838
 msgid ""
 "Sort the list of files by the file's date and time; press again to turn it "
 "around, and once more to use the order you added them in"
@@ -2781,22 +2826,22 @@ msgstr ""
 "opnieuw om de volgorde om te keren, en nog eens om de volgorde van toevoegen "
 "te gebruiken"
 
-#: chrono_thumbnails/ui/mainwindow.py:984
+#: chrono_thumbnails/ui/mainwindow.py:1001
 #, python-brace-format
 msgid "{address}: not a file or folder on this computer"
 msgstr "{address}: geen bestand of map op deze computer"
 
-#: chrono_thumbnails/ui/mainwindow.py:1028
+#: chrono_thumbnails/ui/mainwindow.py:1045
 #, python-brace-format
 msgid "Items: {topLevelItemCount}"
 msgstr "Items: {topLevelItemCount}"
 
-#: chrono_thumbnails/ui/mainwindow.py:1046
-#: chrono_thumbnails/ui/settingswindow.py:980
+#: chrono_thumbnails/ui/mainwindow.py:1063
+#: chrono_thumbnails/ui/settingswindow.py:985
 msgid "Not available yet"
 msgstr "Nog niet beschikbaar"
 
-#: chrono_thumbnails/ui/mainwindow.py:1047
+#: chrono_thumbnails/ui/mainwindow.py:1064
 #, python-brace-format
 msgid ""
 "These settings take effect in a later version:\n"
@@ -2811,66 +2856,66 @@ msgstr ""
 "\n"
 "Kies andere instellingen bij Profielen of Instellingen om nu sheets te maken."
 
-#: chrono_thumbnails/ui/mainwindow.py:1070
+#: chrono_thumbnails/ui/mainwindow.py:1087
 msgid "Progress: looking for sheets whose video is gone…"
 msgstr "Voortgang: zoeken naar sheets waarvan de video weg is…"
 
-#: chrono_thumbnails/ui/mainwindow.py:1078
+#: chrono_thumbnails/ui/mainwindow.py:1095
 #, python-brace-format
 msgid "The output folder could not be gone through ({error})"
 msgstr "De uitvoermap kon niet worden doorlopen ({error})"
 
-#: chrono_thumbnails/ui/mainwindow.py:1082
+#: chrono_thumbnails/ui/mainwindow.py:1099
 #, python-brace-format
 msgid "Deleted {count} sheet whose video is gone"
 msgid_plural "Deleted {count} sheets whose video is gone"
 msgstr[0] "{count} sheet verwijderd waarvan de video weg is"
 msgstr[1] "{count} sheets verwijderd waarvan de video weg is"
 
-#: chrono_thumbnails/ui/mainwindow.py:1167
+#: chrono_thumbnails/ui/mainwindow.py:1184
 #, python-brace-format
 msgid "{note} (and {count} more)"
 msgid_plural "{note} (and {count} more)"
 msgstr[0] "{note} (en nog {count})"
 msgstr[1] "{note} (en nog {count})"
 
-#: chrono_thumbnails/ui/mainwindow.py:1171
+#: chrono_thumbnails/ui/mainwindow.py:1188
 #, python-brace-format
 msgid "{output} already existed"
 msgstr "{output} bestond al"
 
-#: chrono_thumbnails/ui/mainwindow.py:1180
+#: chrono_thumbnails/ui/mainwindow.py:1197
 #, python-brace-format
 msgid "Failed: {error}"
 msgstr "Mislukt: {error}"
 
-#: chrono_thumbnails/ui/mainwindow.py:1206
+#: chrono_thumbnails/ui/mainwindow.py:1223
 msgid "Progress: combining the sheets into one picture…"
 msgstr "Voortgang: de sheets worden in één afbeelding gecombineerd…"
 
-#: chrono_thumbnails/ui/mainwindow.py:1213
+#: chrono_thumbnails/ui/mainwindow.py:1230
 #, python-brace-format
 msgid "Combined picture: {files}"
 msgstr "Gecombineerde afbeelding: {files}"
 
-#: chrono_thumbnails/ui/mainwindow.py:1215
+#: chrono_thumbnails/ui/mainwindow.py:1232
 #, python-brace-format
 msgid "Combine all files into one picture: {error}"
 msgstr "Alle bestanden in één afbeelding combineren: {error}"
 
-#: chrono_thumbnails/ui/mainwindow.py:1245
+#: chrono_thumbnails/ui/mainwindow.py:1262
 msgid "Are you sure you want to abort the running process?"
 msgstr "Weet u zeker dat u het lopende proces wilt afbreken?"
 
-#: chrono_thumbnails/ui/mainwindow.py:1246
+#: chrono_thumbnails/ui/mainwindow.py:1263
 msgid "Yes, abort"
 msgstr "Ja, afbreken"
 
-#: chrono_thumbnails/ui/mainwindow.py:1247
+#: chrono_thumbnails/ui/mainwindow.py:1264
 msgid "Continue processing"
 msgstr "Verwerking voortzetten"
 
-#: chrono_thumbnails/ui/mainwindow.py:1317
+#: chrono_thumbnails/ui/mainwindow.py:1334
 #, python-brace-format
 msgid ""
 "The settings could not be written ({reason}); the window sizes and the last "
@@ -2879,99 +2924,99 @@ msgstr ""
 "De instellingen konden niet worden opgeslagen ({reason}); de venstergroottes "
 "en het laatste profiel worden niet bewaard."
 
-#: chrono_thumbnails/ui/optionwindows.py:77
+#: chrono_thumbnails/ui/optionwindows.py:81
 msgid "Takes effect in a later version."
 msgstr "Werkt in een latere versie."
 
-#: chrono_thumbnails/ui/optionwindows.py:85
+#: chrono_thumbnails/ui/optionwindows.py:89
 #, python-brace-format
 msgid "{family}, Bold, {size}"
 msgstr "{family}, vet, {size}"
 
-#: chrono_thumbnails/ui/optionwindows.py:85
+#: chrono_thumbnails/ui/optionwindows.py:89
 #, python-brace-format
 msgid "{family}, {size}"
 msgstr "{family}, {size}"
 
-#: chrono_thumbnails/ui/optionwindows.py:93
+#: chrono_thumbnails/ui/optionwindows.py:97
 msgid "Color"
 msgstr "Kleur"
 
-#: chrono_thumbnails/ui/optionwindows.py:249
+#: chrono_thumbnails/ui/optionwindows.py:261
 msgid "Choose…"
 msgstr "Kiezen…"
 
-#: chrono_thumbnails/ui/optionwindows.py:343
+#: chrono_thumbnails/ui/optionwindows.py:357
 #, python-brace-format
 msgid "Change ({choice})"
 msgstr "Wijzigen ({choice})"
 
-#: chrono_thumbnails/ui/optionwindows.py:411
+#: chrono_thumbnails/ui/optionwindows.py:425
 #, python-brace-format
 msgid "No preset {number}"
 msgstr "Geen voorinstelling {number}"
 
-#: chrono_thumbnails/ui/optionwindows.py:444
+#: chrono_thumbnails/ui/optionwindows.py:458
 msgid "Video Extensions…"
 msgstr "Video-extensies…"
 
-#: chrono_thumbnails/ui/optionwindows.py:450
+#: chrono_thumbnails/ui/optionwindows.py:464
 #, python-brace-format
 msgid "Video Extensions… ({picked} of {known})"
 msgstr "Video-extensies… ({picked} van {known})"
 
-#: chrono_thumbnails/ui/optionwindows.py:496
+#: chrono_thumbnails/ui/optionwindows.py:510
 msgid "Variables:"
 msgstr "Variabelen:"
 
-#: chrono_thumbnails/ui/optionwindows.py:514
+#: chrono_thumbnails/ui/optionwindows.py:528
 #, python-brace-format
 msgid "{meaning}: click to put it where the cursor is"
 msgstr "{meaning}: klik om het te plaatsen waar de cursor staat"
 
-#: chrono_thumbnails/ui/optionwindows.py:526
+#: chrono_thumbnails/ui/optionwindows.py:540
 msgid "Choose image"
 msgstr "Afbeelding kiezen"
 
-#: chrono_thumbnails/ui/optionwindows.py:600
+#: chrono_thumbnails/ui/optionwindows.py:614
 #, python-brace-format
 msgid "{reason}. {hover}"
 msgstr "{reason}. {hover}"
 
-#: chrono_thumbnails/ui/optionwindows.py:890
+#: chrono_thumbnails/ui/optionwindows.py:915
 msgid "Add files with the following extensions"
 msgstr "Bestanden met de volgende extensies toevoegen"
 
-#: chrono_thumbnails/ui/ownwindows.py:44
+#: chrono_thumbnails/ui/ownwindows.py:46
 msgid "Pictures (*.png *.jpg *.jpeg *.bmp *.webp);;All files (*)"
 msgstr "Afbeeldingen (*.png *.jpg *.jpeg *.bmp *.webp);;Alle bestanden (*)"
 
-#: chrono_thumbnails/ui/ownwindows.py:150
+#: chrono_thumbnails/ui/ownwindows.py:152
 msgid "Include subfolders"
 msgstr "Submappen opnemen"
 
-#: chrono_thumbnails/ui/ownwindows.py:152
+#: chrono_thumbnails/ui/ownwindows.py:154
 msgid "Also the videos in the folders inside the folder you pick"
 msgstr "Ook de video's in de mappen binnen de map die u kiest"
 
-#: chrono_thumbnails/ui/settingswindow.py:88
+#: chrono_thumbnails/ui/settingswindow.py:95
 #, python-brace-format
 msgid "{program} - Settings"
 msgstr "{program} - Instellingen"
 
-#: chrono_thumbnails/ui/settingswindow.py:97
+#: chrono_thumbnails/ui/settingswindow.py:104
 msgid "Profiles"
 msgstr "Profielen"
 
-#: chrono_thumbnails/ui/settingswindow.py:116
+#: chrono_thumbnails/ui/settingswindow.py:124
 msgid "Check Now"
 msgstr "Nu controleren"
 
-#: chrono_thumbnails/ui/settingswindow.py:118
+#: chrono_thumbnails/ui/settingswindow.py:126
 msgid "Delete All Settings"
 msgstr "Alle instellingen verwijderen"
 
-#: chrono_thumbnails/ui/settingswindow.py:119
+#: chrono_thumbnails/ui/settingswindow.py:127
 msgid ""
 "Deletes every profile, every setting and every window size and position, and "
 "starts the program again"
@@ -2979,7 +3024,7 @@ msgstr ""
 "Verwijdert elk profiel, elke instelling en elke venstergrootte en -positie, "
 "en start het programma opnieuw"
 
-#: chrono_thumbnails/ui/settingswindow.py:120
+#: chrono_thumbnails/ui/settingswindow.py:128
 msgid ""
 "Every profile, template and setting will be deleted. Backup your data first "
 "if you want to keep them. A factory reset cannot be undone."
@@ -2988,16 +3033,16 @@ msgstr ""
 "back-up van uw gegevens als u ze wilt bewaren. Een fabrieksreset kan niet "
 "ongedaan worden gemaakt."
 
-#: chrono_thumbnails/ui/settingswindow.py:122
+#: chrono_thumbnails/ui/settingswindow.py:130
 msgid "Reset"
 msgstr "Resetten"
 
-#: chrono_thumbnails/ui/settingswindow.py:170
+#: chrono_thumbnails/ui/settingswindow.py:178
 #, python-brace-format
 msgid "Preview: {title}"
 msgstr "Voorbeeld: {title}"
 
-#: chrono_thumbnails/ui/settingswindow.py:176
+#: chrono_thumbnails/ui/settingswindow.py:184
 #, python-brace-format
 msgid ""
 "Grid {columns} x {rows}, thumbnails {thumbnail_width} x {thumbnail_height}, "
@@ -3006,75 +3051,76 @@ msgstr ""
 "Raster {columns} x {rows}, miniaturen {thumbnail_width} x "
 "{thumbnail_height}, sheet {width} x {height} pixels"
 
-#: chrono_thumbnails/ui/settingswindow.py:277
+#: chrono_thumbnails/ui/settingswindow.py:286
 msgid "The profile the pages under Profiles show and change"
 msgstr "Het profiel dat de pagina's onder Profielen tonen en wijzigen"
 
-#: chrono_thumbnails/ui/settingswindow.py:278
+#: chrono_thumbnails/ui/settingswindow.py:287
 msgid "New profile, with the defaults"
 msgstr "Nieuw profiel, met de standaardwaarden"
 
-#: chrono_thumbnails/ui/settingswindow.py:279
+#: chrono_thumbnails/ui/settingswindow.py:288
 msgid "Rename the profile"
 msgstr "Het profiel hernoemen"
 
-#: chrono_thumbnails/ui/settingswindow.py:280
-#: chrono_thumbnails/ui/settingswindow.py:777
+#: chrono_thumbnails/ui/settingswindow.py:289
+#: chrono_thumbnails/ui/settingswindow.py:799
 msgid "Delete the profile"
 msgstr "Het profiel verwijderen"
 
-#: chrono_thumbnails/ui/settingswindow.py:282
+#: chrono_thumbnails/ui/settingswindow.py:291
 msgid "Show or hide the drawing of the sheet"
 msgstr "De tekening van de sheet tonen of verbergen"
 
-#: chrono_thumbnails/ui/settingswindow.py:284
+#: chrono_thumbnails/ui/settingswindow.py:293
 msgid "More"
 msgstr "Meer"
 
-#: chrono_thumbnails/ui/settingswindow.py:286
+#: chrono_thumbnails/ui/settingswindow.py:295
 msgid "Save as…"
 msgstr "Opslaan als…"
 
-#: chrono_thumbnails/ui/settingswindow.py:287
+#: chrono_thumbnails/ui/settingswindow.py:296
 msgid "Import…"
 msgstr "Importeren…"
 
-#: chrono_thumbnails/ui/settingswindow.py:288
+#: chrono_thumbnails/ui/settingswindow.py:297
 msgid "Export…"
 msgstr "Exporteren…"
 
-#: chrono_thumbnails/ui/settingswindow.py:333
-#: chrono_thumbnails/ui/settingswindow.py:1022
+#: chrono_thumbnails/ui/settingswindow.py:339
+#: chrono_thumbnails/ui/settingswindow.py:1027
 msgid "Restore Defaults"
 msgstr "Standaardwaarden herstellen"
 
-#: chrono_thumbnails/ui/settingswindow.py:337
+#: chrono_thumbnails/ui/settingswindow.py:343
 msgid "OK"
 msgstr "OK"
 
-#: chrono_thumbnails/ui/settingswindow.py:338
+#: chrono_thumbnails/ui/settingswindow.py:344
 msgid "Apply"
 msgstr "Toepassen"
 
-#: chrono_thumbnails/ui/settingswindow.py:339
-#: chrono_thumbnails/ui/settingswindow.py:546
-#: chrono_thumbnails/ui/settingswindow.py:1023
-#: chrono_thumbnails/ui/settingswindow.py:1085
+#: chrono_thumbnails/ui/settingswindow.py:345
+#: chrono_thumbnails/ui/settingswindow.py:563
+#: chrono_thumbnails/ui/settingswindow.py:1028
+#: chrono_thumbnails/ui/settingswindow.py:1098
+#: chrono_thumbnails/ui/shortcutpage.py:65
 #: chrono_thumbnails/ui/updatewindows.py:77
 msgid "Cancel"
 msgstr "Annuleren"
 
-#: chrono_thumbnails/ui/settingswindow.py:563
+#: chrono_thumbnails/ui/settingswindow.py:585
 msgid "This value cannot be used; the setting keeps its previous value."
 msgstr ""
 "Deze waarde kan niet worden gebruikt; de instelling behoudt haar vorige "
 "waarde."
 
-#: chrono_thumbnails/ui/settingswindow.py:649
+#: chrono_thumbnails/ui/settingswindow.py:671
 msgid "Profile name:"
 msgstr "Profielnaam:"
 
-#: chrono_thumbnails/ui/settingswindow.py:656
+#: chrono_thumbnails/ui/settingswindow.py:678
 msgid ""
 "A profile name cannot be empty, start or end with a space, start with a dot, "
 "or hold a slash."
@@ -3082,116 +3128,116 @@ msgstr ""
 "Een profielnaam mag niet leeg zijn, niet beginnen of eindigen met een "
 "spatie, niet beginnen met een punt en geen schuine streep bevatten."
 
-#: chrono_thumbnails/ui/settingswindow.py:658
+#: chrono_thumbnails/ui/settingswindow.py:680
 #, python-brace-format
 msgid "A profile named {name} already exists."
 msgstr "Er bestaat al een profiel met de naam {name}."
 
-#: chrono_thumbnails/ui/settingswindow.py:667
+#: chrono_thumbnails/ui/settingswindow.py:689
 #, python-brace-format
 msgid "The profile could not be saved ({reason})."
 msgstr "Het profiel kon niet worden opgeslagen ({reason})."
 
-#: chrono_thumbnails/ui/settingswindow.py:674
-#: chrono_thumbnails/ui/settingswindow.py:676
+#: chrono_thumbnails/ui/settingswindow.py:696
+#: chrono_thumbnails/ui/settingswindow.py:698
 msgid "New profile"
 msgstr "Nieuw profiel"
 
-#: chrono_thumbnails/ui/settingswindow.py:683
-#: chrono_thumbnails/ui/settingswindow.py:684
+#: chrono_thumbnails/ui/settingswindow.py:705
+#: chrono_thumbnails/ui/settingswindow.py:706
 msgid "Save the profile as"
 msgstr "Het profiel opslaan als"
 
-#: chrono_thumbnails/ui/settingswindow.py:683
+#: chrono_thumbnails/ui/settingswindow.py:705
 #, python-brace-format
 msgid "{original} copy"
 msgstr "{original} kopie"
 
-#: chrono_thumbnails/ui/settingswindow.py:693
-#: chrono_thumbnails/ui/settingswindow.py:699
+#: chrono_thumbnails/ui/settingswindow.py:715
+#: chrono_thumbnails/ui/settingswindow.py:721
 msgid "Rename profile"
 msgstr "Profiel hernoemen"
 
-#: chrono_thumbnails/ui/settingswindow.py:699
+#: chrono_thumbnails/ui/settingswindow.py:721
 #, python-brace-format
 msgid "The profile could not be renamed ({reason})."
 msgstr "Het profiel kon niet worden hernoemd ({reason})."
 
-#: chrono_thumbnails/ui/settingswindow.py:715
-#: chrono_thumbnails/ui/settingswindow.py:720
+#: chrono_thumbnails/ui/settingswindow.py:737
+#: chrono_thumbnails/ui/settingswindow.py:742
 msgid "Delete profile"
 msgstr "Profiel verwijderen"
 
-#: chrono_thumbnails/ui/settingswindow.py:715
+#: chrono_thumbnails/ui/settingswindow.py:737
 #, python-brace-format
 msgid "Delete the profile {name}?"
 msgstr "Het profiel {name} verwijderen?"
 
-#: chrono_thumbnails/ui/settingswindow.py:720
+#: chrono_thumbnails/ui/settingswindow.py:742
 #, python-brace-format
 msgid "The profile could not be deleted ({reason})."
 msgstr "Het profiel kon niet worden verwijderd ({reason})."
 
-#: chrono_thumbnails/ui/settingswindow.py:731
+#: chrono_thumbnails/ui/settingswindow.py:753
 msgid "Import a profile"
 msgstr "Een profiel importeren"
 
-#: chrono_thumbnails/ui/settingswindow.py:731
+#: chrono_thumbnails/ui/settingswindow.py:753
 #, python-brace-format
 msgid "Profiles (*{SUFFIX});;All files (*)"
 msgstr "Profielen (*{SUFFIX});;Alle bestanden (*)"
 
-#: chrono_thumbnails/ui/settingswindow.py:738
-#: chrono_thumbnails/ui/settingswindow.py:741
-#: chrono_thumbnails/ui/settingswindow.py:745
-#: chrono_thumbnails/ui/settingswindow.py:750
+#: chrono_thumbnails/ui/settingswindow.py:760
+#: chrono_thumbnails/ui/settingswindow.py:763
+#: chrono_thumbnails/ui/settingswindow.py:767
+#: chrono_thumbnails/ui/settingswindow.py:772
 msgid "Import profile"
 msgstr "Profiel importeren"
 
-#: chrono_thumbnails/ui/settingswindow.py:738
+#: chrono_thumbnails/ui/settingswindow.py:760
 #, python-brace-format
 msgid "{chosen} could not be imported: {error}."
 msgstr "{chosen} kon niet worden geïmporteerd: {error}."
 
-#: chrono_thumbnails/ui/settingswindow.py:741
+#: chrono_thumbnails/ui/settingswindow.py:763
 #, python-brace-format
 msgid "{chosen} could not be read ({reason})."
 msgstr "{chosen} kon niet worden gelezen ({reason})."
 
-#: chrono_thumbnails/ui/settingswindow.py:745
+#: chrono_thumbnails/ui/settingswindow.py:767
 #, python-brace-format
 msgid "A profile named {name} already exists. Name of the imported profile:"
 msgstr ""
 "Er bestaat al een profiel met de naam {name}. Naam van het geïmporteerde "
 "profiel:"
 
-#: chrono_thumbnails/ui/settingswindow.py:758
+#: chrono_thumbnails/ui/settingswindow.py:780
 msgid "Export the profile"
 msgstr "Het profiel exporteren"
 
-#: chrono_thumbnails/ui/settingswindow.py:758
+#: chrono_thumbnails/ui/settingswindow.py:780
 #, python-brace-format
 msgid "Profiles (*{SUFFIX})"
 msgstr "Profielen (*{SUFFIX})"
 
-#: chrono_thumbnails/ui/settingswindow.py:765
+#: chrono_thumbnails/ui/settingswindow.py:787
 msgid "Export profile"
 msgstr "Profiel exporteren"
 
-#: chrono_thumbnails/ui/settingswindow.py:765
+#: chrono_thumbnails/ui/settingswindow.py:787
 #, python-brace-format
 msgid "The profile could not be written to {path} ({reason})."
 msgstr "Het profiel kon niet worden geschreven naar {path} ({reason})."
 
-#: chrono_thumbnails/ui/settingswindow.py:777
+#: chrono_thumbnails/ui/settingswindow.py:799
 msgid "The last profile cannot be deleted"
 msgstr "Het laatste profiel kan niet worden verwijderd"
 
-#: chrono_thumbnails/ui/settingswindow.py:971
+#: chrono_thumbnails/ui/settingswindow.py:976
 msgid "Preview a video"
 msgstr "Een video bekijken"
 
-#: chrono_thumbnails/ui/settingswindow.py:981
+#: chrono_thumbnails/ui/settingswindow.py:986
 #, python-brace-format
 msgid ""
 "These settings take effect in a later version:\n"
@@ -3202,34 +3248,34 @@ msgstr ""
 "\n"
 "{settings}"
 
-#: chrono_thumbnails/ui/settingswindow.py:993
+#: chrono_thumbnails/ui/settingswindow.py:998
 msgid "Reading the video…"
 msgstr "De video wordt gelezen…"
 
-#: chrono_thumbnails/ui/settingswindow.py:998
+#: chrono_thumbnails/ui/settingswindow.py:1003
 #, python-brace-format
 msgid "Frame {done} of {total}…"
 msgstr "Frame {done} van {total}…"
 
-#: chrono_thumbnails/ui/settingswindow.py:1008
+#: chrono_thumbnails/ui/settingswindow.py:1013
 #, python-brace-format
 msgid "The preview could not be made: {error}"
 msgstr "Het voorbeeld kon niet worden gemaakt: {error}"
 
-#: chrono_thumbnails/ui/settingswindow.py:1025
+#: chrono_thumbnails/ui/settingswindow.py:1030
 msgid "Restore defaults"
 msgstr "Standaardwaarden herstellen"
 
-#: chrono_thumbnails/ui/settingswindow.py:1025
+#: chrono_thumbnails/ui/settingswindow.py:1030
 msgid "Restore the default values on this page?"
 msgstr "De standaardwaarden op deze pagina herstellen?"
 
-#: chrono_thumbnails/ui/settingswindow.py:1053
+#: chrono_thumbnails/ui/settingswindow.py:1062
 #, python-brace-format
 msgid "The profile {name} could not be saved ({reason})."
 msgstr "Het profiel {name} kon niet worden opgeslagen ({reason})."
 
-#: chrono_thumbnails/ui/settingswindow.py:1061
+#: chrono_thumbnails/ui/settingswindow.py:1070
 #, python-brace-format
 msgid ""
 "The settings could not be saved ({reason}); they apply until the program "
@@ -3238,19 +3284,19 @@ msgstr ""
 "De instellingen konden niet worden opgeslagen ({reason}); ze gelden tot het "
 "programma sluit."
 
-#: chrono_thumbnails/ui/settingswindow.py:1082
+#: chrono_thumbnails/ui/settingswindow.py:1095
 msgid "Save the changes you made in Settings?"
 msgstr "De wijzigingen die u in Instellingen hebt aangebracht opslaan?"
 
-#: chrono_thumbnails/ui/settingswindow.py:1082
+#: chrono_thumbnails/ui/settingswindow.py:1095
 msgid "Unsaved changes"
 msgstr "Niet-opgeslagen wijzigingen"
 
-#: chrono_thumbnails/ui/settingswindow.py:1083
+#: chrono_thumbnails/ui/settingswindow.py:1096
 msgid "Discard"
 msgstr "Verwerpen"
 
-#: chrono_thumbnails/ui/settingswindow.py:1084
+#: chrono_thumbnails/ui/settingswindow.py:1097
 msgid "Save"
 msgstr "Opslaan"
 
@@ -3315,66 +3361,93 @@ msgstr ""
 "de sheet duurde langer dan de Langste tijd voor één sheet ({text} seconden, "
 "Programma), dus deze video is gestopt"
 
-#: chrono_thumbnails/ui/sketchpane.py:78
+#: chrono_thumbnails/ui/shortcutpage.py:57
+msgid "Press the new key"
+msgstr "Druk op de nieuwe toets"
+
+#: chrono_thumbnails/ui/shortcutpage.py:62
+#, python-brace-format
+msgid "Press a key for \"{action}\""
+msgstr "Druk op een toets voor \"{action}\""
+
+#: chrono_thumbnails/ui/shortcutpage.py:100
+msgid "This key has already been assigned"
+msgstr "Deze toets is al toegewezen"
+
+#: chrono_thumbnails/ui/shortcutpage.py:102
+#, python-brace-format
+msgid "{key} is assigned to \"{owner}\". Reassign it to \"{action}\"?"
+msgstr "{key} is toegewezen aan \"{owner}\". Toewijzen aan \"{action}\"?"
+
+#: chrono_thumbnails/ui/shortcutpage.py:115
+#, python-brace-format
+msgid "The {key} key is reserved and cannot be assigned."
+msgstr "De toets {key} is gereserveerd en kan niet worden toegewezen."
+
+#: chrono_thumbnails/ui/shortcutpage.py:164
+msgid "no key"
+msgstr "geen toets"
+
+#: chrono_thumbnails/ui/sketchpane.py:81
 #, python-brace-format
 msgid "{count} tile"
 msgid_plural "{count} tiles"
 msgstr[0] "{count} tegel"
 msgstr[1] "{count} tegels"
 
-#: chrono_thumbnails/ui/sketchpane.py:80
+#: chrono_thumbnails/ui/sketchpane.py:83
 #, python-brace-format
 msgid "{width} x {height} px"
 msgstr "{width} x {height} px"
 
-#: chrono_thumbnails/ui/sketchpane.py:83
+#: chrono_thumbnails/ui/sketchpane.py:86
 #, python-brace-format
 msgid "a frame every {time}"
 msgstr "een frame om de {time}"
 
-#: chrono_thumbnails/ui/sketchpane.py:87
+#: chrono_thumbnails/ui/sketchpane.py:90
 #, python-brace-format
 msgid "{count} sheet plus one with all"
 msgid_plural "{count} sheets plus one with all"
 msgstr[0] "{count} sheet plus één met alle"
 msgstr[1] "{count} sheets plus één met alle"
 
-#: chrono_thumbnails/ui/sketchpane.py:89
+#: chrono_thumbnails/ui/sketchpane.py:92
 #, python-brace-format
 msgid "{count} sheet"
 msgid_plural "{count} sheets"
 msgstr[0] "{count} sheet"
 msgstr[1] "{count} sheets"
 
-#: chrono_thumbnails/ui/sketchpane.py:213
+#: chrono_thumbnails/ui/sketchpane.py:216
 msgid "The length of the video the drawing is made for"
 msgstr "De lengte van de video waarvoor de tekening is gemaakt"
 
-#: chrono_thumbnails/ui/sketchpane.py:219
+#: chrono_thumbnails/ui/sketchpane.py:222
 msgid "The shape of the video the drawing is made for"
 msgstr "De vorm van de video waarvoor de tekening is gemaakt"
 
-#: chrono_thumbnails/ui/sketchpane.py:222
+#: chrono_thumbnails/ui/sketchpane.py:225
 msgid "A video of"
 msgstr "Een video van"
 
-#: chrono_thumbnails/ui/sketchpane.py:229
+#: chrono_thumbnails/ui/sketchpane.py:232
 msgid "Preview"
 msgstr "Voorbeeld"
 
-#: chrono_thumbnails/ui/sketchpane.py:230
+#: chrono_thumbnails/ui/sketchpane.py:233
 msgid ""
 "Choose a video and make its real sheet with these settings, saved or not"
 msgstr ""
 "Kies een video en maak zijn echte sheet met deze instellingen, opgeslagen of "
 "niet"
 
-#: chrono_thumbnails/ui/sketchpane.py:276
+#: chrono_thumbnails/ui/sketchpane.py:279
 #, python-brace-format
 msgid "No sheet: {error}"
 msgstr "Geen sheet: {error}"
 
-#: chrono_thumbnails/ui/sketchpane.py:332
+#: chrono_thumbnails/ui/sketchpane.py:333
 msgid "Drawing"
 msgstr "Tekening"
 

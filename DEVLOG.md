@@ -988,3 +988,10 @@ window's edge widens the open pane or the page, as before, now held by a test. T
 ## 3.1.157 (2026-12-13): the drawing pane strip's tab in scrollbar_handle, 10 pixels wide (D-029)
 The tab was a darkened button colour that almost vanished in Dark; it is now scrollbar_handle, and fills the margin less 1 pixel on
 each side. The new test fails on 3.1.156.
+
+## 3.1.158 (2026-12-13): keyboard shortcuts (D-039)
+Settings has a section Keyboard shortcuts, last, as section 19 of the application requirements describes: every action of the main
+window and of the Settings window with its keys, × and +, the question for a key of another action and the warning for a reserved
+key. Ctrl+B opens and closes the drawing pane; PgUp and PgDn go to the previous and next section, except in a number box or a
+dropdown; the UI scaling slider no longer moves with them. The keys are kept in the settings file and work at once after OK or
+Apply. The new texts are in all 12 languages. The new tests fail on 3.1.157.

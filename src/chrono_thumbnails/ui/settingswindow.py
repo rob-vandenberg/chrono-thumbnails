@@ -9,12 +9,13 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Protocol, override, runtime_checkable
 
-from PySide6.QtCore import QByteArray, QEvent, QMargins, QObject, QPoint, QSize, QSizeF, Qt, QTimer
-from PySide6.QtGui import QAction, QGuiApplication, QKeyEvent, QPainter, QPaintEvent, QPalette, QPixmap, QResizeEvent, QScreen, QShowEvent
-from PySide6.QtWidgets import (QApplication, QDialog, QDialogButtonBox, QFrame, QGridLayout, QGroupBox, QHBoxLayout, QLabel, QMenu, QPushButton, QScrollArea, QSizePolicy, QStackedWidget,
+from PySide6.QtCore import QByteArray, QEvent, QKeyCombination, QMargins, QObject, QPoint, QSize, QSizeF, Qt, QTimer
+from PySide6.QtGui import QAction, QGuiApplication, QKeyEvent, QKeySequence, QShortcut, QPainter, QPaintEvent, QPalette, QPixmap, QResizeEvent, QScreen, QShowEvent
+from PySide6.QtWidgets import (QAbstractSpinBox, QApplication, QComboBox, QDialog, QDialogButtonBox, QFrame, QGridLayout, QGroupBox, QHBoxLayout, QLabel, QMenu, QPushButton, QScrollArea, QSizePolicy, QStackedWidget,
                                QStyle, QToolButton, QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget)
 
-from chrono_thumbnails.config.fields import BY_KEY, FIELDS, GENERAL, MATRIX_GROUPS, MOMENTS, PROFILE_PAGES, SHARED_PAGES, FieldValue, default_of
+from chrono_thumbnails.config.fields import BY_KEY, FIELDS, GENERAL, KEYBOARD, MATRIX_GROUPS, MOMENTS, PROFILE_PAGES, SHARED_PAGES, TABS, FieldValue, default_of
+from chrono_thumbnails.config.shortcuts import default_shortcuts
 from chrono_thumbnails.config.profile import (SUFFIX, Profile, ProfileFileError, delete_profile, export_path, export_profile, file_of,
                                               import_profile, list_profiles, load_profile, profile_from_json, reason_of, rename_profile,
                                               save_profile, valid_name, windows_name_problem)
@@ -37,13 +38,15 @@ from chrono_thumbnails.ui.sheetjob import Sheet, make_sheet_image, not_yet_worki
 from chrono_thumbnails.ui.updatewindows import Updates
 from chrono_thumbnails.ui.windowplace import fixed_dialog, remember_place
 from chrono_thumbnails.ui.themes import colour
+from chrono_thumbnails.ui.shortcutpage import ShortcutPage
 from chrono_thumbnails.ui.sketchpane import (HANDLE_WIDTH, LEAST_WIDTH, OWN_WIDTH, STRIP_WIDTH, PaneSplitter, PaneStrip, RoundButton, SketchPane,
                                              draw_dots, draw_info)
 
 # --- Version ------------------------------------------------------------
-__version__ = "settingswindow.py 3.1.156"
+__version__ = "settingswindow.py 3.1.158"
 
 # --- Version history ----------------------------------------------------
+# v3.1.158: The section Keyboard shortcuts; Ctrl+B for the drawing, PgUp and PgDn for the sections, as that section sets them (D-039)
 # v3.1.156: The strip stays while the pane is open and a click on it closes the pane; it is no longer dragged (the owner)
 # v3.1.155: As the application requirements 4.3: 18 pixels from a frame to the next heading, Factory reset a Settings group; the least
 #           inside 760 wide and as high as General needs, so the sidebar ends level with its last frame (the owner)
@@ -214,6 +217,7 @@ class SettingsWindow(QDialog):
             None, lambda: self.settings.program.text("update_check"), self)
         self.followed: str | None = chosen  # the main window's profile under its current name; None once it is deleted
         self.kept_program: dict[str, FieldValue] = dict(settings.program.values)  # as at the last Apply, for Cancel
+        self.kept_shortcuts = _copied(settings.shortcuts)  # the keys as at the last Apply: Cancel gives them back, they work here (D-039)
         self.theme_chosen = False  # a theme chosen in this window, which takes the place of the one --dark or --light started with
         self.visited: dict[str, Visited] = {}  # every profile visited, by its name: one record, so its parts come and go together
         self.changed: set[str] = set()  # the profiles with changes that OK or Apply writes
@@ -413,6 +417,14 @@ class SettingsWindow(QDialog):
         self._scale_was = program_scale()
         self._closing = False  # Cancel puts the scale back while the window closes: then it takes its size at once (D-031)
         when_scaled(self, self._rescaled)
+        self.own_shortcuts: list[QShortcut] = []
+        self.follow_shortcuts()
+        # a number box or a dropdown keeps a key of its own that is also a key of this window (D-039): Qt asks the widget with the
+        # focus first, so the whole program's events are looked at, by a filter of its own that sees nothing else
+        self.key_keeper = _KeyKeeper(self)
+        application = QApplication.instance()
+        if application is not None:
+            application.installEventFilter(self.key_keeper)
 
     def _rescaled(self) -> None:
         """Another UI scaling while the window is open: the window grows or shrinks with it, as every window but the main window
@@ -491,6 +503,9 @@ class SettingsWindow(QDialog):
                 self.matrix_boxes[mode] = holder
                 self.matrix_stack.addWidget(holder)
             boxes[types[0]] = self.matrix_stack
+        if page == KEYBOARD:  # one list of its own, in the place that scrolls (D-039)
+            self.shortcut_page = ShortcutPage(self.settings.shortcuts, self.update_buttons)
+            return self.shortcut_page
         if page == GENERAL:
             self._check_now(boxes)
             boxes[FACTORY_RESET] = self._factory_reset_box()
@@ -789,7 +804,7 @@ class SettingsWindow(QDialog):
     def pending(self) -> bool:
         """Whether anything differs from what was last kept: a setting of the program, or a value of a visited profile. A change put
         back to the value it had is no change (the owner, 2.0.117)."""
-        if self.settings.program.values != self.kept_program:
+        if self.settings.program.values != self.kept_program or self.settings.shortcuts != self.kept_shortcuts:
             return True
         return any(name in self.visited and self.visited[name].profile.values != self.visited[name].kept for name in self.changed)
 
@@ -1016,6 +1031,8 @@ class SettingsWindow(QDialog):
         if choose(self, QStyle.StandardPixmap.SP_MessageBoxQuestion, _("Restore defaults"), _("Restore the default values on this page?"),
                   (), (restore, cancel), CANCEL, CANCEL) != RESTORE:
             return
+        if page == KEYBOARD:
+            self.shortcut_page.show_keys(default_shortcuts())
         for spec in FIELDS:
             if spec.tab != page:
                 continue
@@ -1055,6 +1072,8 @@ class SettingsWindow(QDialog):
         else:
             self.settings.problems.clear()  # the whole file was written with usable values: the load problems are over
             self.kept_program = dict(self.settings.program.values)
+            self.kept_shortcuts = _copied(self.settings.shortcuts)
+            self.follow_shortcuts()
             if self.theme_chosen:
                 forget_theme_of_this_run()  # the theme saved now is the theme of this run too
         self.say("\n".join(failed))
@@ -1094,6 +1113,8 @@ class SettingsWindow(QDialog):
             for key in AT_ONCE:
                 if shown.get(key) != self.kept_program.get(key):
                     show_at_once(key, self.kept_program.get(key, default_of(BY_KEY[key])))
+        if self.settings.shortcuts != self.kept_shortcuts:
+            self.shortcut_page.show_keys(self.kept_shortcuts)
         if self.theme_chosen and (this_run := theme_of_this_run()) is not None:
             apply_colours(this_run)  # Cancel gives back the theme the window opened in, the one --dark or --light started with (D-037)
         self.changed.clear()
@@ -1203,9 +1224,58 @@ class SettingsWindow(QDialog):
         except OSError:
             pass  # where a window stood is a convenience: it is never worth a message
 
+    # --- the keys of this window (D-039) ------------------------------------------------------------------------------------------
+
+    def follow_shortcuts(self) -> None:
+        """This window's keys as last kept by Apply: the drawing, the previous and the next section."""
+        actions: dict[str, Callable[[], None]] = {"drawing": self.toggle_pane, "previous_section": lambda: self.step_section(-1),
+                                                  "next_section": lambda: self.step_section(1)}
+        for shortcut in self.own_shortcuts:
+            shortcut.setEnabled(False)
+            shortcut.deleteLater()
+        self.own_shortcuts = []
+        for action, run in actions.items():
+            for key in self.kept_shortcuts.get(action, []):
+                shortcut = QShortcut(QKeySequence(key, QKeySequence.SequenceFormat.PortableText), self)
+                shortcut.activated.connect(run)
+                self.own_shortcuts.append(shortcut)
+
+    def keeps_its_key(self, watched: QObject, event: QEvent) -> bool:
+        """A key of the previous or the next section pressed in a number box or a dropdown of this window goes to that box, which
+        uses it itself; pressed anywhere else, the slider and the text fields included, it goes to this window (the owner, 3.1.158)."""
+        if not isinstance(event, QKeyEvent) or not isinstance(watched, QWidget) or watched.window() is not self:
+            return False
+        pressed = QKeySequence(QKeyCombination(event.modifiers() & ~Qt.KeyboardModifier.KeypadModifier, Qt.Key(event.key())))
+        sections = {QKeySequence(key, QKeySequence.SequenceFormat.PortableText) for action in ("previous_section", "next_section")
+                    for key in self.kept_shortcuts.get(action, [])}
+        if pressed not in sections:
+            return False
+        box: QWidget | None = watched
+        while box is not None and box is not self:
+            if isinstance(box, (QAbstractSpinBox, QComboBox)):
+                event.accept()  # the box takes the key
+                return True
+            box = box.parentWidget()
+        event.ignore()  # the shortcut takes it, also from a widget that would have kept it for itself
+        return True
+
+    def toggle_pane(self) -> None:
+        """The drawing open or closed, as the (i) and the strip do; only where it stands, on a profile page with a profile."""
+        if self.area.currentIndex() == 0 and self.profile is not None:
+            self.strip_clicked()
+
+    def step_section(self, step: int) -> None:
+        """The section before or after the one in view, in the sidebar's order; nothing past the first or the last."""
+        at = TABS.index(self.page()) + step
+        if 0 <= at < len(TABS):
+            self.sidebar.setCurrentItem(self.items[TABS[at]])
+
     @override
     def done(self, result: int) -> None:
         """OK, Cancel, Esc and the window's cross all end here: a preview still being made is stopped and its window closed."""
+        application = QApplication.instance()
+        if application is not None:
+            application.removeEventFilter(self.key_keeper)
         if self.last_preview is not None:
             self.last_preview.close()
         if self._preview is not None:
@@ -1258,6 +1328,22 @@ def available_width(window: QWidget) -> int:
 def available_height(window: QWidget) -> int:
     """The height of the screen the window stands on, without the task bar."""
     return window.screen().availableGeometry().height()
+
+
+class _KeyKeeper(QObject):
+    """Looks at every event of the program for the one question its window asks: who gets a key of the sections."""
+
+    def __init__(self, window: "SettingsWindow") -> None:
+        super().__init__(window)
+        self.window = window
+
+    @override
+    def eventFilter(self, watched: QObject, event: QEvent) -> bool:
+        return event.type() == QEvent.Type.ShortcutOverride and self.window.keeps_its_key(watched, event)
+
+
+def _copied(shortcuts: dict[str, list[str]]) -> dict[str, list[str]]:
+    return {action: list(keys) for action, keys in shortcuts.items()}
 
 
 def _scrolling(page: QWidget) -> QScrollArea:

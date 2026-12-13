@@ -9,8 +9,8 @@ from collections.abc import Callable, Iterator
 from pathlib import Path
 
 import pytest
-from PySide6.QtCore import QTimer
-from PySide6.QtGui import QFont
+from PySide6.QtCore import QEvent, Qt, QTimer
+from PySide6.QtGui import QFont, QKeyEvent
 from PySide6.QtWidgets import QApplication, QComboBox, QPushButton, QSlider
 from pytestqt.qtbot import QtBot
 
@@ -30,9 +30,10 @@ from chrono_thumbnails.ui.updatewindows import UpdateWindow, Updates
 from tests.ui.test_ui_windows import Chooses
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_general.py 3.1.149"
+__version__ = "test_ui_general.py 3.1.158"
 
 # --- Version history ----------------------------------------------------
+# v3.1.158: Page Up and Page Down no longer move the UI scaling slider (D-039)
 # v3.1.149: The factory reset warning of the requirements; a file that cannot be deleted is skipped (D-037)
 # v3.1.148: The update in the steps of the requirements: Update downloaded, Installing update, Update complete, Stop and Cancel, no
 #           question about a run; the texts of 11.7 (D-037)
@@ -509,11 +510,14 @@ def test_restore_defaults_on_general_gives_the_computers_language(qtbot: QtBot, 
     assert window.current("language") == "de"
 
 
-def test_page_up_and_page_down_move_the_ui_scaling_one_step_of_5(qtbot: QtBot) -> None:
-    # APPLICATION-REQUIREMENTS 10.2.7 (D-037)
+def test_the_arrow_keys_move_the_ui_scaling_one_step_of_5_and_page_up_and_page_down_not(qtbot: QtBot) -> None:
+    # APPLICATION-REQUIREMENTS 10.2.7 (D-037); since 3.1.158 Page Up and Page Down go to another section (the owner, D-039)
     slider = general_window(qtbot).findChild(QSlider)
     assert isinstance(slider, QSlider)
-    assert slider.pageStep() == 5 and slider.singleStep() == 5
+    assert slider.singleStep() == 5
+    value = slider.value()
+    QApplication.sendEvent(slider, QKeyEvent(QEvent.Type.KeyPress, Qt.Key.Key_PageUp, Qt.KeyboardModifier.NoModifier))
+    assert slider.value() == value
 
 
 @pytest.mark.parametrize(("arguments", "theme"), [(["--dark"], "dark"), (["--light"], "light"), (["--light", "--dark"], "dark"),

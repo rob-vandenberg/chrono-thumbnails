@@ -7,7 +7,7 @@ msgstr ""
 "Project-Id-Version: Chrono Thumbnails\n"
 "Report-Msgid-Bugs-To: https://github.com/rob-vandenberg/chrono-thumbnails/"
 "issues\n"
-"POT-Creation-Date: 2026-12-12 19:44+0100\n"
+"POT-Creation-Date: 2026-12-13 12:00+0100\n"
 "PO-Revision-Date: 2026-12-09 12:00+0100\n"
 "Last-Translator: Chrono Thumbnails\n"
 "Language-Team: Chrono Thumbnails\n"
@@ -157,254 +157,259 @@ msgstr ""
 msgid "Does nothing while the videos whose sheets exist are skipped"
 msgstr "Ei vaikuta, kun videot, joiden arkit ovat jo olemassa, ohitetaan"
 
-#: chrono_thumbnails/config/fields.py:137
-#: chrono_thumbnails/config/fields.py:141
+#: chrono_thumbnails/config/fields.py:138
+#: chrono_thumbnails/config/fields.py:142
 msgid "Bottom Left"
 msgstr "Vasen alakulma"
 
-#: chrono_thumbnails/config/fields.py:137
-#: chrono_thumbnails/config/fields.py:140
+#: chrono_thumbnails/config/fields.py:138
+#: chrono_thumbnails/config/fields.py:141
 msgid "Bottom Right"
 msgstr "Oikea alakulma"
 
-#: chrono_thumbnails/config/fields.py:137
-#: chrono_thumbnails/config/fields.py:140
+#: chrono_thumbnails/config/fields.py:138
+#: chrono_thumbnails/config/fields.py:141
 msgid "Top Left"
 msgstr "Vasen yläkulma"
 
-#: chrono_thumbnails/config/fields.py:137
-#: chrono_thumbnails/config/fields.py:140
+#: chrono_thumbnails/config/fields.py:138
+#: chrono_thumbnails/config/fields.py:141
 msgid "Top Right"
 msgstr "Oikea yläkulma"
 
-#: chrono_thumbnails/config/fields.py:138
 #: chrono_thumbnails/config/fields.py:139
-#: chrono_thumbnails/config/fields.py:336
+#: chrono_thumbnails/config/fields.py:140
+#: chrono_thumbnails/config/fields.py:338
 msgid "%"
 msgstr "%"
 
-#: chrono_thumbnails/config/fields.py:138
+#: chrono_thumbnails/config/fields.py:139
 msgid "sec"
 msgstr "s"
 
-#: chrono_thumbnails/config/fields.py:139
-#: chrono_thumbnails/config/fields.py:244
+#: chrono_thumbnails/config/fields.py:140
+#: chrono_thumbnails/config/fields.py:246
 msgid "seconds"
 msgstr "sekuntia"
 
-#: chrono_thumbnails/config/fields.py:141
+#: chrono_thumbnails/config/fields.py:142
 msgid "TL + BR"
 msgstr "VY + OA"
 
-#: chrono_thumbnails/config/fields.py:141
+#: chrono_thumbnails/config/fields.py:142
 msgid "TR + BL"
 msgstr "OY + VA"
 
-#: chrono_thumbnails/config/fields.py:143
+#: chrono_thumbnails/config/fields.py:144
 msgid "1 min"
 msgstr "1 min"
 
-#: chrono_thumbnails/config/fields.py:143
+#: chrono_thumbnails/config/fields.py:144
 msgid "1.5 min"
 msgstr "1,5 min"
 
-#: chrono_thumbnails/config/fields.py:143
+#: chrono_thumbnails/config/fields.py:144
 msgid "15 sec"
 msgstr "15 s"
 
-#: chrono_thumbnails/config/fields.py:143
+#: chrono_thumbnails/config/fields.py:144
 msgid "2 min"
 msgstr "2 min"
 
-#: chrono_thumbnails/config/fields.py:143
+#: chrono_thumbnails/config/fields.py:144
 msgid "30 sec"
 msgstr "30 s"
 
-#: chrono_thumbnails/config/fields.py:143
+#: chrono_thumbnails/config/fields.py:144
 msgid "45 sec"
 msgstr "45 s"
 
-#: chrono_thumbnails/config/fields.py:144
+#: chrono_thumbnails/config/fields.py:145
 msgid "10 min"
 msgstr "10 min"
 
-#: chrono_thumbnails/config/fields.py:144
+#: chrono_thumbnails/config/fields.py:145
 msgid "3 min"
 msgstr "3 min"
 
-#: chrono_thumbnails/config/fields.py:144
+#: chrono_thumbnails/config/fields.py:145
 msgid "4 min"
 msgstr "4 min"
 
-#: chrono_thumbnails/config/fields.py:144
+#: chrono_thumbnails/config/fields.py:145
 msgid "5 min"
 msgstr "5 min"
 
-#: chrono_thumbnails/config/fields.py:144
+#: chrono_thumbnails/config/fields.py:145
 msgid "7 min"
 msgstr "7 min"
 
-#: chrono_thumbnails/config/fields.py:144
+#: chrono_thumbnails/config/fields.py:145
 msgid "9 min"
 msgstr "9 min"
 
-#: chrono_thumbnails/config/fields.py:145
+#: chrono_thumbnails/config/fields.py:146
 msgid "12 min"
 msgstr "12 min"
 
-#: chrono_thumbnails/config/fields.py:145
+#: chrono_thumbnails/config/fields.py:146
 msgid "15 min"
 msgstr "15 min"
 
-#: chrono_thumbnails/config/fields.py:145
+#: chrono_thumbnails/config/fields.py:146
 msgid "20 min"
 msgstr "20 min"
 
-#: chrono_thumbnails/config/fields.py:146
+#: chrono_thumbnails/config/fields.py:147
 msgid "denser"
 msgstr "tiheämmin"
 
-#: chrono_thumbnails/config/fields.py:146
+#: chrono_thumbnails/config/fields.py:147
 msgid "every"
 msgstr "joka"
 
-#: chrono_thumbnails/config/fields.py:146
+#: chrono_thumbnails/config/fields.py:147
 msgid "rarer"
 msgstr "harvemmin"
 
-#: chrono_thumbnails/config/fields.py:162
+#: chrono_thumbnails/config/fields.py:163
 msgid "Background"
 msgstr "Tausta"
 
-#: chrono_thumbnails/config/fields.py:162
+#: chrono_thumbnails/config/fields.py:163
 msgid "Header"
 msgstr "Otsikko"
 
-#: chrono_thumbnails/config/fields.py:162
+#: chrono_thumbnails/config/fields.py:163
 msgid "Layout"
 msgstr "Asettelu"
 
-#: chrono_thumbnails/config/fields.py:162
+#: chrono_thumbnails/config/fields.py:163
 msgid "Moments"
 msgstr "Hetket"
 
-#: chrono_thumbnails/config/fields.py:162
+#: chrono_thumbnails/config/fields.py:163
 msgid "Tiles"
 msgstr "Laatat"
 
-#: chrono_thumbnails/config/fields.py:163
+#: chrono_thumbnails/config/fields.py:164
 msgid "Extra files"
 msgstr "Lisätiedostot"
 
-#: chrono_thumbnails/config/fields.py:163
+#: chrono_thumbnails/config/fields.py:164
 msgid "Files"
 msgstr "Tiedostot"
 
-#: chrono_thumbnails/config/fields.py:163
+#: chrono_thumbnails/config/fields.py:164
 msgid "General"
 msgstr "Yleiset"
 
-#: chrono_thumbnails/config/fields.py:163
+#: chrono_thumbnails/config/fields.py:164
 msgid "Program"
 msgstr "Ohjelma"
 
-#: chrono_thumbnails/config/fields.py:166
+#: chrono_thumbnails/config/fields.py:165
+#: chrono_thumbnails/ui/shortcutpage.py:25
+msgid "Keyboard shortcuts"
+msgstr "Pikanäppäimet"
+
+#: chrono_thumbnails/config/fields.py:168
 msgid "Type"
 msgstr "Tyyppi"
 
-#: chrono_thumbnails/config/fields.py:167
+#: chrono_thumbnails/config/fields.py:169
 msgid "Sheet"
 msgstr "Arkki"
 
-#: chrono_thumbnails/config/fields.py:168
-#: chrono_thumbnails/config/fields.py:187
+#: chrono_thumbnails/config/fields.py:170
+#: chrono_thumbnails/config/fields.py:189
 msgid "Automatic"
 msgstr "Automaattinen"
 
-#: chrono_thumbnails/config/fields.py:168
-#: chrono_thumbnails/config/fields.py:187
+#: chrono_thumbnails/config/fields.py:170
+#: chrono_thumbnails/config/fields.py:189
 msgid "Fixed"
 msgstr "Kiinteä"
 
-#: chrono_thumbnails/config/fields.py:168
-#: chrono_thumbnails/config/fields.py:187
+#: chrono_thumbnails/config/fields.py:170
+#: chrono_thumbnails/config/fields.py:189
 msgid "Mosaic"
 msgstr "Mosaiikki"
 
-#: chrono_thumbnails/config/fields.py:170
-#: chrono_thumbnails/config/fields.py:342
+#: chrono_thumbnails/config/fields.py:172
+#: chrono_thumbnails/config/fields.py:344
 msgid "Header font"
 msgstr "Otsikon fontti"
 
-#: chrono_thumbnails/config/fields.py:170
-#: chrono_thumbnails/config/fields.py:339
+#: chrono_thumbnails/config/fields.py:172
+#: chrono_thumbnails/config/fields.py:341
 msgid "Header text"
 msgstr "Otsikon teksti"
 
-#: chrono_thumbnails/config/fields.py:171
+#: chrono_thumbnails/config/fields.py:173
 msgid "Look"
 msgstr "Ulkoasu"
 
-#: chrono_thumbnails/config/fields.py:171
+#: chrono_thumbnails/config/fields.py:173
 msgid "Time on each tile"
 msgstr "Aika kussakin laatassa"
 
-#: chrono_thumbnails/config/fields.py:181
+#: chrono_thumbnails/config/fields.py:183
 msgid "Frames"
 msgstr "Ruudut"
 
-#: chrono_thumbnails/config/fields.py:181
+#: chrono_thumbnails/config/fields.py:183
 msgid "Intro and outro"
 msgstr "Alku ja loppu"
 
-#: chrono_thumbnails/config/fields.py:181
+#: chrono_thumbnails/config/fields.py:183
 msgid "Order and choice"
 msgstr "Järjestys ja valinta"
 
-#: chrono_thumbnails/config/fields.py:181
+#: chrono_thumbnails/config/fields.py:183
 msgid "Start and end"
 msgstr "Aloitus ja lopetus"
 
-#: chrono_thumbnails/config/fields.py:182
+#: chrono_thumbnails/config/fields.py:184
 msgid "Background and watermark"
 msgstr "Tausta ja vesileima"
 
-#: chrono_thumbnails/config/fields.py:182
+#: chrono_thumbnails/config/fields.py:184
 msgid "Sheet border"
 msgstr "Arkin reuna"
 
-#: chrono_thumbnails/config/fields.py:183
-#: chrono_thumbnails/ui/mainwindow.py:358
+#: chrono_thumbnails/config/fields.py:185
+#: chrono_thumbnails/ui/mainwindow.py:362
 msgid "File"
 msgstr "Tiedosto"
 
-#: chrono_thumbnails/config/fields.py:183
-#: chrono_thumbnails/config/fields.py:387
-#: chrono_thumbnails/ui/mainwindow.py:313
+#: chrono_thumbnails/config/fields.py:185
+#: chrono_thumbnails/config/fields.py:389
+#: chrono_thumbnails/ui/mainwindow.py:317
 msgid "Name"
 msgstr "Nimi"
 
-#: chrono_thumbnails/config/fields.py:183
+#: chrono_thumbnails/config/fields.py:185
 msgid "Sheets that are already there"
 msgstr "Jo olemassa olevat arkit"
 
-#: chrono_thumbnails/config/fields.py:183
+#: chrono_thumbnails/config/fields.py:185
 msgid "Where"
 msgstr "Minne"
 
-#: chrono_thumbnails/config/fields.py:184
+#: chrono_thumbnails/config/fields.py:186
 msgid "Each frame as a picture"
 msgstr "Jokainen ruutu kuvana"
 
-#: chrono_thumbnails/config/fields.py:184
+#: chrono_thumbnails/config/fields.py:186
 msgid "One picture"
 msgstr "Yksi kuva"
 
-#: chrono_thumbnails/config/fields.py:186
+#: chrono_thumbnails/config/fields.py:188
 msgid "Type:"
 msgstr "Tyyppi:"
 
-#: chrono_thumbnails/config/fields.py:188
+#: chrono_thumbnails/config/fields.py:190
 msgid ""
 "Automatic works out the grid per video from its length and shape; Fixed uses "
 "the columns and rows below; Mosaic uses a preset or a layout of your own. "
@@ -415,15 +420,15 @@ msgstr ""
 "esiasetusta tai omaa asettelua. Arkin koon alla oleva ryhmä sisältää "
 "valitsemasi tyypin asetukset"
 
-#: chrono_thumbnails/config/fields.py:190
+#: chrono_thumbnails/config/fields.py:192
 msgid "Layout type"
 msgstr "Asettelun tyyppi"
 
-#: chrono_thumbnails/config/fields.py:191
+#: chrono_thumbnails/config/fields.py:193
 msgid "Sheet size, at most"
 msgstr "Arkin koko enintään"
 
-#: chrono_thumbnails/config/fields.py:192
+#: chrono_thumbnails/config/fields.py:194
 msgid ""
 "The largest width and height of the sheet in pixels; Automatic takes their "
 "shape as the shape to aim for"
@@ -431,65 +436,65 @@ msgstr ""
 "Arkin suurin leveys ja korkeus pikseleinä; Automaattinen pitää niiden muotoa "
 "tavoitemuotona"
 
-#: chrono_thumbnails/config/fields.py:193
+#: chrono_thumbnails/config/fields.py:195
 msgid "Largest sheet width"
 msgstr "Arkin suurin leveys"
 
-#: chrono_thumbnails/config/fields.py:194
+#: chrono_thumbnails/config/fields.py:196
 msgid "Largest sheet height"
 msgstr "Arkin suurin korkeus"
 
-#: chrono_thumbnails/config/fields.py:194
+#: chrono_thumbnails/config/fields.py:196
 msgid "x"
 msgstr "x"
 
-#: chrono_thumbnails/config/fields.py:195
+#: chrono_thumbnails/config/fields.py:197
 msgid "Gap across"
 msgstr "Väli vaakasuunnassa"
 
-#: chrono_thumbnails/config/fields.py:195
+#: chrono_thumbnails/config/fields.py:197
 msgid "Gaps"
 msgstr "Välit"
 
-#: chrono_thumbnails/config/fields.py:195
+#: chrono_thumbnails/config/fields.py:197
 msgid "across"
 msgstr "vaakasuunnassa"
 
-#: chrono_thumbnails/config/fields.py:196
+#: chrono_thumbnails/config/fields.py:198
 msgid "Gap down"
 msgstr "Väli pystysuunnassa"
 
-#: chrono_thumbnails/config/fields.py:196
+#: chrono_thumbnails/config/fields.py:198
 msgid "down"
 msgstr "pystysuunnassa"
 
-#: chrono_thumbnails/config/fields.py:197
+#: chrono_thumbnails/config/fields.py:199
 msgid "Around the whole sheet"
 msgstr "Koko arkin ympärillä"
 
-#: chrono_thumbnails/config/fields.py:197
+#: chrono_thumbnails/config/fields.py:199
 msgid "Margin"
 msgstr "Marginaali"
 
-#: chrono_thumbnails/config/fields.py:199
+#: chrono_thumbnails/config/fields.py:201
 msgid "Longest time between frames"
 msgstr "Pisin aika ruutujen välillä"
 
-#: chrono_thumbnails/config/fields.py:199
+#: chrono_thumbnails/config/fields.py:201
 msgid "s"
 msgstr "s"
 
-#: chrono_thumbnails/config/fields.py:200
+#: chrono_thumbnails/config/fields.py:202
 #: chrono_thumbnails/core/autogrid.py:160
 #: chrono_thumbnails/core/autogrid.py:163
 msgid "Fewest rows for a square video"
 msgstr "Vähiten rivejä neliön muotoiselle videolle"
 
-#: chrono_thumbnails/config/fields.py:200
+#: chrono_thumbnails/config/fields.py:202
 msgid "Rows for a square video:"
 msgstr "Rivejä neliön muotoiselle videolle:"
 
-#: chrono_thumbnails/config/fields.py:201
+#: chrono_thumbnails/config/fields.py:203
 msgid ""
 "The rows of the smallest grid for a square video; other shapes get this "
 "times the square root of their shape: 3 gives 5x4 for 16:9 and 8x2 for 9:16"
@@ -498,16 +503,16 @@ msgstr ""
 "tämän kerrottuna muotonsa neliöjuurella: 3 antaa 5x4 muodolle 16:9 ja 8x2 "
 "muodolle 9:16"
 
-#: chrono_thumbnails/config/fields.py:203
+#: chrono_thumbnails/config/fields.py:205
 #: chrono_thumbnails/core/autogrid.py:162
 msgid "Most rows for a square video"
 msgstr "Eniten rivejä neliön muotoiselle videolle"
 
-#: chrono_thumbnails/config/fields.py:203
+#: chrono_thumbnails/config/fields.py:205
 msgid "to"
 msgstr "–"
 
-#: chrono_thumbnails/config/fields.py:204
+#: chrono_thumbnails/config/fields.py:206
 msgid ""
 "The rows of the largest grid for a square video, the same way: 9 gives 15x12 "
 "for 16:9; a longer video gets its frames further apart"
@@ -515,15 +520,15 @@ msgstr ""
 "Suurimman ruudukon rivit neliön muotoiselle videolle samalla tavalla: 9 "
 "antaa 15x12 muodolle 16:9; pidemmän videon ruudut tulevat kauemmas toisistaan"
 
-#: chrono_thumbnails/config/fields.py:206
+#: chrono_thumbnails/config/fields.py:208
 msgid "% empty"
 msgstr "% tyhjää"
 
-#: chrono_thumbnails/config/fields.py:206
+#: chrono_thumbnails/config/fields.py:208
 msgid "Add a column when a tile would stay at least"
 msgstr "Lisää sarake, kun laatasta jäisi vähintään"
 
-#: chrono_thumbnails/config/fields.py:207
+#: chrono_thumbnails/config/fields.py:209
 msgid ""
 "When at least this share of a tile's width would stay empty, a column more "
 "is taken and the tiles get a bit smaller"
@@ -531,45 +536,45 @@ msgstr ""
 "Kun vähintään tämä osuus laatan leveydestä jäisi tyhjäksi, otetaan yksi "
 "sarake lisää ja laatat pienenevät hieman"
 
-#: chrono_thumbnails/config/fields.py:209
+#: chrono_thumbnails/config/fields.py:211
 msgid "Columns"
 msgstr "Sarakkeet"
 
-#: chrono_thumbnails/config/fields.py:210
+#: chrono_thumbnails/config/fields.py:212
 msgid "Rows"
 msgstr "Rivit"
 
-#: chrono_thumbnails/config/fields.py:211
+#: chrono_thumbnails/config/fields.py:213
 #: chrono_thumbnails/core/simplegrid.py:135
 #: chrono_thumbnails/core/simplegrid.py:144
 msgid "Tile width"
 msgstr "Laatan leveys"
 
-#: chrono_thumbnails/config/fields.py:212
+#: chrono_thumbnails/config/fields.py:214
 msgid "Tile height:"
 msgstr "Laatan korkeus:"
 
-#: chrono_thumbnails/config/fields.py:213
+#: chrono_thumbnails/config/fields.py:215
 msgid "as large as fits the sheet"
 msgstr "niin suuri kuin arkille mahtuu"
 
-#: chrono_thumbnails/config/fields.py:213
+#: chrono_thumbnails/config/fields.py:215
 msgid "from the video's shape"
 msgstr "videon muodosta"
 
-#: chrono_thumbnails/config/fields.py:213
+#: chrono_thumbnails/config/fields.py:215
 msgid "the video's own size"
 msgstr "videon oma koko"
 
-#: chrono_thumbnails/config/fields.py:214
+#: chrono_thumbnails/config/fields.py:216
 msgid "16:9 with bars in"
 msgstr "16:9 palkein"
 
-#: chrono_thumbnails/config/fields.py:214
+#: chrono_thumbnails/config/fields.py:216
 msgid "fixed"
 msgstr "kiinteä"
 
-#: chrono_thumbnails/config/fields.py:215
+#: chrono_thumbnails/config/fields.py:217
 msgid ""
 "From the video's shape: the height follows the tile width. The video's own "
 "size: the tiles at the video's size, the width too. As large as fits the "
@@ -586,50 +591,50 @@ msgstr ""
 "sen sisällä ja sen ympärillä on palkit. Kiinteä: ruutu venytetään tähän "
 "korkeuteen"
 
-#: chrono_thumbnails/config/fields.py:218
+#: chrono_thumbnails/config/fields.py:220
 msgid "Tile height"
 msgstr "Laatan korkeus"
 
-#: chrono_thumbnails/config/fields.py:219
+#: chrono_thumbnails/config/fields.py:221
 msgid "black"
 msgstr "musta"
 
-#: chrono_thumbnails/config/fields.py:219
+#: chrono_thumbnails/config/fields.py:221
 msgid "the background colour"
 msgstr "taustaväri"
 
-#: chrono_thumbnails/config/fields.py:220
+#: chrono_thumbnails/config/fields.py:222
 msgid "Bars in"
 msgstr "Palkit"
 
-#: chrono_thumbnails/config/fields.py:220
+#: chrono_thumbnails/config/fields.py:222
 msgid ""
 "The bars around the frame: black, or the background colour of the Background "
 "page"
 msgstr "Ruudun ympärillä olevat palkit: mustat tai Tausta-sivun taustaväri"
 
-#: chrono_thumbnails/config/fields.py:221
+#: chrono_thumbnails/config/fields.py:223
 msgid "Fixed tile height"
 msgstr "Kiinteä laatan korkeus"
 
-#: chrono_thumbnails/config/fields.py:221
-#: chrono_thumbnails/config/fields.py:305
+#: chrono_thumbnails/config/fields.py:223
+#: chrono_thumbnails/config/fields.py:307
 msgid "px"
 msgstr "px"
 
-#: chrono_thumbnails/config/fields.py:222
+#: chrono_thumbnails/config/fields.py:224
 msgid "Swap width and height for vertical videos"
 msgstr "Vaihda leveys ja korkeus pystyvideoilla"
 
-#: chrono_thumbnails/config/fields.py:223
+#: chrono_thumbnails/config/fields.py:225
 msgid "Tile width 400 gives 224x400 instead of 400x224 for a vertical video"
 msgstr "Laatan leveys 400 antaa pystyvideolle 224x400 eikä 400x224"
 
-#: chrono_thumbnails/config/fields.py:224
+#: chrono_thumbnails/config/fields.py:226
 msgid "Fit the columns and rows to the sheet's shape"
 msgstr "Sovita sarakkeet ja rivit arkin muotoon"
 
-#: chrono_thumbnails/config/fields.py:225
+#: chrono_thumbnails/config/fields.py:227
 msgid ""
 "For videos that are not 16:9: the columns x rows tiles are laid out in the "
 "columns and rows whose sheet comes closest to the shape of the sheet size"
@@ -637,64 +642,64 @@ msgstr ""
 "Videoille, jotka eivät ole 16:9: sarakkeet x rivit -laatat asetellaan "
 "sarakkeisiin ja riveihin, joiden arkki on lähimpänä arkin koon muotoa"
 
-#: chrono_thumbnails/config/fields.py:228
+#: chrono_thumbnails/config/fields.py:230
 msgid "Use"
 msgstr "Käyttö"
 
-#: chrono_thumbnails/config/fields.py:229
-#: chrono_thumbnails/config/fields.py:234
+#: chrono_thumbnails/config/fields.py:231
+#: chrono_thumbnails/config/fields.py:236
 msgid "Construction Set"
 msgstr "Rakennussarja"
 
-#: chrono_thumbnails/config/fields.py:229
-#: chrono_thumbnails/config/fields.py:232
+#: chrono_thumbnails/config/fields.py:231
+#: chrono_thumbnails/config/fields.py:234
 msgid "Preset"
 msgstr "Esiasetus"
 
-#: chrono_thumbnails/config/fields.py:229
-#: chrono_thumbnails/config/fields.py:235
+#: chrono_thumbnails/config/fields.py:231
+#: chrono_thumbnails/config/fields.py:237
 msgid "Slot 1"
 msgstr "Paikka 1"
 
-#: chrono_thumbnails/config/fields.py:229
-#: chrono_thumbnails/config/fields.py:236
+#: chrono_thumbnails/config/fields.py:231
+#: chrono_thumbnails/config/fields.py:238
 msgid "Slot 2"
 msgstr "Paikka 2"
 
-#: chrono_thumbnails/config/fields.py:230
-#: chrono_thumbnails/config/fields.py:237
+#: chrono_thumbnails/config/fields.py:232
+#: chrono_thumbnails/config/fields.py:239
 msgid "Slot 3"
 msgstr "Paikka 3"
 
-#: chrono_thumbnails/config/fields.py:230
+#: chrono_thumbnails/config/fields.py:232
 msgid "The layout of the Mosaic: the preset below, or one of your own layouts"
 msgstr "Mosaiikin asettelu: alla oleva esiasetus tai oma asettelusi"
 
-#: chrono_thumbnails/config/fields.py:231
+#: chrono_thumbnails/config/fields.py:233
 msgid "Mosaic, use"
 msgstr "Mosaiikki, käyttö"
 
-#: chrono_thumbnails/config/fields.py:233
+#: chrono_thumbnails/config/fields.py:235
 msgid "The presets 1 to 30; # is a small tile, a letter a larger one"
 msgstr "Esiasetukset 1–30; # on pieni laatta, kirjain suurempi"
 
-#: chrono_thumbnails/config/fields.py:239
+#: chrono_thumbnails/config/fields.py:241
 msgid "Frames:"
 msgstr "Ruudut:"
 
-#: chrono_thumbnails/config/fields.py:239
+#: chrono_thumbnails/config/fields.py:241
 msgid "one every"
 msgstr "yksi joka"
 
-#: chrono_thumbnails/config/fields.py:239
+#: chrono_thumbnails/config/fields.py:241
 msgid "spread evenly"
 msgstr "tasaisesti jaettuna"
 
-#: chrono_thumbnails/config/fields.py:240
+#: chrono_thumbnails/config/fields.py:242
 msgid "One frame every so many seconds"
 msgstr "Yksi ruutu tietyin sekuntivälein"
 
-#: chrono_thumbnails/config/fields.py:241
+#: chrono_thumbnails/config/fields.py:243
 msgid ""
 "Spread evenly: the grid decides how many frames, spread over the video. One "
 "every so many seconds: the first frame at the end of Skip the first with "
@@ -707,31 +712,31 @@ msgstr ""
 "askel sisään; videon lopun ohi menevät askeleet jätetään ottamatta, joten "
 "paikkoja voi jäädä tyhjiksi"
 
-#: chrono_thumbnails/config/fields.py:244
+#: chrono_thumbnails/config/fields.py:246
 msgid "Seconds between frames"
 msgstr "Sekuntia ruutujen välillä"
 
-#: chrono_thumbnails/config/fields.py:245
+#: chrono_thumbnails/config/fields.py:247
 msgid "When they do not fit:"
 msgstr "Kun ne eivät mahdu:"
 
-#: chrono_thumbnails/config/fields.py:246
+#: chrono_thumbnails/config/fields.py:248
 msgid "leave out what does not fit"
 msgstr "jätä pois, mikä ei mahdu"
 
-#: chrono_thumbnails/config/fields.py:246
+#: chrono_thumbnails/config/fields.py:248
 msgid "make the grid larger"
 msgstr "suurenna ruudukkoa"
 
-#: chrono_thumbnails/config/fields.py:246
+#: chrono_thumbnails/config/fields.py:248
 msgid "several sheets"
 msgstr "useita arkkeja"
 
-#: chrono_thumbnails/config/fields.py:247
+#: chrono_thumbnails/config/fields.py:249
 msgid "several sheets plus one with all frames"
 msgstr "useita arkkeja ja yksi kaikilla ruuduilla"
 
-#: chrono_thumbnails/config/fields.py:248
+#: chrono_thumbnails/config/fields.py:250
 msgid ""
 "Leave out: the frames that do not fit are not taken; a Fixed grid loses rows "
 "when the frames do not fill them. Larger: Automatic picks a larger grid, "
@@ -748,51 +753,51 @@ msgstr ""
 "yksi kaikilla ruuduilla: myös yksi arkki, jolla on kaikki ruudut, pelkällä "
 "nimellä"
 
-#: chrono_thumbnails/config/fields.py:252
+#: chrono_thumbnails/config/fields.py:254
 msgid "When they do not fit"
 msgstr "Kun ne eivät mahdu"
 
-#: chrono_thumbnails/config/fields.py:253
+#: chrono_thumbnails/config/fields.py:255
 msgid "Skip the first"
 msgstr "Ohita ensimmäiset"
 
-#: chrono_thumbnails/config/fields.py:254
+#: chrono_thumbnails/config/fields.py:256
 #: chrono_thumbnails/core/positions.py:40
 msgid "Skip the first, %"
 msgstr "Ohita ensimmäiset, %"
 
-#: chrono_thumbnails/config/fields.py:255
+#: chrono_thumbnails/config/fields.py:257
 #: chrono_thumbnails/core/positions.py:40
 msgid "Skip the first, seconds"
 msgstr "Ohita ensimmäiset, sekuntia"
 
-#: chrono_thumbnails/config/fields.py:256
+#: chrono_thumbnails/config/fields.py:258
 msgid "Skip the first, the unit"
 msgstr "Ohita ensimmäiset, yksikkö"
 
-#: chrono_thumbnails/config/fields.py:257
+#: chrono_thumbnails/config/fields.py:259
 msgid "Skip the last"
 msgstr "Ohita viimeiset"
 
-#: chrono_thumbnails/config/fields.py:258
+#: chrono_thumbnails/config/fields.py:260
 #: chrono_thumbnails/core/positions.py:41
 msgid "Skip the last, %"
 msgstr "Ohita viimeiset, %"
 
-#: chrono_thumbnails/config/fields.py:259
+#: chrono_thumbnails/config/fields.py:261
 #: chrono_thumbnails/core/positions.py:41
 msgid "Skip the last, seconds"
 msgstr "Ohita viimeiset, sekuntia"
 
-#: chrono_thumbnails/config/fields.py:260
+#: chrono_thumbnails/config/fields.py:262
 msgid "Skip the last, the unit"
 msgstr "Ohita viimeiset, yksikkö"
 
-#: chrono_thumbnails/config/fields.py:261
+#: chrono_thumbnails/config/fields.py:263
 msgid "Take the very first frame"
 msgstr "Ota aivan ensimmäinen ruutu"
 
-#: chrono_thumbnails/config/fields.py:262
+#: chrono_thumbnails/config/fields.py:264
 msgid ""
 "The first frame sits at the start of the video, or at the end of Skip the "
 "first when that is on; off, the first frame sits one step in. The step "
@@ -807,11 +812,11 @@ msgstr ""
 "miinus yksi, kun toinen on päällä, ruutujen määrällä, ja kun kumpikaan ei "
 "ole päällä, ruutujen määrällä plus yksi"
 
-#: chrono_thumbnails/config/fields.py:265
+#: chrono_thumbnails/config/fields.py:267
 msgid "Take the very last frame"
 msgstr "Ota aivan viimeinen ruutu"
 
-#: chrono_thumbnails/config/fields.py:266
+#: chrono_thumbnails/config/fields.py:268
 msgid ""
 "The last frame sits at the end of the video, or at the start of Skip the "
 "last when that is on"
@@ -819,27 +824,27 @@ msgstr ""
 "Viimeinen ruutu on videon lopussa tai Ohita viimeiset -kohdan alussa, kun se "
 "on päällä"
 
-#: chrono_thumbnails/config/fields.py:267
+#: chrono_thumbnails/config/fields.py:269
 msgid "Order:"
 msgstr "Järjestys:"
 
-#: chrono_thumbnails/config/fields.py:268
+#: chrono_thumbnails/config/fields.py:270
 msgid "column by column"
 msgstr "sarake sarakkeelta"
 
-#: chrono_thumbnails/config/fields.py:268
+#: chrono_thumbnails/config/fields.py:270
 msgid "row by row"
 msgstr "rivi riviltä"
 
-#: chrono_thumbnails/config/fields.py:268
+#: chrono_thumbnails/config/fields.py:270
 msgid "shuffled"
 msgstr "sekoitettu"
 
-#: chrono_thumbnails/config/fields.py:269
+#: chrono_thumbnails/config/fields.py:271
 msgid "Order"
 msgstr "Järjestys"
 
-#: chrono_thumbnails/config/fields.py:270
+#: chrono_thumbnails/config/fields.py:272
 msgid ""
 "The order in which the frames fill the tiles, for every layout type: column "
 "by column goes by the left edges of the tiles, then their tops; shuffled "
@@ -849,11 +854,11 @@ msgstr ""
 "sarakkeelta etenee laattojen vasempien reunojen mukaan, sitten niiden "
 "yläreunojen; sekoitettu antaa samalle videolle aina saman järjestyksen"
 
-#: chrono_thumbnails/config/fields.py:272
+#: chrono_thumbnails/config/fields.py:274
 msgid "Move each frame by chance, at most"
 msgstr "Siirrä kutakin ruutua sattumalta enintään"
 
-#: chrono_thumbnails/config/fields.py:273
+#: chrono_thumbnails/config/fields.py:275
 msgid ""
 "Each step between two frames is stretched or shortened by chance, by up to "
 "half this share of the step, so the frames shift along the video; every run "
@@ -863,23 +868,23 @@ msgstr ""
 "puolella tästä askeleen osuudesta, joten ruudut siirtyvät videon suunnassa; "
 "jokainen ajo arpoo uudelleen"
 
-#: chrono_thumbnails/config/fields.py:274
+#: chrono_thumbnails/config/fields.py:276
 msgid "Move each frame by chance"
 msgstr "Siirrä kutakin ruutua sattumalta"
 
-#: chrono_thumbnails/config/fields.py:275
+#: chrono_thumbnails/config/fields.py:277
 msgid "% of the step"
 msgstr "% askeleesta"
 
-#: chrono_thumbnails/config/fields.py:275 chrono_thumbnails/core/timeline.py:82
+#: chrono_thumbnails/config/fields.py:277 chrono_thumbnails/core/timeline.py:82
 msgid "Move each frame, %"
 msgstr "Siirrä kutakin ruutua, %"
 
-#: chrono_thumbnails/config/fields.py:276
+#: chrono_thumbnails/config/fields.py:278
 msgid "Try another frame when a frame is of one colour"
 msgstr "Kokeile toista ruutua, kun ruutu on yksivärinen"
 
-#: chrono_thumbnails/config/fields.py:277
+#: chrono_thumbnails/config/fields.py:279
 msgid ""
 "A frame of one colour (black, white or any other) is replaced by the frame "
 "from the middle of the step to the next frame; when that one is of one "
@@ -889,11 +894,11 @@ msgstr ""
 "askeleen puolivälistä seuraavaan ruutuun; jos sekin on yksivärinen, ruutu "
 "pysyy"
 
-#: chrono_thumbnails/config/fields.py:279
+#: chrono_thumbnails/config/fields.py:281
 msgid "Count the first"
 msgstr "Laske ensimmäiset"
 
-#: chrono_thumbnails/config/fields.py:280
+#: chrono_thumbnails/config/fields.py:282
 msgid ""
 "The first part of the video gets its own step between the frames. \"rarer\" "
 "always counts, and the middle then takes the frames the intro no longer "
@@ -907,48 +912,48 @@ msgstr ""
 "sekuntivälein, ja Mosaiikissa vain kun mahtumattomat ruudut suurentavat "
 "ruudukkoa tai lisäävät arkkeja"
 
-#: chrono_thumbnails/config/fields.py:283 chrono_thumbnails/core/timeline.py:70
+#: chrono_thumbnails/config/fields.py:285 chrono_thumbnails/core/timeline.py:70
 msgid "Intro, %"
 msgstr "Alku, %"
 
-#: chrono_thumbnails/config/fields.py:284 chrono_thumbnails/core/timeline.py:70
+#: chrono_thumbnails/config/fields.py:286 chrono_thumbnails/core/timeline.py:70
 msgid "Intro, seconds"
 msgstr "Alku, sekuntia"
 
-#: chrono_thumbnails/config/fields.py:285
+#: chrono_thumbnails/config/fields.py:287
 msgid "Intro, the unit"
 msgstr "Alku, yksikkö"
 
-#: chrono_thumbnails/config/fields.py:285
+#: chrono_thumbnails/config/fields.py:287
 msgid "as intro"
 msgstr "alkuna"
 
-#: chrono_thumbnails/config/fields.py:286
+#: chrono_thumbnails/config/fields.py:288
 msgid "Intro, the answer"
 msgstr "Alku, vastaus"
 
-#: chrono_thumbnails/config/fields.py:286
-#: chrono_thumbnails/config/fields.py:298
+#: chrono_thumbnails/config/fields.py:288
+#: chrono_thumbnails/config/fields.py:300
 msgid "and take frames"
 msgstr "ja ota ruutuja"
 
-#: chrono_thumbnails/config/fields.py:287 chrono_thumbnails/core/timeline.py:71
+#: chrono_thumbnails/config/fields.py:289 chrono_thumbnails/core/timeline.py:71
 msgid "Intro, denser"
 msgstr "Alku, tiheämmin"
 
-#: chrono_thumbnails/config/fields.py:288 chrono_thumbnails/core/timeline.py:71
+#: chrono_thumbnails/config/fields.py:290 chrono_thumbnails/core/timeline.py:71
 msgid "Intro, rarer"
 msgstr "Alku, harvemmin"
 
-#: chrono_thumbnails/config/fields.py:289 chrono_thumbnails/core/timeline.py:72
+#: chrono_thumbnails/config/fields.py:291 chrono_thumbnails/core/timeline.py:72
 msgid "Intro, every"
 msgstr "Alku, joka"
 
-#: chrono_thumbnails/config/fields.py:290
+#: chrono_thumbnails/config/fields.py:292
 msgid "Count the last"
 msgstr "Laske viimeiset"
 
-#: chrono_thumbnails/config/fields.py:291
+#: chrono_thumbnails/config/fields.py:293
 msgid ""
 "The last part of the video gets its own step between the frames, from the "
 "frame whose next one would fall in it. \"rarer\" always counts, and the "
@@ -963,43 +968,43 @@ msgstr ""
 "Mosaiikissa vain kun mahtumattomat ruudut suurentavat ruudukkoa tai lisäävät "
 "arkkeja"
 
-#: chrono_thumbnails/config/fields.py:295 chrono_thumbnails/core/timeline.py:73
+#: chrono_thumbnails/config/fields.py:297 chrono_thumbnails/core/timeline.py:73
 msgid "Outro, %"
 msgstr "Loppu, %"
 
-#: chrono_thumbnails/config/fields.py:296 chrono_thumbnails/core/timeline.py:73
+#: chrono_thumbnails/config/fields.py:298 chrono_thumbnails/core/timeline.py:73
 msgid "Outro, seconds"
 msgstr "Loppu, sekuntia"
 
-#: chrono_thumbnails/config/fields.py:297
+#: chrono_thumbnails/config/fields.py:299
 msgid "Outro, the unit"
 msgstr "Loppu, yksikkö"
 
-#: chrono_thumbnails/config/fields.py:297
+#: chrono_thumbnails/config/fields.py:299
 msgid "as outro"
 msgstr "loppuna"
 
-#: chrono_thumbnails/config/fields.py:298
+#: chrono_thumbnails/config/fields.py:300
 msgid "Outro, the answer"
 msgstr "Loppu, vastaus"
 
-#: chrono_thumbnails/config/fields.py:299 chrono_thumbnails/core/timeline.py:74
+#: chrono_thumbnails/config/fields.py:301 chrono_thumbnails/core/timeline.py:74
 msgid "Outro, denser"
 msgstr "Loppu, tiheämmin"
 
-#: chrono_thumbnails/config/fields.py:300 chrono_thumbnails/core/timeline.py:74
+#: chrono_thumbnails/config/fields.py:302 chrono_thumbnails/core/timeline.py:74
 msgid "Outro, rarer"
 msgstr "Loppu, harvemmin"
 
-#: chrono_thumbnails/config/fields.py:301 chrono_thumbnails/core/timeline.py:75
+#: chrono_thumbnails/config/fields.py:303 chrono_thumbnails/core/timeline.py:75
 msgid "Outro, every"
 msgstr "Loppu, joka"
 
-#: chrono_thumbnails/config/fields.py:303
+#: chrono_thumbnails/config/fields.py:305
 msgid "White border"
 msgstr "Valkoinen reuna"
 
-#: chrono_thumbnails/config/fields.py:304
+#: chrono_thumbnails/config/fields.py:306
 msgid ""
 "A white band of this many pixels around the frame of each tile: the frame is "
 "that much smaller than its tile"
@@ -1007,15 +1012,15 @@ msgstr ""
 "Valkoinen kaista, jonka leveys on näin monta pikseliä, kunkin laatan ruudun "
 "ympärillä: ruutu on sen verran laattaansa pienempi"
 
-#: chrono_thumbnails/config/fields.py:305
+#: chrono_thumbnails/config/fields.py:307
 msgid "White border width"
 msgstr "Valkoisen reunan leveys"
 
-#: chrono_thumbnails/config/fields.py:306
+#: chrono_thumbnails/config/fields.py:308
 msgid "Outline"
 msgstr "Reunaviiva"
 
-#: chrono_thumbnails/config/fields.py:307
+#: chrono_thumbnails/config/fields.py:309
 msgid ""
 "A line of the outline width in pixels at the very edge of each tile, inside "
 "the tile"
@@ -1023,35 +1028,35 @@ msgstr ""
 "Reunaviivan levyinen viiva pikseleinä kunkin laatan aivan reunassa, laatan "
 "sisällä"
 
-#: chrono_thumbnails/config/fields.py:308
-#: chrono_thumbnails/config/fields.py:312
-#: chrono_thumbnails/config/fields.py:329
-#: chrono_thumbnails/config/fields.py:332
-#: chrono_thumbnails/config/fields.py:345
-#: chrono_thumbnails/config/fields.py:367
-#: chrono_thumbnails/ui/optionwindows.py:119
-#: chrono_thumbnails/ui/ownwindows.py:64
+#: chrono_thumbnails/config/fields.py:310
+#: chrono_thumbnails/config/fields.py:314
+#: chrono_thumbnails/config/fields.py:331
+#: chrono_thumbnails/config/fields.py:334
+#: chrono_thumbnails/config/fields.py:347
+#: chrono_thumbnails/config/fields.py:369
+#: chrono_thumbnails/ui/optionwindows.py:123
+#: chrono_thumbnails/ui/ownwindows.py:66
 msgid "Colour"
 msgstr "Väri"
 
-#: chrono_thumbnails/config/fields.py:308
+#: chrono_thumbnails/config/fields.py:310
 msgid "Outline colour"
 msgstr "Reunaviivan väri"
 
-#: chrono_thumbnails/config/fields.py:309
+#: chrono_thumbnails/config/fields.py:311
 msgid "Outline width"
 msgstr "Reunaviivan leveys"
 
-#: chrono_thumbnails/config/fields.py:309
-#: chrono_thumbnails/config/fields.py:333
+#: chrono_thumbnails/config/fields.py:311
+#: chrono_thumbnails/config/fields.py:335
 msgid "Width"
 msgstr "Leveys"
 
-#: chrono_thumbnails/config/fields.py:310
+#: chrono_thumbnails/config/fields.py:312
 msgid "Drop shadow"
 msgstr "Varjo"
 
-#: chrono_thumbnails/config/fields.py:311
+#: chrono_thumbnails/config/fields.py:313
 msgid ""
 "The tile's shape in the shadow colour behind each tile, moved the offset in "
 "pixels to the bottom right"
@@ -1059,15 +1064,15 @@ msgstr ""
 "Laatan muoto varjon värisenä kunkin laatan takana, siirrettynä siirtymän "
 "verran pikseleinä oikealle alas"
 
-#: chrono_thumbnails/config/fields.py:312
+#: chrono_thumbnails/config/fields.py:314
 msgid "Shadow colour"
 msgstr "Varjon väri"
 
-#: chrono_thumbnails/config/fields.py:313
+#: chrono_thumbnails/config/fields.py:315
 msgid "All around"
 msgstr "Joka puolella"
 
-#: chrono_thumbnails/config/fields.py:314
+#: chrono_thumbnails/config/fields.py:316
 msgid ""
 "The shadow lies around the whole tile, the offset wide on every side, "
 "instead of to the bottom right"
@@ -1075,34 +1080,34 @@ msgstr ""
 "Varjo on koko laatan ympärillä, siirtymän levyisenä joka sivulla, eikä "
 "oikealla alhaalla"
 
-#: chrono_thumbnails/config/fields.py:315
-#: chrono_thumbnails/config/fields.py:361
+#: chrono_thumbnails/config/fields.py:317
+#: chrono_thumbnails/config/fields.py:363
 msgid "0 is invisible, 100 is solid"
 msgstr "0 on näkymätön, 100 on umpinainen"
 
-#: chrono_thumbnails/config/fields.py:315
-#: chrono_thumbnails/config/fields.py:335
-#: chrono_thumbnails/config/fields.py:361
+#: chrono_thumbnails/config/fields.py:317
+#: chrono_thumbnails/config/fields.py:337
+#: chrono_thumbnails/config/fields.py:363
 msgid "Opacity"
 msgstr "Peittävyys"
 
-#: chrono_thumbnails/config/fields.py:315
+#: chrono_thumbnails/config/fields.py:317
 msgid "Shadow opacity"
 msgstr "Varjon peittävyys"
 
-#: chrono_thumbnails/config/fields.py:316
+#: chrono_thumbnails/config/fields.py:318
 msgid "Offset"
 msgstr "Siirtymä"
 
-#: chrono_thumbnails/config/fields.py:316
+#: chrono_thumbnails/config/fields.py:318
 msgid "Shadow offset"
 msgstr "Varjon siirtymä"
 
-#: chrono_thumbnails/config/fields.py:317
+#: chrono_thumbnails/config/fields.py:319
 msgid "Cut corners"
 msgstr "Leikatut kulmat"
 
-#: chrono_thumbnails/config/fields.py:318
+#: chrono_thumbnails/config/fields.py:320
 msgid ""
 "A corner of each tile is cut off straight, like the folded corner of a page, "
 "as big as a fifth of the tile's height; the background shows in the cut"
@@ -1110,109 +1115,109 @@ msgstr ""
 "Kunkin laatan yksi kulma leikataan suoraan pois, kuten sivun taitettu kulma, "
 "viidenneksen laatan korkeudesta; tausta näkyy leikkauskohdassa"
 
-#: chrono_thumbnails/config/fields.py:320
+#: chrono_thumbnails/config/fields.py:322
 msgid "Which corners"
 msgstr "Mitkä kulmat"
 
-#: chrono_thumbnails/config/fields.py:321
+#: chrono_thumbnails/config/fields.py:323
 msgid "Which corners are cut: one of the four, or two opposite ones"
 msgstr "Mitkä kulmat leikataan: yksi neljästä tai kaksi vastakkaista"
 
-#: chrono_thumbnails/config/fields.py:322
+#: chrono_thumbnails/config/fields.py:324
 msgid "Grey scale"
 msgstr "Harmaasävy"
 
-#: chrono_thumbnails/config/fields.py:322
+#: chrono_thumbnails/config/fields.py:324
 msgid "The frames in grey; the time keeps its colour"
 msgstr "Ruudut harmaina; aika säilyttää värinsä"
 
-#: chrono_thumbnails/config/fields.py:324
+#: chrono_thumbnails/config/fields.py:326
 msgid "Show the time (00:00:00)"
 msgstr "Näytä aika (00:00:00)"
 
-#: chrono_thumbnails/config/fields.py:325
-#: chrono_thumbnails/config/fields.py:341
-#: chrono_thumbnails/ui/optionwindows.py:363
-#: chrono_thumbnails/ui/ownwindows.py:79
+#: chrono_thumbnails/config/fields.py:327
+#: chrono_thumbnails/config/fields.py:343
+#: chrono_thumbnails/ui/optionwindows.py:377
+#: chrono_thumbnails/ui/ownwindows.py:81
 msgid "Choose font"
 msgstr "Valitse fontti"
 
-#: chrono_thumbnails/config/fields.py:326
+#: chrono_thumbnails/config/fields.py:328
 msgid "The largest font size; a wider time gets a smaller font"
 msgstr "Suurin fonttikoko; leveämpi aika saa pienemmän fontin"
 
-#: chrono_thumbnails/config/fields.py:326
+#: chrono_thumbnails/config/fields.py:328
 msgid "Time font"
 msgstr "Ajan fontti"
 
-#: chrono_thumbnails/config/fields.py:327
-#: chrono_thumbnails/config/fields.py:343
+#: chrono_thumbnails/config/fields.py:329
+#: chrono_thumbnails/config/fields.py:345
 msgid "Font size"
 msgstr "Fonttikoko"
 
-#: chrono_thumbnails/config/fields.py:327
+#: chrono_thumbnails/config/fields.py:329
 msgid "Time font size"
 msgstr "Ajan fonttikoko"
 
-#: chrono_thumbnails/config/fields.py:328
-#: chrono_thumbnails/config/fields.py:344
+#: chrono_thumbnails/config/fields.py:330
+#: chrono_thumbnails/config/fields.py:346
 msgid "Bold"
 msgstr "Lihavointi"
 
-#: chrono_thumbnails/config/fields.py:328
+#: chrono_thumbnails/config/fields.py:330
 msgid "Time bold"
 msgstr "Ajan lihavointi"
 
-#: chrono_thumbnails/config/fields.py:329
+#: chrono_thumbnails/config/fields.py:331
 msgid "Time colour"
 msgstr "Ajan väri"
 
-#: chrono_thumbnails/config/fields.py:330
-#: chrono_thumbnails/config/fields.py:362
+#: chrono_thumbnails/config/fields.py:332
+#: chrono_thumbnails/config/fields.py:364
 msgid "Corner"
 msgstr "Kulma"
 
-#: chrono_thumbnails/config/fields.py:330
+#: chrono_thumbnails/config/fields.py:332
 msgid "Time corner"
 msgstr "Ajan kulma"
 
-#: chrono_thumbnails/config/fields.py:331
+#: chrono_thumbnails/config/fields.py:333
 msgid "Contour"
 msgstr "Ääriviiva"
 
-#: chrono_thumbnails/config/fields.py:332
+#: chrono_thumbnails/config/fields.py:334
 msgid "Contour colour"
 msgstr "Ääriviivan väri"
 
-#: chrono_thumbnails/config/fields.py:334
+#: chrono_thumbnails/config/fields.py:336
 msgid "Contour 1"
 msgstr "Ääriviiva 1"
 
-#: chrono_thumbnails/config/fields.py:334
+#: chrono_thumbnails/config/fields.py:336
 msgid "Contour 2"
 msgstr "Ääriviiva 2"
 
-#: chrono_thumbnails/config/fields.py:334
+#: chrono_thumbnails/config/fields.py:336
 msgid "Contour 3"
 msgstr "Ääriviiva 3"
 
-#: chrono_thumbnails/config/fields.py:334
+#: chrono_thumbnails/config/fields.py:336
 msgid "Contour width"
 msgstr "Ääriviivan leveys"
 
-#: chrono_thumbnails/config/fields.py:335
+#: chrono_thumbnails/config/fields.py:337
 msgid "Time opacity"
 msgstr "Ajan peittävyys"
 
-#: chrono_thumbnails/config/fields.py:336
+#: chrono_thumbnails/config/fields.py:338
 msgid "Widest share of the tile"
 msgstr "Laatan leveyden suurin osuus"
 
-#: chrono_thumbnails/config/fields.py:337
+#: chrono_thumbnails/config/fields.py:339
 msgid "A wider time gets a smaller font"
 msgstr "Leveämpi aika saa pienemmän fontin"
 
-#: chrono_thumbnails/config/fields.py:340
+#: chrono_thumbnails/config/fields.py:342
 msgid ""
 "Each line is a line of the header; a click on a variable in the list puts it "
 "where the cursor is. Empty: no header"
@@ -1220,43 +1225,43 @@ msgstr ""
 "Jokainen rivi on otsikon rivi; napsautus luettelon muuttujaan lisää sen "
 "kohdistimen kohtaan. Tyhjä: ei otsikkoa"
 
-#: chrono_thumbnails/config/fields.py:343
+#: chrono_thumbnails/config/fields.py:345
 msgid "Header font size"
 msgstr "Otsikon fonttikoko"
 
-#: chrono_thumbnails/config/fields.py:344
+#: chrono_thumbnails/config/fields.py:346
 msgid "Header bold"
 msgstr "Otsikon lihavointi"
 
-#: chrono_thumbnails/config/fields.py:345
+#: chrono_thumbnails/config/fields.py:347
 msgid "Header colour"
 msgstr "Otsikon väri"
 
-#: chrono_thumbnails/config/fields.py:346
+#: chrono_thumbnails/config/fields.py:348
 msgid "Header position"
 msgstr "Otsikon sijainti"
 
-#: chrono_thumbnails/config/fields.py:346
+#: chrono_thumbnails/config/fields.py:348
 msgid "Position"
 msgstr "Sijainti"
 
-#: chrono_thumbnails/config/fields.py:347
+#: chrono_thumbnails/config/fields.py:349
 msgid "Separate thousands by spaces (2 324 MB)"
 msgstr "Erota tuhannet välilyönnein (2 324 MB)"
 
-#: chrono_thumbnails/config/fields.py:348
+#: chrono_thumbnails/config/fields.py:350
 msgid "The file size in the header in bytes, MB and GB"
 msgstr "Tiedoston koko otsikossa tavuina, MB ja GB"
 
-#: chrono_thumbnails/config/fields.py:350
+#: chrono_thumbnails/config/fields.py:352
 msgid "Background colour"
 msgstr "Taustaväri"
 
-#: chrono_thumbnails/config/fields.py:351
+#: chrono_thumbnails/config/fields.py:353
 msgid "Your background"
 msgstr "Oma tausta"
 
-#: chrono_thumbnails/config/fields.py:352
+#: chrono_thumbnails/config/fields.py:354
 msgid ""
 "The picture behind the tiles and the header, centred: a larger picture is "
 "scaled down to cover the sheet, a smaller one keeps its size unless Zoom in "
@@ -1266,15 +1271,15 @@ msgstr ""
 "pienennetään peittämään arkki, pienempi säilyttää kokonsa, ellei Suurenna "
 "tilaansa pienemmät kuvat ole päällä"
 
-#: chrono_thumbnails/config/fields.py:354
+#: chrono_thumbnails/config/fields.py:356
 msgid "Background picture"
 msgstr "Taustakuva"
 
-#: chrono_thumbnails/config/fields.py:355
+#: chrono_thumbnails/config/fields.py:357
 msgid "Watermark"
 msgstr "Vesileima"
 
-#: chrono_thumbnails/config/fields.py:356
+#: chrono_thumbnails/config/fields.py:358
 msgid ""
 "The picture over the whole sheet in the chosen corner, inside the margin: a "
 "larger picture is scaled down to fit, a smaller one keeps its size unless "
@@ -1284,15 +1289,15 @@ msgstr ""
 "suurempi kuva pienennetään mahtumaan, pienempi säilyttää kokonsa, ellei "
 "Suurenna tilaansa pienemmät kuvat ole päällä"
 
-#: chrono_thumbnails/config/fields.py:358
+#: chrono_thumbnails/config/fields.py:360
 msgid "Watermark picture"
 msgstr "Vesileimakuva"
 
-#: chrono_thumbnails/config/fields.py:359
+#: chrono_thumbnails/config/fields.py:361
 msgid "Transparent colour"
 msgstr "Läpinäkyvä väri"
 
-#: chrono_thumbnails/config/fields.py:360
+#: chrono_thumbnails/config/fields.py:362
 msgid ""
 "Pixels of exactly this colour become transparent; the picture's own "
 "transparency is kept too"
@@ -1300,56 +1305,56 @@ msgstr ""
 "Täsmälleen tämän väriset pikselit muuttuvat läpinäkyviksi; kuvan oma "
 "läpinäkyvyys säilyy myös"
 
-#: chrono_thumbnails/config/fields.py:361
+#: chrono_thumbnails/config/fields.py:363
 msgid "Watermark opacity"
 msgstr "Vesileiman peittävyys"
 
-#: chrono_thumbnails/config/fields.py:362
+#: chrono_thumbnails/config/fields.py:364
 msgid "Watermark corner"
 msgstr "Vesileiman kulma"
 
-#: chrono_thumbnails/config/fields.py:363
+#: chrono_thumbnails/config/fields.py:365
 msgid "Zoom in pictures smaller than their room"
 msgstr "Suurenna tilaansa pienemmät kuvat"
 
-#: chrono_thumbnails/config/fields.py:364
+#: chrono_thumbnails/config/fields.py:366
 msgid ""
 "Your background and the watermark: a picture smaller than its room is scaled "
 "up to fill it"
 msgstr ""
 "Oma tausta ja vesileima: tilaansa pienempi kuva suurennetaan täyttämään se"
 
-#: chrono_thumbnails/config/fields.py:365
+#: chrono_thumbnails/config/fields.py:367
 msgid "A line around the whole sheet"
 msgstr "Viiva koko arkin ympärillä"
 
-#: chrono_thumbnails/config/fields.py:366
+#: chrono_thumbnails/config/fields.py:368
 msgid ""
 "A line of one pixel in this colour around the whole sheet, at its very edge"
 msgstr ""
 "Yhden pikselin viiva tällä värillä koko arkin ympärillä, aivan reunassa"
 
-#: chrono_thumbnails/config/fields.py:367
+#: chrono_thumbnails/config/fields.py:369
 msgid "Sheet border colour"
 msgstr "Arkin reunan väri"
 
-#: chrono_thumbnails/config/fields.py:369
+#: chrono_thumbnails/config/fields.py:371
 msgid "Save sheets:"
 msgstr "Tallenna arkit:"
 
-#: chrono_thumbnails/config/fields.py:369
+#: chrono_thumbnails/config/fields.py:371
 msgid "in this folder"
 msgstr "tähän kansioon"
 
-#: chrono_thumbnails/config/fields.py:369
+#: chrono_thumbnails/config/fields.py:371
 msgid "next to each video"
 msgstr "kunkin videon viereen"
 
-#: chrono_thumbnails/config/fields.py:370
+#: chrono_thumbnails/config/fields.py:372
 msgid "Save sheets in this folder"
 msgstr "Tallenna arkit tähän kansioon"
 
-#: chrono_thumbnails/config/fields.py:371
+#: chrono_thumbnails/config/fields.py:373
 msgid ""
 "Next to each video, or every sheet in one folder; the folder is made when it "
 "is missing"
@@ -1357,15 +1362,15 @@ msgstr ""
 "Kunkin videon viereen tai kaikki arkit yhteen kansioon; kansio luodaan, jos "
 "se puuttuu"
 
-#: chrono_thumbnails/config/fields.py:372
+#: chrono_thumbnails/config/fields.py:374
 msgid "The folder for the sheets"
 msgstr "Arkkien kansio"
 
-#: chrono_thumbnails/config/fields.py:373
+#: chrono_thumbnails/config/fields.py:375
 msgid "Keep the folder structure"
 msgstr "Säilytä kansiorakenne"
 
-#: chrono_thumbnails/config/fields.py:374
+#: chrono_thumbnails/config/fields.py:376
 msgid ""
 "The video's own folders are made again inside the folder, from the disk or "
 "share the video sits on, so videos of the same name from different folders "
@@ -1375,11 +1380,11 @@ msgstr ""
 "alkaen, jolla video on, joten samannimisten videoiden arkit eri kansioista "
 "pysyvät erillään"
 
-#: chrono_thumbnails/config/fields.py:376
+#: chrono_thumbnails/config/fields.py:378
 msgid "Delete sheets whose video is gone"
 msgstr "Poista arkit, joiden video on poissa"
 
-#: chrono_thumbnails/config/fields.py:377
+#: chrono_thumbnails/config/fields.py:379
 msgid ""
 "At Start every picture in the folder whose video has gone is deleted; a "
 "picture is kept while its video's folder cannot be reached, and one that "
@@ -1389,11 +1394,11 @@ msgstr ""
 "kuva säilyy, kun sen videon kansioon ei päästä, eikä kuvaa, jossa ei ole "
 "videota, koskaan kosketa"
 
-#: chrono_thumbnails/config/fields.py:379
+#: chrono_thumbnails/config/fields.py:381
 msgid "A folder for each video"
 msgstr "Kansio jokaiselle videolle"
 
-#: chrono_thumbnails/config/fields.py:380
+#: chrono_thumbnails/config/fields.py:382
 msgid ""
 "Each video's sheets go to a folder of their own, named after the sheet "
 "(clip.mp4); when a file of that name is there already, after the video "
@@ -1403,11 +1408,11 @@ msgstr ""
 "(clip.mp4); jos samanniminen tiedosto on jo olemassa, videon nimen mukaan "
 "ilman tiedostopäätettä, ja muuten clip.mp4_folder"
 
-#: chrono_thumbnails/config/fields.py:382
+#: chrono_thumbnails/config/fields.py:384
 msgid "A new folder for each run"
 msgstr "Uusi kansio jokaiselle ajolle"
 
-#: chrono_thumbnails/config/fields.py:383
+#: chrono_thumbnails/config/fields.py:385
 msgid ""
 "Each Start puts its sheets in a new folder Run_000001, counting up from the "
 "numbers already in that folder"
@@ -1415,23 +1420,23 @@ msgstr ""
 "Jokainen Käynnistä tallentaa arkit uuteen kansioon Run_000001, numeroiden "
 "jatkuessa kansiossa jo olevista numeroista"
 
-#: chrono_thumbnails/config/fields.py:384
+#: chrono_thumbnails/config/fields.py:386
 msgid "Name:"
 msgstr "Nimi:"
 
-#: chrono_thumbnails/config/fields.py:385
+#: chrono_thumbnails/config/fields.py:387
 msgid "both"
 msgstr "molemmat"
 
-#: chrono_thumbnails/config/fields.py:385
+#: chrono_thumbnails/config/fields.py:387
 msgid "the folder's name with a number"
 msgstr "kansion nimi ja numero"
 
-#: chrono_thumbnails/config/fields.py:385
+#: chrono_thumbnails/config/fields.py:387
 msgid "the video's name"
 msgstr "videon nimi"
 
-#: chrono_thumbnails/config/fields.py:386
+#: chrono_thumbnails/config/fields.py:388
 msgid ""
 "The video's name: clip.mp4.jpg; the folder's name with a number: the name of "
 "the video's folder with a number per sheet in that folder "
@@ -1441,15 +1446,15 @@ msgstr ""
 "numero kutakin kansion arkkia kohti (Holiday_0001.jpg); molemmat: "
 "Holiday_clip.mp4.jpg"
 
-#: chrono_thumbnails/config/fields.py:388
+#: chrono_thumbnails/config/fields.py:390
 msgid "Remove the video extension"
 msgstr "Poista videon tiedostopääte"
 
-#: chrono_thumbnails/config/fields.py:389
+#: chrono_thumbnails/config/fields.py:391
 msgid "Add a suffix"
 msgstr "Lisää pääte"
 
-#: chrono_thumbnails/config/fields.py:390
+#: chrono_thumbnails/config/fields.py:392
 msgid ""
 "The text is added to the name just before the extension, exactly as typed "
 "(clip.mp4_sheet.jpg)"
@@ -1457,23 +1462,23 @@ msgstr ""
 "Teksti lisätään nimeen juuri ennen tiedostopäätettä täsmälleen kirjoitetussa "
 "muodossa (clip.mp4_sheet.jpg)"
 
-#: chrono_thumbnails/config/fields.py:391
+#: chrono_thumbnails/config/fields.py:393
 msgid "Suffix"
 msgstr "Pääte"
 
-#: chrono_thumbnails/config/fields.py:392
+#: chrono_thumbnails/config/fields.py:394
 msgid "Videos whose sheets exist:"
 msgstr "Videot, joiden arkit ovat olemassa:"
 
-#: chrono_thumbnails/config/fields.py:392
+#: chrono_thumbnails/config/fields.py:394
 msgid "make them again"
 msgstr "tee ne uudelleen"
 
-#: chrono_thumbnails/config/fields.py:392
+#: chrono_thumbnails/config/fields.py:394
 msgid "skip them"
 msgstr "ohita ne"
 
-#: chrono_thumbnails/config/fields.py:393
+#: chrono_thumbnails/config/fields.py:395
 msgid ""
 "Skip them: a video is skipped when every file it would make is there "
 "already; only the names are looked at, not what is in the files"
@@ -1481,27 +1486,27 @@ msgstr ""
 "Ohita ne: video ohitetaan, kun kaikki sen tekemät tiedostot ovat jo "
 "olemassa; vain nimiä katsotaan, ei tiedostojen sisältöä"
 
-#: chrono_thumbnails/config/fields.py:394
+#: chrono_thumbnails/config/fields.py:396
 msgid "Videos whose sheets exist"
 msgstr "Videot, joiden arkit ovat olemassa"
 
-#: chrono_thumbnails/config/fields.py:395
+#: chrono_thumbnails/config/fields.py:397
 msgid "When the name is taken:"
 msgstr "Kun nimi on varattu:"
 
-#: chrono_thumbnails/config/fields.py:396
+#: chrono_thumbnails/config/fields.py:398
 msgid "add a number if it is another video's sheet"
 msgstr "lisää numero, jos se on toisen videon arkki"
 
-#: chrono_thumbnails/config/fields.py:396
+#: chrono_thumbnails/config/fields.py:398
 msgid "write over it"
 msgstr "kirjoita sen päälle"
 
-#: chrono_thumbnails/config/fields.py:397
+#: chrono_thumbnails/config/fields.py:399
 msgid "always add a number"
 msgstr "lisää aina numero"
 
-#: chrono_thumbnails/config/fields.py:398
+#: chrono_thumbnails/config/fields.py:400
 msgid ""
 "Write over it: the file is replaced. Another video's sheet: the first free "
 "number is added (clip.mp4_(COPY_0001).jpg), a sheet of this video itself is "
@@ -1513,31 +1518,31 @@ msgstr ""
 "tehdään uudelleen. Aina: arkki ei koskaan korvaa tiedostoa, seuraava ajo saa "
 "seuraavan numeron"
 
-#: chrono_thumbnails/config/fields.py:400
+#: chrono_thumbnails/config/fields.py:402
 msgid "When the name is taken"
 msgstr "Kun nimi on varattu"
 
-#: chrono_thumbnails/config/fields.py:401
+#: chrono_thumbnails/config/fields.py:403
 msgid "File type"
 msgstr "Tiedostotyyppi"
 
-#: chrono_thumbnails/config/fields.py:402
+#: chrono_thumbnails/config/fields.py:404
 msgid "BMP"
 msgstr "BMP"
 
-#: chrono_thumbnails/config/fields.py:402
+#: chrono_thumbnails/config/fields.py:404
 msgid "JPG"
 msgstr "JPG"
 
-#: chrono_thumbnails/config/fields.py:402
+#: chrono_thumbnails/config/fields.py:404
 msgid "PNG"
 msgstr "PNG"
 
-#: chrono_thumbnails/config/fields.py:402
+#: chrono_thumbnails/config/fields.py:404
 msgid "TIFF"
 msgstr "TIFF"
 
-#: chrono_thumbnails/config/fields.py:403
+#: chrono_thumbnails/config/fields.py:405
 msgid ""
 "The file type of the sheets, the frame files and the combined picture; BMP "
 "and TIFF files are many times larger than JPG"
@@ -1545,27 +1550,27 @@ msgstr ""
 "Arkkien, ruututiedostojen ja yhdistetyn kuvan tiedostotyyppi; BMP- ja TIFF-"
 "tiedostot ovat moninkertaisesti JPG:tä suurempia"
 
-#: chrono_thumbnails/config/fields.py:405
+#: chrono_thumbnails/config/fields.py:407
 msgid "JPEG quality"
 msgstr "JPEG-laatu"
 
-#: chrono_thumbnails/config/fields.py:405
+#: chrono_thumbnails/config/fields.py:407
 msgid "Quality"
 msgstr "Laatu"
 
-#: chrono_thumbnails/config/fields.py:406
+#: chrono_thumbnails/config/fields.py:408
 msgid "Give the files the video's date and time"
 msgstr "Anna tiedostoille videon päivämäärä ja kellonaika"
 
-#: chrono_thumbnails/config/fields.py:407
+#: chrono_thumbnails/config/fields.py:409
 msgid "The sheet gets the date and time of the video's last change"
 msgstr "Arkki saa videon viimeisimmän muutoksen päivämäärän ja kellonajan"
 
-#: chrono_thumbnails/config/fields.py:409
+#: chrono_thumbnails/config/fields.py:411
 msgid "Also save each frame as a picture"
 msgstr "Tallenna myös jokainen ruutu kuvana"
 
-#: chrono_thumbnails/config/fields.py:410
+#: chrono_thumbnails/config/fields.py:412
 msgid ""
 "Each frame of a sheet is also saved as a picture of its own next to the "
 "sheet, named after it with the frame's number from 0000: clip.mp4.0002.jpg"
@@ -1573,11 +1578,11 @@ msgstr ""
 "Arkin jokainen ruutu tallennetaan myös omana kuvanaan arkin viereen, "
 "nimettynä arkin mukaan ruudun numerolla alkaen 0000: clip.mp4.0002.jpg"
 
-#: chrono_thumbnails/config/fields.py:412
+#: chrono_thumbnails/config/fields.py:414
 msgid "With the tile effects"
 msgstr "Laattatehosteineen"
 
-#: chrono_thumbnails/config/fields.py:413
+#: chrono_thumbnails/config/fields.py:415
 msgid ""
 "Each frame file gets the tile effects and the time of the profile, as its "
 "tile on the sheet; the shadow lies outside the tile and is left out"
@@ -1585,29 +1590,29 @@ msgstr ""
 "Jokainen ruututiedosto saa profiilin laattatehosteet ja ajan, kuten sen "
 "laatta arkilla; varjo on laatan ulkopuolella ja jätetään pois"
 
-#: chrono_thumbnails/config/fields.py:415
+#: chrono_thumbnails/config/fields.py:417
 msgid "With the watermark"
 msgstr "Vesileimalla"
 
-#: chrono_thumbnails/config/fields.py:416
+#: chrono_thumbnails/config/fields.py:418
 msgid ""
 "Each frame file gets the profile's watermark, when it is on, in its corner"
 msgstr ""
 "Jokainen ruututiedosto saa profiilin vesileiman kulmaansa, kun se on päällä"
 
-#: chrono_thumbnails/config/fields.py:417
+#: chrono_thumbnails/config/fields.py:419
 msgid "At the video's own size"
 msgstr "Videon omassa koossa"
 
-#: chrono_thumbnails/config/fields.py:418
+#: chrono_thumbnails/config/fields.py:420
 msgid "Each frame file at the video's own size instead of the size of its tile"
 msgstr "Jokainen ruututiedosto videon omassa koossa laattansa koon sijaan"
 
-#: chrono_thumbnails/config/fields.py:419
+#: chrono_thumbnails/config/fields.py:421
 msgid "The time in the name"
 msgstr "Aika nimessä"
 
-#: chrono_thumbnails/config/fields.py:420
+#: chrono_thumbnails/config/fields.py:422
 msgid ""
 "The frame's time is added to the name of each frame file: clip.mp4.0002 - "
 "00-01-05.jpg"
@@ -1615,11 +1620,11 @@ msgstr ""
 "Ruudun aika lisätään kunkin ruututiedoston nimeen: clip.mp4.0002 - "
 "00-01-05.jpg"
 
-#: chrono_thumbnails/config/fields.py:421
+#: chrono_thumbnails/config/fields.py:423
 msgid "Also put all sheets of a run in one picture"
 msgstr "Laita myös ajon kaikki arkit yhteen kuvaan"
 
-#: chrono_thumbnails/config/fields.py:422
+#: chrono_thumbnails/config/fields.py:424
 msgid ""
 "After a run, the sheets it made are put in one picture, named after the "
 "folder the first video is in (_Holiday.all.jpg), in the folder of the first "
@@ -1629,19 +1634,19 @@ msgstr ""
 "kansion mukaan, jossa ensimmäinen video on (_Holiday.all.jpg), ensimmäisen "
 "arkin kansioon"
 
-#: chrono_thumbnails/config/fields.py:424
+#: chrono_thumbnails/config/fields.py:426
 msgid "Side by side"
 msgstr "Rinnakkain"
 
-#: chrono_thumbnails/config/fields.py:425
+#: chrono_thumbnails/config/fields.py:427
 msgid "The sheets side by side in one row; otherwise one under the other"
 msgstr "Arkit rinnakkain yhdellä rivillä; muuten allekkain"
 
-#: chrono_thumbnails/config/fields.py:426
+#: chrono_thumbnails/config/fields.py:428
 msgid "Sheets per picture"
 msgstr "Arkkeja kuvaa kohti"
 
-#: chrono_thumbnails/config/fields.py:427
+#: chrono_thumbnails/config/fields.py:429
 msgid ""
 "All: every sheet of the run in one picture; a number: a picture per so many "
 "sheets, numbered (_Holiday.all_pack.0001.jpg)"
@@ -1649,37 +1654,37 @@ msgstr ""
 "Kaikki: ajon jokainen arkki yhdessä kuvassa; luku: yksi kuva näin monta "
 "arkkia kohti, numeroituna (_Holiday.all_pack.0001.jpg)"
 
-#: chrono_thumbnails/config/fields.py:430
+#: chrono_thumbnails/config/fields.py:432
 msgid "Language"
 msgstr "Kieli"
 
-#: chrono_thumbnails/config/fields.py:432
-#: chrono_thumbnails/config/fields.py:433
+#: chrono_thumbnails/config/fields.py:434
+#: chrono_thumbnails/config/fields.py:435
 msgid "Theme"
 msgstr "Teema"
 
-#: chrono_thumbnails/config/fields.py:433
+#: chrono_thumbnails/config/fields.py:435
 msgid "Dark"
 msgstr "Tumma"
 
-#: chrono_thumbnails/config/fields.py:433
+#: chrono_thumbnails/config/fields.py:435
 msgid "Follow the system"
 msgstr "Järjestelmän mukaan"
 
-#: chrono_thumbnails/config/fields.py:433
+#: chrono_thumbnails/config/fields.py:435
 msgid "Light"
 msgstr "Vaalea"
 
-#: chrono_thumbnails/config/fields.py:434
+#: chrono_thumbnails/config/fields.py:436
 msgid "Light or dark windows; Follow the system switches along with the system"
 msgstr ""
 "Vaaleat tai tummat ikkunat; Järjestelmän mukaan vaihtuu järjestelmän mukana"
 
-#: chrono_thumbnails/config/fields.py:435
+#: chrono_thumbnails/config/fields.py:437
 msgid "UI scaling"
 msgstr "Käyttöliittymän skaalaus"
 
-#: chrono_thumbnails/config/fields.py:436
+#: chrono_thumbnails/config/fields.py:438
 msgid ""
 "How large every window of the program is drawn: its text, buttons, boxes and "
 "spacing"
@@ -1687,49 +1692,49 @@ msgstr ""
 "Kuinka suurina ohjelman jokainen ikkuna piirretään: sen teksti, painikkeet, "
 "kentät ja välit"
 
-#: chrono_thumbnails/config/fields.py:437
-#: chrono_thumbnails/config/fields.py:440
-#: chrono_thumbnails/ui/settingswindow.py:115
+#: chrono_thumbnails/config/fields.py:439
+#: chrono_thumbnails/config/fields.py:442
+#: chrono_thumbnails/ui/settingswindow.py:123
 msgid "Check for updates"
 msgstr "Tarkista päivitykset"
 
-#: chrono_thumbnails/config/fields.py:438
+#: chrono_thumbnails/config/fields.py:440
 msgid "Daily"
 msgstr "Päivittäin"
 
-#: chrono_thumbnails/config/fields.py:438
+#: chrono_thumbnails/config/fields.py:440
 msgid "Monthly"
 msgstr "Kuukausittain"
 
-#: chrono_thumbnails/config/fields.py:438
+#: chrono_thumbnails/config/fields.py:440
 msgid "Quarterly"
 msgstr "Neljännesvuosittain"
 
-#: chrono_thumbnails/config/fields.py:438
+#: chrono_thumbnails/config/fields.py:440
 msgid "Weekly"
 msgstr "Viikoittain"
 
-#: chrono_thumbnails/config/fields.py:439
+#: chrono_thumbnails/config/fields.py:441
 msgid "Never"
 msgstr "Ei koskaan"
 
-#: chrono_thumbnails/config/fields.py:440
+#: chrono_thumbnails/config/fields.py:442
 msgid ""
 "How often the program asks GitHub for a newer version; Check Now asks at once"
 msgstr ""
 "Kuinka usein ohjelma kysyy GitHubilta uudempaa versiota; Tarkista nyt kysyy "
 "heti"
 
-#: chrono_thumbnails/config/fields.py:441
-#: chrono_thumbnails/ui/optionwindows.py:887
+#: chrono_thumbnails/config/fields.py:443
+#: chrono_thumbnails/ui/optionwindows.py:912
 msgid "Video Extensions"
 msgstr "Videoiden tiedostopäätteet"
 
-#: chrono_thumbnails/config/fields.py:441
+#: chrono_thumbnails/config/fields.py:443
 msgid "Videos"
 msgstr "Videot"
 
-#: chrono_thumbnails/config/fields.py:442
+#: chrono_thumbnails/config/fields.py:444
 msgid ""
 "The extensions a file must have to count as a video, for Add Folders, Add "
 "Files and a drop on the window; the button opens the list to tick them"
@@ -1738,15 +1743,15 @@ msgstr ""
 "kohdissa Lisää kansioita, Lisää tiedostoja ja ikkunaan pudottaessa; painike "
 "avaa luettelon, josta ne valitaan"
 
-#: chrono_thumbnails/config/fields.py:444
+#: chrono_thumbnails/config/fields.py:446
 msgid "Longest time for one sheet"
 msgstr "Pisin aika yhdelle arkille"
 
-#: chrono_thumbnails/config/fields.py:444
+#: chrono_thumbnails/config/fields.py:446
 msgid "Timeouts"
 msgstr "Aikarajat"
 
-#: chrono_thumbnails/config/fields.py:445
+#: chrono_thumbnails/config/fields.py:447
 msgid ""
 "A video whose sheet takes longer than this is stopped and fails with a "
 "message; the run goes on with the next video. One call to ffprobe or ffmpeg "
@@ -1844,11 +1849,71 @@ msgstr "{new!r} ei kelpaa profiilin nimeksi"
 msgid "a profile named {new} already exists"
 msgstr "profiili nimeltä {new} on jo olemassa"
 
-#: chrono_thumbnails/config/settings.py:120
+#: chrono_thumbnails/config/settings.py:124
 #, python-brace-format
 msgid "{tab}: {name} had an unusable value; it is back at its default"
 msgstr ""
 "{tab}: kentän {name} arvo oli käyttökelvoton; se on palannut oletukseensa"
+
+#: chrono_thumbnails/config/shortcuts.py:14
+msgid "Main window"
+msgstr "Pääikkuna"
+
+#: chrono_thumbnails/config/shortcuts.py:14
+msgid "Settings window"
+msgstr "Asetusikkuna"
+
+#: chrono_thumbnails/config/shortcuts.py:15
+#: chrono_thumbnails/ui/mainwindow.py:399
+#: chrono_thumbnails/ui/mainwindow.py:1262
+#: chrono_thumbnails/ui/updatewindows.py:75
+msgid "Stop"
+msgstr "Pysäytä"
+
+#: chrono_thumbnails/config/shortcuts.py:28
+msgid "Add files"
+msgstr "Lisää tiedostoja"
+
+#: chrono_thumbnails/config/shortcuts.py:29
+msgid "Add folders"
+msgstr "Lisää kansioita"
+
+#: chrono_thumbnails/config/shortcuts.py:30
+#: chrono_thumbnails/ui/mainwindow.py:401
+msgid "Remove"
+msgstr "Poista"
+
+#: chrono_thumbnails/config/shortcuts.py:31
+msgid "Clear the list"
+msgstr "Tyhjennä luettelo"
+
+#: chrono_thumbnails/config/shortcuts.py:32
+#: chrono_thumbnails/ui/mainwindow.py:412
+msgid "Start"
+msgstr "Käynnistä"
+
+#: chrono_thumbnails/config/shortcuts.py:33
+#: chrono_thumbnails/ui/mainwindow.py:413
+#: chrono_thumbnails/ui/mainwindow.py:1334
+#: chrono_thumbnails/ui/settingswindow.py:94
+msgid "Settings"
+msgstr "Asetukset"
+
+#: chrono_thumbnails/config/shortcuts.py:34
+msgid "About"
+msgstr "Tietoja"
+
+#: chrono_thumbnails/config/shortcuts.py:35
+msgid "Show or hide the drawing"
+msgstr "Näytä tai piilota piirros"
+
+#: chrono_thumbnails/config/shortcuts.py:36
+msgid "Previous section"
+msgstr "Edellinen osio"
+
+#: chrono_thumbnails/config/shortcuts.py:37
+msgid "Next section"
+msgstr "Seuraava osio"
 
 #: chrono_thumbnails/core/autogrid.py:61
 msgid "a gap, the margin or the header is below zero"
@@ -2457,7 +2522,7 @@ msgid "Check for Update"
 msgstr "Tarkista päivitys"
 
 #: chrono_thumbnails/ui/aboutwindow.py:34
-#: chrono_thumbnails/ui/settingswindow.py:177
+#: chrono_thumbnails/ui/settingswindow.py:185
 #: chrono_thumbnails/ui/updatewindows.py:74
 msgid "Close"
 msgstr "Sulje"
@@ -2488,7 +2553,7 @@ msgstr ""
 "tietokoneella"
 
 #: chrono_thumbnails/ui/leaving.py:27
-#: chrono_thumbnails/ui/settingswindow.py:117
+#: chrono_thumbnails/ui/settingswindow.py:125
 msgid "Factory reset"
 msgstr "Tehdasasetukset"
 
@@ -2501,240 +2566,220 @@ msgstr "Päivitystä ei voitu käynnistää: {reason}"
 msgid "Update"
 msgstr "Päivitä"
 
-#: chrono_thumbnails/ui/mainwindow.py:161
+#: chrono_thumbnails/ui/mainwindow.py:165
 msgid "Ready for processing"
 msgstr "Valmis käsiteltäväksi"
 
-#: chrono_thumbnails/ui/mainwindow.py:162
+#: chrono_thumbnails/ui/mainwindow.py:166
 msgid "Skipped: sheet exists"
 msgstr "Ohitettu: arkki on olemassa"
 
-#: chrono_thumbnails/ui/mainwindow.py:163
+#: chrono_thumbnails/ui/mainwindow.py:167
 msgid "Cancelled"
 msgstr "Peruttu"
 
-#: chrono_thumbnails/ui/mainwindow.py:164
+#: chrono_thumbnails/ui/mainwindow.py:168
 msgid "Lists of videos (*.txt *.lst);;All files (*)"
 msgstr "Videoluettelot (*.txt *.lst);;Kaikki tiedostot (*)"
 
-#: chrono_thumbnails/ui/mainwindow.py:165
+#: chrono_thumbnails/ui/mainwindow.py:169
 msgid "%v of %m frames, %p%"
 msgstr "%v / %m ruutua, %p%"
 
-#: chrono_thumbnails/ui/mainwindow.py:314
+#: chrono_thumbnails/ui/mainwindow.py:318
 msgid "Date"
 msgstr "Päiväys"
 
-#: chrono_thumbnails/ui/mainwindow.py:334
+#: chrono_thumbnails/ui/mainwindow.py:338
 msgid "Add Folders"
 msgstr "Lisää kansioita"
 
-#: chrono_thumbnails/ui/mainwindow.py:335
+#: chrono_thumbnails/ui/mainwindow.py:339
 msgid "Add Files"
 msgstr "Lisää tiedostoja"
 
-#: chrono_thumbnails/ui/mainwindow.py:336
-#: chrono_thumbnails/ui/mainwindow.py:573
+#: chrono_thumbnails/ui/mainwindow.py:340
+#: chrono_thumbnails/ui/mainwindow.py:578
 msgid "Add URL"
 msgstr "Lisää URL"
 
-#: chrono_thumbnails/ui/mainwindow.py:337
+#: chrono_thumbnails/ui/mainwindow.py:341
 msgid "Add videos by web address (http, https, ftp, …), one per line"
 msgstr ""
 "Lisää videoita verkko-osoitteella (http, https, ftp, …), yksi riviä kohti"
 
-#: chrono_thumbnails/ui/mainwindow.py:344
-#: chrono_thumbnails/ui/mainwindow.py:1092
-#: chrono_thumbnails/ui/mainwindow.py:1220
+#: chrono_thumbnails/ui/mainwindow.py:348
+#: chrono_thumbnails/ui/mainwindow.py:1109
+#: chrono_thumbnails/ui/mainwindow.py:1237
 msgid "Progress"
 msgstr "Edistyminen"
 
-#: chrono_thumbnails/ui/mainwindow.py:345
+#: chrono_thumbnails/ui/mainwindow.py:349
 msgid "Items: 0"
 msgstr "Kohteita: 0"
 
-#: chrono_thumbnails/ui/mainwindow.py:358
+#: chrono_thumbnails/ui/mainwindow.py:362
 msgid "Length"
 msgstr "Pituus"
 
-#: chrono_thumbnails/ui/mainwindow.py:358
+#: chrono_thumbnails/ui/mainwindow.py:362
 msgid "Size"
 msgstr "Koko"
 
-#: chrono_thumbnails/ui/mainwindow.py:386
+#: chrono_thumbnails/ui/mainwindow.py:390
 msgid "Move the chosen videos to the top of the list"
 msgstr "Siirrä valitut videot luettelon alkuun"
 
-#: chrono_thumbnails/ui/mainwindow.py:388
+#: chrono_thumbnails/ui/mainwindow.py:392
 msgid "Move the chosen videos one place up"
 msgstr "Siirrä valittuja videoita yksi paikka ylös"
 
-#: chrono_thumbnails/ui/mainwindow.py:390
+#: chrono_thumbnails/ui/mainwindow.py:394
 msgid "Move the chosen videos one place down"
 msgstr "Siirrä valittuja videoita yksi paikka alas"
 
-#: chrono_thumbnails/ui/mainwindow.py:392
+#: chrono_thumbnails/ui/mainwindow.py:396
 msgid "Move the chosen videos to the bottom of the list"
 msgstr "Siirrä valitut videot luettelon loppuun"
 
-#: chrono_thumbnails/ui/mainwindow.py:395
-#: chrono_thumbnails/ui/mainwindow.py:1245
-#: chrono_thumbnails/ui/updatewindows.py:75
-msgid "Stop"
-msgstr "Pysäytä"
-
-#: chrono_thumbnails/ui/mainwindow.py:396
+#: chrono_thumbnails/ui/mainwindow.py:400
 msgid "Stop making sheets; the work waits while you are asked"
 msgstr "Lopeta arkkien tekeminen; työ odottaa, kun sinulta kysytään"
 
-#: chrono_thumbnails/ui/mainwindow.py:397
-msgid "Remove"
-msgstr "Poista"
-
-#: chrono_thumbnails/ui/mainwindow.py:398
+#: chrono_thumbnails/ui/mainwindow.py:402
 msgid "Clear All"
 msgstr "Tyhjennä kaikki"
 
-#: chrono_thumbnails/ui/mainwindow.py:399
+#: chrono_thumbnails/ui/mainwindow.py:403
 msgid "Remove every video from the list"
 msgstr "Poista jokainen video luettelosta"
 
-#: chrono_thumbnails/ui/mainwindow.py:400
+#: chrono_thumbnails/ui/mainwindow.py:404
 msgid "Clear Completed"
 msgstr "Tyhjennä valmiit"
 
-#: chrono_thumbnails/ui/mainwindow.py:401
+#: chrono_thumbnails/ui/mainwindow.py:405
 #, python-brace-format
 msgid "Remove the videos marked {mark}"
 msgstr "Poista videot, joiden merkki on {mark}"
 
-#: chrono_thumbnails/ui/mainwindow.py:402
+#: chrono_thumbnails/ui/mainwindow.py:406
 msgid "Import List"
 msgstr "Tuo luettelo"
 
-#: chrono_thumbnails/ui/mainwindow.py:403
+#: chrono_thumbnails/ui/mainwindow.py:407
 msgid "Add the videos of a list file to this list"
 msgstr "Lisää luettelotiedoston videot tähän luetteloon"
 
-#: chrono_thumbnails/ui/mainwindow.py:404
+#: chrono_thumbnails/ui/mainwindow.py:408
 msgid "Export List"
 msgstr "Vie luettelo"
 
-#: chrono_thumbnails/ui/mainwindow.py:405
+#: chrono_thumbnails/ui/mainwindow.py:409
 msgid "Write this list of videos to a file"
 msgstr "Kirjoita tämä videoluettelo tiedostoon"
 
-#: chrono_thumbnails/ui/mainwindow.py:408
-msgid "Start"
-msgstr "Käynnistä"
-
-#: chrono_thumbnails/ui/mainwindow.py:409
-#: chrono_thumbnails/ui/mainwindow.py:1317
-#: chrono_thumbnails/ui/settingswindow.py:87
-msgid "Settings"
-msgstr "Asetukset"
-
-#: chrono_thumbnails/ui/mainwindow.py:410
-#: chrono_thumbnails/ui/mainwindow.py:413
+#: chrono_thumbnails/ui/mainwindow.py:414
+#: chrono_thumbnails/ui/mainwindow.py:417
 msgid "The profiles, where the sheets go, and the program's own settings"
 msgstr "Profiilit, arkkien kohde ja ohjelman omat asetukset"
 
-#: chrono_thumbnails/ui/mainwindow.py:444
+#: chrono_thumbnails/ui/mainwindow.py:448
 msgid "The profile used for every video in the run"
 msgstr "Ajon jokaiselle videolle käytettävä profiili"
 
-#: chrono_thumbnails/ui/mainwindow.py:448
-#: chrono_thumbnails/ui/settingswindow.py:294
+#: chrono_thumbnails/ui/mainwindow.py:452
+#: chrono_thumbnails/ui/settingswindow.py:303
 msgid "Profile:"
 msgstr "Profiili:"
 
-#: chrono_thumbnails/ui/mainwindow.py:462
+#: chrono_thumbnails/ui/mainwindow.py:466
 msgid "Sort:"
 msgstr "Järjestä:"
 
-#: chrono_thumbnails/ui/mainwindow.py:477
+#: chrono_thumbnails/ui/mainwindow.py:481
 msgid "How many videos are worked on at the same time"
 msgstr "Kuinka monta videota käsitellään yhtä aikaa"
 
-#: chrono_thumbnails/ui/mainwindow.py:484
+#: chrono_thumbnails/ui/mainwindow.py:488
 msgid "Videos at the same time:"
 msgstr "Videoita yhtä aikaa:"
 
-#: chrono_thumbnails/ui/mainwindow.py:535
+#: chrono_thumbnails/ui/mainwindow.py:539
 #, python-brace-format
 msgid "The default profile could not be saved ({value})."
 msgstr "Oletusprofiilia ei voitu tallentaa ({value})."
 
-#: chrono_thumbnails/ui/mainwindow.py:553
+#: chrono_thumbnails/ui/mainwindow.py:558
 msgid "Add a folder"
 msgstr "Lisää kansio"
 
-#: chrono_thumbnails/ui/mainwindow.py:559
+#: chrono_thumbnails/ui/mainwindow.py:564
 #, python-brace-format
 msgid "The settings could not be written ({reason})."
 msgstr "Asetuksia ei voitu tallentaa ({reason})."
 
-#: chrono_thumbnails/ui/mainwindow.py:566
+#: chrono_thumbnails/ui/mainwindow.py:571
 msgid "Add videos"
 msgstr "Lisää videoita"
 
-#: chrono_thumbnails/ui/mainwindow.py:566
-#: chrono_thumbnails/ui/settingswindow.py:971
+#: chrono_thumbnails/ui/mainwindow.py:571
+#: chrono_thumbnails/ui/settingswindow.py:976
 #, python-brace-format
 msgid "Videos ({patterns});;All files (*)"
 msgstr "Videot ({patterns});;Kaikki tiedostot (*)"
 
-#: chrono_thumbnails/ui/mainwindow.py:573
+#: chrono_thumbnails/ui/mainwindow.py:578
 msgid "Web addresses of videos, one per line (http, https, ftp, …):"
 msgstr "Videoiden verkko-osoitteet, yksi riviä kohti (http, https, ftp, …):"
 
-#: chrono_thumbnails/ui/mainwindow.py:578
+#: chrono_thumbnails/ui/mainwindow.py:583
 #, python-brace-format
 msgid "{address}: not a web address of a video"
 msgstr "{address}: ei ole videon verkko-osoite"
 
-#: chrono_thumbnails/ui/mainwindow.py:605
+#: chrono_thumbnails/ui/mainwindow.py:610
 msgid "Remove this video from the list"
 msgstr "Poista tämä video luettelosta"
 
-#: chrono_thumbnails/ui/mainwindow.py:632
+#: chrono_thumbnails/ui/mainwindow.py:637
 msgid "unreadable"
 msgstr "ei luettavissa"
 
-#: chrono_thumbnails/ui/mainwindow.py:701
+#: chrono_thumbnails/ui/mainwindow.py:718
 msgid "Export the list of videos"
 msgstr "Vie videoluettelo"
 
-#: chrono_thumbnails/ui/mainwindow.py:708
+#: chrono_thumbnails/ui/mainwindow.py:725
 #, python-brace-format
 msgid "The list could not be written ({value})"
 msgstr "Luetteloa ei voitu kirjoittaa ({value})"
 
-#: chrono_thumbnails/ui/mainwindow.py:710
+#: chrono_thumbnails/ui/mainwindow.py:727
 #, python-brace-format
 msgid "List written: {name}"
 msgstr "Luettelo kirjoitettu: {name}"
 
-#: chrono_thumbnails/ui/mainwindow.py:715
+#: chrono_thumbnails/ui/mainwindow.py:732
 msgid "Import a list of videos"
 msgstr "Tuo videoluettelo"
 
-#: chrono_thumbnails/ui/mainwindow.py:721
+#: chrono_thumbnails/ui/mainwindow.py:738
 #, python-brace-format
 msgid "The list could not be read ({value})"
 msgstr "Luetteloa ei voitu lukea ({value})"
 
-#: chrono_thumbnails/ui/mainwindow.py:736
+#: chrono_thumbnails/ui/mainwindow.py:753
 #, python-brace-format
 msgid "{shortened}: not found"
 msgstr "{shortened}: ei löytynyt"
 
-#: chrono_thumbnails/ui/mainwindow.py:738
+#: chrono_thumbnails/ui/mainwindow.py:755
 #, python-brace-format
 msgid "{name} holds no videos"
 msgstr "{name} ei sisällä videoita"
 
-#: chrono_thumbnails/ui/mainwindow.py:819
+#: chrono_thumbnails/ui/mainwindow.py:836
 msgid ""
 "Sort the list of files by name; press again to turn it around, and once more "
 "to use the order you added them in"
@@ -2742,7 +2787,7 @@ msgstr ""
 "Järjestä tiedostoluettelo nimen mukaan; paina uudelleen kääntääksesi "
 "järjestyksen ja vielä kerran käyttääksesi lisäysjärjestystä"
 
-#: chrono_thumbnails/ui/mainwindow.py:821
+#: chrono_thumbnails/ui/mainwindow.py:838
 msgid ""
 "Sort the list of files by the file's date and time; press again to turn it "
 "around, and once more to use the order you added them in"
@@ -2751,22 +2796,22 @@ msgstr ""
 "uudelleen kääntääksesi järjestyksen ja vielä kerran käyttääksesi "
 "lisäysjärjestystä"
 
-#: chrono_thumbnails/ui/mainwindow.py:984
+#: chrono_thumbnails/ui/mainwindow.py:1001
 #, python-brace-format
 msgid "{address}: not a file or folder on this computer"
 msgstr "{address}: ei ole tiedosto tai kansio tällä tietokoneella"
 
-#: chrono_thumbnails/ui/mainwindow.py:1028
+#: chrono_thumbnails/ui/mainwindow.py:1045
 #, python-brace-format
 msgid "Items: {topLevelItemCount}"
 msgstr "Kohteita: {topLevelItemCount}"
 
-#: chrono_thumbnails/ui/mainwindow.py:1046
-#: chrono_thumbnails/ui/settingswindow.py:980
+#: chrono_thumbnails/ui/mainwindow.py:1063
+#: chrono_thumbnails/ui/settingswindow.py:985
 msgid "Not available yet"
 msgstr "Ei vielä käytettävissä"
 
-#: chrono_thumbnails/ui/mainwindow.py:1047
+#: chrono_thumbnails/ui/mainwindow.py:1064
 #, python-brace-format
 msgid ""
 "These settings take effect in a later version:\n"
@@ -2782,66 +2827,66 @@ msgstr ""
 "Valitse muut asetukset kohdassa Profiilit tai Asetukset tehdäksesi arkkeja "
 "nyt."
 
-#: chrono_thumbnails/ui/mainwindow.py:1070
+#: chrono_thumbnails/ui/mainwindow.py:1087
 msgid "Progress: looking for sheets whose video is gone…"
 msgstr "Edistyminen: etsitään arkkeja, joiden video on poissa…"
 
-#: chrono_thumbnails/ui/mainwindow.py:1078
+#: chrono_thumbnails/ui/mainwindow.py:1095
 #, python-brace-format
 msgid "The output folder could not be gone through ({error})"
 msgstr "Tulostuskansiota ei voitu käydä läpi ({error})"
 
-#: chrono_thumbnails/ui/mainwindow.py:1082
+#: chrono_thumbnails/ui/mainwindow.py:1099
 #, python-brace-format
 msgid "Deleted {count} sheet whose video is gone"
 msgid_plural "Deleted {count} sheets whose video is gone"
 msgstr[0] "Poistettu {count} arkki, jonka video on poissa"
 msgstr[1] "Poistettu {count} arkkia, joiden video on poissa"
 
-#: chrono_thumbnails/ui/mainwindow.py:1167
+#: chrono_thumbnails/ui/mainwindow.py:1184
 #, python-brace-format
 msgid "{note} (and {count} more)"
 msgid_plural "{note} (and {count} more)"
 msgstr[0] "{note} (ja {count} muu)"
 msgstr[1] "{note} (ja {count} muuta)"
 
-#: chrono_thumbnails/ui/mainwindow.py:1171
+#: chrono_thumbnails/ui/mainwindow.py:1188
 #, python-brace-format
 msgid "{output} already existed"
 msgstr "{output} oli jo olemassa"
 
-#: chrono_thumbnails/ui/mainwindow.py:1180
+#: chrono_thumbnails/ui/mainwindow.py:1197
 #, python-brace-format
 msgid "Failed: {error}"
 msgstr "Epäonnistui: {error}"
 
-#: chrono_thumbnails/ui/mainwindow.py:1206
+#: chrono_thumbnails/ui/mainwindow.py:1223
 msgid "Progress: combining the sheets into one picture…"
 msgstr "Edistyminen: yhdistetään arkit yhdeksi kuvaksi…"
 
-#: chrono_thumbnails/ui/mainwindow.py:1213
+#: chrono_thumbnails/ui/mainwindow.py:1230
 #, python-brace-format
 msgid "Combined picture: {files}"
 msgstr "Yhdistetty kuva: {files}"
 
-#: chrono_thumbnails/ui/mainwindow.py:1215
+#: chrono_thumbnails/ui/mainwindow.py:1232
 #, python-brace-format
 msgid "Combine all files into one picture: {error}"
 msgstr "Kaikkien tiedostojen yhdistäminen yhdeksi kuvaksi: {error}"
 
-#: chrono_thumbnails/ui/mainwindow.py:1245
+#: chrono_thumbnails/ui/mainwindow.py:1262
 msgid "Are you sure you want to abort the running process?"
 msgstr "Haluatko varmasti keskeyttää käynnissä olevan prosessin?"
 
-#: chrono_thumbnails/ui/mainwindow.py:1246
+#: chrono_thumbnails/ui/mainwindow.py:1263
 msgid "Yes, abort"
 msgstr "Kyllä, keskeytä"
 
-#: chrono_thumbnails/ui/mainwindow.py:1247
+#: chrono_thumbnails/ui/mainwindow.py:1264
 msgid "Continue processing"
 msgstr "Jatka käsittelyä"
 
-#: chrono_thumbnails/ui/mainwindow.py:1317
+#: chrono_thumbnails/ui/mainwindow.py:1334
 #, python-brace-format
 msgid ""
 "The settings could not be written ({reason}); the window sizes and the last "
@@ -2850,99 +2895,99 @@ msgstr ""
 "Asetuksia ei voitu tallentaa ({reason}); ikkunoiden kokoja ja viimeisintä "
 "profiilia ei säilytetä."
 
-#: chrono_thumbnails/ui/optionwindows.py:77
+#: chrono_thumbnails/ui/optionwindows.py:81
 msgid "Takes effect in a later version."
 msgstr "Tulee voimaan myöhemmässä versiossa."
 
-#: chrono_thumbnails/ui/optionwindows.py:85
+#: chrono_thumbnails/ui/optionwindows.py:89
 #, python-brace-format
 msgid "{family}, Bold, {size}"
 msgstr "{family}, lihavoitu, {size}"
 
-#: chrono_thumbnails/ui/optionwindows.py:85
+#: chrono_thumbnails/ui/optionwindows.py:89
 #, python-brace-format
 msgid "{family}, {size}"
 msgstr "{family}, {size}"
 
-#: chrono_thumbnails/ui/optionwindows.py:93
+#: chrono_thumbnails/ui/optionwindows.py:97
 msgid "Color"
 msgstr "Väri"
 
-#: chrono_thumbnails/ui/optionwindows.py:249
+#: chrono_thumbnails/ui/optionwindows.py:261
 msgid "Choose…"
 msgstr "Valitse…"
 
-#: chrono_thumbnails/ui/optionwindows.py:343
+#: chrono_thumbnails/ui/optionwindows.py:357
 #, python-brace-format
 msgid "Change ({choice})"
 msgstr "Muuta ({choice})"
 
-#: chrono_thumbnails/ui/optionwindows.py:411
+#: chrono_thumbnails/ui/optionwindows.py:425
 #, python-brace-format
 msgid "No preset {number}"
 msgstr "Ei esiasetusta {number}"
 
-#: chrono_thumbnails/ui/optionwindows.py:444
+#: chrono_thumbnails/ui/optionwindows.py:458
 msgid "Video Extensions…"
 msgstr "Videoiden tiedostopäätteet…"
 
-#: chrono_thumbnails/ui/optionwindows.py:450
+#: chrono_thumbnails/ui/optionwindows.py:464
 #, python-brace-format
 msgid "Video Extensions… ({picked} of {known})"
 msgstr "Videoiden tiedostopäätteet… ({picked} / {known})"
 
-#: chrono_thumbnails/ui/optionwindows.py:496
+#: chrono_thumbnails/ui/optionwindows.py:510
 msgid "Variables:"
 msgstr "Muuttujat:"
 
-#: chrono_thumbnails/ui/optionwindows.py:514
+#: chrono_thumbnails/ui/optionwindows.py:528
 #, python-brace-format
 msgid "{meaning}: click to put it where the cursor is"
 msgstr "{meaning}: napsauta lisätäksesi kohdistimen kohtaan"
 
-#: chrono_thumbnails/ui/optionwindows.py:526
+#: chrono_thumbnails/ui/optionwindows.py:540
 msgid "Choose image"
 msgstr "Valitse kuva"
 
-#: chrono_thumbnails/ui/optionwindows.py:600
+#: chrono_thumbnails/ui/optionwindows.py:614
 #, python-brace-format
 msgid "{reason}. {hover}"
 msgstr "{reason}. {hover}"
 
-#: chrono_thumbnails/ui/optionwindows.py:890
+#: chrono_thumbnails/ui/optionwindows.py:915
 msgid "Add files with the following extensions"
 msgstr "Lisää tiedostot, joilla on seuraavat tiedostopäätteet"
 
-#: chrono_thumbnails/ui/ownwindows.py:44
+#: chrono_thumbnails/ui/ownwindows.py:46
 msgid "Pictures (*.png *.jpg *.jpeg *.bmp *.webp);;All files (*)"
 msgstr "Kuvat (*.png *.jpg *.jpeg *.bmp *.webp);;Kaikki tiedostot (*)"
 
-#: chrono_thumbnails/ui/ownwindows.py:150
+#: chrono_thumbnails/ui/ownwindows.py:152
 msgid "Include subfolders"
 msgstr "Sisällytä alikansiot"
 
-#: chrono_thumbnails/ui/ownwindows.py:152
+#: chrono_thumbnails/ui/ownwindows.py:154
 msgid "Also the videos in the folders inside the folder you pick"
 msgstr "Myös valitsemasi kansion sisällä olevien kansioiden videot"
 
-#: chrono_thumbnails/ui/settingswindow.py:88
+#: chrono_thumbnails/ui/settingswindow.py:95
 #, python-brace-format
 msgid "{program} - Settings"
 msgstr "{program} - Asetukset"
 
-#: chrono_thumbnails/ui/settingswindow.py:97
+#: chrono_thumbnails/ui/settingswindow.py:104
 msgid "Profiles"
 msgstr "Profiilit"
 
-#: chrono_thumbnails/ui/settingswindow.py:116
+#: chrono_thumbnails/ui/settingswindow.py:124
 msgid "Check Now"
 msgstr "Tarkista nyt"
 
-#: chrono_thumbnails/ui/settingswindow.py:118
+#: chrono_thumbnails/ui/settingswindow.py:126
 msgid "Delete All Settings"
 msgstr "Poista kaikki asetukset"
 
-#: chrono_thumbnails/ui/settingswindow.py:119
+#: chrono_thumbnails/ui/settingswindow.py:127
 msgid ""
 "Deletes every profile, every setting and every window size and position, and "
 "starts the program again"
@@ -2950,7 +2995,7 @@ msgstr ""
 "Poistaa jokaisen profiilin, jokaisen asetuksen sekä jokaisen ikkunan koon ja "
 "sijainnin ja käynnistää ohjelman uudelleen"
 
-#: chrono_thumbnails/ui/settingswindow.py:120
+#: chrono_thumbnails/ui/settingswindow.py:128
 msgid ""
 "Every profile, template and setting will be deleted. Backup your data first "
 "if you want to keep them. A factory reset cannot be undone."
@@ -2958,16 +3003,16 @@ msgstr ""
 "Kaikki profiilit, mallit ja asetukset poistetaan. Varmuuskopioi tietosi "
 "ensin, jos haluat säilyttää ne. Tehdasasetusten palautusta ei voi kumota."
 
-#: chrono_thumbnails/ui/settingswindow.py:122
+#: chrono_thumbnails/ui/settingswindow.py:130
 msgid "Reset"
 msgstr "Palauta"
 
-#: chrono_thumbnails/ui/settingswindow.py:170
+#: chrono_thumbnails/ui/settingswindow.py:178
 #, python-brace-format
 msgid "Preview: {title}"
 msgstr "Esikatselu: {title}"
 
-#: chrono_thumbnails/ui/settingswindow.py:176
+#: chrono_thumbnails/ui/settingswindow.py:184
 #, python-brace-format
 msgid ""
 "Grid {columns} x {rows}, thumbnails {thumbnail_width} x {thumbnail_height}, "
@@ -2976,73 +3021,74 @@ msgstr ""
 "Ruudukko {columns} x {rows}, pikkukuvat {thumbnail_width} x "
 "{thumbnail_height}, arkki {width} x {height} pikseliä"
 
-#: chrono_thumbnails/ui/settingswindow.py:277
+#: chrono_thumbnails/ui/settingswindow.py:286
 msgid "The profile the pages under Profiles show and change"
 msgstr "Profiili, jota Profiilit-kohdan sivut näyttävät ja muuttavat"
 
-#: chrono_thumbnails/ui/settingswindow.py:278
+#: chrono_thumbnails/ui/settingswindow.py:287
 msgid "New profile, with the defaults"
 msgstr "Uusi profiili oletuksilla"
 
-#: chrono_thumbnails/ui/settingswindow.py:279
+#: chrono_thumbnails/ui/settingswindow.py:288
 msgid "Rename the profile"
 msgstr "Nimeä profiili uudelleen"
 
-#: chrono_thumbnails/ui/settingswindow.py:280
-#: chrono_thumbnails/ui/settingswindow.py:777
+#: chrono_thumbnails/ui/settingswindow.py:289
+#: chrono_thumbnails/ui/settingswindow.py:799
 msgid "Delete the profile"
 msgstr "Poista profiili"
 
-#: chrono_thumbnails/ui/settingswindow.py:282
+#: chrono_thumbnails/ui/settingswindow.py:291
 msgid "Show or hide the drawing of the sheet"
 msgstr "Näytä tai piilota arkin piirros"
 
-#: chrono_thumbnails/ui/settingswindow.py:284
+#: chrono_thumbnails/ui/settingswindow.py:293
 msgid "More"
 msgstr "Lisää"
 
-#: chrono_thumbnails/ui/settingswindow.py:286
+#: chrono_thumbnails/ui/settingswindow.py:295
 msgid "Save as…"
 msgstr "Tallenna nimellä…"
 
-#: chrono_thumbnails/ui/settingswindow.py:287
+#: chrono_thumbnails/ui/settingswindow.py:296
 msgid "Import…"
 msgstr "Tuo…"
 
-#: chrono_thumbnails/ui/settingswindow.py:288
+#: chrono_thumbnails/ui/settingswindow.py:297
 msgid "Export…"
 msgstr "Vie…"
 
-#: chrono_thumbnails/ui/settingswindow.py:333
-#: chrono_thumbnails/ui/settingswindow.py:1022
+#: chrono_thumbnails/ui/settingswindow.py:339
+#: chrono_thumbnails/ui/settingswindow.py:1027
 msgid "Restore Defaults"
 msgstr "Palauta oletukset"
 
-#: chrono_thumbnails/ui/settingswindow.py:337
+#: chrono_thumbnails/ui/settingswindow.py:343
 msgid "OK"
 msgstr "OK"
 
-#: chrono_thumbnails/ui/settingswindow.py:338
+#: chrono_thumbnails/ui/settingswindow.py:344
 msgid "Apply"
 msgstr "Käytä"
 
-#: chrono_thumbnails/ui/settingswindow.py:339
-#: chrono_thumbnails/ui/settingswindow.py:546
-#: chrono_thumbnails/ui/settingswindow.py:1023
-#: chrono_thumbnails/ui/settingswindow.py:1085
+#: chrono_thumbnails/ui/settingswindow.py:345
+#: chrono_thumbnails/ui/settingswindow.py:563
+#: chrono_thumbnails/ui/settingswindow.py:1028
+#: chrono_thumbnails/ui/settingswindow.py:1098
+#: chrono_thumbnails/ui/shortcutpage.py:65
 #: chrono_thumbnails/ui/updatewindows.py:77
 msgid "Cancel"
 msgstr "Peruuta"
 
-#: chrono_thumbnails/ui/settingswindow.py:563
+#: chrono_thumbnails/ui/settingswindow.py:585
 msgid "This value cannot be used; the setting keeps its previous value."
 msgstr "Tätä arvoa ei voi käyttää; asetus säilyttää aiemman arvonsa."
 
-#: chrono_thumbnails/ui/settingswindow.py:649
+#: chrono_thumbnails/ui/settingswindow.py:671
 msgid "Profile name:"
 msgstr "Profiilin nimi:"
 
-#: chrono_thumbnails/ui/settingswindow.py:656
+#: chrono_thumbnails/ui/settingswindow.py:678
 msgid ""
 "A profile name cannot be empty, start or end with a space, start with a dot, "
 "or hold a slash."
@@ -3050,114 +3096,114 @@ msgstr ""
 "Profiilin nimi ei voi olla tyhjä, alkaa tai päättyä välilyöntiin, alkaa "
 "pisteellä tai sisältää vinoviivaa."
 
-#: chrono_thumbnails/ui/settingswindow.py:658
+#: chrono_thumbnails/ui/settingswindow.py:680
 #, python-brace-format
 msgid "A profile named {name} already exists."
 msgstr "Profiili nimeltä {name} on jo olemassa."
 
-#: chrono_thumbnails/ui/settingswindow.py:667
+#: chrono_thumbnails/ui/settingswindow.py:689
 #, python-brace-format
 msgid "The profile could not be saved ({reason})."
 msgstr "Profiilia ei voitu tallentaa ({reason})."
 
-#: chrono_thumbnails/ui/settingswindow.py:674
-#: chrono_thumbnails/ui/settingswindow.py:676
+#: chrono_thumbnails/ui/settingswindow.py:696
+#: chrono_thumbnails/ui/settingswindow.py:698
 msgid "New profile"
 msgstr "Uusi profiili"
 
-#: chrono_thumbnails/ui/settingswindow.py:683
-#: chrono_thumbnails/ui/settingswindow.py:684
+#: chrono_thumbnails/ui/settingswindow.py:705
+#: chrono_thumbnails/ui/settingswindow.py:706
 msgid "Save the profile as"
 msgstr "Tallenna profiili nimellä"
 
-#: chrono_thumbnails/ui/settingswindow.py:683
+#: chrono_thumbnails/ui/settingswindow.py:705
 #, python-brace-format
 msgid "{original} copy"
 msgstr "{original} kopio"
 
-#: chrono_thumbnails/ui/settingswindow.py:693
-#: chrono_thumbnails/ui/settingswindow.py:699
+#: chrono_thumbnails/ui/settingswindow.py:715
+#: chrono_thumbnails/ui/settingswindow.py:721
 msgid "Rename profile"
 msgstr "Nimeä profiili uudelleen"
 
-#: chrono_thumbnails/ui/settingswindow.py:699
+#: chrono_thumbnails/ui/settingswindow.py:721
 #, python-brace-format
 msgid "The profile could not be renamed ({reason})."
 msgstr "Profiilia ei voitu nimetä uudelleen ({reason})."
 
-#: chrono_thumbnails/ui/settingswindow.py:715
-#: chrono_thumbnails/ui/settingswindow.py:720
+#: chrono_thumbnails/ui/settingswindow.py:737
+#: chrono_thumbnails/ui/settingswindow.py:742
 msgid "Delete profile"
 msgstr "Poista profiili"
 
-#: chrono_thumbnails/ui/settingswindow.py:715
+#: chrono_thumbnails/ui/settingswindow.py:737
 #, python-brace-format
 msgid "Delete the profile {name}?"
 msgstr "Poistetaanko profiili {name}?"
 
-#: chrono_thumbnails/ui/settingswindow.py:720
+#: chrono_thumbnails/ui/settingswindow.py:742
 #, python-brace-format
 msgid "The profile could not be deleted ({reason})."
 msgstr "Profiilia ei voitu poistaa ({reason})."
 
-#: chrono_thumbnails/ui/settingswindow.py:731
+#: chrono_thumbnails/ui/settingswindow.py:753
 msgid "Import a profile"
 msgstr "Tuo profiili"
 
-#: chrono_thumbnails/ui/settingswindow.py:731
+#: chrono_thumbnails/ui/settingswindow.py:753
 #, python-brace-format
 msgid "Profiles (*{SUFFIX});;All files (*)"
 msgstr "Profiilit (*{SUFFIX});;Kaikki tiedostot (*)"
 
-#: chrono_thumbnails/ui/settingswindow.py:738
-#: chrono_thumbnails/ui/settingswindow.py:741
-#: chrono_thumbnails/ui/settingswindow.py:745
-#: chrono_thumbnails/ui/settingswindow.py:750
+#: chrono_thumbnails/ui/settingswindow.py:760
+#: chrono_thumbnails/ui/settingswindow.py:763
+#: chrono_thumbnails/ui/settingswindow.py:767
+#: chrono_thumbnails/ui/settingswindow.py:772
 msgid "Import profile"
 msgstr "Tuo profiili"
 
-#: chrono_thumbnails/ui/settingswindow.py:738
+#: chrono_thumbnails/ui/settingswindow.py:760
 #, python-brace-format
 msgid "{chosen} could not be imported: {error}."
 msgstr "Kohdetta {chosen} ei voitu tuoda: {error}."
 
-#: chrono_thumbnails/ui/settingswindow.py:741
+#: chrono_thumbnails/ui/settingswindow.py:763
 #, python-brace-format
 msgid "{chosen} could not be read ({reason})."
 msgstr "Kohdetta {chosen} ei voitu lukea ({reason})."
 
-#: chrono_thumbnails/ui/settingswindow.py:745
+#: chrono_thumbnails/ui/settingswindow.py:767
 #, python-brace-format
 msgid "A profile named {name} already exists. Name of the imported profile:"
 msgstr "Profiili nimeltä {name} on jo olemassa. Tuodun profiilin nimi:"
 
-#: chrono_thumbnails/ui/settingswindow.py:758
+#: chrono_thumbnails/ui/settingswindow.py:780
 msgid "Export the profile"
 msgstr "Vie profiili"
 
-#: chrono_thumbnails/ui/settingswindow.py:758
+#: chrono_thumbnails/ui/settingswindow.py:780
 #, python-brace-format
 msgid "Profiles (*{SUFFIX})"
 msgstr "Profiilit (*{SUFFIX})"
 
-#: chrono_thumbnails/ui/settingswindow.py:765
+#: chrono_thumbnails/ui/settingswindow.py:787
 msgid "Export profile"
 msgstr "Vie profiili"
 
-#: chrono_thumbnails/ui/settingswindow.py:765
+#: chrono_thumbnails/ui/settingswindow.py:787
 #, python-brace-format
 msgid "The profile could not be written to {path} ({reason})."
 msgstr "Profiilia ei voitu kirjoittaa kohteeseen {path} ({reason})."
 
-#: chrono_thumbnails/ui/settingswindow.py:777
+#: chrono_thumbnails/ui/settingswindow.py:799
 msgid "The last profile cannot be deleted"
 msgstr "Viimeistä profiilia ei voi poistaa"
 
-#: chrono_thumbnails/ui/settingswindow.py:971
+#: chrono_thumbnails/ui/settingswindow.py:976
 msgid "Preview a video"
 msgstr "Esikatsele videota"
 
-#: chrono_thumbnails/ui/settingswindow.py:981
+#: chrono_thumbnails/ui/settingswindow.py:986
 #, python-brace-format
 msgid ""
 "These settings take effect in a later version:\n"
@@ -3168,34 +3214,34 @@ msgstr ""
 "\n"
 "{settings}"
 
-#: chrono_thumbnails/ui/settingswindow.py:993
+#: chrono_thumbnails/ui/settingswindow.py:998
 msgid "Reading the video…"
 msgstr "Luetaan videota…"
 
-#: chrono_thumbnails/ui/settingswindow.py:998
+#: chrono_thumbnails/ui/settingswindow.py:1003
 #, python-brace-format
 msgid "Frame {done} of {total}…"
 msgstr "Ruutu {done} / {total}…"
 
-#: chrono_thumbnails/ui/settingswindow.py:1008
+#: chrono_thumbnails/ui/settingswindow.py:1013
 #, python-brace-format
 msgid "The preview could not be made: {error}"
 msgstr "Esikatselua ei voitu tehdä: {error}"
 
-#: chrono_thumbnails/ui/settingswindow.py:1025
+#: chrono_thumbnails/ui/settingswindow.py:1030
 msgid "Restore defaults"
 msgstr "Palauta oletukset"
 
-#: chrono_thumbnails/ui/settingswindow.py:1025
+#: chrono_thumbnails/ui/settingswindow.py:1030
 msgid "Restore the default values on this page?"
 msgstr "Palautetaanko tämän sivun oletusarvot?"
 
-#: chrono_thumbnails/ui/settingswindow.py:1053
+#: chrono_thumbnails/ui/settingswindow.py:1062
 #, python-brace-format
 msgid "The profile {name} could not be saved ({reason})."
 msgstr "Profiilia {name} ei voitu tallentaa ({reason})."
 
-#: chrono_thumbnails/ui/settingswindow.py:1061
+#: chrono_thumbnails/ui/settingswindow.py:1070
 #, python-brace-format
 msgid ""
 "The settings could not be saved ({reason}); they apply until the program "
@@ -3204,19 +3250,19 @@ msgstr ""
 "Asetuksia ei voitu tallentaa ({reason}); ne ovat voimassa, kunnes ohjelma "
 "suljetaan."
 
-#: chrono_thumbnails/ui/settingswindow.py:1082
+#: chrono_thumbnails/ui/settingswindow.py:1095
 msgid "Save the changes you made in Settings?"
 msgstr "Tallennetaanko Asetuksiin tehdyt muutokset?"
 
-#: chrono_thumbnails/ui/settingswindow.py:1082
+#: chrono_thumbnails/ui/settingswindow.py:1095
 msgid "Unsaved changes"
 msgstr "Tallentamattomat muutokset"
 
-#: chrono_thumbnails/ui/settingswindow.py:1083
+#: chrono_thumbnails/ui/settingswindow.py:1096
 msgid "Discard"
 msgstr "Hylkää"
 
-#: chrono_thumbnails/ui/settingswindow.py:1084
+#: chrono_thumbnails/ui/settingswindow.py:1097
 msgid "Save"
 msgstr "Tallenna"
 
@@ -3281,66 +3327,93 @@ msgstr ""
 "arkin tekeminen kesti kauemmin kuin Pisin aika yhdelle arkille ({text} "
 "sekuntia, Ohjelma), joten tämä video pysäytettiin"
 
-#: chrono_thumbnails/ui/sketchpane.py:78
+#: chrono_thumbnails/ui/shortcutpage.py:57
+msgid "Press the new key"
+msgstr "Paina uutta näppäintä"
+
+#: chrono_thumbnails/ui/shortcutpage.py:62
+#, python-brace-format
+msgid "Press a key for \"{action}\""
+msgstr "Paina näppäintä toiminnolle \"{action}\""
+
+#: chrono_thumbnails/ui/shortcutpage.py:100
+msgid "This key has already been assigned"
+msgstr "Tämä näppäin on jo käytössä"
+
+#: chrono_thumbnails/ui/shortcutpage.py:102
+#, python-brace-format
+msgid "{key} is assigned to \"{owner}\". Reassign it to \"{action}\"?"
+msgstr "{key} on toiminnolla \"{owner}\". Siirretäänkö se toiminnolle \"{action}\"?"
+
+#: chrono_thumbnails/ui/shortcutpage.py:115
+#, python-brace-format
+msgid "The {key} key is reserved and cannot be assigned."
+msgstr "Näppäin {key} on varattu, eikä sitä voi määrittää."
+
+#: chrono_thumbnails/ui/shortcutpage.py:164
+msgid "no key"
+msgstr "ei näppäintä"
+
+#: chrono_thumbnails/ui/sketchpane.py:81
 #, python-brace-format
 msgid "{count} tile"
 msgid_plural "{count} tiles"
 msgstr[0] "{count} laatta"
 msgstr[1] "{count} laattaa"
 
-#: chrono_thumbnails/ui/sketchpane.py:80
+#: chrono_thumbnails/ui/sketchpane.py:83
 #, python-brace-format
 msgid "{width} x {height} px"
 msgstr "{width} x {height} px"
 
-#: chrono_thumbnails/ui/sketchpane.py:83
+#: chrono_thumbnails/ui/sketchpane.py:86
 #, python-brace-format
 msgid "a frame every {time}"
 msgstr "ruutu joka {time}"
 
-#: chrono_thumbnails/ui/sketchpane.py:87
+#: chrono_thumbnails/ui/sketchpane.py:90
 #, python-brace-format
 msgid "{count} sheet plus one with all"
 msgid_plural "{count} sheets plus one with all"
 msgstr[0] "{count} arkki ja yksi kaikilla ruuduilla"
 msgstr[1] "{count} arkkia ja yksi kaikilla ruuduilla"
 
-#: chrono_thumbnails/ui/sketchpane.py:89
+#: chrono_thumbnails/ui/sketchpane.py:92
 #, python-brace-format
 msgid "{count} sheet"
 msgid_plural "{count} sheets"
 msgstr[0] "{count} arkki"
 msgstr[1] "{count} arkkia"
 
-#: chrono_thumbnails/ui/sketchpane.py:213
+#: chrono_thumbnails/ui/sketchpane.py:216
 msgid "The length of the video the drawing is made for"
 msgstr "Videon pituus, jolle piirros tehdään"
 
-#: chrono_thumbnails/ui/sketchpane.py:219
+#: chrono_thumbnails/ui/sketchpane.py:222
 msgid "The shape of the video the drawing is made for"
 msgstr "Videon muoto, jolle piirros tehdään"
 
-#: chrono_thumbnails/ui/sketchpane.py:222
+#: chrono_thumbnails/ui/sketchpane.py:225
 msgid "A video of"
 msgstr "Video:"
 
-#: chrono_thumbnails/ui/sketchpane.py:229
+#: chrono_thumbnails/ui/sketchpane.py:232
 msgid "Preview"
 msgstr "Esikatselu"
 
-#: chrono_thumbnails/ui/sketchpane.py:230
+#: chrono_thumbnails/ui/sketchpane.py:233
 msgid ""
 "Choose a video and make its real sheet with these settings, saved or not"
 msgstr ""
 "Valitse video ja tee sen oikea arkki näillä asetuksilla, tallennetuilla tai "
 "ei"
 
-#: chrono_thumbnails/ui/sketchpane.py:276
+#: chrono_thumbnails/ui/sketchpane.py:279
 #, python-brace-format
 msgid "No sheet: {error}"
 msgstr "Ei arkkia: {error}"
 
-#: chrono_thumbnails/ui/sketchpane.py:332
+#: chrono_thumbnails/ui/sketchpane.py:333
 msgid "Drawing"
 msgstr "Piirros"
 
