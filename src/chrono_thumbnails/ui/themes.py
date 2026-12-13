@@ -10,9 +10,10 @@ from dataclasses import dataclass, fields
 from PySide6.QtGui import QColor, QPalette
 
 # --- Version ------------------------------------------------------------
-__version__ = "themes.py 3.0.141"
+__version__ = "themes.py 3.1.160"
 
 # --- Version history ----------------------------------------------------
+# v3.1.160: The groove of a scroll bar #1A1C1F dark and #FFFFFF light, as section 9.2 of the application requirements
 # v3.0.141: Dark base and indicator_fill #1A1C1F, as section 3.4 of the application requirements
 # v3.0.140: Initial: the Dark and Light tables, from Breeze Dark and Breeze Light (D-036)
 
@@ -81,7 +82,7 @@ DARK = Theme(
     frame="#303336", header_top="#37393d", header_bottom="#323538", header_border="#4f5154", highlight="#3daee9",
     highlighted_text="#fcfcfc", focus="#3daee9", tooltip_base="#292c30", tooltip_text="#fcfcfc", link="#1d99f3",
     link_visited="#9b59b6", bright_text="#da4453", light="#3c3f43", midlight="#33363a", mid="#1a1c1e", dark="#0f1012",
-    shadow="#000000", scrollbar_groove="#202326", scrollbar_handle="#4e5155", scrollbar_handle_hover="#3daee9",
+    shadow="#000000", scrollbar_groove="#1a1c1f", scrollbar_handle="#4e5155", scrollbar_handle_hover="#3daee9",
     slider_groove="#4e5155", indicator_border="#8e9093", indicator_fill="#1a1c1f", indicator_mark="#3daee9", menu_base="#292c30",
     separator="#3c3f43", icon="#fcfcfc", icon_folder="#3daee9", icon_information="#3daee9", icon_warning="#f67400",
     icon_critical="#da4453", icon_on_colour="#ffffff", danger="#d9302c", sample_tile="#6b6f76", sample_mark="#2f7fd4",
@@ -94,7 +95,7 @@ LIGHT = Theme(
     frame="#c6c8ca", header_top="#f3f4f5", header_bottom="#e3e5e7", header_border="#c6c8ca", highlight="#3daee9",
     highlighted_text="#ffffff", focus="#3daee9", tooltip_base="#f7f7f7", tooltip_text="#232629", link="#2980b9",
     link_visited="#7f8c8d", bright_text="#da4453", light="#ffffff", midlight="#f7f7f7", mid="#c6c8ca", dark="#888e93",
-    shadow="#474a4c", scrollbar_groove="#eff0f1", scrollbar_handle="#b8babc", scrollbar_handle_hover="#3daee9",
+    shadow="#474a4c", scrollbar_groove="#ffffff", scrollbar_handle="#b8babc", scrollbar_handle_hover="#3daee9",
     slider_groove="#c6c8ca", indicator_border="#8c9196", indicator_fill="#ffffff", indicator_mark="#3daee9", menu_base="#ffffff",
     separator="#d1d3d5", icon="#232629", icon_folder="#3daee9", icon_information="#3daee9", icon_warning="#f67400",
     icon_critical="#da4453", icon_on_colour="#ffffff", danger="#d9302c", sample_tile="#6b6f76", sample_mark="#2f7fd4",

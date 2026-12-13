@@ -14,9 +14,10 @@ from chrono_thumbnails.ui.themeicons import OwnFileIcons
 from chrono_thumbnails.ui.themes import DARK, LIGHT, Theme, colour_names, theme_in_use
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_themes.py 3.0.141"
+__version__ = "test_ui_themes.py 3.1.160"
 
 # --- Version history ----------------------------------------------------
+# v3.1.160: The scroll bar groove #1A1C1F and #FFFFFF, as section 9.2 of the application requirements
 # v3.0.141: Every colour of both themes is the one of section 3.4 of the application requirements
 # v3.0.140: Initial (D-036)
 
@@ -32,7 +33,7 @@ REQUIRED_COLOURS: dict[str, tuple[str, str]] = {
     "focus": ("#3DAEE9", "#3DAEE9"), "tooltip_base": ("#292C30", "#F7F7F7"), "tooltip_text": ("#FCFCFC", "#232629"),
     "link": ("#1D99F3", "#2980B9"), "link_visited": ("#9B59B6", "#7F8C8D"), "bright_text": ("#DA4453", "#DA4453"),
     "light": ("#3C3F43", "#FFFFFF"), "midlight": ("#33363A", "#F7F7F7"), "mid": ("#1A1C1E", "#C6C8CA"),
-    "dark": ("#0F1012", "#888E93"), "shadow": ("#000000", "#474A4C"), "scrollbar_groove": ("#202326", "#EFF0F1"),
+    "dark": ("#0F1012", "#888E93"), "shadow": ("#000000", "#474A4C"), "scrollbar_groove": ("#1A1C1F", "#FFFFFF"),
     "scrollbar_handle": ("#4E5155", "#B8BABC"), "scrollbar_handle_hover": ("#3DAEE9", "#3DAEE9"),
     "slider_groove": ("#4E5155", "#C6C8CA"), "indicator_border": ("#8E9093", "#8C9196"), "indicator_fill": ("#1A1C1F", "#FFFFFF"),
     "indicator_mark": ("#3DAEE9", "#3DAEE9"), "menu_base": ("#292C30", "#FFFFFF"), "separator": ("#3C3F43", "#D1D3D5"),

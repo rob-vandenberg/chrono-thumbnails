@@ -1000,3 +1000,9 @@ Apply. The new texts are in all 12 languages. The new tests fail on 3.1.157.
 
 The About box's licence field has the colour (`frame`) and the rounded corners of a group frame, as section 16.1 item 6 of the
 application requirements now says; it was a square border in the colour of a field's outline. Only how it looks: no reviewers.
+
+## 3.1.160 (2026-12-13): scroll bars as section 4 and 9.2 say
+
+A scroll bar's handle stands 2 pixels (scaled) from the sides of its groove and touches the ends; before, it stood 2 pixels from
+the ends too. The groove is `#1A1C1F` in Dark and `#FFFFFF` in Light, as table 9.2 of the application requirements. Scroll bars
+draw no border. Only how it looks: no reviewers.
