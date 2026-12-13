@@ -25,9 +25,10 @@ from chrono_thumbnails.ui.themes import colour as theme_colour
 from chrono_thumbnails.core.language import _, ngettext
 
 # --- Version ------------------------------------------------------------
-__version__ = "sketchpane.py 3.1.156"
+__version__ = "sketchpane.py 3.1.157"
 
 # --- Version history ----------------------------------------------------
+# v3.1.157: The strip's tab in scrollbar_handle, 10 pixels wide with 1 free on each side (the owner)
 # v3.1.156: The strip stays while the pane is open, its triangle pointing where a click takes the pane; clicked only, never dragged
 #           (the owner, as Chrono IP Scanner)
 # v3.0.140: The tiles and marks of the drawing take their colours from the theme table (D-036)
@@ -93,7 +94,7 @@ def plan_summary(plan: SheetPlan) -> str:
 
 
 LEAST_SKETCH_HEIGHT = 60  # pixels at 100 %: the drawing is never lower than this (D-031, D-034)
-TAB_WIDTH = 7  # pixels at 100 %: the tab on the closed strip that opens the pane again
+TAB_INSET = 1  # pixels at 100 % free on each side of the strip's tab, which fills the rest: 10 of the 12 (the owner, 3.1.157)
 
 class SheetSketch(QWidget):
     """The sheet as the profile lays it out, scaled to the pane: the background, the header's lines, and every tile numbered in
@@ -339,16 +340,17 @@ class PaneStrip(QWidget):
         self.update()
 
     def tab(self) -> QRect:
-        wide = min(self.width(), scaled_size(TAB_WIDTH))
+        inset = scaled_size(TAB_INSET)  # the same on both sides at every scale, where 10 + 1 + 1 do not scale to whole pixels
+        wide = max(1, self.width() - 2 * inset)
         high = self.fontMetrics().height() * 2
-        return QRect(0, (self.height() - high) // 2, wide, high)
+        return QRect(inset, (self.height() - high) // 2, wide, high)
 
     @override
     def paintEvent(self, event: QPaintEvent) -> None:
         painter = QPainter(self)
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
         place = self.tab()
-        painter.fillRect(place, self.palette().color(QPalette.ColorRole.Button).darker(112))
+        painter.fillRect(place, theme_colour("scrollbar_handle"))  # clearly seen on the window in Dark and Light (the owner, 3.1.157)
         size = place.width() * 0.45
         centre = QRectF(place).center()
         point, back = (-size / 2, size / 2) if self.pane_open else (size / 2, -size / 2)

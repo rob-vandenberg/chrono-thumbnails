@@ -984,3 +984,7 @@ tests fail on 3.1.154.
 The strip right of the pages stays while the drawing pane is open, right of the pane; its triangle points right to open and left to
 close, and it answers a click on its tab only, no longer a drag. The handle between page and pane keeps the window's width, and the
 window's edge widens the open pane or the page, as before, now held by a test. The new strip tests fail on 3.1.155.
+
+## 3.1.157 (2026-12-13): the drawing pane strip's tab in scrollbar_handle, 10 pixels wide (D-029)
+The tab was a darkened button colour that almost vanished in Dark; it is now scrollbar_handle, and fills the margin less 1 pixel on
+each side. The new test fails on 3.1.156.

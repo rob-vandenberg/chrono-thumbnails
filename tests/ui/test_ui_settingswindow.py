@@ -28,9 +28,10 @@ from tests.ui.test_ui_sheet import fast_profile
 from tests.ui.test_ui_windows import Answers, Chooses
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_settingswindow.py 3.1.156"
+__version__ = "test_ui_settingswindow.py 3.1.157"
 
 # --- Version history ----------------------------------------------------
+# v3.1.157: The strip's tab is scrollbar_handle, 10 wide with 1 free on each side
 # v3.1.156: The strip stays with the pane open, its triangle points where a click takes the pane, clicked only; the handle keeps the window's width
 # v3.1.155: The least inside 760 x 559, worked out from the gaps of the application requirements 4, in the program's own style
 # v3.1.151: Started with --dark, Theme shows Dark, Cancel keeps it, OK keeps the stored theme unless one is chosen (D-037)
@@ -637,6 +638,36 @@ def test_the_pane_starts_open_closes_by_its_button_and_the_strip_opens_it_again(
     assert again.pane.isVisible() and again.info_button.isChecked() and again.strip.isVisible()
     again.strip.clicked.emit()  # a click on the open pane's strip closes it
     assert not again.pane.isVisible() and not again.info_button.isChecked() and again.strip.isVisible()
+
+
+@pytest.mark.parametrize("scale", [100, 150])
+def test_the_strip_s_tab_is_scrollbar_handle_10_wide_with_1_free_on_each_side_scaled(qtbot: QtBot, scale: int) -> None:
+    # 3.1.157, the owner: clearly seen on the window in Dark and Light, filling the margin, the same with the pane open and closed
+    from chrono_thumbnails.ui.programscale import program_scale, set_program_scale
+    from chrono_thumbnails.ui.themes import DARK, LIGHT, set_theme_in_use, theme_in_use
+
+    was_scale, was_theme = program_scale(), theme_in_use()
+    try:
+        set_program_scale(scale)
+        window = settings_window(qtbot, shown=True)
+        qtbot.waitUntil(lambda: window.pane.isVisible())
+        strip = window.strip
+        assert isinstance(strip, settingswindow.PaneStrip)
+        for theme in (DARK, LIGHT):
+            set_theme_in_use(theme)
+            for _round in range(2):  # open, then closed
+                image = strip.grab().toImage()
+                row = strip.tab().center().y()
+                inset = round(1 * scale / 100)  # the same on both sides: 10 + 1 + 1 at 100 %, 14 + 2 + 2 at 150 %
+                wide = strip.width() - 2 * inset
+                assert strip.width() == round(12 * scale / 100) and (scale != 100 or wide == 10)
+                filled = [x for x in range(strip.width()) if image.pixelColor(x, strip.tab().top() + 1).name() == theme.scrollbar_handle.lower()]
+                assert filled == list(range(inset, inset + wide)), (theme.name, filled)
+                assert image.pixelColor(strip.width() // 2, row).name() != theme.scrollbar_handle.lower()  # the triangle in its middle
+                window.info_button.click()
+    finally:
+        set_theme_in_use(was_theme)
+        set_program_scale(was_scale)
 
 
 def test_the_strip_answers_a_click_on_its_tab_and_nothing_else(qtbot: QtBot) -> None:
