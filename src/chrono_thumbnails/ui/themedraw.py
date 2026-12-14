@@ -17,9 +17,10 @@ from chrono_thumbnails.ui.programscale import scaled_size
 from chrono_thumbnails.ui.themes import colour
 
 # --- Version ------------------------------------------------------------
-__version__ = "themedraw.py 3.1.160"
+__version__ = "themedraw.py 3.1.161"
 
 # --- Version history ----------------------------------------------------
+# v3.1.161: A scroll bar without arrows and border, its ends rounded by 4 pixels, scaled (application requirements 2.6)
 # v3.1.160: A scroll bar's handle 2 pixels from its sides, scaled, and none from its ends (application requirements 4)
 # v3.1.155: As Chrono Disk Map: tick marks 3 pixels long, the first and last 4 from the slider's top; the groove through the handle's middle; a
 #           group's frame rounded by 4 pixels (the owner)
@@ -35,6 +36,7 @@ END_TICK_PX: float = 4.0  # the first and the last tick mark are a pixel longer,
 # start at the slider's top, the others end where they end
 GROUP_RADIUS_PX: float = 4.0  # the rounding of a group's frame, at 100 % (as Chrono Disk Map)
 SCROLLBAR_SIDE_PX = 2  # between a scroll bar's handle and its sides, at 100 %; none at its ends
+SCROLLBAR_END_RADIUS_PX: float = 4.0  # the rounding of a scroll bar's end corners, at 100 % (application requirements 2.6)
 HANDLE_RADIUS_PX: float = 4.0  # a slider handle's rounding, at 100 % (as Chrono Disk Map)
 State = QStyle.StateFlag
 PE = QStyle.PrimitiveElement
@@ -313,19 +315,22 @@ def _active(option: QStyleOptionComplex, part: QStyle.SubControl) -> bool:
 
 
 def _draw_scroll_bar(style: QStyle, option: QStyleOptionSlider, painter: QPainter, widget: QWidget | None) -> None:
-    painter.fillRect(_rect(option), colour("scrollbar_groove"))
+    painter.save()  # no border, its end corners rounded (application requirements 2.6)
+    painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+    painter.setPen(Qt.PenStyle.NoPen)
+    painter.setBrush(colour("scrollbar_groove"))
+    corner = float(scaled_size(SCROLLBAR_END_RADIUS_PX))
+    painter.drawRoundedRect(QRectF(_rect(option)), corner, corner)
+    painter.restore()
     enabled = _on(option, State.State_Enabled)
     handle = _part_rect(style, CC.CC_ScrollBar, option, SC.SC_ScrollBarSlider, widget)
     horizontal = _field(option, "orientation", Qt.Orientation) == Qt.Orientation.Horizontal
     if handle.isValid() and enabled:
         lit = _active(option, SC.SC_ScrollBarSlider) and (_on(option, State.State_MouseOver) or _on(option, State.State_Sunken))
-        side = scaled_size(SCROLLBAR_SIDE_PX)  # on the sides only, none at the ends (application requirements 4)
+        side = scaled_size(SCROLLBAR_SIDE_PX)  # on the sides only, none at the ends (application requirements 2.6)
         across = handle.adjusted(0, side, 0, -side) if horizontal else handle.adjusted(side, 0, -side, 0)
         _box(painter, across, colour("scrollbar_handle_hover" if lit else "scrollbar_handle"), None,
-             min(across.width(), across.height()) / 2.0)
-    for part, direction in ((SC.SC_ScrollBarSubLine, Qt.ArrowType.LeftArrow if horizontal else Qt.ArrowType.UpArrow),
-                            (SC.SC_ScrollBarAddLine, Qt.ArrowType.RightArrow if horizontal else Qt.ArrowType.DownArrow)):
-        _arrow(painter, _part_rect(style, CC.CC_ScrollBar, option, part, widget), direction, enabled)
+             min(across.width(), across.height()) / 2.0)  # the pill form
 
 
 def _draw_spin_box(style: QStyle, option: QStyleOptionSpinBox, painter: QPainter, widget: QWidget | None) -> None:

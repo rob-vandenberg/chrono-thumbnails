@@ -46,14 +46,16 @@ from chrono_thumbnails.ui.scaledsizes import add_scaled_spacing, set_scaled_marg
 from chrono_thumbnails.ui.scaledstyle import ScaledStyle
 from chrono_thumbnails.ui.settingswindow import SettingsWindow
 from chrono_thumbnails.ui.sheet import clock
-from chrono_thumbnails.ui.aboutwindow import AboutWindow
+from chrono_thumbnails.ui.aboutbox import about_box
+from chrono_thumbnails.ui.c_about_box import CAboutBox
 from chrono_thumbnails.ui.updatewindows import Updates
 from chrono_thumbnails.ui.sheetjob import SheetResult, make_sheet, not_yet_working, read_source
 
 # --- Version ------------------------------------------------------------
-__version__ = "mainwindow.py 3.1.158"
+__version__ = "mainwindow.py 3.1.161"
 
 # --- Version history ----------------------------------------------------
+# v3.1.161: F1 opens CAboutBox, the shared About window (D-040)
 # v3.1.158: Every key but Esc is the one Settings > Keyboard shortcuts gives its action (D-039)
 # v3.1.154: The Stop question is a CMessageBox, which scales with the program (D-038)
 # v3.1.150: F1 opens the About window (D-037)
@@ -325,7 +327,7 @@ class MainWindow(QMainWindow):
         self.settings: Settings = load_settings()
         # the automatic check for updates, shortly after the start and then every hour (D-032); started once the window shows
         self.updates = Updates(self, lambda: self.settings.program.text("update_check"), self)
-        self.about: AboutWindow | None = None
+        self.about: CAboutBox | None = None
         apply_colours(self.settings.program.text("colour_scheme"))  # the saved choice of light or dark windows (D-017)
         self._run: BackgroundRun | None = None
         self._asking = False  # the Stop question stands: a run that takes over meanwhile starts held (D-018 item 15)
@@ -698,9 +700,9 @@ class MainWindow(QMainWindow):
                 self.shortcuts.append(shortcut)
 
     def show_about(self) -> None:
-        """The About window (APPLICATION-REQUIREMENTS 16): one at a time, brought to the front when it is open already."""
+        """The About window, CAboutBox (application requirements 16): one at a time, brought to the front when it is open already."""
         if self.about is None:
-            self.about = AboutWindow(self.updates, self)
+            self.about = about_box(self.updates, self)
             self.about.finished.connect(self._about_closed)
         self.about.show()
         self.about.raise_()

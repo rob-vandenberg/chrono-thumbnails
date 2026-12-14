@@ -44,3 +44,4 @@ through a Proceed. A changed decision keeps its number; its older wording moves 
 | [D-037](decisions/D-037.md) | The Settings window, the updates, Factory reset and the About box as the requirements say |
 | [D-038](decisions/D-038.md) | Every message box is a CMessageBox |
 | [D-039](decisions/D-039.md) | Keyboard shortcuts, and the keys of the Settings window |
+| [D-040](decisions/D-040.md) | The About window is CAboutBox |

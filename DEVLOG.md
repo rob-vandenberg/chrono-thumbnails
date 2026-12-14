@@ -1006,3 +1006,10 @@ application requirements now says; it was a square border in the colour of a fie
 A scroll bar's handle stands 2 pixels (scaled) from the sides of its groove and touches the ends; before, it stood 2 pixels from
 the ends too. The groove is `#1A1C1F` in Dark and `#FFFFFF` in Light, as table 9.2 of the application requirements. Scroll bars
 draw no border. Only how it looks: no reviewers.
+
+## 3.1.161 (2026-12-14): CAboutBox, and scroll bars without arrows
+
+The About window is CAboutBox, copied unchanged from the shared code (1.0.1), with the program's name, version, year, link, icon
+and licence; it scales, follows the theme and the language, checks for updates and keeps its size and place (D-040). The program's
+own About window and its tests are gone. Every scroll bar has no arrows and no border, and its ends are rounded by 4 pixels (2.6).
+New tests fail on 3.1.160. Screenshots beside the shared test program's: the licence field is the same to the pixel.

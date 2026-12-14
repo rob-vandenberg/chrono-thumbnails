@@ -17,13 +17,15 @@ from chrono_thumbnails.core.language import _, ngettext
 from chrono_thumbnails.core.specialgrid import PRESETS
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_language.py 3.1.147"
+__version__ = "test_language.py 3.1.161"
 
 # --- Version history ----------------------------------------------------
+# v3.1.161: The shared CAboutBox is left out of the bare-text check: it is never changed, and asks the program for its texts (D-040)
 # v3.1.147: The computer's language as the default, and the order of the Language list (D-037)
 # v2.0.121: Initial release, taken from Chrono FTP 1.0.71 (Q220, D-033)
 
 SOURCE: Path = Path(__file__).resolve().parent.parent / "src" / "chrono_thumbnails"
+SHARED_CODE: frozenset[str] = frozenset({"c_about_box.py"})  # copied unchanged from the shared code: it asks the program for its texts (D-040)
 TEMPLATE: Path = SOURCE / "translations" / "chrono-thumbnails.pot"
 TRANSLATED: tuple[str, ...] = ("da", "de", "en_GB", "es", "fr", "it", "nl", "nb", "pt_PT", "fi", "sv", "ja")  # the owner, Q230
 DUTCH: dict[str, str | tuple[str, ...]] = {
@@ -209,7 +211,7 @@ def test_no_shown_text_of_a_window_is_left_without_underscore() -> None:
     """OR-11, D-033: a word given straight to a part of a window (a label, a button, a hover text, a title, a message) comes through _,
     so it is in the template and changes with the language. A text without letters (a number, a mark) needs none."""
     bare: list[str] = []
-    for path in sorted((SOURCE / "ui").glob("*.py")):
+    for path in sorted(found for found in (SOURCE / "ui").glob("*.py") if found.name not in SHARED_CODE):
         for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
             if not isinstance(node, ast.Call):
                 continue

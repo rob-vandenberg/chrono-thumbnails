@@ -5,8 +5,8 @@ from collections.abc import Iterator
 import pytest
 from PySide6.QtCore import QPoint, QPointF, QRect, Qt
 from PySide6.QtGui import QImage, QWheelEvent
-from PySide6.QtWidgets import (QApplication, QComboBox, QGroupBox, QLabel, QPushButton, QRadioButton, QSlider, QSpinBox, QStyle, QStyleOptionGroupBox,
-                               QStyleOptionSlider, QVBoxLayout, QWidget)
+from PySide6.QtWidgets import (QApplication, QComboBox, QGroupBox, QLabel, QPushButton, QRadioButton, QScrollBar, QSlider, QSpinBox, QStyle,
+                               QStyleOptionGroupBox, QStyleOptionSlider, QVBoxLayout, QWidget)
 from pytestqt.qtbot import QtBot
 
 from chrono_thumbnails.config.fields import GENERAL
@@ -16,11 +16,13 @@ from chrono_thumbnails.ui import scaledstyle, themedraw
 from chrono_thumbnails.ui.mainwindow import MainWindow
 from chrono_thumbnails.ui.programscale import program_scale, scaled_size, set_program_scale, usable_scale
 from chrono_thumbnails.ui.settingswindow import SettingsWindow
+from chrono_thumbnails.ui.themes import DARK, LIGHT, colour, set_theme_in_use, theme_in_use
 
 # --- Version ------------------------------------------------------------
-__version__ = "test_ui_scaling.py 3.1.155"
+__version__ = "test_ui_scaling.py 3.1.161"
 
 # --- Version history ----------------------------------------------------
+# v3.1.161: A scroll bar has no arrows, no border and rounded ends; its handle runs its whole length (application requirements 2.6)
 # v3.1.155: The gaps of the application requirements 4.3 as drawn; General ends level with the sidebar at 760 x 559 (the owner)
 # v3.1.153: The tick of a value stands under the middle of the handle at that value (the owner)
 # v3.1.152: The slider handle is drawn whole and every tick is one sharp pixel (the owner)
@@ -445,3 +447,59 @@ def test_the_slider_is_19_high_its_handle_13_at_the_bottom_and_its_ticks_from_th
 
     assert len(marked(1)) == len(marked(2)) == len(marked(3)) == 7 and not marked(4) and not marked(5)
     assert len(marked(0)) == 2 and marked(0) == [marked(1)[0], marked(1)[-1]]  # 50 % and 200 % a pixel longer, upwards
+
+
+def a_scroll_bar(qtbot: QtBot, scale: int) -> QScrollBar:
+    set_program_scale(scale)
+    bar = QScrollBar(Qt.Orientation.Vertical)
+    qtbot.addWidget(bar)
+    bar.setFixedSize(scaled_size(18), 200)
+    bar.setRange(0, 1000)
+    bar.setPageStep(100)
+    bar.show()
+    qtbot.waitExposed(bar)
+    return bar
+
+
+def scroll_bar_option(bar: QScrollBar) -> QStyleOptionSlider:
+    option = QStyleOptionSlider()
+    bar.initStyleOption(option)
+    return option
+
+
+@pytest.mark.parametrize("scale", [100, 150])
+def test_a_scroll_bar_has_no_arrows_and_its_handle_runs_its_whole_length(qtbot: QtBot, scale: int) -> None:
+    # the application requirements 2.6: no arrows at the ends of a scroll bar, so nothing stands between its handle and its ends
+    bar = a_scroll_bar(qtbot, scale)
+    style, sb, cc = bar.style(), QStyle.SubControl, QStyle.ComplexControl.CC_ScrollBar
+    option = scroll_bar_option(bar)
+    assert style.subControlRect(cc, option, sb.SC_ScrollBarSubLine, bar).isEmpty()
+    assert style.subControlRect(cc, option, sb.SC_ScrollBarAddLine, bar).isEmpty()
+    assert style.subControlRect(cc, option, sb.SC_ScrollBarGroove, bar) == bar.rect()
+    assert style.subControlRect(cc, option, sb.SC_ScrollBarSlider, bar).top() == 0
+    bar.setValue(bar.maximum())
+    option = scroll_bar_option(bar)
+    assert style.subControlRect(cc, option, sb.SC_ScrollBarSlider, bar).bottom() == 199
+    assert style.hitTestComplexControl(cc, option, QPoint(bar.width() // 2, 2), bar) == sb.SC_ScrollBarSubPage  # no arrow there
+    bar.setValue(0)
+    qtbot.mouseClick(bar, Qt.MouseButton.LeftButton, pos=QPoint(bar.width() // 2, 197))  # where the arrow was: a page down
+    assert bar.value() == bar.pageStep()
+
+
+@pytest.mark.parametrize("scale", [100, 150])
+def test_a_scroll_bar_is_drawn_without_border_or_arrows_with_rounded_ends(qtbot: QtBot, scale: int) -> None:
+    bar = a_scroll_bar(qtbot, scale)
+    bar.setValue(bar.maximum())  # the handle at the bottom: the top end shows the groove alone
+    was = theme_in_use()
+    try:
+        for theme in (DARK, LIGHT):
+            set_theme_in_use(theme)
+            image = bar.grab().toImage()
+            groove = colour("scrollbar_groove").name()
+            middle = bar.width() // 2
+            assert image.pixelColor(0, 0).name() != groove  # its end corners are rounded
+            assert image.pixelColor(0, 40).name() == groove and image.pixelColor(bar.width() - 1, 40).name() == groove  # no border
+            assert {image.pixelColor(middle, y).name() for y in range(1, 30)} == {groove}, theme.name  # no arrow at its end
+            assert image.pixelColor(middle, 190).name() == colour("scrollbar_handle").name()
+    finally:
+        set_theme_in_use(was)

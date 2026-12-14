@@ -1,6 +1,7 @@
 # Status
 
 ## Now
+Version 3.1.161: the About window is CAboutBox, the one every Chrono program shares (D-040); F1 still opens it. Every scroll bar has lost its arrows and border and has rounded ends.
 Version 3.1.160: scroll bars as the application requirements say: the handle 2 px from the sides and none from the ends, the groove in the new colours.
 Version 3.1.157: the tab of the drawing pane's strip is clearly seen in Dark and Light, and fills the window's margin.
 Version 3.1.156: the strip beside the drawing pane in Settings stays while the pane is open; its triangle points right to open the pane and left to close it, and it answers a click only, never a drag.

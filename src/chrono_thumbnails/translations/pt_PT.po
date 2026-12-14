@@ -7,7 +7,7 @@ msgstr ""
 "Project-Id-Version: Chrono Thumbnails\n"
 "Report-Msgid-Bugs-To: https://github.com/rob-vandenberg/chrono-thumbnails/"
 "issues\n"
-"POT-Creation-Date: 2026-12-13 12:00+0100\n"
+"POT-Creation-Date: 2026-12-14 01:17+0100\n"
 "PO-Revision-Date: 2026-12-09 12:00+0100\n"
 "Last-Translator: Chrono Thumbnails\n"
 "Language-Team: Chrono Thumbnails\n"
@@ -380,13 +380,13 @@ msgid "Sheet border"
 msgstr "Borda da folha"
 
 #: chrono_thumbnails/config/fields.py:185
-#: chrono_thumbnails/ui/mainwindow.py:362
+#: chrono_thumbnails/ui/mainwindow.py:364
 msgid "File"
 msgstr "Ficheiro"
 
 #: chrono_thumbnails/config/fields.py:185
 #: chrono_thumbnails/config/fields.py:389
-#: chrono_thumbnails/ui/mainwindow.py:317
+#: chrono_thumbnails/ui/mainwindow.py:319
 msgid "Name"
 msgstr "Nome"
 
@@ -1871,8 +1871,8 @@ msgid "Settings window"
 msgstr "Janela de definições"
 
 #: chrono_thumbnails/config/shortcuts.py:15
-#: chrono_thumbnails/ui/mainwindow.py:399
-#: chrono_thumbnails/ui/mainwindow.py:1262
+#: chrono_thumbnails/ui/mainwindow.py:401
+#: chrono_thumbnails/ui/mainwindow.py:1264
 #: chrono_thumbnails/ui/updatewindows.py:75
 msgid "Stop"
 msgstr "Parar"
@@ -1886,7 +1886,7 @@ msgid "Add folders"
 msgstr "Adicionar pastas"
 
 #: chrono_thumbnails/config/shortcuts.py:30
-#: chrono_thumbnails/ui/mainwindow.py:401
+#: chrono_thumbnails/ui/mainwindow.py:403
 msgid "Remove"
 msgstr "Remover"
 
@@ -1895,13 +1895,13 @@ msgid "Clear the list"
 msgstr "Limpar a lista"
 
 #: chrono_thumbnails/config/shortcuts.py:32
-#: chrono_thumbnails/ui/mainwindow.py:412
+#: chrono_thumbnails/ui/mainwindow.py:414
 msgid "Start"
 msgstr "Iniciar"
 
 #: chrono_thumbnails/config/shortcuts.py:33
-#: chrono_thumbnails/ui/mainwindow.py:413
-#: chrono_thumbnails/ui/mainwindow.py:1334
+#: chrono_thumbnails/ui/mainwindow.py:415
+#: chrono_thumbnails/ui/mainwindow.py:1336
 #: chrono_thumbnails/ui/settingswindow.py:94
 msgid "Settings"
 msgstr "Definições"
@@ -2523,16 +2523,16 @@ msgstr ""
 msgid "The installation has been cancelled."
 msgstr "A instalação foi cancelada."
 
-#: chrono_thumbnails/ui/aboutwindow.py:32
+#: chrono_thumbnails/ui/aboutbox.py:33
 #, python-brace-format
 msgid "About {program}"
 msgstr "Acerca do {program}"
 
-#: chrono_thumbnails/ui/aboutwindow.py:33
+#: chrono_thumbnails/ui/aboutbox.py:33
 msgid "Check for Update"
 msgstr "Procurar atualização"
 
-#: chrono_thumbnails/ui/aboutwindow.py:34
+#: chrono_thumbnails/ui/aboutbox.py:33
 #: chrono_thumbnails/ui/settingswindow.py:185
 #: chrono_thumbnails/ui/updatewindows.py:74
 msgid "Close"
@@ -2577,219 +2577,219 @@ msgstr "Não foi possível iniciar a atualização: {reason}"
 msgid "Update"
 msgstr "Atualizar"
 
-#: chrono_thumbnails/ui/mainwindow.py:165
+#: chrono_thumbnails/ui/mainwindow.py:167
 msgid "Ready for processing"
 msgstr "Pronto para processar"
 
-#: chrono_thumbnails/ui/mainwindow.py:166
+#: chrono_thumbnails/ui/mainwindow.py:168
 msgid "Skipped: sheet exists"
 msgstr "Ignorado: a folha existe"
 
-#: chrono_thumbnails/ui/mainwindow.py:167
+#: chrono_thumbnails/ui/mainwindow.py:169
 msgid "Cancelled"
 msgstr "Cancelado"
 
-#: chrono_thumbnails/ui/mainwindow.py:168
+#: chrono_thumbnails/ui/mainwindow.py:170
 msgid "Lists of videos (*.txt *.lst);;All files (*)"
 msgstr "Listas de vídeos (*.txt *.lst);;Todos os ficheiros (*)"
 
-#: chrono_thumbnails/ui/mainwindow.py:169
+#: chrono_thumbnails/ui/mainwindow.py:171
 msgid "%v of %m frames, %p%"
 msgstr "%v de %m fotogramas, %p%"
 
-#: chrono_thumbnails/ui/mainwindow.py:318
+#: chrono_thumbnails/ui/mainwindow.py:320
 msgid "Date"
 msgstr "Data"
 
-#: chrono_thumbnails/ui/mainwindow.py:338
+#: chrono_thumbnails/ui/mainwindow.py:340
 msgid "Add Folders"
 msgstr "Adicionar pastas"
 
-#: chrono_thumbnails/ui/mainwindow.py:339
+#: chrono_thumbnails/ui/mainwindow.py:341
 msgid "Add Files"
 msgstr "Adicionar ficheiros"
 
-#: chrono_thumbnails/ui/mainwindow.py:340
-#: chrono_thumbnails/ui/mainwindow.py:578
+#: chrono_thumbnails/ui/mainwindow.py:342
+#: chrono_thumbnails/ui/mainwindow.py:580
 msgid "Add URL"
 msgstr "Adicionar URL"
 
-#: chrono_thumbnails/ui/mainwindow.py:341
+#: chrono_thumbnails/ui/mainwindow.py:343
 msgid "Add videos by web address (http, https, ftp, …), one per line"
 msgstr "Adicionar vídeos por endereço web (http, https, ftp, …), um por linha"
 
-#: chrono_thumbnails/ui/mainwindow.py:348
-#: chrono_thumbnails/ui/mainwindow.py:1109
-#: chrono_thumbnails/ui/mainwindow.py:1237
+#: chrono_thumbnails/ui/mainwindow.py:350
+#: chrono_thumbnails/ui/mainwindow.py:1111
+#: chrono_thumbnails/ui/mainwindow.py:1239
 msgid "Progress"
 msgstr "Progresso"
 
-#: chrono_thumbnails/ui/mainwindow.py:349
+#: chrono_thumbnails/ui/mainwindow.py:351
 msgid "Items: 0"
 msgstr "Itens: 0"
 
-#: chrono_thumbnails/ui/mainwindow.py:362
+#: chrono_thumbnails/ui/mainwindow.py:364
 msgid "Length"
 msgstr "Duração"
 
-#: chrono_thumbnails/ui/mainwindow.py:362
+#: chrono_thumbnails/ui/mainwindow.py:364
 msgid "Size"
 msgstr "Tamanho"
 
-#: chrono_thumbnails/ui/mainwindow.py:390
+#: chrono_thumbnails/ui/mainwindow.py:392
 msgid "Move the chosen videos to the top of the list"
 msgstr "Mover os vídeos escolhidos para o topo da lista"
 
-#: chrono_thumbnails/ui/mainwindow.py:392
+#: chrono_thumbnails/ui/mainwindow.py:394
 msgid "Move the chosen videos one place up"
 msgstr "Mover os vídeos escolhidos um lugar para cima"
 
-#: chrono_thumbnails/ui/mainwindow.py:394
+#: chrono_thumbnails/ui/mainwindow.py:396
 msgid "Move the chosen videos one place down"
 msgstr "Mover os vídeos escolhidos um lugar para baixo"
 
-#: chrono_thumbnails/ui/mainwindow.py:396
+#: chrono_thumbnails/ui/mainwindow.py:398
 msgid "Move the chosen videos to the bottom of the list"
 msgstr "Mover os vídeos escolhidos para o fundo da lista"
 
-#: chrono_thumbnails/ui/mainwindow.py:400
+#: chrono_thumbnails/ui/mainwindow.py:402
 msgid "Stop making sheets; the work waits while you are asked"
 msgstr "Parar de fazer folhas; o trabalho espera enquanto lhe é perguntado"
 
-#: chrono_thumbnails/ui/mainwindow.py:402
+#: chrono_thumbnails/ui/mainwindow.py:404
 msgid "Clear All"
 msgstr "Limpar tudo"
 
-#: chrono_thumbnails/ui/mainwindow.py:403
+#: chrono_thumbnails/ui/mainwindow.py:405
 msgid "Remove every video from the list"
 msgstr "Remover todos os vídeos da lista"
 
-#: chrono_thumbnails/ui/mainwindow.py:404
+#: chrono_thumbnails/ui/mainwindow.py:406
 msgid "Clear Completed"
 msgstr "Limpar concluídos"
 
-#: chrono_thumbnails/ui/mainwindow.py:405
+#: chrono_thumbnails/ui/mainwindow.py:407
 #, python-brace-format
 msgid "Remove the videos marked {mark}"
 msgstr "Remover os vídeos marcados com {mark}"
 
-#: chrono_thumbnails/ui/mainwindow.py:406
+#: chrono_thumbnails/ui/mainwindow.py:408
 msgid "Import List"
 msgstr "Importar lista"
 
-#: chrono_thumbnails/ui/mainwindow.py:407
+#: chrono_thumbnails/ui/mainwindow.py:409
 msgid "Add the videos of a list file to this list"
 msgstr "Adicionar a esta lista os vídeos de um ficheiro de lista"
 
-#: chrono_thumbnails/ui/mainwindow.py:408
+#: chrono_thumbnails/ui/mainwindow.py:410
 msgid "Export List"
 msgstr "Exportar lista"
 
-#: chrono_thumbnails/ui/mainwindow.py:409
+#: chrono_thumbnails/ui/mainwindow.py:411
 msgid "Write this list of videos to a file"
 msgstr "Escrever esta lista de vídeos num ficheiro"
 
-#: chrono_thumbnails/ui/mainwindow.py:414
-#: chrono_thumbnails/ui/mainwindow.py:417
+#: chrono_thumbnails/ui/mainwindow.py:416
+#: chrono_thumbnails/ui/mainwindow.py:419
 msgid "The profiles, where the sheets go, and the program's own settings"
 msgstr "Os perfis, para onde vão as folhas e as definições do próprio programa"
 
-#: chrono_thumbnails/ui/mainwindow.py:448
+#: chrono_thumbnails/ui/mainwindow.py:450
 msgid "The profile used for every video in the run"
 msgstr "O perfil usado para cada vídeo da execução"
 
-#: chrono_thumbnails/ui/mainwindow.py:452
+#: chrono_thumbnails/ui/mainwindow.py:454
 #: chrono_thumbnails/ui/settingswindow.py:303
 msgid "Profile:"
 msgstr "Perfil:"
 
-#: chrono_thumbnails/ui/mainwindow.py:466
+#: chrono_thumbnails/ui/mainwindow.py:468
 msgid "Sort:"
 msgstr "Ordenar:"
 
-#: chrono_thumbnails/ui/mainwindow.py:481
+#: chrono_thumbnails/ui/mainwindow.py:483
 msgid "How many videos are worked on at the same time"
 msgstr "Quantos vídeos são tratados ao mesmo tempo"
 
-#: chrono_thumbnails/ui/mainwindow.py:488
+#: chrono_thumbnails/ui/mainwindow.py:490
 msgid "Videos at the same time:"
 msgstr "Vídeos ao mesmo tempo:"
 
-#: chrono_thumbnails/ui/mainwindow.py:539
+#: chrono_thumbnails/ui/mainwindow.py:541
 #, python-brace-format
 msgid "The default profile could not be saved ({value})."
 msgstr "Não foi possível guardar o perfil predefinido ({value})."
 
-#: chrono_thumbnails/ui/mainwindow.py:558
+#: chrono_thumbnails/ui/mainwindow.py:560
 msgid "Add a folder"
 msgstr "Adicionar uma pasta"
 
-#: chrono_thumbnails/ui/mainwindow.py:564
+#: chrono_thumbnails/ui/mainwindow.py:566
 #, python-brace-format
 msgid "The settings could not be written ({reason})."
 msgstr "Não foi possível guardar as definições ({reason})."
 
-#: chrono_thumbnails/ui/mainwindow.py:571
+#: chrono_thumbnails/ui/mainwindow.py:573
 msgid "Add videos"
 msgstr "Adicionar vídeos"
 
-#: chrono_thumbnails/ui/mainwindow.py:571
-#: chrono_thumbnails/ui/settingswindow.py:976
+#: chrono_thumbnails/ui/mainwindow.py:573
+#: chrono_thumbnails/ui/settingswindow.py:977
 #, python-brace-format
 msgid "Videos ({patterns});;All files (*)"
 msgstr "Vídeos ({patterns});;Todos os ficheiros (*)"
 
-#: chrono_thumbnails/ui/mainwindow.py:578
+#: chrono_thumbnails/ui/mainwindow.py:580
 msgid "Web addresses of videos, one per line (http, https, ftp, …):"
 msgstr "Endereços web de vídeos, um por linha (http, https, ftp, …):"
 
-#: chrono_thumbnails/ui/mainwindow.py:583
+#: chrono_thumbnails/ui/mainwindow.py:585
 #, python-brace-format
 msgid "{address}: not a web address of a video"
 msgstr "{address}: não é um endereço web de um vídeo"
 
-#: chrono_thumbnails/ui/mainwindow.py:610
+#: chrono_thumbnails/ui/mainwindow.py:612
 msgid "Remove this video from the list"
 msgstr "Remover este vídeo da lista"
 
-#: chrono_thumbnails/ui/mainwindow.py:637
+#: chrono_thumbnails/ui/mainwindow.py:639
 msgid "unreadable"
 msgstr "ilegível"
 
-#: chrono_thumbnails/ui/mainwindow.py:718
+#: chrono_thumbnails/ui/mainwindow.py:720
 msgid "Export the list of videos"
 msgstr "Exportar a lista de vídeos"
 
-#: chrono_thumbnails/ui/mainwindow.py:725
+#: chrono_thumbnails/ui/mainwindow.py:727
 #, python-brace-format
 msgid "The list could not be written ({value})"
 msgstr "Não foi possível escrever a lista ({value})"
 
-#: chrono_thumbnails/ui/mainwindow.py:727
+#: chrono_thumbnails/ui/mainwindow.py:729
 #, python-brace-format
 msgid "List written: {name}"
 msgstr "Lista escrita: {name}"
 
-#: chrono_thumbnails/ui/mainwindow.py:732
+#: chrono_thumbnails/ui/mainwindow.py:734
 msgid "Import a list of videos"
 msgstr "Importar uma lista de vídeos"
 
-#: chrono_thumbnails/ui/mainwindow.py:738
+#: chrono_thumbnails/ui/mainwindow.py:740
 #, python-brace-format
 msgid "The list could not be read ({value})"
 msgstr "Não foi possível ler a lista ({value})"
 
-#: chrono_thumbnails/ui/mainwindow.py:753
+#: chrono_thumbnails/ui/mainwindow.py:755
 #, python-brace-format
 msgid "{shortened}: not found"
 msgstr "{shortened}: não encontrado"
 
-#: chrono_thumbnails/ui/mainwindow.py:755
+#: chrono_thumbnails/ui/mainwindow.py:757
 #, python-brace-format
 msgid "{name} holds no videos"
 msgstr "{name} não contém vídeos"
 
-#: chrono_thumbnails/ui/mainwindow.py:836
+#: chrono_thumbnails/ui/mainwindow.py:838
 msgid ""
 "Sort the list of files by name; press again to turn it around, and once more "
 "to use the order you added them in"
@@ -2797,7 +2797,7 @@ msgstr ""
 "Ordenar a lista de ficheiros por nome; prima de novo para inverter e mais "
 "uma vez para usar a ordem em que os adicionou"
 
-#: chrono_thumbnails/ui/mainwindow.py:838
+#: chrono_thumbnails/ui/mainwindow.py:840
 msgid ""
 "Sort the list of files by the file's date and time; press again to turn it "
 "around, and once more to use the order you added them in"
@@ -2805,22 +2805,22 @@ msgstr ""
 "Ordenar a lista de ficheiros pela data e hora do ficheiro; prima de novo "
 "para inverter e mais uma vez para usar a ordem em que os adicionou"
 
-#: chrono_thumbnails/ui/mainwindow.py:1001
+#: chrono_thumbnails/ui/mainwindow.py:1003
 #, python-brace-format
 msgid "{address}: not a file or folder on this computer"
 msgstr "{address}: não é um ficheiro nem uma pasta neste computador"
 
-#: chrono_thumbnails/ui/mainwindow.py:1045
+#: chrono_thumbnails/ui/mainwindow.py:1047
 #, python-brace-format
 msgid "Items: {topLevelItemCount}"
 msgstr "Itens: {topLevelItemCount}"
 
-#: chrono_thumbnails/ui/mainwindow.py:1063
-#: chrono_thumbnails/ui/settingswindow.py:985
+#: chrono_thumbnails/ui/mainwindow.py:1065
+#: chrono_thumbnails/ui/settingswindow.py:986
 msgid "Not available yet"
 msgstr "Ainda não disponível"
 
-#: chrono_thumbnails/ui/mainwindow.py:1064
+#: chrono_thumbnails/ui/mainwindow.py:1066
 #, python-brace-format
 msgid ""
 "These settings take effect in a later version:\n"
@@ -2835,66 +2835,66 @@ msgstr ""
 "\n"
 "Escolha outras definições em Perfis ou Definições para fazer folhas agora."
 
-#: chrono_thumbnails/ui/mainwindow.py:1087
+#: chrono_thumbnails/ui/mainwindow.py:1089
 msgid "Progress: looking for sheets whose video is gone…"
 msgstr "Progresso: a procurar folhas cujo vídeo já não existe…"
 
-#: chrono_thumbnails/ui/mainwindow.py:1095
+#: chrono_thumbnails/ui/mainwindow.py:1097
 #, python-brace-format
 msgid "The output folder could not be gone through ({error})"
 msgstr "Não foi possível percorrer a pasta de saída ({error})"
 
-#: chrono_thumbnails/ui/mainwindow.py:1099
+#: chrono_thumbnails/ui/mainwindow.py:1101
 #, python-brace-format
 msgid "Deleted {count} sheet whose video is gone"
 msgid_plural "Deleted {count} sheets whose video is gone"
 msgstr[0] "Eliminada {count} folha cujo vídeo já não existe"
 msgstr[1] "Eliminadas {count} folhas cujo vídeo já não existe"
 
-#: chrono_thumbnails/ui/mainwindow.py:1184
+#: chrono_thumbnails/ui/mainwindow.py:1186
 #, python-brace-format
 msgid "{note} (and {count} more)"
 msgid_plural "{note} (and {count} more)"
 msgstr[0] "{note} (e mais {count})"
 msgstr[1] "{note} (e mais {count})"
 
-#: chrono_thumbnails/ui/mainwindow.py:1188
+#: chrono_thumbnails/ui/mainwindow.py:1190
 #, python-brace-format
 msgid "{output} already existed"
 msgstr "{output} já existia"
 
-#: chrono_thumbnails/ui/mainwindow.py:1197
+#: chrono_thumbnails/ui/mainwindow.py:1199
 #, python-brace-format
 msgid "Failed: {error}"
 msgstr "Falhou: {error}"
 
-#: chrono_thumbnails/ui/mainwindow.py:1223
+#: chrono_thumbnails/ui/mainwindow.py:1225
 msgid "Progress: combining the sheets into one picture…"
 msgstr "Progresso: a combinar as folhas numa só imagem…"
 
-#: chrono_thumbnails/ui/mainwindow.py:1230
+#: chrono_thumbnails/ui/mainwindow.py:1232
 #, python-brace-format
 msgid "Combined picture: {files}"
 msgstr "Imagem combinada: {files}"
 
-#: chrono_thumbnails/ui/mainwindow.py:1232
+#: chrono_thumbnails/ui/mainwindow.py:1234
 #, python-brace-format
 msgid "Combine all files into one picture: {error}"
 msgstr "Combinar todos os ficheiros numa só imagem: {error}"
 
-#: chrono_thumbnails/ui/mainwindow.py:1262
+#: chrono_thumbnails/ui/mainwindow.py:1264
 msgid "Are you sure you want to abort the running process?"
 msgstr "Tem a certeza de que quer interromper o processo em curso?"
 
-#: chrono_thumbnails/ui/mainwindow.py:1263
+#: chrono_thumbnails/ui/mainwindow.py:1265
 msgid "Yes, abort"
 msgstr "Sim, interromper"
 
-#: chrono_thumbnails/ui/mainwindow.py:1264
+#: chrono_thumbnails/ui/mainwindow.py:1266
 msgid "Continue processing"
 msgstr "Continuar o processamento"
 
-#: chrono_thumbnails/ui/mainwindow.py:1334
+#: chrono_thumbnails/ui/mainwindow.py:1336
 #, python-brace-format
 msgid ""
 "The settings could not be written ({reason}); the window sizes and the last "
@@ -3043,7 +3043,7 @@ msgid "Rename the profile"
 msgstr "Mudar o nome do perfil"
 
 #: chrono_thumbnails/ui/settingswindow.py:289
-#: chrono_thumbnails/ui/settingswindow.py:799
+#: chrono_thumbnails/ui/settingswindow.py:800
 msgid "Delete the profile"
 msgstr "Eliminar o perfil"
 
@@ -3068,7 +3068,7 @@ msgid "Export…"
 msgstr "Exportar…"
 
 #: chrono_thumbnails/ui/settingswindow.py:339
-#: chrono_thumbnails/ui/settingswindow.py:1027
+#: chrono_thumbnails/ui/settingswindow.py:1028
 msgid "Restore Defaults"
 msgstr "Repor valores padrão"
 
@@ -3081,23 +3081,23 @@ msgid "Apply"
 msgstr "Aplicar"
 
 #: chrono_thumbnails/ui/settingswindow.py:345
-#: chrono_thumbnails/ui/settingswindow.py:563
-#: chrono_thumbnails/ui/settingswindow.py:1028
-#: chrono_thumbnails/ui/settingswindow.py:1098
+#: chrono_thumbnails/ui/settingswindow.py:564
+#: chrono_thumbnails/ui/settingswindow.py:1029
+#: chrono_thumbnails/ui/settingswindow.py:1099
 #: chrono_thumbnails/ui/shortcutpage.py:65
 #: chrono_thumbnails/ui/updatewindows.py:77
 msgid "Cancel"
 msgstr "Cancelar"
 
-#: chrono_thumbnails/ui/settingswindow.py:585
+#: chrono_thumbnails/ui/settingswindow.py:586
 msgid "This value cannot be used; the setting keeps its previous value."
 msgstr "Este valor não pode ser usado; a definição mantém o valor anterior."
 
-#: chrono_thumbnails/ui/settingswindow.py:671
+#: chrono_thumbnails/ui/settingswindow.py:672
 msgid "Profile name:"
 msgstr "Nome do perfil:"
 
-#: chrono_thumbnails/ui/settingswindow.py:678
+#: chrono_thumbnails/ui/settingswindow.py:679
 msgid ""
 "A profile name cannot be empty, start or end with a space, start with a dot, "
 "or hold a slash."
@@ -3105,114 +3105,114 @@ msgstr ""
 "Um nome de perfil não pode estar vazio, começar ou terminar com um espaço, "
 "começar com um ponto nem conter uma barra."
 
-#: chrono_thumbnails/ui/settingswindow.py:680
+#: chrono_thumbnails/ui/settingswindow.py:681
 #, python-brace-format
 msgid "A profile named {name} already exists."
 msgstr "Já existe um perfil com o nome {name}."
 
-#: chrono_thumbnails/ui/settingswindow.py:689
+#: chrono_thumbnails/ui/settingswindow.py:690
 #, python-brace-format
 msgid "The profile could not be saved ({reason})."
 msgstr "Não foi possível guardar o perfil ({reason})."
 
-#: chrono_thumbnails/ui/settingswindow.py:696
-#: chrono_thumbnails/ui/settingswindow.py:698
+#: chrono_thumbnails/ui/settingswindow.py:697
+#: chrono_thumbnails/ui/settingswindow.py:699
 msgid "New profile"
 msgstr "Novo perfil"
 
-#: chrono_thumbnails/ui/settingswindow.py:705
 #: chrono_thumbnails/ui/settingswindow.py:706
+#: chrono_thumbnails/ui/settingswindow.py:707
 msgid "Save the profile as"
 msgstr "Guardar o perfil como"
 
-#: chrono_thumbnails/ui/settingswindow.py:705
+#: chrono_thumbnails/ui/settingswindow.py:706
 #, python-brace-format
 msgid "{original} copy"
 msgstr "{original} cópia"
 
-#: chrono_thumbnails/ui/settingswindow.py:715
-#: chrono_thumbnails/ui/settingswindow.py:721
+#: chrono_thumbnails/ui/settingswindow.py:716
+#: chrono_thumbnails/ui/settingswindow.py:722
 msgid "Rename profile"
 msgstr "Mudar o nome do perfil"
 
-#: chrono_thumbnails/ui/settingswindow.py:721
+#: chrono_thumbnails/ui/settingswindow.py:722
 #, python-brace-format
 msgid "The profile could not be renamed ({reason})."
 msgstr "Não foi possível mudar o nome do perfil ({reason})."
 
-#: chrono_thumbnails/ui/settingswindow.py:737
-#: chrono_thumbnails/ui/settingswindow.py:742
+#: chrono_thumbnails/ui/settingswindow.py:738
+#: chrono_thumbnails/ui/settingswindow.py:743
 msgid "Delete profile"
 msgstr "Eliminar perfil"
 
-#: chrono_thumbnails/ui/settingswindow.py:737
+#: chrono_thumbnails/ui/settingswindow.py:738
 #, python-brace-format
 msgid "Delete the profile {name}?"
 msgstr "Eliminar o perfil {name}?"
 
-#: chrono_thumbnails/ui/settingswindow.py:742
+#: chrono_thumbnails/ui/settingswindow.py:743
 #, python-brace-format
 msgid "The profile could not be deleted ({reason})."
 msgstr "Não foi possível eliminar o perfil ({reason})."
 
-#: chrono_thumbnails/ui/settingswindow.py:753
+#: chrono_thumbnails/ui/settingswindow.py:754
 msgid "Import a profile"
 msgstr "Importar um perfil"
 
-#: chrono_thumbnails/ui/settingswindow.py:753
+#: chrono_thumbnails/ui/settingswindow.py:754
 #, python-brace-format
 msgid "Profiles (*{SUFFIX});;All files (*)"
 msgstr "Perfis (*{SUFFIX});;Todos os ficheiros (*)"
 
-#: chrono_thumbnails/ui/settingswindow.py:760
-#: chrono_thumbnails/ui/settingswindow.py:763
-#: chrono_thumbnails/ui/settingswindow.py:767
-#: chrono_thumbnails/ui/settingswindow.py:772
+#: chrono_thumbnails/ui/settingswindow.py:761
+#: chrono_thumbnails/ui/settingswindow.py:764
+#: chrono_thumbnails/ui/settingswindow.py:768
+#: chrono_thumbnails/ui/settingswindow.py:773
 msgid "Import profile"
 msgstr "Importar perfil"
 
-#: chrono_thumbnails/ui/settingswindow.py:760
+#: chrono_thumbnails/ui/settingswindow.py:761
 #, python-brace-format
 msgid "{chosen} could not be imported: {error}."
 msgstr "Não foi possível importar {chosen}: {error}."
 
-#: chrono_thumbnails/ui/settingswindow.py:763
+#: chrono_thumbnails/ui/settingswindow.py:764
 #, python-brace-format
 msgid "{chosen} could not be read ({reason})."
 msgstr "Não foi possível ler {chosen} ({reason})."
 
-#: chrono_thumbnails/ui/settingswindow.py:767
+#: chrono_thumbnails/ui/settingswindow.py:768
 #, python-brace-format
 msgid "A profile named {name} already exists. Name of the imported profile:"
 msgstr "Já existe um perfil com o nome {name}. Nome do perfil importado:"
 
-#: chrono_thumbnails/ui/settingswindow.py:780
+#: chrono_thumbnails/ui/settingswindow.py:781
 msgid "Export the profile"
 msgstr "Exportar o perfil"
 
-#: chrono_thumbnails/ui/settingswindow.py:780
+#: chrono_thumbnails/ui/settingswindow.py:781
 #, python-brace-format
 msgid "Profiles (*{SUFFIX})"
 msgstr "Perfis (*{SUFFIX})"
 
-#: chrono_thumbnails/ui/settingswindow.py:787
+#: chrono_thumbnails/ui/settingswindow.py:788
 msgid "Export profile"
 msgstr "Exportar perfil"
 
-#: chrono_thumbnails/ui/settingswindow.py:787
+#: chrono_thumbnails/ui/settingswindow.py:788
 #, python-brace-format
 msgid "The profile could not be written to {path} ({reason})."
 msgstr "Não foi possível escrever o perfil em {path} ({reason})."
 
-#: chrono_thumbnails/ui/settingswindow.py:799
+#: chrono_thumbnails/ui/settingswindow.py:800
 msgid "The last profile cannot be deleted"
 msgstr "O último perfil não pode ser eliminado"
 
-#: chrono_thumbnails/ui/settingswindow.py:976
+#: chrono_thumbnails/ui/settingswindow.py:977
 msgid "Preview a video"
 msgstr "Pré-visualizar um vídeo"
 
-#: chrono_thumbnails/ui/settingswindow.py:986
+#: chrono_thumbnails/ui/settingswindow.py:987
 #, python-brace-format
 msgid ""
 "These settings take effect in a later version:\n"
@@ -3223,34 +3223,34 @@ msgstr ""
 "\n"
 "{settings}"
 
-#: chrono_thumbnails/ui/settingswindow.py:998
+#: chrono_thumbnails/ui/settingswindow.py:999
 msgid "Reading the video…"
 msgstr "A ler o vídeo…"
 
-#: chrono_thumbnails/ui/settingswindow.py:1003
+#: chrono_thumbnails/ui/settingswindow.py:1004
 #, python-brace-format
 msgid "Frame {done} of {total}…"
 msgstr "Fotograma {done} de {total}…"
 
-#: chrono_thumbnails/ui/settingswindow.py:1013
+#: chrono_thumbnails/ui/settingswindow.py:1014
 #, python-brace-format
 msgid "The preview could not be made: {error}"
 msgstr "Não foi possível fazer a pré-visualização: {error}"
 
-#: chrono_thumbnails/ui/settingswindow.py:1030
+#: chrono_thumbnails/ui/settingswindow.py:1031
 msgid "Restore defaults"
 msgstr "Restaurar predefinições"
 
-#: chrono_thumbnails/ui/settingswindow.py:1030
+#: chrono_thumbnails/ui/settingswindow.py:1031
 msgid "Restore the default values on this page?"
 msgstr "Restaurar os valores predefinidos desta página?"
 
-#: chrono_thumbnails/ui/settingswindow.py:1062
+#: chrono_thumbnails/ui/settingswindow.py:1063
 #, python-brace-format
 msgid "The profile {name} could not be saved ({reason})."
 msgstr "Não foi possível guardar o perfil {name} ({reason})."
 
-#: chrono_thumbnails/ui/settingswindow.py:1070
+#: chrono_thumbnails/ui/settingswindow.py:1071
 #, python-brace-format
 msgid ""
 "The settings could not be saved ({reason}); they apply until the program "
@@ -3259,19 +3259,19 @@ msgstr ""
 "Não foi possível guardar as definições ({reason}); aplicam-se até o programa "
 "fechar."
 
-#: chrono_thumbnails/ui/settingswindow.py:1095
+#: chrono_thumbnails/ui/settingswindow.py:1096
 msgid "Save the changes you made in Settings?"
 msgstr "Guardar as alterações feitas nas Definições?"
 
-#: chrono_thumbnails/ui/settingswindow.py:1095
+#: chrono_thumbnails/ui/settingswindow.py:1096
 msgid "Unsaved changes"
 msgstr "Alterações não guardadas"
 
-#: chrono_thumbnails/ui/settingswindow.py:1096
+#: chrono_thumbnails/ui/settingswindow.py:1097
 msgid "Discard"
 msgstr "Descartar"
 
-#: chrono_thumbnails/ui/settingswindow.py:1097
+#: chrono_thumbnails/ui/settingswindow.py:1098
 msgid "Save"
 msgstr "Guardar"
 
@@ -3359,7 +3359,7 @@ msgstr "{key} está atribuída a \"{owner}\". Atribuí-la a \"{action}\"?"
 msgid "The {key} key is reserved and cannot be assigned."
 msgstr "A tecla {key} está reservada e não pode ser atribuída."
 
-#: chrono_thumbnails/ui/shortcutpage.py:164
+#: chrono_thumbnails/ui/shortcutpage.py:169
 msgid "no key"
 msgstr "sem tecla"
 

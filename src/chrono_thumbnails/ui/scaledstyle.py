@@ -21,9 +21,10 @@ from chrono_thumbnails.ui.themeicons import theme_icon
 from chrono_thumbnails.ui.programscale import is_measuring_at_full_size, program_scale, scaled_size, set_measuring_at_full_size
 
 # --- Version ------------------------------------------------------------
-__version__ = "scaledstyle.py 3.1.155"
+__version__ = "scaledstyle.py 3.1.161"
 
 # --- Version history ----------------------------------------------------
+# v3.1.161: A scroll bar has no arrows: its handle runs its whole length (application requirements 2.6)
 # v3.1.155: A Settings group: its heading, 6 pixels, then its frame, its contents inside the outline; a slider 19 pixels high, from
 #           its longest tick mark to the bottom of its handle (application requirements 4.3, the owner)
 # v3.1.152: A slider is as thick as its handle reaches, so its last row of pixels is never cut off (the owner)
@@ -55,6 +56,33 @@ HEADING_TO_FRAME_PX = 6  # between a group's heading and its frame, at 100 % (as
 SLIDER_PX = 19  # the height of a horizontal slider, at 100 %: from the top of its longest tick mark to the bottom of its handle, so
 # the gaps around it are measured from what is drawn (application requirements 4.3)
 SLIDER_HANDLE_PX = 13  # the height of a slider's handle, at 100 %, standing at the bottom of the slider
+SB = QStyle.SubControl
+SCROLL_BAR_PARTS = (SB.SC_ScrollBarSlider, SB.SC_ScrollBarSubPage, SB.SC_ScrollBarAddPage)  # in the order a click finds them
+
+
+def scroll_bar_part(option: QStyleOptionSlider, part: QStyle.SubControl, least_handle: int) -> QRect:
+    """Where a scroll bar's part stands: it has no arrows at its ends (application requirements 2.6), so its groove is the whole
+    scroll bar and its handle runs along all of it, as long as the page is to the whole, never shorter than least_handle."""
+    rect = QRect(_field(option, "rect", QRect))
+    horizontal = _field(option, "orientation", Qt.Orientation) == Qt.Orientation.Horizontal
+    if part == SB.SC_ScrollBarGroove:
+        return rect
+    if part not in SCROLL_BAR_PARTS:
+        return QRect()  # the arrows, and anything else a scroll bar does not have
+    length = rect.width() if horizontal else rect.height()
+    least, most = _field(option, "minimum", int), _field(option, "maximum", int)
+    page = _field(option, "pageStep", int)
+    handle = length
+    if most > least:
+        handle = min(length, max(least_handle, page * length // (most - least + page) if page > 0 else 0))
+    start = QStyle.sliderPositionFromValue(least, most, _field(option, "sliderPosition", int), length - handle,
+                                           _field(option, "upsideDown", bool))
+    along = {SB.SC_ScrollBarSlider: (start, handle), SB.SC_ScrollBarSubPage: (0, start),
+             SB.SC_ScrollBarAddPage: (start + handle, length - start - handle)}[part]
+    if horizontal:
+        place = QRect(rect.left() + along[0], rect.top(), along[1], rect.height())
+        return QStyle.visualRect(_field(option, "direction", Qt.LayoutDirection), rect, place)
+    return QRect(rect.left(), rect.top() + along[0], rect.width(), along[1])
 
 
 def headed_group(box: QWidget) -> QWidget:
@@ -334,6 +362,8 @@ class ScaledStyle(QProxyStyle):
         # is asked at 100 % and scaled, so it matches what is drawn.
         if cc == QStyle.ComplexControl.CC_GroupBox and widget is not None and widget.property(HEADED_GROUP) is True:
             return _headed_group_part(opt, sc)
+        if cc == QStyle.ComplexControl.CC_ScrollBar and isinstance(opt, QStyleOptionSlider):
+            return scroll_bar_part(opt, sc, self.pixelMetric(QStyle.PixelMetric.PM_ScrollBarSliderMin, opt, widget))
         place = self._style_place(cc, opt, sc, widget)
         if (cc == QStyle.ComplexControl.CC_Slider and sc == QStyle.SubControl.SC_SliderHandle and isinstance(opt, QStyleOptionSlider)
                 and _field(opt, "orientation", Qt.Orientation) == Qt.Orientation.Horizontal):
@@ -367,6 +397,13 @@ class ScaledStyle(QProxyStyle):
     @override
     def hitTestComplexControl(self, control: QStyle.ComplexControl, option: QStyleOptionComplex, pos: QPoint,
                               widget: QWidget | None = None) -> QStyle.SubControl:
+        if control == QStyle.ComplexControl.CC_ScrollBar and isinstance(option, QStyleOptionSlider):
+            # at its real size, where it is drawn: the parts of scroll_bar_part, nothing else
+            least = self.pixelMetric(QStyle.PixelMetric.PM_ScrollBarSliderMin, option, widget)
+            for part in SCROLL_BAR_PARTS:
+                if scroll_bar_part(option, part, least).contains(pos):
+                    return part
+            return QStyle.SubControl.SC_None
         factor = scale_factor()
         if factor == 1.0 or is_measuring_at_full_size():
             return super().hitTestComplexControl(control, option, pos, widget)

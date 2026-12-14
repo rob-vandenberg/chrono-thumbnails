@@ -7,7 +7,7 @@ msgstr ""
 "Project-Id-Version: Chrono Thumbnails\n"
 "Report-Msgid-Bugs-To: https://github.com/rob-vandenberg/chrono-thumbnails/"
 "issues\n"
-"POT-Creation-Date: 2026-12-13 12:00+0100\n"
+"POT-Creation-Date: 2026-12-14 01:17+0100\n"
 "PO-Revision-Date: 2026-12-09 12:00+0100\n"
 "Last-Translator: Chrono Thumbnails\n"
 "Language-Team: Chrono Thumbnails\n"
@@ -379,13 +379,13 @@ msgid "Sheet border"
 msgstr "Arkets ram"
 
 #: chrono_thumbnails/config/fields.py:185
-#: chrono_thumbnails/ui/mainwindow.py:362
+#: chrono_thumbnails/ui/mainwindow.py:364
 msgid "File"
 msgstr "Fil"
 
 #: chrono_thumbnails/config/fields.py:185
 #: chrono_thumbnails/config/fields.py:389
-#: chrono_thumbnails/ui/mainwindow.py:317
+#: chrono_thumbnails/ui/mainwindow.py:319
 msgid "Name"
 msgstr "Namn"
 
@@ -1859,8 +1859,8 @@ msgid "Settings window"
 msgstr "Inställningsfönster"
 
 #: chrono_thumbnails/config/shortcuts.py:15
-#: chrono_thumbnails/ui/mainwindow.py:399
-#: chrono_thumbnails/ui/mainwindow.py:1262
+#: chrono_thumbnails/ui/mainwindow.py:401
+#: chrono_thumbnails/ui/mainwindow.py:1264
 #: chrono_thumbnails/ui/updatewindows.py:75
 msgid "Stop"
 msgstr "Stoppa"
@@ -1874,7 +1874,7 @@ msgid "Add folders"
 msgstr "Lägg till mappar"
 
 #: chrono_thumbnails/config/shortcuts.py:30
-#: chrono_thumbnails/ui/mainwindow.py:401
+#: chrono_thumbnails/ui/mainwindow.py:403
 msgid "Remove"
 msgstr "Ta bort"
 
@@ -1883,13 +1883,13 @@ msgid "Clear the list"
 msgstr "Töm listan"
 
 #: chrono_thumbnails/config/shortcuts.py:32
-#: chrono_thumbnails/ui/mainwindow.py:412
+#: chrono_thumbnails/ui/mainwindow.py:414
 msgid "Start"
 msgstr "Starta"
 
 #: chrono_thumbnails/config/shortcuts.py:33
-#: chrono_thumbnails/ui/mainwindow.py:413
-#: chrono_thumbnails/ui/mainwindow.py:1334
+#: chrono_thumbnails/ui/mainwindow.py:415
+#: chrono_thumbnails/ui/mainwindow.py:1336
 #: chrono_thumbnails/ui/settingswindow.py:94
 msgid "Settings"
 msgstr "Inställningar"
@@ -2509,16 +2509,16 @@ msgstr ""
 msgid "The installation has been cancelled."
 msgstr "Installationen har avbrutits."
 
-#: chrono_thumbnails/ui/aboutwindow.py:32
+#: chrono_thumbnails/ui/aboutbox.py:33
 #, python-brace-format
 msgid "About {program}"
 msgstr "Om {program}"
 
-#: chrono_thumbnails/ui/aboutwindow.py:33
+#: chrono_thumbnails/ui/aboutbox.py:33
 msgid "Check for Update"
 msgstr "Sök efter uppdatering"
 
-#: chrono_thumbnails/ui/aboutwindow.py:34
+#: chrono_thumbnails/ui/aboutbox.py:33
 #: chrono_thumbnails/ui/settingswindow.py:185
 #: chrono_thumbnails/ui/updatewindows.py:74
 msgid "Close"
@@ -2563,219 +2563,219 @@ msgstr "Uppdateringen kunde inte startas: {reason}"
 msgid "Update"
 msgstr "Uppdatera"
 
-#: chrono_thumbnails/ui/mainwindow.py:165
+#: chrono_thumbnails/ui/mainwindow.py:167
 msgid "Ready for processing"
 msgstr "Klar för bearbetning"
 
-#: chrono_thumbnails/ui/mainwindow.py:166
+#: chrono_thumbnails/ui/mainwindow.py:168
 msgid "Skipped: sheet exists"
 msgstr "Överhoppad: arket finns"
 
-#: chrono_thumbnails/ui/mainwindow.py:167
+#: chrono_thumbnails/ui/mainwindow.py:169
 msgid "Cancelled"
 msgstr "Avbruten"
 
-#: chrono_thumbnails/ui/mainwindow.py:168
+#: chrono_thumbnails/ui/mainwindow.py:170
 msgid "Lists of videos (*.txt *.lst);;All files (*)"
 msgstr "Videolistor (*.txt *.lst);;Alla filer (*)"
 
-#: chrono_thumbnails/ui/mainwindow.py:169
+#: chrono_thumbnails/ui/mainwindow.py:171
 msgid "%v of %m frames, %p%"
 msgstr "%v av %m bildrutor, %p%"
 
-#: chrono_thumbnails/ui/mainwindow.py:318
+#: chrono_thumbnails/ui/mainwindow.py:320
 msgid "Date"
 msgstr "Datum"
 
-#: chrono_thumbnails/ui/mainwindow.py:338
+#: chrono_thumbnails/ui/mainwindow.py:340
 msgid "Add Folders"
 msgstr "Lägg till mappar"
 
-#: chrono_thumbnails/ui/mainwindow.py:339
+#: chrono_thumbnails/ui/mainwindow.py:341
 msgid "Add Files"
 msgstr "Lägg till filer"
 
-#: chrono_thumbnails/ui/mainwindow.py:340
-#: chrono_thumbnails/ui/mainwindow.py:578
+#: chrono_thumbnails/ui/mainwindow.py:342
+#: chrono_thumbnails/ui/mainwindow.py:580
 msgid "Add URL"
 msgstr "Lägg till URL"
 
-#: chrono_thumbnails/ui/mainwindow.py:341
+#: chrono_thumbnails/ui/mainwindow.py:343
 msgid "Add videos by web address (http, https, ftp, …), one per line"
 msgstr "Lägg till videor via webbadress (http, https, ftp, …), en per rad"
 
-#: chrono_thumbnails/ui/mainwindow.py:348
-#: chrono_thumbnails/ui/mainwindow.py:1109
-#: chrono_thumbnails/ui/mainwindow.py:1237
+#: chrono_thumbnails/ui/mainwindow.py:350
+#: chrono_thumbnails/ui/mainwindow.py:1111
+#: chrono_thumbnails/ui/mainwindow.py:1239
 msgid "Progress"
 msgstr "Förlopp"
 
-#: chrono_thumbnails/ui/mainwindow.py:349
+#: chrono_thumbnails/ui/mainwindow.py:351
 msgid "Items: 0"
 msgstr "Objekt: 0"
 
-#: chrono_thumbnails/ui/mainwindow.py:362
+#: chrono_thumbnails/ui/mainwindow.py:364
 msgid "Length"
 msgstr "Längd"
 
-#: chrono_thumbnails/ui/mainwindow.py:362
+#: chrono_thumbnails/ui/mainwindow.py:364
 msgid "Size"
 msgstr "Storlek"
 
-#: chrono_thumbnails/ui/mainwindow.py:390
+#: chrono_thumbnails/ui/mainwindow.py:392
 msgid "Move the chosen videos to the top of the list"
 msgstr "Flytta de valda videorna överst i listan"
 
-#: chrono_thumbnails/ui/mainwindow.py:392
+#: chrono_thumbnails/ui/mainwindow.py:394
 msgid "Move the chosen videos one place up"
 msgstr "Flytta de valda videorna ett steg upp"
 
-#: chrono_thumbnails/ui/mainwindow.py:394
+#: chrono_thumbnails/ui/mainwindow.py:396
 msgid "Move the chosen videos one place down"
 msgstr "Flytta de valda videorna ett steg ned"
 
-#: chrono_thumbnails/ui/mainwindow.py:396
+#: chrono_thumbnails/ui/mainwindow.py:398
 msgid "Move the chosen videos to the bottom of the list"
 msgstr "Flytta de valda videorna längst ned i listan"
 
-#: chrono_thumbnails/ui/mainwindow.py:400
+#: chrono_thumbnails/ui/mainwindow.py:402
 msgid "Stop making sheets; the work waits while you are asked"
 msgstr "Sluta göra ark; arbetet väntar medan du tillfrågas"
 
-#: chrono_thumbnails/ui/mainwindow.py:402
+#: chrono_thumbnails/ui/mainwindow.py:404
 msgid "Clear All"
 msgstr "Rensa alla"
 
-#: chrono_thumbnails/ui/mainwindow.py:403
+#: chrono_thumbnails/ui/mainwindow.py:405
 msgid "Remove every video from the list"
 msgstr "Ta bort alla videor från listan"
 
-#: chrono_thumbnails/ui/mainwindow.py:404
+#: chrono_thumbnails/ui/mainwindow.py:406
 msgid "Clear Completed"
 msgstr "Rensa slutförda"
 
-#: chrono_thumbnails/ui/mainwindow.py:405
+#: chrono_thumbnails/ui/mainwindow.py:407
 #, python-brace-format
 msgid "Remove the videos marked {mark}"
 msgstr "Ta bort de videor som är markerade {mark}"
 
-#: chrono_thumbnails/ui/mainwindow.py:406
+#: chrono_thumbnails/ui/mainwindow.py:408
 msgid "Import List"
 msgstr "Importera lista"
 
-#: chrono_thumbnails/ui/mainwindow.py:407
+#: chrono_thumbnails/ui/mainwindow.py:409
 msgid "Add the videos of a list file to this list"
 msgstr "Lägg till videorna i en listfil i den här listan"
 
-#: chrono_thumbnails/ui/mainwindow.py:408
+#: chrono_thumbnails/ui/mainwindow.py:410
 msgid "Export List"
 msgstr "Exportera lista"
 
-#: chrono_thumbnails/ui/mainwindow.py:409
+#: chrono_thumbnails/ui/mainwindow.py:411
 msgid "Write this list of videos to a file"
 msgstr "Skriv den här videolistan till en fil"
 
-#: chrono_thumbnails/ui/mainwindow.py:414
-#: chrono_thumbnails/ui/mainwindow.py:417
+#: chrono_thumbnails/ui/mainwindow.py:416
+#: chrono_thumbnails/ui/mainwindow.py:419
 msgid "The profiles, where the sheets go, and the program's own settings"
 msgstr "Profilerna, var arken hamnar och programmets egna inställningar"
 
-#: chrono_thumbnails/ui/mainwindow.py:448
+#: chrono_thumbnails/ui/mainwindow.py:450
 msgid "The profile used for every video in the run"
 msgstr "Profilen som används för varje video i körningen"
 
-#: chrono_thumbnails/ui/mainwindow.py:452
+#: chrono_thumbnails/ui/mainwindow.py:454
 #: chrono_thumbnails/ui/settingswindow.py:303
 msgid "Profile:"
 msgstr "Profil:"
 
-#: chrono_thumbnails/ui/mainwindow.py:466
+#: chrono_thumbnails/ui/mainwindow.py:468
 msgid "Sort:"
 msgstr "Sortera:"
 
-#: chrono_thumbnails/ui/mainwindow.py:481
+#: chrono_thumbnails/ui/mainwindow.py:483
 msgid "How many videos are worked on at the same time"
 msgstr "Hur många videor som bearbetas samtidigt"
 
-#: chrono_thumbnails/ui/mainwindow.py:488
+#: chrono_thumbnails/ui/mainwindow.py:490
 msgid "Videos at the same time:"
 msgstr "Videor samtidigt:"
 
-#: chrono_thumbnails/ui/mainwindow.py:539
+#: chrono_thumbnails/ui/mainwindow.py:541
 #, python-brace-format
 msgid "The default profile could not be saved ({value})."
 msgstr "Standardprofilen kunde inte sparas ({value})."
 
-#: chrono_thumbnails/ui/mainwindow.py:558
+#: chrono_thumbnails/ui/mainwindow.py:560
 msgid "Add a folder"
 msgstr "Lägg till en mapp"
 
-#: chrono_thumbnails/ui/mainwindow.py:564
+#: chrono_thumbnails/ui/mainwindow.py:566
 #, python-brace-format
 msgid "The settings could not be written ({reason})."
 msgstr "Inställningarna kunde inte sparas ({reason})."
 
-#: chrono_thumbnails/ui/mainwindow.py:571
+#: chrono_thumbnails/ui/mainwindow.py:573
 msgid "Add videos"
 msgstr "Lägg till videor"
 
-#: chrono_thumbnails/ui/mainwindow.py:571
-#: chrono_thumbnails/ui/settingswindow.py:976
+#: chrono_thumbnails/ui/mainwindow.py:573
+#: chrono_thumbnails/ui/settingswindow.py:977
 #, python-brace-format
 msgid "Videos ({patterns});;All files (*)"
 msgstr "Videor ({patterns});;Alla filer (*)"
 
-#: chrono_thumbnails/ui/mainwindow.py:578
+#: chrono_thumbnails/ui/mainwindow.py:580
 msgid "Web addresses of videos, one per line (http, https, ftp, …):"
 msgstr "Webbadresser till videor, en per rad (http, https, ftp, …):"
 
-#: chrono_thumbnails/ui/mainwindow.py:583
+#: chrono_thumbnails/ui/mainwindow.py:585
 #, python-brace-format
 msgid "{address}: not a web address of a video"
 msgstr "{address}: inte en webbadress till en video"
 
-#: chrono_thumbnails/ui/mainwindow.py:610
+#: chrono_thumbnails/ui/mainwindow.py:612
 msgid "Remove this video from the list"
 msgstr "Ta bort den här videon från listan"
 
-#: chrono_thumbnails/ui/mainwindow.py:637
+#: chrono_thumbnails/ui/mainwindow.py:639
 msgid "unreadable"
 msgstr "oläslig"
 
-#: chrono_thumbnails/ui/mainwindow.py:718
+#: chrono_thumbnails/ui/mainwindow.py:720
 msgid "Export the list of videos"
 msgstr "Exportera videolistan"
 
-#: chrono_thumbnails/ui/mainwindow.py:725
+#: chrono_thumbnails/ui/mainwindow.py:727
 #, python-brace-format
 msgid "The list could not be written ({value})"
 msgstr "Listan kunde inte skrivas ({value})"
 
-#: chrono_thumbnails/ui/mainwindow.py:727
+#: chrono_thumbnails/ui/mainwindow.py:729
 #, python-brace-format
 msgid "List written: {name}"
 msgstr "Lista skriven: {name}"
 
-#: chrono_thumbnails/ui/mainwindow.py:732
+#: chrono_thumbnails/ui/mainwindow.py:734
 msgid "Import a list of videos"
 msgstr "Importera en videolista"
 
-#: chrono_thumbnails/ui/mainwindow.py:738
+#: chrono_thumbnails/ui/mainwindow.py:740
 #, python-brace-format
 msgid "The list could not be read ({value})"
 msgstr "Listan kunde inte läsas ({value})"
 
-#: chrono_thumbnails/ui/mainwindow.py:753
+#: chrono_thumbnails/ui/mainwindow.py:755
 #, python-brace-format
 msgid "{shortened}: not found"
 msgstr "{shortened}: hittades inte"
 
-#: chrono_thumbnails/ui/mainwindow.py:755
+#: chrono_thumbnails/ui/mainwindow.py:757
 #, python-brace-format
 msgid "{name} holds no videos"
 msgstr "{name} innehåller inga videor"
 
-#: chrono_thumbnails/ui/mainwindow.py:836
+#: chrono_thumbnails/ui/mainwindow.py:838
 msgid ""
 "Sort the list of files by name; press again to turn it around, and once more "
 "to use the order you added them in"
@@ -2783,7 +2783,7 @@ msgstr ""
 "Sortera fillistan efter namn; tryck igen för att vända på den, och en gång "
 "till för att använda den ordning du lade till dem i"
 
-#: chrono_thumbnails/ui/mainwindow.py:838
+#: chrono_thumbnails/ui/mainwindow.py:840
 msgid ""
 "Sort the list of files by the file's date and time; press again to turn it "
 "around, and once more to use the order you added them in"
@@ -2791,22 +2791,22 @@ msgstr ""
 "Sortera fillistan efter filens datum och tid; tryck igen för att vända på "
 "den, och en gång till för att använda den ordning du lade till dem i"
 
-#: chrono_thumbnails/ui/mainwindow.py:1001
+#: chrono_thumbnails/ui/mainwindow.py:1003
 #, python-brace-format
 msgid "{address}: not a file or folder on this computer"
 msgstr "{address}: inte en fil eller mapp på den här datorn"
 
-#: chrono_thumbnails/ui/mainwindow.py:1045
+#: chrono_thumbnails/ui/mainwindow.py:1047
 #, python-brace-format
 msgid "Items: {topLevelItemCount}"
 msgstr "Objekt: {topLevelItemCount}"
 
-#: chrono_thumbnails/ui/mainwindow.py:1063
-#: chrono_thumbnails/ui/settingswindow.py:985
+#: chrono_thumbnails/ui/mainwindow.py:1065
+#: chrono_thumbnails/ui/settingswindow.py:986
 msgid "Not available yet"
 msgstr "Inte tillgängligt ännu"
 
-#: chrono_thumbnails/ui/mainwindow.py:1064
+#: chrono_thumbnails/ui/mainwindow.py:1066
 #, python-brace-format
 msgid ""
 "These settings take effect in a later version:\n"
@@ -2821,66 +2821,66 @@ msgstr ""
 "\n"
 "Välj andra inställningar i Profiler eller Inställningar för att göra ark nu."
 
-#: chrono_thumbnails/ui/mainwindow.py:1087
+#: chrono_thumbnails/ui/mainwindow.py:1089
 msgid "Progress: looking for sheets whose video is gone…"
 msgstr "Förlopp: letar efter ark vars video är borta…"
 
-#: chrono_thumbnails/ui/mainwindow.py:1095
+#: chrono_thumbnails/ui/mainwindow.py:1097
 #, python-brace-format
 msgid "The output folder could not be gone through ({error})"
 msgstr "Utdatamappen kunde inte gås igenom ({error})"
 
-#: chrono_thumbnails/ui/mainwindow.py:1099
+#: chrono_thumbnails/ui/mainwindow.py:1101
 #, python-brace-format
 msgid "Deleted {count} sheet whose video is gone"
 msgid_plural "Deleted {count} sheets whose video is gone"
 msgstr[0] "Tog bort {count} ark vars video är borta"
 msgstr[1] "Tog bort {count} ark vars video är borta"
 
-#: chrono_thumbnails/ui/mainwindow.py:1184
+#: chrono_thumbnails/ui/mainwindow.py:1186
 #, python-brace-format
 msgid "{note} (and {count} more)"
 msgid_plural "{note} (and {count} more)"
 msgstr[0] "{note} (och {count} till)"
 msgstr[1] "{note} (och {count} till)"
 
-#: chrono_thumbnails/ui/mainwindow.py:1188
+#: chrono_thumbnails/ui/mainwindow.py:1190
 #, python-brace-format
 msgid "{output} already existed"
 msgstr "{output} fanns redan"
 
-#: chrono_thumbnails/ui/mainwindow.py:1197
+#: chrono_thumbnails/ui/mainwindow.py:1199
 #, python-brace-format
 msgid "Failed: {error}"
 msgstr "Misslyckades: {error}"
 
-#: chrono_thumbnails/ui/mainwindow.py:1223
+#: chrono_thumbnails/ui/mainwindow.py:1225
 msgid "Progress: combining the sheets into one picture…"
 msgstr "Förlopp: slår ihop arken till en bild…"
 
-#: chrono_thumbnails/ui/mainwindow.py:1230
+#: chrono_thumbnails/ui/mainwindow.py:1232
 #, python-brace-format
 msgid "Combined picture: {files}"
 msgstr "Sammanslagen bild: {files}"
 
-#: chrono_thumbnails/ui/mainwindow.py:1232
+#: chrono_thumbnails/ui/mainwindow.py:1234
 #, python-brace-format
 msgid "Combine all files into one picture: {error}"
 msgstr "Slå ihop alla filer till en bild: {error}"
 
-#: chrono_thumbnails/ui/mainwindow.py:1262
+#: chrono_thumbnails/ui/mainwindow.py:1264
 msgid "Are you sure you want to abort the running process?"
 msgstr "Vill du verkligen avbryta pågående process?"
 
-#: chrono_thumbnails/ui/mainwindow.py:1263
+#: chrono_thumbnails/ui/mainwindow.py:1265
 msgid "Yes, abort"
 msgstr "Ja, avbryt"
 
-#: chrono_thumbnails/ui/mainwindow.py:1264
+#: chrono_thumbnails/ui/mainwindow.py:1266
 msgid "Continue processing"
 msgstr "Fortsätt bearbetningen"
 
-#: chrono_thumbnails/ui/mainwindow.py:1334
+#: chrono_thumbnails/ui/mainwindow.py:1336
 #, python-brace-format
 msgid ""
 "The settings could not be written ({reason}); the window sizes and the last "
@@ -3028,7 +3028,7 @@ msgid "Rename the profile"
 msgstr "Byt namn på profilen"
 
 #: chrono_thumbnails/ui/settingswindow.py:289
-#: chrono_thumbnails/ui/settingswindow.py:799
+#: chrono_thumbnails/ui/settingswindow.py:800
 msgid "Delete the profile"
 msgstr "Ta bort profilen"
 
@@ -3053,7 +3053,7 @@ msgid "Export…"
 msgstr "Exportera…"
 
 #: chrono_thumbnails/ui/settingswindow.py:339
-#: chrono_thumbnails/ui/settingswindow.py:1027
+#: chrono_thumbnails/ui/settingswindow.py:1028
 msgid "Restore Defaults"
 msgstr "Återställ standardvärden"
 
@@ -3066,24 +3066,24 @@ msgid "Apply"
 msgstr "Verkställ"
 
 #: chrono_thumbnails/ui/settingswindow.py:345
-#: chrono_thumbnails/ui/settingswindow.py:563
-#: chrono_thumbnails/ui/settingswindow.py:1028
-#: chrono_thumbnails/ui/settingswindow.py:1098
+#: chrono_thumbnails/ui/settingswindow.py:564
+#: chrono_thumbnails/ui/settingswindow.py:1029
+#: chrono_thumbnails/ui/settingswindow.py:1099
 #: chrono_thumbnails/ui/shortcutpage.py:65
 #: chrono_thumbnails/ui/updatewindows.py:77
 msgid "Cancel"
 msgstr "Avbryt"
 
-#: chrono_thumbnails/ui/settingswindow.py:585
+#: chrono_thumbnails/ui/settingswindow.py:586
 msgid "This value cannot be used; the setting keeps its previous value."
 msgstr ""
 "Det här värdet kan inte användas; inställningen behåller sitt tidigare värde."
 
-#: chrono_thumbnails/ui/settingswindow.py:671
+#: chrono_thumbnails/ui/settingswindow.py:672
 msgid "Profile name:"
 msgstr "Profilnamn:"
 
-#: chrono_thumbnails/ui/settingswindow.py:678
+#: chrono_thumbnails/ui/settingswindow.py:679
 msgid ""
 "A profile name cannot be empty, start or end with a space, start with a dot, "
 "or hold a slash."
@@ -3091,115 +3091,115 @@ msgstr ""
 "Ett profilnamn kan inte vara tomt, börja eller sluta med ett mellanslag, "
 "börja med en punkt eller innehålla ett snedstreck."
 
-#: chrono_thumbnails/ui/settingswindow.py:680
+#: chrono_thumbnails/ui/settingswindow.py:681
 #, python-brace-format
 msgid "A profile named {name} already exists."
 msgstr "En profil med namnet {name} finns redan."
 
-#: chrono_thumbnails/ui/settingswindow.py:689
+#: chrono_thumbnails/ui/settingswindow.py:690
 #, python-brace-format
 msgid "The profile could not be saved ({reason})."
 msgstr "Profilen kunde inte sparas ({reason})."
 
-#: chrono_thumbnails/ui/settingswindow.py:696
-#: chrono_thumbnails/ui/settingswindow.py:698
+#: chrono_thumbnails/ui/settingswindow.py:697
+#: chrono_thumbnails/ui/settingswindow.py:699
 msgid "New profile"
 msgstr "Ny profil"
 
-#: chrono_thumbnails/ui/settingswindow.py:705
 #: chrono_thumbnails/ui/settingswindow.py:706
+#: chrono_thumbnails/ui/settingswindow.py:707
 msgid "Save the profile as"
 msgstr "Spara profilen som"
 
-#: chrono_thumbnails/ui/settingswindow.py:705
+#: chrono_thumbnails/ui/settingswindow.py:706
 #, python-brace-format
 msgid "{original} copy"
 msgstr "{original} kopia"
 
-#: chrono_thumbnails/ui/settingswindow.py:715
-#: chrono_thumbnails/ui/settingswindow.py:721
+#: chrono_thumbnails/ui/settingswindow.py:716
+#: chrono_thumbnails/ui/settingswindow.py:722
 msgid "Rename profile"
 msgstr "Byt namn på profil"
 
-#: chrono_thumbnails/ui/settingswindow.py:721
+#: chrono_thumbnails/ui/settingswindow.py:722
 #, python-brace-format
 msgid "The profile could not be renamed ({reason})."
 msgstr "Profilen kunde inte döpas om ({reason})."
 
-#: chrono_thumbnails/ui/settingswindow.py:737
-#: chrono_thumbnails/ui/settingswindow.py:742
+#: chrono_thumbnails/ui/settingswindow.py:738
+#: chrono_thumbnails/ui/settingswindow.py:743
 msgid "Delete profile"
 msgstr "Ta bort profil"
 
-#: chrono_thumbnails/ui/settingswindow.py:737
+#: chrono_thumbnails/ui/settingswindow.py:738
 #, python-brace-format
 msgid "Delete the profile {name}?"
 msgstr "Ta bort profilen {name}?"
 
-#: chrono_thumbnails/ui/settingswindow.py:742
+#: chrono_thumbnails/ui/settingswindow.py:743
 #, python-brace-format
 msgid "The profile could not be deleted ({reason})."
 msgstr "Profilen kunde inte tas bort ({reason})."
 
-#: chrono_thumbnails/ui/settingswindow.py:753
+#: chrono_thumbnails/ui/settingswindow.py:754
 msgid "Import a profile"
 msgstr "Importera en profil"
 
-#: chrono_thumbnails/ui/settingswindow.py:753
+#: chrono_thumbnails/ui/settingswindow.py:754
 #, python-brace-format
 msgid "Profiles (*{SUFFIX});;All files (*)"
 msgstr "Profiler (*{SUFFIX});;Alla filer (*)"
 
-#: chrono_thumbnails/ui/settingswindow.py:760
-#: chrono_thumbnails/ui/settingswindow.py:763
-#: chrono_thumbnails/ui/settingswindow.py:767
-#: chrono_thumbnails/ui/settingswindow.py:772
+#: chrono_thumbnails/ui/settingswindow.py:761
+#: chrono_thumbnails/ui/settingswindow.py:764
+#: chrono_thumbnails/ui/settingswindow.py:768
+#: chrono_thumbnails/ui/settingswindow.py:773
 msgid "Import profile"
 msgstr "Importera profil"
 
-#: chrono_thumbnails/ui/settingswindow.py:760
+#: chrono_thumbnails/ui/settingswindow.py:761
 #, python-brace-format
 msgid "{chosen} could not be imported: {error}."
 msgstr "{chosen} kunde inte importeras: {error}."
 
-#: chrono_thumbnails/ui/settingswindow.py:763
+#: chrono_thumbnails/ui/settingswindow.py:764
 #, python-brace-format
 msgid "{chosen} could not be read ({reason})."
 msgstr "{chosen} kunde inte läsas ({reason})."
 
-#: chrono_thumbnails/ui/settingswindow.py:767
+#: chrono_thumbnails/ui/settingswindow.py:768
 #, python-brace-format
 msgid "A profile named {name} already exists. Name of the imported profile:"
 msgstr ""
 "En profil med namnet {name} finns redan. Namn på den importerade profilen:"
 
-#: chrono_thumbnails/ui/settingswindow.py:780
+#: chrono_thumbnails/ui/settingswindow.py:781
 msgid "Export the profile"
 msgstr "Exportera profilen"
 
-#: chrono_thumbnails/ui/settingswindow.py:780
+#: chrono_thumbnails/ui/settingswindow.py:781
 #, python-brace-format
 msgid "Profiles (*{SUFFIX})"
 msgstr "Profiler (*{SUFFIX})"
 
-#: chrono_thumbnails/ui/settingswindow.py:787
+#: chrono_thumbnails/ui/settingswindow.py:788
 msgid "Export profile"
 msgstr "Exportera profil"
 
-#: chrono_thumbnails/ui/settingswindow.py:787
+#: chrono_thumbnails/ui/settingswindow.py:788
 #, python-brace-format
 msgid "The profile could not be written to {path} ({reason})."
 msgstr "Profilen kunde inte skrivas till {path} ({reason})."
 
-#: chrono_thumbnails/ui/settingswindow.py:799
+#: chrono_thumbnails/ui/settingswindow.py:800
 msgid "The last profile cannot be deleted"
 msgstr "Den sista profilen kan inte tas bort"
 
-#: chrono_thumbnails/ui/settingswindow.py:976
+#: chrono_thumbnails/ui/settingswindow.py:977
 msgid "Preview a video"
 msgstr "Förhandsgranska en video"
 
-#: chrono_thumbnails/ui/settingswindow.py:986
+#: chrono_thumbnails/ui/settingswindow.py:987
 #, python-brace-format
 msgid ""
 "These settings take effect in a later version:\n"
@@ -3210,34 +3210,34 @@ msgstr ""
 "\n"
 "{settings}"
 
-#: chrono_thumbnails/ui/settingswindow.py:998
+#: chrono_thumbnails/ui/settingswindow.py:999
 msgid "Reading the video…"
 msgstr "Läser videon…"
 
-#: chrono_thumbnails/ui/settingswindow.py:1003
+#: chrono_thumbnails/ui/settingswindow.py:1004
 #, python-brace-format
 msgid "Frame {done} of {total}…"
 msgstr "Bildruta {done} av {total}…"
 
-#: chrono_thumbnails/ui/settingswindow.py:1013
+#: chrono_thumbnails/ui/settingswindow.py:1014
 #, python-brace-format
 msgid "The preview could not be made: {error}"
 msgstr "Förhandsvisningen kunde inte skapas: {error}"
 
-#: chrono_thumbnails/ui/settingswindow.py:1030
+#: chrono_thumbnails/ui/settingswindow.py:1031
 msgid "Restore defaults"
 msgstr "Återställ standardvärden"
 
-#: chrono_thumbnails/ui/settingswindow.py:1030
+#: chrono_thumbnails/ui/settingswindow.py:1031
 msgid "Restore the default values on this page?"
 msgstr "Återställa standardvärdena på den här sidan?"
 
-#: chrono_thumbnails/ui/settingswindow.py:1062
+#: chrono_thumbnails/ui/settingswindow.py:1063
 #, python-brace-format
 msgid "The profile {name} could not be saved ({reason})."
 msgstr "Profilen {name} kunde inte sparas ({reason})."
 
-#: chrono_thumbnails/ui/settingswindow.py:1070
+#: chrono_thumbnails/ui/settingswindow.py:1071
 #, python-brace-format
 msgid ""
 "The settings could not be saved ({reason}); they apply until the program "
@@ -3246,19 +3246,19 @@ msgstr ""
 "Inställningarna kunde inte sparas ({reason}); de gäller tills programmet "
 "stängs."
 
-#: chrono_thumbnails/ui/settingswindow.py:1095
+#: chrono_thumbnails/ui/settingswindow.py:1096
 msgid "Save the changes you made in Settings?"
 msgstr "Spara ändringarna du gjorde i Inställningar?"
 
-#: chrono_thumbnails/ui/settingswindow.py:1095
+#: chrono_thumbnails/ui/settingswindow.py:1096
 msgid "Unsaved changes"
 msgstr "Osparade ändringar"
 
-#: chrono_thumbnails/ui/settingswindow.py:1096
+#: chrono_thumbnails/ui/settingswindow.py:1097
 msgid "Discard"
 msgstr "Förkasta"
 
-#: chrono_thumbnails/ui/settingswindow.py:1097
+#: chrono_thumbnails/ui/settingswindow.py:1098
 msgid "Save"
 msgstr "Spara"
 
@@ -3339,14 +3339,15 @@ msgstr "Den här tangenten är redan tilldelad"
 #: chrono_thumbnails/ui/shortcutpage.py:102
 #, python-brace-format
 msgid "{key} is assigned to \"{owner}\". Reassign it to \"{action}\"?"
-msgstr "{key} är tilldelad \"{owner}\". Tilldela den till \"{action}\" i stället?"
+msgstr ""
+"{key} är tilldelad \"{owner}\". Tilldela den till \"{action}\" i stället?"
 
 #: chrono_thumbnails/ui/shortcutpage.py:115
 #, python-brace-format
 msgid "The {key} key is reserved and cannot be assigned."
 msgstr "Tangenten {key} är reserverad och kan inte tilldelas."
 
-#: chrono_thumbnails/ui/shortcutpage.py:164
+#: chrono_thumbnails/ui/shortcutpage.py:169
 msgid "no key"
 msgstr "ingen tangent"
 
