@@ -14,7 +14,7 @@ Blender Foundation).*
 
 ![The main window (dark theme)](art/readme/main-window-dark.png)
 
-*The main window, dark theme: the list of films, Start and Stop, and the Settings button under Clear All.*
+*The main window, dark theme: the list of films, Start and Stop, and the Preferences button under Clear All.*
 
 ![The main window (light theme)](art/readme/main-window-light.png)
 
@@ -23,10 +23,10 @@ Blender Foundation).*
 ## Using it
 
 1. Add films with **Add Folders**, **Add Files** or **Add URL**, or drop them on the window.
-2. Choose a profile, a saved set of everything a sheet looks like, or open **Settings** (Ctrl+S) and change it.
+2. Choose a profile, a saved set of everything a sheet looks like, or open **Preferences** (Ctrl+S) and change it.
 3. Press **Start**.
 4. Each sheet is saved next to its video, under the video's own name: `clip.mp4.jpg`. To put them all in one folder
-   instead, choose **in this folder** on the **Files** page of **Settings**.
+   instead, choose **in this folder** on the **Files** page of **Preferences**.
 
 ## What it does
 
@@ -43,7 +43,7 @@ Blender Foundation).*
 5. **The look you want:** your own header text with the film's own values in it, the time on every frame in the corner
    you pick, white borders, a drop shadow, a cut corner, a watermark, a background colour or picture, black-and-white
    frames.
-6. **One picture per frame** as well, when you switch that on under **Extra files** in **Settings**.
+6. **One picture per frame** as well, when you switch that on under **Extra files** in **Preferences**.
 7. **One picture per run,** holding every sheet of that run, also a switch under **Extra files**.
 8. **Long films in parts:** with one frame every so many seconds, a film that needs more tiles than fit on one sheet can
    be given a sheet per part: choose *several sheets* under *When they do not fit* on the **Moments** page.
@@ -68,14 +68,14 @@ it belongs to no single film.
 
 ## The windows
 
-![The Settings window on the Layout page (dark theme)](art/readme/settings-layout-dark.png)
+![The Preferences window on the Layout page (dark theme)](art/readme/settings-layout-dark.png)
 
-*Settings, Layout: the sidebar holds the five parts of a profile, in the order a sheet is made, and the pages that are the
+*Preferences, Layout: the sidebar holds the five parts of a profile, in the order a sheet is made, and the pages that are the
 same for every profile. The row at the top chooses the profile and makes, renames and deletes profiles; ⋮ holds Save as,
 Import and Export. The pane at the right draws the sheet as numbered tiles for a video of the length and shape you set, at
 once with every change, and Preview makes the real sheet of a film.*
 
-![The Settings window on the Layout page (light theme)](art/readme/settings-layout-light.png)
+![The Preferences window on the Layout page (light theme)](art/readme/settings-layout-light.png)
 
 *The same page in the light theme.*
 
@@ -105,53 +105,36 @@ Download the package for your system from the
 On Linux, install the package with your package manager, so ffmpeg comes along when it is missing, for example:
 
 ```bash
-sudo apt install ./chrono-thumbnails-1.2.87-amd64.deb
+sudo apt install ./chrono-thumbnails-4.0.162-amd64.deb
 ```
 
 ```bash
-sudo dnf install ./chrono-thumbnails-1.2.87-x86_64.rpm
+sudo dnf install ./chrono-thumbnails-4.0.162-x86_64.rpm
 ```
 
-Both are built and tested for 64-bit x86, in Ubuntu 22.04 and Fedora 43. On Fedora, `ffmpeg-free` works but reads fewer
+Both are built and tested for 64-bit x86, in Ubuntu 22.04, Debian 12, Fedora 43 and openSUSE Leap 16.0. On Fedora, `ffmpeg-free` works but reads fewer
 kinds of video than the `ffmpeg` of RPM Fusion. Where ffmpeg is in no repository at all, install ffmpeg and ffprobe
 yourself first.
 
 On Windows, run the setup. It brings ffmpeg along when the computer has none.
 
-## Running from source
+## Building from source
 
-You need Python 3.14, and ffmpeg and ffprobe on the PATH. On Linux, Qt needs a handful of X and Wayland libraries as
-well; they are listed as the package's dependencies in [packaging/nfpm.yaml](packaging/nfpm.yaml). Python 3.14 is newer
-than many systems carry; get it from [python.org](https://www.python.org/downloads/) when your own package manager has
-no 3.14 yet.
-
-On Linux:
+You need CMake 3.24 or newer, Ninja, a C++20 compiler (g++ 12 or newer, or Visual Studio 2022), and Qt 6.8 or newer with its Svg and
+LinguistTools parts. On Linux also zlib. The Chrono C++ library is downloaded by CMake. The program needs ffmpeg and ffprobe on the
+PATH.
 
 ```bash
 git clone https://github.com/rob-vandenberg/chrono-thumbnails.git
 ```
 
 ```bash
-cd chrono-thumbnails && python3.14 -m venv .venv && .venv/bin/pip install -e .
+cd chrono-thumbnails && cmake -S . -B build -G Ninja && cmake --build build
 ```
 
 ```bash
-./chrono-thumbnails.sh
+./build/chrono-thumbnails
 ```
-
-`./install.sh` adds a menu entry.
-
-On Windows:
-
-```bat
-git clone https://github.com/rob-vandenberg/chrono-thumbnails.git
-cd chrono-thumbnails
-py -3.14 -m venv .venv
-.venv\Scripts\pip install -e .
-chrono-thumbnails.bat
-```
-
-`powershell -ExecutionPolicy Bypass -File install.ps1` adds a Start menu entry.
 
 ## Licence
 
@@ -162,8 +145,8 @@ Chrono Thumbnails is free software under the
 
 1. The films in the pictures above are the Blender open movies [Tears of Steel](https://mango.blender.org/) and
    [Sintel](https://durian.blender.org/) (CC BY 3.0, Blender Foundation).
-2. The program draws with [Noto Sans Mono](src/chrono_thumbnails/ui/fonts/OFL-NotoSansMono.txt) and
-   [Roboto Mono](src/chrono_thumbnails/ui/fonts/OFL.txt), under the SIL Open Font License.
+2. The program draws with [Noto Sans Mono](fonts/OFL-NotoSansMono.txt) and
+   [Roboto Mono](fonts/OFL.txt), under the SIL Open Font License.
 3. ffmpeg and ffprobe are not part of this program. The Windows setup carries a build of them, with their own licence
    and the address of their source beside it; see [ffmpeg.org](https://ffmpeg.org/legal.html).
 

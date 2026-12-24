@@ -1,42 +1,51 @@
 #!/usr/bin/env bash
+#
+# SPDX-License-Identifier: AGPL-3.0-only
+#
+# Chrono Thumbnails, a program that makes thumbnail sheets of video files.
+# Copyright (C) 2026 Rob Vandenberg
+#
 # --- Version ------------------------------------------------------------
-# package-check.sh 3.0.138
-
+# package-check.sh 4.0.162
+#
 # --- Version history ----------------------------------------------------
-# v3.0.138: Noto Sans, the font of every window, with its licence, is in the program (the owner)
-# v2.0.124: The program's own qtfix files, Qt's words its own files lack, are in the program (D-033)
-# v2.0.121: The 12 translations, Qt's own translations and Noto Sans JP with its licence are in the program (D-033)
-# v2.0.120: jeepney, which installs an update, is in the program (D-032)
-# v2.0.116: The program's own OK, Cancel and Close icons, light and dark, are in the installed package
-# v2.0.115: The cogwheel beside the profile is in the installed package
-# v2.0.114: Initial release: Noto Sans Mono, the default font of the header, and its licence are in the installed package
+# v4.0.162: Initial release: the desktop entry, the icon, ffmpeg, the fonts, the translations, the licences and TLS
+#
+# This project's own checks of an installed package. build.sh runs it in every bare test container, as an ordinary
+# person, after its standard checks (the licence, the libraries, the start). Exit 0 is a pass.
+set -u
+P=/opt/chrono-thumbnails
+need() { [ -s "$1" ] || { echo "package-check: $1 is missing."; exit 1; }; }
 
-# Runs in every test container of build.sh, as an ordinary person, after the package is installed (G-18.7).
-set -euo pipefail
-FONTS=/opt/chrono-thumbnails/chrono_thumbnails/ui/fonts
-for file in NotoSansMono-Regular.ttf NotoSansMono-Bold.ttf OFL-NotoSansMono.txt NotoSans-Regular.ttf NotoSans-Bold.ttf NotoSans-Italic.ttf \
-        NotoSans-BoldItalic.ttf OFL-NotoSans.txt; do
-    [[ -s "$FONTS/$file" ]] || { echo "package-check: $FONTS/$file is missing."; exit 1; }
+need /usr/share/applications/chrono-thumbnails.desktop
+need /usr/share/icons/hicolor/scalable/apps/chrono-thumbnails.svg
+need /usr/share/metainfo/io.github.rob_vandenberg.chrono_thumbnails.metainfo.xml
+for program in ffmpeg ffprobe; do
+    command -v $program >/dev/null || { echo "package-check: $program did not come along."; exit 1; }
 done
-ICONS=/opt/chrono-thumbnails/chrono_thumbnails/ui/resources/icons
-for file in cogwheel.svg ok-light.svg ok-dark.svg cancel-light.svg cancel-dark.svg close-light.svg close-dark.svg; do
-    [[ -s "$ICONS/$file" ]] || { echo "package-check: $ICONS/$file is missing."; exit 1; }
+for file in fonts/NotoSansJP-Regular.otf fonts/NotoSansJP-Bold.otf licences/noto-fonts/OFL-NotoSans.txt licences/noto-fonts/OFL-NotoSansMono.txt \
+        licences/noto-fonts/NotoSansCJK-OFL.txt licences/roboto-mono-fonts/OFL.txt licences/zlib/zlib.txt licences/libtiff/libtiff.txt licences/libwebp/libwebp.txt \
+        licences/qt/LGPL-3.0.txt; do
+    need "$P/$file"
 done
-echo "package-check: Noto Sans and Noto Sans Mono with their licences, the cogwheel and the button icons are in the program folder."
-grep -q -a "jeepney.io.blocking" /opt/chrono-thumbnails/chrono-thumbnails || { echo "package-check: jeepney, which installs an update, is not in the program."; exit 1; }
-echo "package-check: jeepney, which installs an update, is in the program."
-PROGRAM=/opt/chrono-thumbnails
-TRANSLATIONS=$PROGRAM/chrono_thumbnails/translations
+# Every kind of picture a profile can use: a sheet of JPEG or TIFF (PNG and BMP are Qt's own), a background of WebP
+for format in jpeg tiff webp gif; do
+    need $P/plugins/imageformats/libq$format.so
+done
+# The program carries these inside itself, with their names in 16 bits a character.
+tr -d '\000' < $P/chrono-thumbnails > /tmp/program-names
+for name in NotoSans-Regular.ttf NotoSans-BoldItalic.ttf NotoSansMono-Regular.ttf NotoSansMono-Bold.ttf RobotoMono-Regular.ttf cogwheel.svg \
+        ui-theme-dark.json ui-theme-light.json; do
+    grep -qaF "$name" /tmp/program-names || { echo "package-check: $name is not in the program."; exit 1; }
+done
 for code in da de en_GB es fr it nl nb pt_PT fi sv ja; do
-    [[ -s "$TRANSLATIONS/$code.mo" ]] || { echo "package-check: $TRANSLATIONS/$code.mo is missing."; exit 1; }
+    for kind in chrono-thumbnails chrono-cpp-library qtbase; do
+        [ "$kind$code" = qtbaseen_GB ] && continue
+        grep -qaF "${kind}_$code.qm" /tmp/program-names || { echo "package-check: ${kind}_$code.qm is not in the program."; exit 1; }
+    done
 done
-for file in qt/qtbase_nb.qm qt/qtbase_pt_PT.qm qt/qtfix_da.qm qt/qtfix_es.qm qt/qtfix_fr.qm qt/qtfix_it.qm qt/qtfix_nl.qm qt/qtfix_nb.qm qt/qtfix_pt_PT.qm qt/qtfix_fi.qm qt/qtfix_ja.qm; do
-    [[ -s "$TRANSLATIONS/$file" ]] || { echo "package-check: $TRANSLATIONS/$file is missing."; exit 1; }
-done
-for code in da de es fr it nl fi sv ja; do
-    [[ -s "$PROGRAM/PySide6/Qt/translations/qtbase_$code.qm" ]] || { echo "package-check: Qt's own qtbase_$code.qm is missing."; exit 1; }
-done
-for file in NotoSansJP-Regular.otf NotoSansJP-Bold.otf NotoSansCJK-OFL.txt; do
-    [[ -s "$FONTS/$file" ]] || { echo "package-check: $FONTS/$file is missing."; exit 1; }
-done
-echo "package-check: the 12 translations, Qt's own translations and Noto Sans JP with its licence are in the program folder."
+# Qt's TLS plugin loads OpenSSL only when the program runs, so it is looked for on the system
+need $P/plugins/tls/libqopensslbackend.so
+[ -e /usr/lib/x86_64-linux-gnu/libssl.so.3 ] || [ -e /usr/lib64/libssl.so.3 ] || [ -e /lib64/libssl.so.3 ] \
+    || { echo "package-check: OpenSSL is missing, so the update cannot reach GitHub."; exit 1; }
+echo "package-check: ffmpeg, the fonts, the picture formats, the 12 translations, the licences and TLS are there."

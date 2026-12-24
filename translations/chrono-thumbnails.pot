@@ -1,0 +1,3430 @@
+msgid ""
+msgstr ""
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Qt-Contexts: true\n"
+
+#: ../src/config/applies.cpp:75
+msgctxt "ChronoThumbnails|"
+msgid "The video's own size sets the width too"
+msgstr ""
+
+#: ../src/config/applies.cpp:76
+msgctxt "ChronoThumbnails|"
+msgid "Only with a fixed tile height"
+msgstr ""
+
+#: ../src/config/applies.cpp:77
+msgctxt "ChronoThumbnails|"
+msgid "Only with a tile height of 16:9"
+msgstr ""
+
+#: ../src/config/applies.cpp:78
+msgctxt "ChronoThumbnails|"
+msgid "Only with a tile height from the video's shape"
+msgstr ""
+
+#: ../src/config/applies.cpp:79
+msgctxt "ChronoThumbnails|"
+msgid "Only when Use is Preset"
+msgstr ""
+
+#: ../src/config/applies.cpp:80
+msgctxt "ChronoThumbnails|"
+msgid "Only when Use is Construction Set"
+msgstr ""
+
+#: ../src/config/applies.cpp:81
+msgctxt "ChronoThumbnails|"
+msgid "Only when Use is Slot 1"
+msgstr ""
+
+#: ../src/config/applies.cpp:82
+msgctxt "ChronoThumbnails|"
+msgid "Only when Use is Slot 2"
+msgstr ""
+
+#: ../src/config/applies.cpp:83
+msgctxt "ChronoThumbnails|"
+msgid "Only when Use is Slot 3"
+msgstr ""
+
+#: ../src/config/applies.cpp:84 ../src/config/applies.cpp:85
+msgctxt "ChronoThumbnails|"
+msgid "Only with one frame every so many seconds"
+msgstr ""
+
+#: ../src/config/applies.cpp:86
+msgctxt "ChronoThumbnails|"
+msgid ""
+"Does nothing with one frame every so many seconds: the steps decide where "
+"the last frame falls"
+msgstr ""
+
+#: ../src/config/applies.cpp:87 ../src/config/applies.cpp:88
+#: ../src/config/applies.cpp:89
+msgctxt "ChronoThumbnails|"
+msgid "Only with Skip the first on"
+msgstr ""
+
+#: ../src/config/applies.cpp:90 ../src/config/applies.cpp:91
+#: ../src/config/applies.cpp:92
+msgctxt "ChronoThumbnails|"
+msgid "Only with Skip the last on"
+msgstr ""
+
+#: ../src/config/applies.cpp:93
+msgctxt "ChronoThumbnails|"
+msgid "Only with Move each frame by chance on"
+msgstr ""
+
+#: ../src/config/applies.cpp:94 ../src/config/applies.cpp:95
+#: ../src/config/applies.cpp:96 ../src/config/applies.cpp:97
+#: ../src/config/applies.cpp:98 ../src/config/applies.cpp:99
+#: ../src/config/applies.cpp:100
+msgctxt "ChronoThumbnails|"
+msgid "Only with Count the first on"
+msgstr ""
+
+#: ../src/config/applies.cpp:101 ../src/config/applies.cpp:102
+#: ../src/config/applies.cpp:103 ../src/config/applies.cpp:104
+#: ../src/config/applies.cpp:105 ../src/config/applies.cpp:106
+#: ../src/config/applies.cpp:107
+msgctxt "ChronoThumbnails|"
+msgid "Only with Count the last on"
+msgstr ""
+
+#: ../src/config/applies.cpp:108
+msgctxt "ChronoThumbnails|"
+msgid "Only with White border on"
+msgstr ""
+
+#: ../src/config/applies.cpp:109 ../src/config/applies.cpp:110
+msgctxt "ChronoThumbnails|"
+msgid "Only with Outline on"
+msgstr ""
+
+#: ../src/config/applies.cpp:111 ../src/config/applies.cpp:112
+#: ../src/config/applies.cpp:113 ../src/config/applies.cpp:114
+msgctxt "ChronoThumbnails|"
+msgid "Only with Drop shadow on"
+msgstr ""
+
+#: ../src/config/applies.cpp:115
+msgctxt "ChronoThumbnails|"
+msgid "Only with Cut corners on"
+msgstr ""
+
+#: ../src/config/applies.cpp:116 ../src/config/applies.cpp:117
+#: ../src/config/applies.cpp:118 ../src/config/applies.cpp:119
+#: ../src/config/applies.cpp:120 ../src/config/applies.cpp:121
+msgctxt "ChronoThumbnails|"
+msgid "Only with Show the time on"
+msgstr ""
+
+#: ../src/config/applies.cpp:122 ../src/config/applies.cpp:123
+msgctxt "ChronoThumbnails|"
+msgid "Only with Show the time and Contour on"
+msgstr ""
+
+#: ../src/config/applies.cpp:124
+msgctxt "ChronoThumbnails|"
+msgid "Only with Your background on"
+msgstr ""
+
+#: ../src/config/applies.cpp:125 ../src/config/applies.cpp:126
+#: ../src/config/applies.cpp:127 ../src/config/applies.cpp:128
+msgctxt "ChronoThumbnails|"
+msgid "Only with Watermark on"
+msgstr ""
+
+#: ../src/config/applies.cpp:129
+msgctxt "ChronoThumbnails|"
+msgid "Only with Your background or Watermark on"
+msgstr ""
+
+#: ../src/config/applies.cpp:130
+msgctxt "ChronoThumbnails|"
+msgid "Only with A line around the whole sheet on"
+msgstr ""
+
+#: ../src/config/applies.cpp:131 ../src/config/applies.cpp:132
+#: ../src/config/applies.cpp:133
+msgctxt "ChronoThumbnails|"
+msgid "Only when the sheets are saved in this folder"
+msgstr ""
+
+#: ../src/config/applies.cpp:134
+msgctxt "ChronoThumbnails|"
+msgid "Only with Add a suffix on"
+msgstr ""
+
+#: ../src/config/applies.cpp:135
+msgctxt "ChronoThumbnails|"
+msgid "Only with the file type JPG"
+msgstr ""
+
+#: ../src/config/applies.cpp:136 ../src/config/applies.cpp:137
+#: ../src/config/applies.cpp:138 ../src/config/applies.cpp:139
+msgctxt "ChronoThumbnails|"
+msgid "Only with Also save each frame as a picture on"
+msgstr ""
+
+#: ../src/config/applies.cpp:140 ../src/config/applies.cpp:141
+msgctxt "ChronoThumbnails|"
+msgid "Only with Also put all sheets of a run in one picture on"
+msgstr ""
+
+#: ../src/config/applies.cpp:162
+msgctxt "ChronoThumbnails|"
+msgid ""
+"Only with one frame every so many seconds, and for a Mosaic only when the "
+"frames that do not fit make the grid larger or more sheets"
+msgstr ""
+
+#: ../src/config/applies.cpp:165
+msgctxt "ChronoThumbnails|"
+msgid "Does nothing while the videos whose sheets exist are skipped"
+msgstr ""
+
+#: ../src/config/field_table.cpp:28 ../src/config/field_table.cpp:167
+msgctxt "ChronoThumbnails|"
+msgid "Top Left"
+msgstr ""
+
+#: ../src/config/field_table.cpp:29 ../src/config/field_table.cpp:167
+msgctxt "ChronoThumbnails|"
+msgid "Top Right"
+msgstr ""
+
+#: ../src/config/field_table.cpp:30 ../src/config/field_table.cpp:167
+msgctxt "ChronoThumbnails|"
+msgid "Bottom Right"
+msgstr ""
+
+#: ../src/config/field_table.cpp:31 ../src/config/field_table.cpp:167
+msgctxt "ChronoThumbnails|"
+msgid "Bottom Left"
+msgstr ""
+
+#: ../src/config/field_table.cpp:38 ../src/config/field_table.cpp:124
+msgctxt "ChronoThumbnails|"
+msgid "seconds"
+msgstr ""
+
+#: ../src/config/field_table.cpp:39 ../src/config/field_table.cpp:179
+msgctxt "ChronoThumbnails|"
+msgid "%"
+msgstr ""
+
+#: ../src/config/field_table.cpp:46
+msgctxt "ChronoThumbnails|"
+msgid "rarer"
+msgstr ""
+
+#: ../src/config/field_table.cpp:47
+msgctxt "ChronoThumbnails|"
+msgid "denser"
+msgstr ""
+
+#: ../src/config/field_table.cpp:48
+msgctxt "ChronoThumbnails|"
+msgid "every"
+msgstr ""
+
+#: ../src/config/field_table.cpp:57
+msgctxt "ChronoThumbnails|"
+msgid "15 sec"
+msgstr ""
+
+#: ../src/config/field_table.cpp:58
+msgctxt "ChronoThumbnails|"
+msgid "30 sec"
+msgstr ""
+
+#: ../src/config/field_table.cpp:59
+msgctxt "ChronoThumbnails|"
+msgid "45 sec"
+msgstr ""
+
+#: ../src/config/field_table.cpp:60
+msgctxt "ChronoThumbnails|"
+msgid "1 min"
+msgstr ""
+
+#: ../src/config/field_table.cpp:61
+msgctxt "ChronoThumbnails|"
+msgid "1.5 min"
+msgstr ""
+
+#: ../src/config/field_table.cpp:62
+msgctxt "ChronoThumbnails|"
+msgid "2 min"
+msgstr ""
+
+#: ../src/config/field_table.cpp:63
+msgctxt "ChronoThumbnails|"
+msgid "3 min"
+msgstr ""
+
+#: ../src/config/field_table.cpp:64
+msgctxt "ChronoThumbnails|"
+msgid "4 min"
+msgstr ""
+
+#: ../src/config/field_table.cpp:65
+msgctxt "ChronoThumbnails|"
+msgid "5 min"
+msgstr ""
+
+#: ../src/config/field_table.cpp:66
+msgctxt "ChronoThumbnails|"
+msgid "7 min"
+msgstr ""
+
+#: ../src/config/field_table.cpp:67
+msgctxt "ChronoThumbnails|"
+msgid "9 min"
+msgstr ""
+
+#: ../src/config/field_table.cpp:68
+msgctxt "ChronoThumbnails|"
+msgid "10 min"
+msgstr ""
+
+#: ../src/config/field_table.cpp:69
+msgctxt "ChronoThumbnails|"
+msgid "12 min"
+msgstr ""
+
+#: ../src/config/field_table.cpp:70
+msgctxt "ChronoThumbnails|"
+msgid "15 min"
+msgstr ""
+
+#: ../src/config/field_table.cpp:71
+msgctxt "ChronoThumbnails|"
+msgid "20 min"
+msgstr ""
+
+#: ../src/config/field_table.cpp:99 ../src/config/field_table.cpp:100
+#: ../src/config/field_table.cpp:101 ../src/config/field_table.cpp:102
+#: ../src/config/field_table.cpp:103 ../src/config/field_table.cpp:104
+#: ../src/config/field_table.cpp:105 ../src/config/field_table.cpp:106
+#: ../src/config/field_table.cpp:107 ../src/config/field_table.cpp:108
+#: ../src/config/field_table.cpp:109 ../src/config/field_table.cpp:110
+#: ../src/config/field_table.cpp:111 ../src/config/field_table.cpp:112
+#: ../src/config/field_table.cpp:113 ../src/config/field_table.cpp:114
+#: ../src/config/field_table.cpp:115 ../src/config/field_table.cpp:116
+#: ../src/config/field_table.cpp:117 ../src/config/field_table.cpp:118
+#: ../src/config/field_table.cpp:119 ../src/config/field_table.cpp:120
+#: ../src/config/field_table.cpp:121 ../src/config/field_table.cpp:122
+msgctxt "ChronoThumbnails|"
+msgid "Layout"
+msgstr ""
+
+#: ../src/config/field_table.cpp:99
+msgctxt "ChronoThumbnails|"
+msgid "Type"
+msgstr ""
+
+#: ../src/config/field_table.cpp:99
+msgctxt "ChronoThumbnails|"
+msgid "Type:"
+msgstr ""
+
+#: ../src/config/field_table.cpp:99 ../src/config/field_table.cpp:105
+#: ../src/config/field_table.cpp:106 ../src/config/field_table.cpp:107
+#: ../src/config/field_table.cpp:108
+msgctxt "ChronoThumbnails|"
+msgid "Automatic"
+msgstr ""
+
+#: ../src/config/field_table.cpp:99 ../src/config/field_table.cpp:109
+#: ../src/config/field_table.cpp:110 ../src/config/field_table.cpp:111
+#: ../src/config/field_table.cpp:112 ../src/config/field_table.cpp:113
+#: ../src/config/field_table.cpp:114 ../src/config/field_table.cpp:115
+#: ../src/config/field_table.cpp:116
+msgctxt "ChronoThumbnails|"
+msgid "Fixed"
+msgstr ""
+
+#: ../src/config/field_table.cpp:99 ../src/config/field_table.cpp:117
+#: ../src/config/field_table.cpp:118 ../src/config/field_table.cpp:119
+#: ../src/config/field_table.cpp:120 ../src/config/field_table.cpp:121
+#: ../src/config/field_table.cpp:122
+msgctxt "ChronoThumbnails|"
+msgid "Mosaic"
+msgstr ""
+
+#: ../src/config/field_table.cpp:99
+msgctxt "ChronoThumbnails|"
+msgid ""
+"Automatic works out the grid per video from its length and shape; Fixed uses "
+"the columns and rows below; Mosaic uses a preset or a layout of your own. "
+"The group under the sheet size holds the settings of the type you choose"
+msgstr ""
+
+#: ../src/config/field_table.cpp:99
+msgctxt "ChronoThumbnails|"
+msgid "Layout type"
+msgstr ""
+
+#: ../src/config/field_table.cpp:100 ../src/config/field_table.cpp:101
+#: ../src/config/field_table.cpp:102 ../src/config/field_table.cpp:103
+#: ../src/config/field_table.cpp:104
+msgctxt "ChronoThumbnails|"
+msgid "Sheet"
+msgstr ""
+
+#: ../src/config/field_table.cpp:100
+msgctxt "ChronoThumbnails|"
+msgid "Sheet size, at most"
+msgstr ""
+
+#: ../src/config/field_table.cpp:100
+msgctxt "ChronoThumbnails|"
+msgid ""
+"The largest width and height of the sheet in pixels; Automatic takes their "
+"shape as the shape to aim for"
+msgstr ""
+
+#: ../src/config/field_table.cpp:100
+msgctxt "ChronoThumbnails|"
+msgid "Largest sheet width"
+msgstr ""
+
+#: ../src/config/field_table.cpp:101
+msgctxt "ChronoThumbnails|"
+msgid "x"
+msgstr ""
+
+#: ../src/config/field_table.cpp:101
+msgctxt "ChronoThumbnails|"
+msgid "Largest sheet height"
+msgstr ""
+
+#: ../src/config/field_table.cpp:102
+msgctxt "ChronoThumbnails|"
+msgid "Gaps"
+msgstr ""
+
+#: ../src/config/field_table.cpp:102
+msgctxt "ChronoThumbnails|"
+msgid "Gap across"
+msgstr ""
+
+#: ../src/config/field_table.cpp:102
+msgctxt "ChronoThumbnails|"
+msgid "across"
+msgstr ""
+
+#: ../src/config/field_table.cpp:103
+msgctxt "ChronoThumbnails|"
+msgid "Gap down"
+msgstr ""
+
+#: ../src/config/field_table.cpp:103
+msgctxt "ChronoThumbnails|"
+msgid "down"
+msgstr ""
+
+#: ../src/config/field_table.cpp:104
+msgctxt "ChronoThumbnails|"
+msgid "Margin"
+msgstr ""
+
+#: ../src/config/field_table.cpp:104
+msgctxt "ChronoThumbnails|"
+msgid "Around the whole sheet"
+msgstr ""
+
+#: ../src/config/field_table.cpp:105
+msgctxt "ChronoThumbnails|"
+msgid "Longest time between frames"
+msgstr ""
+
+#: ../src/config/field_table.cpp:105
+msgctxt "ChronoThumbnails|"
+msgid "s"
+msgstr ""
+
+#: ../src/config/field_table.cpp:106
+msgctxt "ChronoThumbnails|"
+msgid "Rows for a square video:"
+msgstr ""
+
+#: ../src/config/field_table.cpp:106
+msgctxt "ChronoThumbnails|"
+msgid ""
+"The rows of the smallest grid for a square video; other shapes get this "
+"times the square root of their shape: 3 gives 5x4 for 16:9 and 8x2 for 9:16"
+msgstr ""
+
+#: ../src/config/field_table.cpp:106 ../src/core/auto_grid.cpp:126
+msgctxt "ChronoThumbnails|"
+msgid "Fewest rows for a square video"
+msgstr ""
+
+#: ../src/config/field_table.cpp:107
+msgctxt "ChronoThumbnails|"
+msgid "to"
+msgstr ""
+
+#: ../src/config/field_table.cpp:107
+msgctxt "ChronoThumbnails|"
+msgid ""
+"The rows of the largest grid for a square video, the same way: 9 gives 15x12 "
+"for 16:9; a longer video gets its frames further apart"
+msgstr ""
+
+#: ../src/config/field_table.cpp:107 ../src/core/auto_grid.cpp:131
+msgctxt "ChronoThumbnails|"
+msgid "Most rows for a square video"
+msgstr ""
+
+#: ../src/config/field_table.cpp:108
+msgctxt "ChronoThumbnails|"
+msgid "Add a column when a tile would stay at least"
+msgstr ""
+
+#: ../src/config/field_table.cpp:108
+msgctxt "ChronoThumbnails|"
+msgid ""
+"When at least this share of a tile's width would stay empty, a column more "
+"is taken and the tiles get a bit smaller"
+msgstr ""
+
+#: ../src/config/field_table.cpp:108
+msgctxt "ChronoThumbnails|"
+msgid "% empty"
+msgstr ""
+
+#: ../src/config/field_table.cpp:109
+msgctxt "ChronoThumbnails|"
+msgid "Columns"
+msgstr ""
+
+#: ../src/config/field_table.cpp:110
+msgctxt "ChronoThumbnails|"
+msgid "Rows"
+msgstr ""
+
+#: ../src/config/field_table.cpp:111 ../src/core/simple_grid.cpp:106
+msgctxt "ChronoThumbnails|"
+msgid "Tile width"
+msgstr ""
+
+#: ../src/config/field_table.cpp:112
+msgctxt "ChronoThumbnails|"
+msgid "Tile height:"
+msgstr ""
+
+#: ../src/config/field_table.cpp:112
+msgctxt "ChronoThumbnails|"
+msgid "from the video's shape"
+msgstr ""
+
+#: ../src/config/field_table.cpp:112
+msgctxt "ChronoThumbnails|"
+msgid "the video's own size"
+msgstr ""
+
+#: ../src/config/field_table.cpp:112
+msgctxt "ChronoThumbnails|"
+msgid "as large as fits the sheet"
+msgstr ""
+
+#: ../src/config/field_table.cpp:112
+msgctxt "ChronoThumbnails|"
+msgid "16:9 with bars in"
+msgstr ""
+
+#: ../src/config/field_table.cpp:112
+msgctxt "ChronoThumbnails|"
+msgid "fixed"
+msgstr ""
+
+#: ../src/config/field_table.cpp:112
+msgctxt "ChronoThumbnails|"
+msgid ""
+"From the video's shape: the height follows the tile width. The video's own "
+"size: the tiles at the video's size, the width too. As large as fits the "
+"sheet: the tiles as large as fits the sheet size, at the video's shape; with "
+"one frame every so many seconds only the width is filled. 16:9: the tile is "
+"the width by 9 / 16 of it, the frame keeps its shape inside it with bars "
+"around it. Fixed: the frame is stretched to this height"
+msgstr ""
+
+#: ../src/config/field_table.cpp:112
+msgctxt "ChronoThumbnails|"
+msgid "Tile height"
+msgstr ""
+
+#: ../src/config/field_table.cpp:113
+msgctxt "ChronoThumbnails|"
+msgid "black"
+msgstr ""
+
+#: ../src/config/field_table.cpp:113
+msgctxt "ChronoThumbnails|"
+msgid "the background colour"
+msgstr ""
+
+#: ../src/config/field_table.cpp:113
+msgctxt "ChronoThumbnails|"
+msgid ""
+"The bars around the frame: black, or the background colour of the Background "
+"page"
+msgstr ""
+
+#: ../src/config/field_table.cpp:113
+msgctxt "ChronoThumbnails|"
+msgid "Bars in"
+msgstr ""
+
+#: ../src/config/field_table.cpp:114
+msgctxt "ChronoThumbnails|"
+msgid "Fixed tile height"
+msgstr ""
+
+#: ../src/config/field_table.cpp:114 ../src/config/field_table.cpp:157
+msgctxt "ChronoThumbnails|"
+msgid "px"
+msgstr ""
+
+#: ../src/config/field_table.cpp:115
+msgctxt "ChronoThumbnails|"
+msgid "Swap width and height for vertical videos"
+msgstr ""
+
+#: ../src/config/field_table.cpp:115
+msgctxt "ChronoThumbnails|"
+msgid "Tile width 400 gives 224x400 instead of 400x224 for a vertical video"
+msgstr ""
+
+#: ../src/config/field_table.cpp:116
+msgctxt "ChronoThumbnails|"
+msgid "Fit the columns and rows to the sheet's shape"
+msgstr ""
+
+#: ../src/config/field_table.cpp:116
+msgctxt "ChronoThumbnails|"
+msgid ""
+"For videos that are not 16:9: the columns x rows tiles are laid out in the "
+"columns and rows whose sheet comes closest to the shape of the sheet size"
+msgstr ""
+
+#: ../src/config/field_table.cpp:117
+msgctxt "ChronoThumbnails|"
+msgid "Use"
+msgstr ""
+
+#: ../src/config/field_table.cpp:117 ../src/config/field_table.cpp:118
+msgctxt "ChronoThumbnails|"
+msgid "Preset"
+msgstr ""
+
+#: ../src/config/field_table.cpp:117 ../src/config/field_table.cpp:119
+msgctxt "ChronoThumbnails|"
+msgid "Construction Set"
+msgstr ""
+
+#: ../src/config/field_table.cpp:117 ../src/config/field_table.cpp:120
+msgctxt "ChronoThumbnails|"
+msgid "Slot 1"
+msgstr ""
+
+#: ../src/config/field_table.cpp:117 ../src/config/field_table.cpp:121
+msgctxt "ChronoThumbnails|"
+msgid "Slot 2"
+msgstr ""
+
+#: ../src/config/field_table.cpp:117 ../src/config/field_table.cpp:122
+msgctxt "ChronoThumbnails|"
+msgid "Slot 3"
+msgstr ""
+
+#: ../src/config/field_table.cpp:117
+msgctxt "ChronoThumbnails|"
+msgid "The layout of the Mosaic: the preset below, or one of your own layouts"
+msgstr ""
+
+#: ../src/config/field_table.cpp:117
+msgctxt "ChronoThumbnails|"
+msgid "Mosaic, use"
+msgstr ""
+
+#: ../src/config/field_table.cpp:118
+msgctxt "ChronoThumbnails|"
+msgid "The presets 1 to 30; # is a small tile, a letter a larger one"
+msgstr ""
+
+#: ../src/config/field_table.cpp:123 ../src/config/field_table.cpp:124
+#: ../src/config/field_table.cpp:125 ../src/config/field_table.cpp:126
+#: ../src/config/field_table.cpp:127 ../src/config/field_table.cpp:128
+#: ../src/config/field_table.cpp:129 ../src/config/field_table.cpp:130
+#: ../src/config/field_table.cpp:131 ../src/config/field_table.cpp:132
+#: ../src/config/field_table.cpp:133 ../src/config/field_table.cpp:134
+#: ../src/config/field_table.cpp:135 ../src/config/field_table.cpp:136
+#: ../src/config/field_table.cpp:137 ../src/config/field_table.cpp:138
+#: ../src/config/field_table.cpp:139 ../src/config/field_table.cpp:140
+#: ../src/config/field_table.cpp:141 ../src/config/field_table.cpp:142
+#: ../src/config/field_table.cpp:143 ../src/config/field_table.cpp:144
+#: ../src/config/field_table.cpp:145 ../src/config/field_table.cpp:146
+#: ../src/config/field_table.cpp:147 ../src/config/field_table.cpp:148
+#: ../src/config/field_table.cpp:149 ../src/config/field_table.cpp:150
+#: ../src/config/field_table.cpp:151 ../src/config/field_table.cpp:152
+#: ../src/config/field_table.cpp:153 ../src/config/field_table.cpp:154
+#: ../src/config/field_table.cpp:155
+msgctxt "ChronoThumbnails|"
+msgid "Moments"
+msgstr ""
+
+#: ../src/config/field_table.cpp:123 ../src/config/field_table.cpp:124
+#: ../src/config/field_table.cpp:125
+msgctxt "ChronoThumbnails|"
+msgid "Frames"
+msgstr ""
+
+#: ../src/config/field_table.cpp:123
+msgctxt "ChronoThumbnails|"
+msgid "Frames:"
+msgstr ""
+
+#: ../src/config/field_table.cpp:123
+msgctxt "ChronoThumbnails|"
+msgid "spread evenly"
+msgstr ""
+
+#: ../src/config/field_table.cpp:123
+msgctxt "ChronoThumbnails|"
+msgid "one every"
+msgstr ""
+
+#: ../src/config/field_table.cpp:123
+msgctxt "ChronoThumbnails|"
+msgid ""
+"Spread evenly: the grid decides how many frames, spread over the video. One "
+"every so many seconds: the first frame at the end of Skip the first with "
+"Take the very first frame, else one step in; steps past the end of the video "
+"are not taken, so places may stay empty"
+msgstr ""
+
+#: ../src/config/field_table.cpp:123
+msgctxt "ChronoThumbnails|"
+msgid "One frame every so many seconds"
+msgstr ""
+
+#: ../src/config/field_table.cpp:124
+msgctxt "ChronoThumbnails|"
+msgid "Seconds between frames"
+msgstr ""
+
+#: ../src/config/field_table.cpp:125
+msgctxt "ChronoThumbnails|"
+msgid "When they do not fit:"
+msgstr ""
+
+#: ../src/config/field_table.cpp:125
+msgctxt "ChronoThumbnails|"
+msgid "leave out what does not fit"
+msgstr ""
+
+#: ../src/config/field_table.cpp:125
+msgctxt "ChronoThumbnails|"
+msgid "make the grid larger"
+msgstr ""
+
+#: ../src/config/field_table.cpp:125
+msgctxt "ChronoThumbnails|"
+msgid "several sheets"
+msgstr ""
+
+#: ../src/config/field_table.cpp:125
+msgctxt "ChronoThumbnails|"
+msgid "several sheets plus one with all frames"
+msgstr ""
+
+#: ../src/config/field_table.cpp:125
+msgctxt "ChronoThumbnails|"
+msgid ""
+"Leave out: the frames that do not fit are not taken; a Fixed grid loses rows "
+"when the frames do not fill them. Larger: Automatic picks a larger grid, "
+"Fixed adds rows; a Mosaic cannot grow, its tiles take the first frames. "
+"Several sheets: sheets of the profile's grid (clip.mp4_multi.0001.jpg), each "
+"with its stamp [001 / 003] in a corner; plus one with all frames: also the "
+"one sheet that holds every frame, under the plain name"
+msgstr ""
+
+#: ../src/config/field_table.cpp:125
+msgctxt "ChronoThumbnails|"
+msgid "When they do not fit"
+msgstr ""
+
+#: ../src/config/field_table.cpp:126 ../src/config/field_table.cpp:127
+#: ../src/config/field_table.cpp:128 ../src/config/field_table.cpp:129
+#: ../src/config/field_table.cpp:130 ../src/config/field_table.cpp:131
+#: ../src/config/field_table.cpp:132 ../src/config/field_table.cpp:133
+#: ../src/config/field_table.cpp:134 ../src/config/field_table.cpp:135
+msgctxt "ChronoThumbnails|"
+msgid "Start and end"
+msgstr ""
+
+#: ../src/config/field_table.cpp:126
+msgctxt "ChronoThumbnails|"
+msgid "Skip the first"
+msgstr ""
+
+#: ../src/config/field_table.cpp:127 ../src/core/positions.cpp:46
+msgctxt "ChronoThumbnails|"
+msgid "Skip the first, %"
+msgstr ""
+
+#: ../src/config/field_table.cpp:128 ../src/core/positions.cpp:46
+msgctxt "ChronoThumbnails|"
+msgid "Skip the first, seconds"
+msgstr ""
+
+#: ../src/config/field_table.cpp:129
+msgctxt "ChronoThumbnails|"
+msgid "Skip the first, the unit"
+msgstr ""
+
+#: ../src/config/field_table.cpp:130
+msgctxt "ChronoThumbnails|"
+msgid "Skip the last"
+msgstr ""
+
+#: ../src/config/field_table.cpp:131 ../src/core/positions.cpp:47
+msgctxt "ChronoThumbnails|"
+msgid "Skip the last, %"
+msgstr ""
+
+#: ../src/config/field_table.cpp:132 ../src/core/positions.cpp:47
+msgctxt "ChronoThumbnails|"
+msgid "Skip the last, seconds"
+msgstr ""
+
+#: ../src/config/field_table.cpp:133
+msgctxt "ChronoThumbnails|"
+msgid "Skip the last, the unit"
+msgstr ""
+
+#: ../src/config/field_table.cpp:134
+msgctxt "ChronoThumbnails|"
+msgid "Take the very first frame"
+msgstr ""
+
+#: ../src/config/field_table.cpp:134
+msgctxt "ChronoThumbnails|"
+msgid ""
+"The first frame sits at the start of the video, or at the end of Skip the "
+"first when that is on; off, the first frame sits one step in. The step "
+"itself follows from this box and Take the very last frame: with both on the "
+"part between the skips is divided by the frames less one, with one of them "
+"by the frames, with neither by one more"
+msgstr ""
+
+#: ../src/config/field_table.cpp:135
+msgctxt "ChronoThumbnails|"
+msgid "Take the very last frame"
+msgstr ""
+
+#: ../src/config/field_table.cpp:135
+msgctxt "ChronoThumbnails|"
+msgid ""
+"The last frame sits at the end of the video, or at the start of Skip the "
+"last when that is on"
+msgstr ""
+
+#: ../src/config/field_table.cpp:136 ../src/config/field_table.cpp:137
+#: ../src/config/field_table.cpp:138 ../src/config/field_table.cpp:139
+msgctxt "ChronoThumbnails|"
+msgid "Order and choice"
+msgstr ""
+
+#: ../src/config/field_table.cpp:136
+msgctxt "ChronoThumbnails|"
+msgid "Order:"
+msgstr ""
+
+#: ../src/config/field_table.cpp:136
+msgctxt "ChronoThumbnails|"
+msgid "row by row"
+msgstr ""
+
+#: ../src/config/field_table.cpp:136
+msgctxt "ChronoThumbnails|"
+msgid "column by column"
+msgstr ""
+
+#: ../src/config/field_table.cpp:136
+msgctxt "ChronoThumbnails|"
+msgid "shuffled"
+msgstr ""
+
+#: ../src/config/field_table.cpp:136
+msgctxt "ChronoThumbnails|"
+msgid ""
+"The order in which the frames fill the tiles, for every layout type: column "
+"by column goes by the left edges of the tiles, then their tops; shuffled "
+"gives the same video the same order every time"
+msgstr ""
+
+#: ../src/config/field_table.cpp:136
+msgctxt "ChronoThumbnails|"
+msgid "Order"
+msgstr ""
+
+#: ../src/config/field_table.cpp:137
+msgctxt "ChronoThumbnails|"
+msgid "Move each frame by chance, at most"
+msgstr ""
+
+#: ../src/config/field_table.cpp:137
+msgctxt "ChronoThumbnails|"
+msgid ""
+"Each step between two frames is stretched or shortened by chance, by up to "
+"half this share of the step, so the frames shift along the video; every run "
+"draws again"
+msgstr ""
+
+#: ../src/config/field_table.cpp:137
+msgctxt "ChronoThumbnails|"
+msgid "Move each frame by chance"
+msgstr ""
+
+#: ../src/config/field_table.cpp:138 ../src/core/timeline.cpp:66
+msgctxt "ChronoThumbnails|"
+msgid "Move each frame, %"
+msgstr ""
+
+#: ../src/config/field_table.cpp:138
+msgctxt "ChronoThumbnails|"
+msgid "% of the step"
+msgstr ""
+
+#: ../src/config/field_table.cpp:139
+msgctxt "ChronoThumbnails|"
+msgid "Try another frame when a frame is of one colour"
+msgstr ""
+
+#: ../src/config/field_table.cpp:139
+msgctxt "ChronoThumbnails|"
+msgid ""
+"A frame of one colour (black, white or any other) is replaced by the frame "
+"from the middle of the step to the next frame; when that one is of one "
+"colour too, the frame stays"
+msgstr ""
+
+#: ../src/config/field_table.cpp:140 ../src/config/field_table.cpp:141
+#: ../src/config/field_table.cpp:142 ../src/config/field_table.cpp:143
+#: ../src/config/field_table.cpp:144 ../src/config/field_table.cpp:145
+#: ../src/config/field_table.cpp:146 ../src/config/field_table.cpp:147
+#: ../src/config/field_table.cpp:148 ../src/config/field_table.cpp:149
+#: ../src/config/field_table.cpp:150 ../src/config/field_table.cpp:151
+#: ../src/config/field_table.cpp:152 ../src/config/field_table.cpp:153
+#: ../src/config/field_table.cpp:154 ../src/config/field_table.cpp:155
+msgctxt "ChronoThumbnails|"
+msgid "Intro and outro"
+msgstr ""
+
+#: ../src/config/field_table.cpp:140
+msgctxt "ChronoThumbnails|"
+msgid "Count the first"
+msgstr ""
+
+#: ../src/config/field_table.cpp:140
+msgctxt "ChronoThumbnails|"
+msgid ""
+"The first part of the video gets its own step between the frames. \"rarer\" "
+"always counts, and the middle then takes the frames the intro no longer "
+"uses; \"denser\" and \"every\" count only with one frame every so many "
+"seconds, and for a Mosaic only when the frames that do not fit make the grid "
+"larger or more sheets"
+msgstr ""
+
+#: ../src/config/field_table.cpp:141 ../src/core/timeline.cpp:41
+msgctxt "ChronoThumbnails|"
+msgid "Intro, %"
+msgstr ""
+
+#: ../src/config/field_table.cpp:142 ../src/core/timeline.cpp:41
+msgctxt "ChronoThumbnails|"
+msgid "Intro, seconds"
+msgstr ""
+
+#: ../src/config/field_table.cpp:143
+msgctxt "ChronoThumbnails|"
+msgid "Intro, the unit"
+msgstr ""
+
+#: ../src/config/field_table.cpp:143
+msgctxt "ChronoThumbnails|"
+msgid "as intro"
+msgstr ""
+
+#: ../src/config/field_table.cpp:144 ../src/config/field_table.cpp:152
+msgctxt "ChronoThumbnails|"
+msgid "and take frames"
+msgstr ""
+
+#: ../src/config/field_table.cpp:144
+msgctxt "ChronoThumbnails|"
+msgid "Intro, the answer"
+msgstr ""
+
+#: ../src/config/field_table.cpp:145 ../src/core/timeline.cpp:41
+msgctxt "ChronoThumbnails|"
+msgid "Intro, denser"
+msgstr ""
+
+#: ../src/config/field_table.cpp:146 ../src/core/timeline.cpp:42
+msgctxt "ChronoThumbnails|"
+msgid "Intro, rarer"
+msgstr ""
+
+#: ../src/config/field_table.cpp:147 ../src/core/timeline.cpp:42
+msgctxt "ChronoThumbnails|"
+msgid "Intro, every"
+msgstr ""
+
+#: ../src/config/field_table.cpp:148
+msgctxt "ChronoThumbnails|"
+msgid "Count the last"
+msgstr ""
+
+#: ../src/config/field_table.cpp:148
+msgctxt "ChronoThumbnails|"
+msgid ""
+"The last part of the video gets its own step between the frames, from the "
+"frame whose next one would fall in it. \"rarer\" always counts, and the "
+"middle then takes the frames the outro no longer uses; \"denser\" and "
+"\"every\" count only with one frame every so many seconds, and for a Mosaic "
+"only when the frames that do not fit make the grid larger or more sheets"
+msgstr ""
+
+#: ../src/config/field_table.cpp:149 ../src/core/timeline.cpp:43
+msgctxt "ChronoThumbnails|"
+msgid "Outro, %"
+msgstr ""
+
+#: ../src/config/field_table.cpp:150 ../src/core/timeline.cpp:43
+msgctxt "ChronoThumbnails|"
+msgid "Outro, seconds"
+msgstr ""
+
+#: ../src/config/field_table.cpp:151
+msgctxt "ChronoThumbnails|"
+msgid "Outro, the unit"
+msgstr ""
+
+#: ../src/config/field_table.cpp:151
+msgctxt "ChronoThumbnails|"
+msgid "as outro"
+msgstr ""
+
+#: ../src/config/field_table.cpp:152
+msgctxt "ChronoThumbnails|"
+msgid "Outro, the answer"
+msgstr ""
+
+#: ../src/config/field_table.cpp:153 ../src/core/timeline.cpp:43
+msgctxt "ChronoThumbnails|"
+msgid "Outro, denser"
+msgstr ""
+
+#: ../src/config/field_table.cpp:154 ../src/core/timeline.cpp:44
+msgctxt "ChronoThumbnails|"
+msgid "Outro, rarer"
+msgstr ""
+
+#: ../src/config/field_table.cpp:155 ../src/core/timeline.cpp:44
+msgctxt "ChronoThumbnails|"
+msgid "Outro, every"
+msgstr ""
+
+#: ../src/config/field_table.cpp:156 ../src/config/field_table.cpp:157
+#: ../src/config/field_table.cpp:158 ../src/config/field_table.cpp:159
+#: ../src/config/field_table.cpp:160 ../src/config/field_table.cpp:161
+#: ../src/config/field_table.cpp:162 ../src/config/field_table.cpp:163
+#: ../src/config/field_table.cpp:164 ../src/config/field_table.cpp:165
+#: ../src/config/field_table.cpp:166 ../src/config/field_table.cpp:167
+#: ../src/config/field_table.cpp:168 ../src/config/field_table.cpp:169
+#: ../src/config/field_table.cpp:170 ../src/config/field_table.cpp:171
+#: ../src/config/field_table.cpp:172 ../src/config/field_table.cpp:173
+#: ../src/config/field_table.cpp:174 ../src/config/field_table.cpp:175
+#: ../src/config/field_table.cpp:176 ../src/config/field_table.cpp:177
+#: ../src/config/field_table.cpp:178 ../src/config/field_table.cpp:179
+msgctxt "ChronoThumbnails|"
+msgid "Tiles"
+msgstr ""
+
+#: ../src/config/field_table.cpp:156 ../src/config/field_table.cpp:157
+#: ../src/config/field_table.cpp:158 ../src/config/field_table.cpp:159
+#: ../src/config/field_table.cpp:160 ../src/config/field_table.cpp:161
+#: ../src/config/field_table.cpp:162 ../src/config/field_table.cpp:163
+#: ../src/config/field_table.cpp:164 ../src/config/field_table.cpp:165
+#: ../src/config/field_table.cpp:166 ../src/config/field_table.cpp:167
+#: ../src/config/field_table.cpp:168
+msgctxt "ChronoThumbnails|"
+msgid "Look"
+msgstr ""
+
+#: ../src/config/field_table.cpp:156
+msgctxt "ChronoThumbnails|"
+msgid "White border"
+msgstr ""
+
+#: ../src/config/field_table.cpp:156
+msgctxt "ChronoThumbnails|"
+msgid ""
+"A white band of this many pixels around the frame of each tile: the frame is "
+"that much smaller than its tile"
+msgstr ""
+
+#: ../src/config/field_table.cpp:157
+msgctxt "ChronoThumbnails|"
+msgid "White border width"
+msgstr ""
+
+#: ../src/config/field_table.cpp:158
+msgctxt "ChronoThumbnails|"
+msgid "Outline"
+msgstr ""
+
+#: ../src/config/field_table.cpp:158
+msgctxt "ChronoThumbnails|"
+msgid ""
+"A line of the outline width in pixels at the very edge of each tile, inside "
+"the tile"
+msgstr ""
+
+#: ../src/config/field_table.cpp:159 ../src/config/field_table.cpp:162
+#: ../src/config/field_table.cpp:173 ../src/config/field_table.cpp:176
+#: ../src/config/field_table.cpp:184 ../src/config/field_table.cpp:197
+#: ../src/ui/own_windows.cpp:178
+msgctxt "ChronoThumbnails|"
+msgid "Colour"
+msgstr ""
+
+#: ../src/config/field_table.cpp:159
+msgctxt "ChronoThumbnails|"
+msgid "Outline colour"
+msgstr ""
+
+#: ../src/config/field_table.cpp:160 ../src/config/field_table.cpp:177
+msgctxt "ChronoThumbnails|"
+msgid "Width"
+msgstr ""
+
+#: ../src/config/field_table.cpp:160
+msgctxt "ChronoThumbnails|"
+msgid "Outline width"
+msgstr ""
+
+#: ../src/config/field_table.cpp:161
+msgctxt "ChronoThumbnails|"
+msgid "Drop shadow"
+msgstr ""
+
+#: ../src/config/field_table.cpp:161
+msgctxt "ChronoThumbnails|"
+msgid ""
+"The tile's shape in the shadow colour behind each tile, moved the offset in "
+"pixels to the bottom right"
+msgstr ""
+
+#: ../src/config/field_table.cpp:162
+msgctxt "ChronoThumbnails|"
+msgid "Shadow colour"
+msgstr ""
+
+#: ../src/config/field_table.cpp:163
+msgctxt "ChronoThumbnails|"
+msgid "All around"
+msgstr ""
+
+#: ../src/config/field_table.cpp:163
+msgctxt "ChronoThumbnails|"
+msgid ""
+"The shadow lies around the whole tile, the offset wide on every side, "
+"instead of to the bottom right"
+msgstr ""
+
+#: ../src/config/field_table.cpp:164 ../src/config/field_table.cpp:178
+#: ../src/config/field_table.cpp:193
+msgctxt "ChronoThumbnails|"
+msgid "Opacity"
+msgstr ""
+
+#: ../src/config/field_table.cpp:164 ../src/config/field_table.cpp:193
+msgctxt "ChronoThumbnails|"
+msgid "0 is invisible, 100 is solid"
+msgstr ""
+
+#: ../src/config/field_table.cpp:164
+msgctxt "ChronoThumbnails|"
+msgid "Shadow opacity"
+msgstr ""
+
+#: ../src/config/field_table.cpp:165
+msgctxt "ChronoThumbnails|"
+msgid "Offset"
+msgstr ""
+
+#: ../src/config/field_table.cpp:165
+msgctxt "ChronoThumbnails|"
+msgid "Shadow offset"
+msgstr ""
+
+#: ../src/config/field_table.cpp:166
+msgctxt "ChronoThumbnails|"
+msgid "Cut corners"
+msgstr ""
+
+#: ../src/config/field_table.cpp:166
+msgctxt "ChronoThumbnails|"
+msgid ""
+"A corner of each tile is cut off straight, like the folded corner of a page, "
+"as big as a fifth of the tile's height; the background shows in the cut"
+msgstr ""
+
+#: ../src/config/field_table.cpp:167
+msgctxt "ChronoThumbnails|"
+msgid "TL + BR"
+msgstr ""
+
+#: ../src/config/field_table.cpp:167
+msgctxt "ChronoThumbnails|"
+msgid "TR + BL"
+msgstr ""
+
+#: ../src/config/field_table.cpp:167
+msgctxt "ChronoThumbnails|"
+msgid "Which corners are cut: one of the four, or two opposite ones"
+msgstr ""
+
+#: ../src/config/field_table.cpp:167
+msgctxt "ChronoThumbnails|"
+msgid "Which corners"
+msgstr ""
+
+#: ../src/config/field_table.cpp:168
+msgctxt "ChronoThumbnails|"
+msgid "Grey scale"
+msgstr ""
+
+#: ../src/config/field_table.cpp:168
+msgctxt "ChronoThumbnails|"
+msgid "The frames in grey; the time keeps its colour"
+msgstr ""
+
+#: ../src/config/field_table.cpp:169 ../src/config/field_table.cpp:170
+#: ../src/config/field_table.cpp:171 ../src/config/field_table.cpp:172
+#: ../src/config/field_table.cpp:173 ../src/config/field_table.cpp:174
+#: ../src/config/field_table.cpp:175 ../src/config/field_table.cpp:176
+#: ../src/config/field_table.cpp:177 ../src/config/field_table.cpp:178
+#: ../src/config/field_table.cpp:179
+msgctxt "ChronoThumbnails|"
+msgid "Time on each tile"
+msgstr ""
+
+#: ../src/config/field_table.cpp:169
+msgctxt "ChronoThumbnails|"
+msgid "Show the time (00:00:00)"
+msgstr ""
+
+#: ../src/config/field_table.cpp:170 ../src/config/field_table.cpp:181
+#: ../src/ui/field_editor.cpp:336 ../src/ui/field_editor.cpp:344
+msgctxt "ChronoThumbnails|"
+msgid "Choose font"
+msgstr ""
+
+#: ../src/config/field_table.cpp:170
+msgctxt "ChronoThumbnails|"
+msgid "The largest font size; a wider time gets a smaller font"
+msgstr ""
+
+#: ../src/config/field_table.cpp:170
+msgctxt "ChronoThumbnails|"
+msgid "Time font"
+msgstr ""
+
+#: ../src/config/field_table.cpp:171 ../src/config/field_table.cpp:182
+msgctxt "ChronoThumbnails|"
+msgid "Font size"
+msgstr ""
+
+#: ../src/config/field_table.cpp:171
+msgctxt "ChronoThumbnails|"
+msgid "Time font size"
+msgstr ""
+
+#: ../src/config/field_table.cpp:172 ../src/config/field_table.cpp:183
+msgctxt "ChronoThumbnails|"
+msgid "Bold"
+msgstr ""
+
+#: ../src/config/field_table.cpp:172
+msgctxt "ChronoThumbnails|"
+msgid "Time bold"
+msgstr ""
+
+#: ../src/config/field_table.cpp:173
+msgctxt "ChronoThumbnails|"
+msgid "Time colour"
+msgstr ""
+
+#: ../src/config/field_table.cpp:174 ../src/config/field_table.cpp:194
+msgctxt "ChronoThumbnails|"
+msgid "Corner"
+msgstr ""
+
+#: ../src/config/field_table.cpp:174
+msgctxt "ChronoThumbnails|"
+msgid "Time corner"
+msgstr ""
+
+#: ../src/config/field_table.cpp:175
+msgctxt "ChronoThumbnails|"
+msgid "Contour"
+msgstr ""
+
+#: ../src/config/field_table.cpp:176
+msgctxt "ChronoThumbnails|"
+msgid "Contour colour"
+msgstr ""
+
+#: ../src/config/field_table.cpp:177
+msgctxt "ChronoThumbnails|"
+msgid "Contour 1"
+msgstr ""
+
+#: ../src/config/field_table.cpp:177
+msgctxt "ChronoThumbnails|"
+msgid "Contour 2"
+msgstr ""
+
+#: ../src/config/field_table.cpp:177
+msgctxt "ChronoThumbnails|"
+msgid "Contour 3"
+msgstr ""
+
+#: ../src/config/field_table.cpp:177
+msgctxt "ChronoThumbnails|"
+msgid "Contour width"
+msgstr ""
+
+#: ../src/config/field_table.cpp:178
+msgctxt "ChronoThumbnails|"
+msgid "Time opacity"
+msgstr ""
+
+#: ../src/config/field_table.cpp:179
+msgctxt "ChronoThumbnails|"
+msgid "Widest share of the tile"
+msgstr ""
+
+#: ../src/config/field_table.cpp:179
+msgctxt "ChronoThumbnails|"
+msgid "A wider time gets a smaller font"
+msgstr ""
+
+#: ../src/config/field_table.cpp:180 ../src/config/field_table.cpp:181
+#: ../src/config/field_table.cpp:182 ../src/config/field_table.cpp:183
+#: ../src/config/field_table.cpp:184 ../src/config/field_table.cpp:185
+#: ../src/config/field_table.cpp:186
+msgctxt "ChronoThumbnails|"
+msgid "Header"
+msgstr ""
+
+#: ../src/config/field_table.cpp:180
+msgctxt "ChronoThumbnails|"
+msgid "Header text"
+msgstr ""
+
+#: ../src/config/field_table.cpp:180
+msgctxt "ChronoThumbnails|"
+msgid ""
+"Each line is a line of the header; a click on a variable in the list puts it "
+"where the cursor is. Empty: no header"
+msgstr ""
+
+#: ../src/config/field_table.cpp:181 ../src/config/field_table.cpp:182
+#: ../src/config/field_table.cpp:183 ../src/config/field_table.cpp:184
+#: ../src/config/field_table.cpp:185 ../src/config/field_table.cpp:186
+msgctxt "ChronoThumbnails|"
+msgid "Header font"
+msgstr ""
+
+#: ../src/config/field_table.cpp:182
+msgctxt "ChronoThumbnails|"
+msgid "Header font size"
+msgstr ""
+
+#: ../src/config/field_table.cpp:183
+msgctxt "ChronoThumbnails|"
+msgid "Header bold"
+msgstr ""
+
+#: ../src/config/field_table.cpp:184
+msgctxt "ChronoThumbnails|"
+msgid "Header colour"
+msgstr ""
+
+#: ../src/config/field_table.cpp:185
+msgctxt "ChronoThumbnails|"
+msgid "Position"
+msgstr ""
+
+#: ../src/config/field_table.cpp:185
+msgctxt "ChronoThumbnails|"
+msgid "Header position"
+msgstr ""
+
+#: ../src/config/field_table.cpp:186
+msgctxt "ChronoThumbnails|"
+msgid "Separate thousands by spaces (2 324 MB)"
+msgstr ""
+
+#: ../src/config/field_table.cpp:186
+msgctxt "ChronoThumbnails|"
+msgid "The file size in the header in bytes, MB and GB"
+msgstr ""
+
+#: ../src/config/field_table.cpp:187 ../src/config/field_table.cpp:188
+#: ../src/config/field_table.cpp:189 ../src/config/field_table.cpp:190
+#: ../src/config/field_table.cpp:191 ../src/config/field_table.cpp:192
+#: ../src/config/field_table.cpp:193 ../src/config/field_table.cpp:194
+#: ../src/config/field_table.cpp:195 ../src/config/field_table.cpp:196
+#: ../src/config/field_table.cpp:197
+msgctxt "ChronoThumbnails|"
+msgid "Background"
+msgstr ""
+
+#: ../src/config/field_table.cpp:187 ../src/config/field_table.cpp:188
+#: ../src/config/field_table.cpp:189 ../src/config/field_table.cpp:190
+#: ../src/config/field_table.cpp:191 ../src/config/field_table.cpp:192
+#: ../src/config/field_table.cpp:193 ../src/config/field_table.cpp:194
+#: ../src/config/field_table.cpp:195
+msgctxt "ChronoThumbnails|"
+msgid "Background and watermark"
+msgstr ""
+
+#: ../src/config/field_table.cpp:187
+msgctxt "ChronoThumbnails|"
+msgid "Background colour"
+msgstr ""
+
+#: ../src/config/field_table.cpp:188
+msgctxt "ChronoThumbnails|"
+msgid "Your background"
+msgstr ""
+
+#: ../src/config/field_table.cpp:188
+msgctxt "ChronoThumbnails|"
+msgid ""
+"The picture behind the tiles and the header, centred: a larger picture is "
+"scaled down to cover the sheet, a smaller one keeps its size unless Zoom in "
+"pictures smaller than their room is on"
+msgstr ""
+
+#: ../src/config/field_table.cpp:189
+msgctxt "ChronoThumbnails|"
+msgid "Background picture"
+msgstr ""
+
+#: ../src/config/field_table.cpp:190
+msgctxt "ChronoThumbnails|"
+msgid "Watermark"
+msgstr ""
+
+#: ../src/config/field_table.cpp:190
+msgctxt "ChronoThumbnails|"
+msgid ""
+"The picture over the whole sheet in the chosen corner, inside the margin: a "
+"larger picture is scaled down to fit, a smaller one keeps its size unless "
+"Zoom in pictures smaller than their room is on"
+msgstr ""
+
+#: ../src/config/field_table.cpp:191
+msgctxt "ChronoThumbnails|"
+msgid "Watermark picture"
+msgstr ""
+
+#: ../src/config/field_table.cpp:192
+msgctxt "ChronoThumbnails|"
+msgid "Transparent colour"
+msgstr ""
+
+#: ../src/config/field_table.cpp:192
+msgctxt "ChronoThumbnails|"
+msgid ""
+"Pixels of exactly this colour become transparent; the picture's own "
+"transparency is kept too"
+msgstr ""
+
+#: ../src/config/field_table.cpp:193
+msgctxt "ChronoThumbnails|"
+msgid "Watermark opacity"
+msgstr ""
+
+#: ../src/config/field_table.cpp:194
+msgctxt "ChronoThumbnails|"
+msgid "Watermark corner"
+msgstr ""
+
+#: ../src/config/field_table.cpp:195
+msgctxt "ChronoThumbnails|"
+msgid "Zoom in pictures smaller than their room"
+msgstr ""
+
+#: ../src/config/field_table.cpp:195
+msgctxt "ChronoThumbnails|"
+msgid ""
+"Your background and the watermark: a picture smaller than its room is scaled "
+"up to fill it"
+msgstr ""
+
+#: ../src/config/field_table.cpp:196 ../src/config/field_table.cpp:197
+msgctxt "ChronoThumbnails|"
+msgid "Sheet border"
+msgstr ""
+
+#: ../src/config/field_table.cpp:196
+msgctxt "ChronoThumbnails|"
+msgid "A line around the whole sheet"
+msgstr ""
+
+#: ../src/config/field_table.cpp:196
+msgctxt "ChronoThumbnails|"
+msgid ""
+"A line of one pixel in this colour around the whole sheet, at its very edge"
+msgstr ""
+
+#: ../src/config/field_table.cpp:197
+msgctxt "ChronoThumbnails|"
+msgid "Sheet border colour"
+msgstr ""
+
+#: ../src/config/field_table.cpp:198 ../src/config/field_table.cpp:199
+#: ../src/config/field_table.cpp:200 ../src/config/field_table.cpp:201
+#: ../src/config/field_table.cpp:202 ../src/config/field_table.cpp:203
+#: ../src/config/field_table.cpp:204 ../src/config/field_table.cpp:205
+#: ../src/config/field_table.cpp:206 ../src/config/field_table.cpp:207
+#: ../src/config/field_table.cpp:208 ../src/config/field_table.cpp:209
+#: ../src/config/field_table.cpp:210 ../src/config/field_table.cpp:211
+#: ../src/config/field_table.cpp:212
+msgctxt "ChronoThumbnails|"
+msgid "Files"
+msgstr ""
+
+#: ../src/config/field_table.cpp:198 ../src/config/field_table.cpp:199
+#: ../src/config/field_table.cpp:200 ../src/config/field_table.cpp:201
+#: ../src/config/field_table.cpp:202 ../src/config/field_table.cpp:203
+msgctxt "ChronoThumbnails|"
+msgid "Where"
+msgstr ""
+
+#: ../src/config/field_table.cpp:198
+msgctxt "ChronoThumbnails|"
+msgid "Save sheets:"
+msgstr ""
+
+#: ../src/config/field_table.cpp:198
+msgctxt "ChronoThumbnails|"
+msgid "next to each video"
+msgstr ""
+
+#: ../src/config/field_table.cpp:198
+msgctxt "ChronoThumbnails|"
+msgid "in this folder"
+msgstr ""
+
+#: ../src/config/field_table.cpp:198
+msgctxt "ChronoThumbnails|"
+msgid ""
+"Next to each video, or every sheet in one folder; the folder is made when it "
+"is missing"
+msgstr ""
+
+#: ../src/config/field_table.cpp:198
+msgctxt "ChronoThumbnails|"
+msgid "Save sheets in this folder"
+msgstr ""
+
+#: ../src/config/field_table.cpp:199
+msgctxt "ChronoThumbnails|"
+msgid "The folder for the sheets"
+msgstr ""
+
+#: ../src/config/field_table.cpp:200
+msgctxt "ChronoThumbnails|"
+msgid "Keep the folder structure"
+msgstr ""
+
+#: ../src/config/field_table.cpp:200
+msgctxt "ChronoThumbnails|"
+msgid ""
+"The video's own folders are made again inside the folder, from the disk or "
+"share the video sits on, so videos of the same name from different folders "
+"keep their sheets apart"
+msgstr ""
+
+#: ../src/config/field_table.cpp:201
+msgctxt "ChronoThumbnails|"
+msgid "Delete sheets whose video is gone"
+msgstr ""
+
+#: ../src/config/field_table.cpp:201
+msgctxt "ChronoThumbnails|"
+msgid ""
+"At Start every picture in the folder whose video has gone is deleted; a "
+"picture is kept while its video's folder cannot be reached, and one that "
+"holds no video is never touched"
+msgstr ""
+
+#: ../src/config/field_table.cpp:202
+msgctxt "ChronoThumbnails|"
+msgid "A folder for each video"
+msgstr ""
+
+#: ../src/config/field_table.cpp:202
+msgctxt "ChronoThumbnails|"
+msgid ""
+"Each video's sheets go to a folder of their own, named after the sheet "
+"(clip.mp4); when a file of that name is there already, after the video "
+"without its extension, and otherwise clip.mp4_folder"
+msgstr ""
+
+#: ../src/config/field_table.cpp:203
+msgctxt "ChronoThumbnails|"
+msgid "A new folder for each run"
+msgstr ""
+
+#: ../src/config/field_table.cpp:203
+msgctxt "ChronoThumbnails|"
+msgid ""
+"Each Start puts its sheets in a new folder Run_000001, counting up from the "
+"numbers already in that folder"
+msgstr ""
+
+#: ../src/config/field_table.cpp:204 ../src/config/field_table.cpp:205
+#: ../src/config/field_table.cpp:206 ../src/config/field_table.cpp:207
+#: ../src/ui/main_window.cpp:611
+msgctxt "ChronoThumbnails|"
+msgid "Name"
+msgstr ""
+
+#: ../src/config/field_table.cpp:204
+msgctxt "ChronoThumbnails|"
+msgid "Name:"
+msgstr ""
+
+#: ../src/config/field_table.cpp:204
+msgctxt "ChronoThumbnails|"
+msgid "the video's name"
+msgstr ""
+
+#: ../src/config/field_table.cpp:204
+msgctxt "ChronoThumbnails|"
+msgid "the folder's name with a number"
+msgstr ""
+
+#: ../src/config/field_table.cpp:204
+msgctxt "ChronoThumbnails|"
+msgid "both"
+msgstr ""
+
+#: ../src/config/field_table.cpp:204
+msgctxt "ChronoThumbnails|"
+msgid ""
+"The video's name: clip.mp4.jpg; the folder's name with a number: the name of "
+"the video's folder with a number per sheet in that folder "
+"(Holiday_0001.jpg); both: Holiday_clip.mp4.jpg"
+msgstr ""
+
+#: ../src/config/field_table.cpp:205
+msgctxt "ChronoThumbnails|"
+msgid "Remove the video extension"
+msgstr ""
+
+#: ../src/config/field_table.cpp:206
+msgctxt "ChronoThumbnails|"
+msgid "Add a suffix"
+msgstr ""
+
+#: ../src/config/field_table.cpp:206
+msgctxt "ChronoThumbnails|"
+msgid ""
+"The text is added to the name just before the extension, exactly as typed "
+"(clip.mp4_sheet.jpg)"
+msgstr ""
+
+#: ../src/config/field_table.cpp:207
+msgctxt "ChronoThumbnails|"
+msgid "Suffix"
+msgstr ""
+
+#: ../src/config/field_table.cpp:208 ../src/config/field_table.cpp:209
+msgctxt "ChronoThumbnails|"
+msgid "Sheets that are already there"
+msgstr ""
+
+#: ../src/config/field_table.cpp:208
+msgctxt "ChronoThumbnails|"
+msgid "Videos whose sheets exist:"
+msgstr ""
+
+#: ../src/config/field_table.cpp:208
+msgctxt "ChronoThumbnails|"
+msgid "make them again"
+msgstr ""
+
+#: ../src/config/field_table.cpp:208
+msgctxt "ChronoThumbnails|"
+msgid "skip them"
+msgstr ""
+
+#: ../src/config/field_table.cpp:208
+msgctxt "ChronoThumbnails|"
+msgid ""
+"Skip them: a video is skipped when every file it would make is there "
+"already; only the names are looked at, not what is in the files"
+msgstr ""
+
+#: ../src/config/field_table.cpp:208
+msgctxt "ChronoThumbnails|"
+msgid "Videos whose sheets exist"
+msgstr ""
+
+#: ../src/config/field_table.cpp:209
+msgctxt "ChronoThumbnails|"
+msgid "When the name is taken:"
+msgstr ""
+
+#: ../src/config/field_table.cpp:209
+msgctxt "ChronoThumbnails|"
+msgid "write over it"
+msgstr ""
+
+#: ../src/config/field_table.cpp:209
+msgctxt "ChronoThumbnails|"
+msgid "add a number if it is another video's sheet"
+msgstr ""
+
+#: ../src/config/field_table.cpp:209
+msgctxt "ChronoThumbnails|"
+msgid "always add a number"
+msgstr ""
+
+#: ../src/config/field_table.cpp:209
+msgctxt "ChronoThumbnails|"
+msgid ""
+"Write over it: the file is replaced. Another video's sheet: the first free "
+"number is added (clip.mp4_(COPY_0001).jpg), a sheet of this video itself is "
+"made again. Always: a sheet never replaces a file, the next run gets the "
+"next number"
+msgstr ""
+
+#: ../src/config/field_table.cpp:209
+msgctxt "ChronoThumbnails|"
+msgid "When the name is taken"
+msgstr ""
+
+#: ../src/config/field_table.cpp:210 ../src/config/field_table.cpp:211
+#: ../src/config/field_table.cpp:212 ../src/ui/video_list.cpp:96
+msgctxt "ChronoThumbnails|"
+msgid "File"
+msgstr ""
+
+#: ../src/config/field_table.cpp:210
+msgctxt "ChronoThumbnails|"
+msgid "File type"
+msgstr ""
+
+#: ../src/config/field_table.cpp:210
+msgctxt "ChronoThumbnails|"
+msgid "JPG"
+msgstr ""
+
+#: ../src/config/field_table.cpp:210
+msgctxt "ChronoThumbnails|"
+msgid "BMP"
+msgstr ""
+
+#: ../src/config/field_table.cpp:210
+msgctxt "ChronoThumbnails|"
+msgid "PNG"
+msgstr ""
+
+#: ../src/config/field_table.cpp:210
+msgctxt "ChronoThumbnails|"
+msgid "TIFF"
+msgstr ""
+
+#: ../src/config/field_table.cpp:210
+msgctxt "ChronoThumbnails|"
+msgid ""
+"The file type of the sheets, the frame files and the combined picture; BMP "
+"and TIFF files are many times larger than JPG"
+msgstr ""
+
+#: ../src/config/field_table.cpp:211
+msgctxt "ChronoThumbnails|"
+msgid "Quality"
+msgstr ""
+
+#: ../src/config/field_table.cpp:211
+msgctxt "ChronoThumbnails|"
+msgid "JPEG quality"
+msgstr ""
+
+#: ../src/config/field_table.cpp:212
+msgctxt "ChronoThumbnails|"
+msgid "Give the files the video's date and time"
+msgstr ""
+
+#: ../src/config/field_table.cpp:212
+msgctxt "ChronoThumbnails|"
+msgid "The sheet gets the date and time of the video's last change"
+msgstr ""
+
+#: ../src/config/field_table.cpp:213 ../src/config/field_table.cpp:214
+#: ../src/config/field_table.cpp:215 ../src/config/field_table.cpp:216
+#: ../src/config/field_table.cpp:217 ../src/config/field_table.cpp:218
+#: ../src/config/field_table.cpp:219 ../src/config/field_table.cpp:220
+msgctxt "ChronoThumbnails|"
+msgid "Extra files"
+msgstr ""
+
+#: ../src/config/field_table.cpp:213 ../src/config/field_table.cpp:214
+#: ../src/config/field_table.cpp:215 ../src/config/field_table.cpp:216
+#: ../src/config/field_table.cpp:217
+msgctxt "ChronoThumbnails|"
+msgid "Each frame as a picture"
+msgstr ""
+
+#: ../src/config/field_table.cpp:213
+msgctxt "ChronoThumbnails|"
+msgid "Also save each frame as a picture"
+msgstr ""
+
+#: ../src/config/field_table.cpp:213
+msgctxt "ChronoThumbnails|"
+msgid ""
+"Each frame of a sheet is also saved as a picture of its own next to the "
+"sheet, named after it with the frame's number from 0000: clip.mp4.0002.jpg"
+msgstr ""
+
+#: ../src/config/field_table.cpp:214
+msgctxt "ChronoThumbnails|"
+msgid "With the tile effects"
+msgstr ""
+
+#: ../src/config/field_table.cpp:214
+msgctxt "ChronoThumbnails|"
+msgid ""
+"Each frame file gets the tile effects and the time of the profile, as its "
+"tile on the sheet; the shadow lies outside the tile and is left out"
+msgstr ""
+
+#: ../src/config/field_table.cpp:215
+msgctxt "ChronoThumbnails|"
+msgid "With the watermark"
+msgstr ""
+
+#: ../src/config/field_table.cpp:215
+msgctxt "ChronoThumbnails|"
+msgid ""
+"Each frame file gets the profile's watermark, when it is on, in its corner"
+msgstr ""
+
+#: ../src/config/field_table.cpp:216
+msgctxt "ChronoThumbnails|"
+msgid "At the video's own size"
+msgstr ""
+
+#: ../src/config/field_table.cpp:216
+msgctxt "ChronoThumbnails|"
+msgid "Each frame file at the video's own size instead of the size of its tile"
+msgstr ""
+
+#: ../src/config/field_table.cpp:217
+msgctxt "ChronoThumbnails|"
+msgid "The time in the name"
+msgstr ""
+
+#: ../src/config/field_table.cpp:217
+msgctxt "ChronoThumbnails|"
+msgid ""
+"The frame's time is added to the name of each frame file: clip.mp4.0002 - "
+"00-01-05.jpg"
+msgstr ""
+
+#: ../src/config/field_table.cpp:218 ../src/config/field_table.cpp:219
+#: ../src/config/field_table.cpp:220
+msgctxt "ChronoThumbnails|"
+msgid "One picture"
+msgstr ""
+
+#: ../src/config/field_table.cpp:218
+msgctxt "ChronoThumbnails|"
+msgid "Also put all sheets of a run in one picture"
+msgstr ""
+
+#: ../src/config/field_table.cpp:218
+msgctxt "ChronoThumbnails|"
+msgid ""
+"After a run, the sheets it made are put in one picture, named after the "
+"folder the first video is in (_Holiday.all.jpg), in the folder of the first "
+"sheet"
+msgstr ""
+
+#: ../src/config/field_table.cpp:219
+msgctxt "ChronoThumbnails|"
+msgid "Side by side"
+msgstr ""
+
+#: ../src/config/field_table.cpp:219
+msgctxt "ChronoThumbnails|"
+msgid "The sheets side by side in one row; otherwise one under the other"
+msgstr ""
+
+#: ../src/config/field_table.cpp:220
+msgctxt "ChronoThumbnails|"
+msgid "Sheets per picture"
+msgstr ""
+
+#: ../src/config/field_table.cpp:220
+msgctxt "ChronoThumbnails|"
+msgid ""
+"All: every sheet of the run in one picture; a number: a picture per so many "
+"sheets, numbered (_Holiday.all_pack.0001.jpg)"
+msgstr ""
+
+#: ../src/config/field_table.cpp:221 ../src/config/field_table.cpp:222
+#: ../src/config/field_table.cpp:223 ../src/config/field_table.cpp:224
+msgctxt "ChronoThumbnails|"
+msgid "General"
+msgstr ""
+
+#: ../src/config/field_table.cpp:221
+msgctxt "ChronoThumbnails|"
+msgid "Language"
+msgstr ""
+
+#: ../src/config/field_table.cpp:222
+msgctxt "ChronoThumbnails|"
+msgid "Theme"
+msgstr ""
+
+#: ../src/config/field_table.cpp:222
+msgctxt "ChronoThumbnails|"
+msgid "Light"
+msgstr ""
+
+#: ../src/config/field_table.cpp:222
+msgctxt "ChronoThumbnails|"
+msgid "Dark"
+msgstr ""
+
+#: ../src/config/field_table.cpp:222
+msgctxt "ChronoThumbnails|"
+msgid "Follow the system"
+msgstr ""
+
+#: ../src/config/field_table.cpp:222
+msgctxt "ChronoThumbnails|"
+msgid "Light or dark windows; Follow the system switches along with the system"
+msgstr ""
+
+#: ../src/config/field_table.cpp:223
+msgctxt "ChronoThumbnails|"
+msgid "UI scaling"
+msgstr ""
+
+#: ../src/config/field_table.cpp:223
+msgctxt "ChronoThumbnails|"
+msgid ""
+"How large every window of the program is drawn: its text, buttons, boxes and "
+"spacing"
+msgstr ""
+
+#: ../src/config/field_table.cpp:224
+msgctxt "ChronoThumbnails|"
+msgid "Check for updates"
+msgstr ""
+
+#: ../src/config/field_table.cpp:224
+msgctxt "ChronoThumbnails|"
+msgid "Daily"
+msgstr ""
+
+#: ../src/config/field_table.cpp:224
+msgctxt "ChronoThumbnails|"
+msgid "Weekly"
+msgstr ""
+
+#: ../src/config/field_table.cpp:224
+msgctxt "ChronoThumbnails|"
+msgid "Monthly"
+msgstr ""
+
+#: ../src/config/field_table.cpp:224
+msgctxt "ChronoThumbnails|"
+msgid "Quarterly"
+msgstr ""
+
+#: ../src/config/field_table.cpp:224
+msgctxt "ChronoThumbnails|"
+msgid "Never"
+msgstr ""
+
+#: ../src/config/field_table.cpp:224
+msgctxt "ChronoThumbnails|"
+msgid ""
+"How often the program asks GitHub for a newer version; Check Now asks at once"
+msgstr ""
+
+#: ../src/config/field_table.cpp:225 ../src/config/field_table.cpp:226
+msgctxt "ChronoThumbnails|"
+msgid "Program"
+msgstr ""
+
+#: ../src/config/field_table.cpp:225
+msgctxt "ChronoThumbnails|"
+msgid "Videos"
+msgstr ""
+
+#: ../src/config/field_table.cpp:225 ../src/ui/extensions_window.cpp:25
+msgctxt "ChronoThumbnails|"
+msgid "Video Extensions"
+msgstr ""
+
+#: ../src/config/field_table.cpp:225
+msgctxt "ChronoThumbnails|"
+msgid ""
+"The extensions a file must have to count as a video, for Add Folders, Add "
+"Files and a drop on the window; the button opens the list to tick them"
+msgstr ""
+
+#: ../src/config/field_table.cpp:226
+msgctxt "ChronoThumbnails|"
+msgid "Timeouts"
+msgstr ""
+
+#: ../src/config/field_table.cpp:226
+msgctxt "ChronoThumbnails|"
+msgid "Longest time for one sheet"
+msgstr ""
+
+#: ../src/config/field_table.cpp:226
+msgctxt "ChronoThumbnails|"
+msgid ""
+"A video whose sheet takes longer than this is stopped and fails with a "
+"message; the run goes on with the next video. One call to ffprobe or ffmpeg "
+"keeps its own limit of 60 seconds"
+msgstr ""
+
+#: ../src/config/field_values.cpp:93
+msgctxt "ChronoThumbnails|"
+msgid "{key} is no field here"
+msgstr ""
+
+#: ../src/config/field_values.cpp:96
+msgctxt "ChronoThumbnails|"
+msgid "{value!r} does not fit the field {key}"
+msgstr ""
+
+#: ../src/config/profile.cpp:48
+msgctxt "ChronoThumbnails|"
+msgid "{name}: the profile file is damaged; every value is back at its default"
+msgstr ""
+
+#: ../src/config/profile.cpp:52
+msgctxt "ChronoThumbnails|"
+msgid ""
+"{name}: the profile file holds no values; every value is back at its default"
+msgstr ""
+
+#: ../src/config/profile.cpp:67
+msgctxt "ChronoThumbnails|"
+msgid "{profile}: {field} had an unusable value; it is back at its default"
+msgstr ""
+
+#: ../src/config/profile.cpp:91
+msgctxt "ChronoThumbnails|"
+msgid "The profile name"
+msgstr ""
+
+#: ../src/config/profile.cpp:117
+msgctxt "ChronoThumbnails|"
+msgid ""
+"{name}: the profile could not be read ({reason}); every value is at its "
+"default"
+msgstr ""
+
+#: ../src/config/profile.cpp:125
+msgctxt "ChronoThumbnails|"
+msgid "{name!r} cannot be a profile name"
+msgstr ""
+
+#: ../src/config/profile.cpp:139
+msgctxt "ChronoThumbnails|"
+msgid "{new!r} cannot be a profile name"
+msgstr ""
+
+#: ../src/config/profile.cpp:144
+msgctxt "ChronoThumbnails|"
+msgid "a profile named {new} already exists"
+msgstr ""
+
+#: ../src/config/profile.cpp:158
+msgctxt "ChronoThumbnails|"
+msgid "the file is no profile: it is not a JSON file"
+msgstr ""
+
+#: ../src/config/profile.cpp:160
+msgctxt "ChronoThumbnails|"
+msgid "the file is no profile: it holds no profile values"
+msgstr ""
+
+#: ../src/config/settings.cpp:68
+msgctxt "ChronoThumbnails|"
+msgid "{tab}: {name} had an unusable value; it is back at its default"
+msgstr ""
+
+#: ../src/config/settings_folder.cpp:78
+msgctxt "ChronoThumbnails|"
+msgid "it is a folder, not a file"
+msgstr ""
+
+#: ../src/config/settings_folder.cpp:80
+msgctxt "ChronoThumbnails|"
+msgid "the disk is full"
+msgstr ""
+
+#: ../src/config/settings_folder.cpp:82
+msgctxt "ChronoThumbnails|"
+msgid "there is no permission for it"
+msgstr ""
+
+#: ../src/config/settings_folder.cpp:84
+msgctxt "ChronoThumbnails|"
+msgid "the file is not there"
+msgstr ""
+
+#: ../src/config/settings_folder.cpp:85
+msgctxt "ChronoThumbnails|"
+msgid "an unknown error"
+msgstr ""
+
+#: ../src/config/settings_folder.cpp:99
+msgctxt "ChronoThumbnails|"
+msgid "it is not a text file"
+msgstr ""
+
+#: ../src/config/shortcuts.cpp:24
+msgctxt "ChronoThumbnails|"
+msgid "Add files"
+msgstr ""
+
+#: ../src/config/shortcuts.cpp:25
+msgctxt "ChronoThumbnails|"
+msgid "Add folders"
+msgstr ""
+
+#: ../src/config/shortcuts.cpp:26 ../src/ui/main_window.cpp:213
+msgctxt "ChronoThumbnails|"
+msgid "Remove"
+msgstr ""
+
+#: ../src/config/shortcuts.cpp:27
+msgctxt "ChronoThumbnails|"
+msgid "Clear the list"
+msgstr ""
+
+#: ../src/config/shortcuts.cpp:28 ../src/ui/main_window.cpp:211
+msgctxt "ChronoThumbnails|"
+msgid "Start"
+msgstr ""
+
+#: ../src/config/shortcuts.cpp:30
+msgctxt "ChronoThumbnails|"
+msgid "About"
+msgstr ""
+
+#: ../src/config/shortcuts.cpp:31
+msgctxt "ChronoThumbnails|"
+msgid "Show or hide the drawing"
+msgstr ""
+
+#: ../src/config/shortcuts.cpp:32
+msgctxt "ChronoThumbnails|"
+msgid "Previous section"
+msgstr ""
+
+#: ../src/config/shortcuts.cpp:33
+msgctxt "ChronoThumbnails|"
+msgid "Next section"
+msgstr ""
+
+#: ../src/core/auto_grid.cpp:31
+msgctxt "ChronoThumbnails|"
+msgid ""
+"the margin and the header leave no room for thumbnails on a sheet of this "
+"size"
+msgstr ""
+
+#: ../src/core/auto_grid.cpp:82
+msgctxt "ChronoThumbnails|"
+msgid "a gap, the margin or the header is below zero"
+msgstr ""
+
+#: ../src/core/auto_grid.cpp:90
+msgctxt "ChronoThumbnails|"
+msgid ""
+"the margin and the header leave no room for thumbnails on a sheet of the "
+"largest size"
+msgstr ""
+
+#: ../src/core/auto_grid.cpp:111
+msgctxt "ChronoThumbnails|"
+msgid "the longest time between frames must be above zero"
+msgstr ""
+
+#: ../src/core/auto_grid.cpp:124
+msgctxt "ChronoThumbnails|"
+msgid "the shape of the video is unknown"
+msgstr ""
+
+#: ../src/core/auto_grid.cpp:128 ../src/core/simple_grid.cpp:108
+msgctxt "ChronoThumbnails|"
+msgid "{name} must be at least 1"
+msgstr ""
+
+#: ../src/core/auto_grid.cpp:130
+msgctxt "ChronoThumbnails|"
+msgid "{name} must be at least {other}"
+msgstr ""
+
+#: ../src/core/auto_grid.cpp:145
+msgctxt "ChronoThumbnails|"
+msgid "not even one thumbnail fits on a sheet of this size"
+msgstr ""
+
+#: ../src/core/combine.cpp:21
+msgctxt "ChronoThumbnails|"
+msgid "All"
+msgstr ""
+
+#: ../src/core/combine.cpp:33
+msgctxt "ChronoThumbnails|"
+msgid ""
+"Sheets per picture must be {ALL} or a whole number of sheets of 1 or more, "
+"not \"{text}\""
+msgstr ""
+
+#: ../src/core/header_text.cpp:31
+msgctxt "ChronoThumbnails|"
+msgid "Folder"
+msgstr ""
+
+#: ../src/core/header_text.cpp:32
+msgctxt "ChronoThumbnails|"
+msgid "File name"
+msgstr ""
+
+#: ../src/core/header_text.cpp:33
+msgctxt "ChronoThumbnails|"
+msgid "File size in GB"
+msgstr ""
+
+#: ../src/core/header_text.cpp:34
+msgctxt "ChronoThumbnails|"
+msgid "File size in MB"
+msgstr ""
+
+#: ../src/core/header_text.cpp:35
+msgctxt "ChronoThumbnails|"
+msgid "File size in bytes"
+msgstr ""
+
+#: ../src/core/header_text.cpp:36
+msgctxt "ChronoThumbnails|"
+msgid "Resolution"
+msgstr ""
+
+#: ../src/core/header_text.cpp:37
+msgctxt "ChronoThumbnails|"
+msgid "FPS"
+msgstr ""
+
+#: ../src/core/header_text.cpp:38
+msgctxt "ChronoThumbnails|"
+msgid "Duration"
+msgstr ""
+
+#: ../src/core/header_text.cpp:39
+msgctxt "ChronoThumbnails|"
+msgid "Bitrate"
+msgstr ""
+
+#: ../src/core/header_text.cpp:40
+msgctxt "ChronoThumbnails|"
+msgid "Video tech"
+msgstr ""
+
+#: ../src/core/header_text.cpp:41
+msgctxt "ChronoThumbnails|"
+msgid "Audio tech"
+msgstr ""
+
+#: ../src/core/header_text.cpp:42
+msgctxt "ChronoThumbnails|"
+msgid "Subtitles"
+msgstr ""
+
+#: ../src/core/header_text.cpp:43
+msgctxt "ChronoThumbnails|"
+msgid "Audio languages"
+msgstr ""
+
+#: ../src/core/header_text.cpp:44
+msgctxt "ChronoThumbnails|"
+msgid "Full path"
+msgstr ""
+
+#: ../src/core/header_text.cpp:45
+msgctxt "ChronoThumbnails|"
+msgid "Today's date"
+msgstr ""
+
+#: ../src/core/header_text.cpp:46
+msgctxt "ChronoThumbnails|"
+msgid "File date"
+msgstr ""
+
+#: ../src/core/positions.cpp:34
+msgctxt "ChronoThumbnails|"
+msgid "{name} must be from 0 to 100, not {amount}"
+msgstr ""
+
+#: ../src/core/positions.cpp:37 ../src/core/timeline.cpp:65
+msgctxt "ChronoThumbnails|"
+msgid "{name} must be 0 or more, not {amount}"
+msgstr ""
+
+#: ../src/core/positions.cpp:45
+msgctxt "ChronoThumbnails|"
+msgid "the length of the video and of one frame must be above zero"
+msgstr ""
+
+#: ../src/core/positions.cpp:72 ../src/core/timeline.cpp:75
+msgctxt "ChronoThumbnails|"
+msgid "the number of frames must be at least 1, not {count}"
+msgstr ""
+
+#: ../src/core/sheet_name.cpp:49
+msgctxt "ChronoThumbnails|"
+msgid "{what} \"{name}\" is empty"
+msgstr ""
+
+#: ../src/core/sheet_name.cpp:51
+msgctxt "ChronoThumbnails|"
+msgid "{what} \"{name}\" is no name"
+msgstr ""
+
+#: ../src/core/sheet_name.cpp:53
+msgctxt "ChronoThumbnails|"
+msgid "{what} \"{name}\" holds a slash"
+msgstr ""
+
+#: ../src/core/sheet_name.cpp:58
+msgctxt "ChronoThumbnails|"
+msgid ""
+"{what} \"{name}\" holds a character Windows does not allow ({characters})"
+msgstr ""
+
+#: ../src/core/sheet_name.cpp:62
+msgctxt "ChronoThumbnails|"
+msgid ""
+"{what} \"{name}\" ends with a dot or a space, which Windows does not allow"
+msgstr ""
+
+#: ../src/core/sheet_name.cpp:64
+msgctxt "ChronoThumbnails|"
+msgid "{what} \"{name}\" is a name Windows keeps for a device"
+msgstr ""
+
+#: ../src/core/sheet_name.cpp:101
+msgctxt "ChronoThumbnails|"
+msgid ""
+"Save sheets in this folder is on, but no folder is chosen in The folder for "
+"the sheets (Files)"
+msgstr ""
+
+#: ../src/core/sheet_name.cpp:104
+msgctxt "ChronoThumbnails|"
+msgid "The folder for the sheets \"{own_folder}\" is no full path"
+msgstr ""
+
+#: ../src/core/sheet_name.cpp:108
+msgctxt "ChronoThumbnails|"
+msgid "Preserve folders structure: the folder"
+msgstr ""
+
+#: ../src/core/sheet_name.cpp:117
+msgctxt "ChronoThumbnails|"
+msgid "the run's folder"
+msgstr ""
+
+#: ../src/core/sheet_name.cpp:119
+msgctxt "ChronoThumbnails|"
+msgid "the job's folder"
+msgstr ""
+
+#: ../src/core/sheet_name.cpp:151
+msgctxt "ChronoThumbnails|"
+msgid "the sheet's name"
+msgstr ""
+
+#: ../src/core/sheet_name.cpp:161
+msgctxt "ChronoThumbnails|"
+msgid ""
+"a video by web address is saved in The folder for the sheets (Files, "
+"Preferences) or in the \"Internet\" folder of the settings folder, and "
+"neither is set"
+msgstr ""
+
+#: ../src/core/simple_grid.cpp:40
+msgctxt "ChronoThumbnails|"
+msgid "{columns} x {rows} tiles do not fit on a sheet of the largest size"
+msgstr ""
+
+#: ../src/core/simple_grid.cpp:66
+msgctxt "ChronoThumbnails|"
+msgid ""
+"the largest sheet width and height must be above zero to fit the screen's "
+"shape"
+msgstr ""
+
+#: ../src/core/simple_grid.cpp:95 ../src/core/special_grid.cpp:158
+msgctxt "ChronoThumbnails|"
+msgid "the size of the video is unknown"
+msgstr ""
+
+#: ../src/core/simple_grid.cpp:98
+msgctxt "ChronoThumbnails|"
+msgid "Columns and Rows must be at least 1"
+msgstr ""
+
+#: ../src/core/simple_grid.cpp:118
+msgctxt "ChronoThumbnails|"
+msgid "{name} {value} leaves a tile of less than 1 pixel for this video"
+msgstr ""
+
+#: ../src/core/special_grid.cpp:57
+msgctxt "ChronoThumbnails|"
+msgid ""
+"One line per row of cells: # is a small tile, . an empty cell, and a letter "
+"or digit filling a rectangle of cells is one larger tile (AA over AA is a "
+"tile of 2 x 2 cells). / also ends a row; spaces are left out. The frames "
+"fill the tiles in the order of the Order setting (Moments)"
+msgstr ""
+
+#: ../src/core/special_grid.cpp:63
+msgctxt "ChronoThumbnails|"
+msgid "the layout's grid has no cells"
+msgstr ""
+
+#: ../src/core/special_grid.cpp:65
+msgctxt "ChronoThumbnails|"
+msgid "the layout has no tiles"
+msgstr ""
+
+#: ../src/core/special_grid.cpp:70
+msgctxt "ChronoThumbnails|"
+msgid "tile {number} (column {column}, row {row}, {width} x {height} cells)"
+msgstr ""
+
+#: ../src/core/special_grid.cpp:75
+msgctxt "ChronoThumbnails|"
+msgid "{name} has no cells"
+msgstr ""
+
+#: ../src/core/special_grid.cpp:77
+msgctxt "ChronoThumbnails|"
+msgid "{name} lies outside the grid of {columns} x {rows} cells"
+msgstr ""
+
+#: ../src/core/special_grid.cpp:83
+msgctxt "ChronoThumbnails|"
+msgid "{name} overlaps tile {other}"
+msgstr ""
+
+#: ../src/core/special_grid.cpp:103
+msgctxt "ChronoThumbnails|"
+msgid ""
+"the layout has no tiles: use {SMALL_TILE} for a small tile and letters for a "
+"larger one"
+msgstr ""
+
+#: ../src/core/special_grid.cpp:134
+msgctxt "ChronoThumbnails|"
+msgid ""
+"the cells of \"{mark}\" from column {column}, row {row} do not fill a "
+"rectangle"
+msgstr ""
+
+#: ../src/core/special_grid.cpp:168
+msgctxt "ChronoThumbnails|"
+msgid ""
+"a layout of {columns} x {rows} cells does not fit on a sheet of the largest "
+"size"
+msgstr ""
+
+#: ../src/core/timeline.cpp:55
+msgctxt "ChronoThumbnails|"
+msgid "{name} must be above 0, not {factor}"
+msgstr ""
+
+#: ../src/core/timeline.cpp:62
+msgctxt "ChronoThumbnails|"
+msgid "with Frames: one every, the seconds must be above 0, not {step_seconds}"
+msgstr ""
+
+#: ../src/core/timeline.cpp:209
+msgctxt "ChronoThumbnails|"
+msgid "only Frames: one every asks for a number of places"
+msgstr ""
+
+#: ../src/core/timeline.cpp:213
+msgctxt "ChronoThumbnails|"
+msgid "with Frames: one every {step_seconds} seconds there are too many frames"
+msgstr ""
+
+#: ../src/core/timeline.cpp:223
+msgctxt "ChronoThumbnails|"
+msgid "only Frames: one every gives the positions without a number of places"
+msgstr ""
+
+#: ../src/core/video_info.cpp:108
+msgctxt "ChronoThumbnails|"
+msgid "the file's properties could not be read"
+msgstr ""
+
+#: ../src/core/video_info.cpp:134
+msgctxt "ChronoThumbnails|"
+msgid "the file holds no video"
+msgstr ""
+
+#: ../src/core/video_info.cpp:138
+msgctxt "ChronoThumbnails|"
+msgid "the size of the video could not be read"
+msgstr ""
+
+#: ../src/core/video_info.cpp:144
+msgctxt "ChronoThumbnails|"
+msgid "the length of the video could not be read"
+msgstr ""
+
+#: ../src/drawing/combined_picture.cpp:37
+msgctxt "ChronoThumbnails|"
+msgid "the sheet {path} could not be read ({errorString})"
+msgstr ""
+
+#: ../src/drawing/combined_picture.cpp:48
+msgctxt "ChronoThumbnails|"
+msgid ""
+"the combined picture of {width} x {height} pixels is too large for a JPEG "
+"file, which holds at most {JPEG_LARGEST_SIDE} pixels a side; choose PNG "
+"(File type, Files) or fewer Sheets per picture"
+msgstr ""
+
+#: ../src/drawing/combined_picture.cpp:54
+msgctxt "ChronoThumbnails|"
+msgid ""
+"the combined picture of {width} x {height} pixels is too large to make on "
+"this computer"
+msgstr ""
+
+#: ../src/drawing/effects.cpp:33
+msgctxt "ChronoThumbnails|"
+msgid "{label} must be 0 or more, not {value}"
+msgstr ""
+
+#: ../src/drawing/effects.cpp:42
+msgctxt "ChronoThumbnails|"
+msgid "{label} must be from 0 to 100, not {value}"
+msgstr ""
+
+#: ../src/drawing/effects.cpp:51
+msgctxt "ChronoThumbnails|"
+msgid "{label}: no picture is chosen"
+msgstr ""
+
+#: ../src/drawing/effects.cpp:56
+msgctxt "ChronoThumbnails|"
+msgid "{label}: the picture {text} cannot be read ({errorString})"
+msgstr ""
+
+#: ../src/drawing/sheet.cpp:183
+msgctxt "ChronoThumbnails|"
+msgid ""
+"a sheet of {width} x {height} pixels is too large to make on this computer"
+msgstr ""
+
+#: ../src/drawing/sheet_job.cpp:275
+msgctxt "ChronoThumbnails|"
+msgid ""
+"the sheet took longer than the Longest time for one sheet ({text} seconds, "
+"Program), so this video was stopped"
+msgstr ""
+
+#: ../src/drawing/sheet_plan.cpp:59
+msgctxt "ChronoThumbnails|"
+msgid ""
+"with Frames: one every {step_seconds} seconds there are too many frames for "
+"When they do not fit: make the grid larger"
+msgstr ""
+
+#: ../src/engine/factory_reset.cpp:23
+msgctxt "ChronoThumbnails|"
+msgid "not the settings folder of Chrono Thumbnails"
+msgstr ""
+
+#: ../src/engine/file_list.cpp:38 ../src/engine/file_list.cpp:46
+msgctxt "ChronoThumbnails|"
+msgid "{filename}: cannot be read"
+msgstr ""
+
+#: ../src/engine/file_list.cpp:84
+msgctxt "ChronoThumbnails|"
+msgid "{file}: not found"
+msgstr ""
+
+#: ../src/engine/file_list.cpp:90
+msgctxt "ChronoThumbnails|"
+msgid "{folder}: not a folder"
+msgstr ""
+
+#: ../src/engine/grab.cpp:67
+msgctxt "ChronoThumbnails|"
+msgid "a frame must be at least 1 x 1 pixels, not {width} x {height}"
+msgstr ""
+
+#: ../src/engine/grab.cpp:81
+msgctxt "ChronoThumbnails|"
+msgid "ffmpeg gave no frame at {position_seconds:.1f} seconds"
+msgstr ""
+
+#: ../src/engine/jobs.h:47
+msgctxt "ChronoThumbnails|"
+msgid "at least 1 video at the same time, not {parallel}"
+msgstr ""
+
+#: ../src/engine/orphans.cpp:37
+msgctxt "ChronoThumbnails|"
+msgid "{path}: could not be read ({value})"
+msgstr ""
+
+#: ../src/engine/orphans.cpp:91
+msgctxt "ChronoThumbnails|"
+msgid "{path}: could not be deleted ({value})"
+msgstr ""
+
+#: ../src/engine/sheet_files.cpp:59
+msgctxt "ChronoThumbnails|"
+msgid "the sheet could not be saved in {folder} ({value})"
+msgstr ""
+
+#: ../src/engine/sheet_files.cpp:114
+msgctxt "ChronoThumbnails|"
+msgid "{parent} holds a folder of every run number up to {LAST_RUN}"
+msgstr ""
+
+#: ../src/engine/sheet_files.cpp:171
+msgctxt "ChronoThumbnails|"
+msgid "the folder {folder} could not be made ({value})"
+msgstr ""
+
+#: ../src/engine/sheet_files.cpp:270
+msgctxt "ChronoThumbnails|"
+msgid ""
+"{folder} holds a sheet of every number up to {LAST_COPY} of the naming scheme"
+msgstr ""
+
+#: ../src/engine/sheet_files.cpp:280
+msgctxt "ChronoThumbnails|"
+msgid "{folder} holds a sheet of every number up to {LAST_COPY} of \"{base}\""
+msgstr ""
+
+#: ../src/engine/sheet_files.cpp:281
+msgctxt "ChronoThumbnails|"
+msgid ""
+"{folder} holds a sheet of another video under every number up to {LAST_COPY} "
+"of \"{base}\""
+msgstr ""
+
+#: ../src/engine/sheet_files.cpp:282
+msgctxt "ChronoThumbnails|"
+msgid ""
+"{folder} holds a picture under every number up to {LAST_COPY} of \"{base}\""
+msgstr ""
+
+#: ../src/engine/sheet_files.cpp:306
+msgctxt "ChronoThumbnails|"
+msgid "the video's date and time could not be set on {sheet} ({value})"
+msgstr ""
+
+#: ../src/engine/sheet_rules.cpp:102
+msgctxt "ChronoThumbnails|"
+msgid "there is no preset {number}: the presets are 1 to {len}"
+msgstr ""
+
+#: ../src/engine/sheet_rules.cpp:113
+msgctxt "ChronoThumbnails|"
+msgid "{field}: {error}"
+msgstr ""
+
+#: ../src/engine/tools.cpp:63
+msgctxt "ChronoThumbnails|"
+msgid "{name} is not installed; Chrono Thumbnails needs it to read videos"
+msgstr ""
+
+#: ../src/engine/tools.cpp:79
+msgctxt "ChronoThumbnails|"
+msgid "{name} could not be started ({value})"
+msgstr ""
+
+#: ../src/engine/tools.cpp:89
+msgctxt "ChronoThumbnails|"
+msgid "{name} did not finish within {time_limit_seconds:g} seconds"
+msgstr ""
+
+#: ../src/engine/tools.cpp:95
+msgctxt "ChronoThumbnails|"
+msgid "{name} could not read the file"
+msgstr ""
+
+#: ../src/engine/tools.cpp:96
+msgctxt "ChronoThumbnails|"
+msgid "{name} could not read the file: {reason}"
+msgstr ""
+
+#: ../src/ui/drawing_pane.cpp:70
+msgctxt "ChronoThumbnails|"
+msgid "{count} tiles"
+msgid_plural "{count} tiles"
+msgstr[0] ""
+
+#: ../src/ui/drawing_pane.cpp:72
+msgctxt "ChronoThumbnails|"
+msgid "{width} x {height} px"
+msgstr ""
+
+#: ../src/ui/drawing_pane.cpp:76
+msgctxt "ChronoThumbnails|"
+msgid "a frame every {time}"
+msgstr ""
+
+#: ../src/ui/drawing_pane.cpp:81
+msgctxt "ChronoThumbnails|"
+msgid "{count} sheets plus one with all"
+msgid_plural "{count} sheets plus one with all"
+msgstr[0] ""
+
+#: ../src/ui/drawing_pane.cpp:82
+msgctxt "ChronoThumbnails|"
+msgid "{count} sheets"
+msgid_plural "{count} sheets"
+msgstr[0] ""
+
+#: ../src/ui/drawing_pane.cpp:128
+msgctxt "ChronoThumbnails|"
+msgid "A video of"
+msgstr ""
+
+#: ../src/ui/drawing_pane.cpp:129
+msgctxt "ChronoThumbnails|"
+msgid "The length of the video the drawing is made for"
+msgstr ""
+
+#: ../src/ui/drawing_pane.cpp:130
+msgctxt "ChronoThumbnails|"
+msgid "The shape of the video the drawing is made for"
+msgstr ""
+
+#: ../src/ui/drawing_pane.cpp:131
+msgctxt "ChronoThumbnails|"
+msgid "Preview"
+msgstr ""
+
+#: ../src/ui/drawing_pane.cpp:132
+msgctxt "ChronoThumbnails|"
+msgid ""
+"Choose a video and make its real sheet with these settings, saved or not"
+msgstr ""
+
+#: ../src/ui/drawing_pane.cpp:169
+msgctxt "ChronoThumbnails|"
+msgid "No sheet: {error}"
+msgstr ""
+
+#: ../src/ui/extensions_window.cpp:29
+msgctxt "ChronoThumbnails|"
+msgid "Add files with the following extensions"
+msgstr ""
+
+#: ../src/ui/field_editor.cpp:88
+msgctxt "ChronoThumbnails|"
+msgid "{family}, Bold, {size}"
+msgstr ""
+
+#: ../src/ui/field_editor.cpp:89
+msgctxt "ChronoThumbnails|"
+msgid "{family}, {size}"
+msgstr ""
+
+#: ../src/ui/field_editor.cpp:138
+msgctxt "ChronoThumbnails|"
+msgid "{reason}. {hover}"
+msgstr ""
+
+#: ../src/ui/field_editor.cpp:287
+msgctxt "ChronoThumbnails|"
+msgid "Change ({choice})"
+msgstr ""
+
+#: ../src/ui/field_editor.cpp:313
+msgctxt "ChronoThumbnails|"
+msgid "Color"
+msgstr ""
+
+#: ../src/ui/field_editor.cpp:373
+msgctxt "ChronoThumbnails|"
+msgid "Choose…"
+msgstr ""
+
+#: ../src/ui/field_editor.cpp:377
+msgctxt "ChronoThumbnails|"
+msgid "Choose image"
+msgstr ""
+
+#: ../src/ui/field_editor.cpp:399
+msgctxt "ChronoThumbnails|"
+msgid "No preset {number}"
+msgstr ""
+
+#: ../src/ui/field_editor.cpp:443
+msgctxt "ChronoThumbnails|"
+msgid "Variables:"
+msgstr ""
+
+#: ../src/ui/field_editor.cpp:457
+msgctxt "ChronoThumbnails|"
+msgid "{meaning}: click to put it where the cursor is"
+msgstr ""
+
+#: ../src/ui/field_editor.cpp:469
+msgctxt "ChronoThumbnails|"
+msgid "Video Extensions… ({picked} of {known})"
+msgstr ""
+
+#: ../src/ui/main_window.cpp:62
+msgctxt "ChronoThumbnails|"
+msgid "Lists of videos (*.txt *.lst);;All files (*)"
+msgstr ""
+
+#: ../src/ui/main_window.cpp:173
+msgctxt "ChronoThumbnails|"
+msgid "The profile used for every video in the run"
+msgstr ""
+
+#: ../src/ui/main_window.cpp:174 ../src/ui/main_window.cpp:219
+msgctxt "ChronoThumbnails|"
+msgid "The profiles, where the sheets go, and the program's own settings"
+msgstr ""
+
+#: ../src/ui/main_window.cpp:182
+msgctxt "ChronoThumbnails|"
+msgid "Move the chosen videos to the top of the list"
+msgstr ""
+
+#: ../src/ui/main_window.cpp:183
+msgctxt "ChronoThumbnails|"
+msgid "Move the chosen videos one place up"
+msgstr ""
+
+#: ../src/ui/main_window.cpp:184
+msgctxt "ChronoThumbnails|"
+msgid "Move the chosen videos one place down"
+msgstr ""
+
+#: ../src/ui/main_window.cpp:185
+msgctxt "ChronoThumbnails|"
+msgid "Move the chosen videos to the bottom of the list"
+msgstr ""
+
+#: ../src/ui/main_window.cpp:187
+msgctxt "ChronoThumbnails|"
+msgid "Sort:"
+msgstr ""
+
+#: ../src/ui/main_window.cpp:188
+msgctxt "ChronoThumbnails|"
+msgid ""
+"Sort the list of files by name; press again to turn it around, and once more "
+"to use the order you added them in"
+msgstr ""
+
+#: ../src/ui/main_window.cpp:190
+msgctxt "ChronoThumbnails|"
+msgid ""
+"Sort the list of files by the file's date and time; press again to turn it "
+"around, and once more to use the order you added them in"
+msgstr ""
+
+#: ../src/ui/main_window.cpp:194 ../src/ui/profile_row.cpp:89
+msgctxt "ChronoThumbnails|"
+msgid "Profile:"
+msgstr ""
+
+#: ../src/ui/main_window.cpp:212 ../src/ui/main_window.cpp:728
+msgctxt "ChronoThumbnails|"
+msgid "Stop"
+msgstr ""
+
+#: ../src/ui/main_window.cpp:212
+msgctxt "ChronoThumbnails|"
+msgid "Stop making sheets; the work waits while you are asked"
+msgstr ""
+
+#: ../src/ui/main_window.cpp:214
+msgctxt "ChronoThumbnails|"
+msgid "Clear Completed"
+msgstr ""
+
+#: ../src/ui/main_window.cpp:216
+msgctxt "ChronoThumbnails|"
+msgid "Remove the videos marked {mark}"
+msgstr ""
+
+#: ../src/ui/main_window.cpp:218
+msgctxt "ChronoThumbnails|"
+msgid "Clear All"
+msgstr ""
+
+#: ../src/ui/main_window.cpp:218
+msgctxt "ChronoThumbnails|"
+msgid "Remove every video from the list"
+msgstr ""
+
+#: ../src/config/shortcuts.cpp:29 ../src/ui/main_window.cpp:219
+#: ../src/ui/main_window.cpp:789
+msgctxt "ChronoThumbnails|"
+msgid "Preferences"
+msgstr ""
+
+#: ../src/ui/main_window.cpp:236 ../src/ui/main_window.cpp:670
+#: ../src/ui/main_window.cpp:717
+msgctxt "ChronoThumbnails|"
+msgid "Progress"
+msgstr ""
+
+#: ../src/ui/main_window.cpp:255
+msgctxt "ChronoThumbnails|"
+msgid "Add Folders"
+msgstr ""
+
+#: ../src/ui/main_window.cpp:256
+msgctxt "ChronoThumbnails|"
+msgid "Add Files"
+msgstr ""
+
+#: ../src/ui/main_window.cpp:257 ../src/ui/main_window.cpp:428
+msgctxt "ChronoThumbnails|"
+msgid "Add URL"
+msgstr ""
+
+#: ../src/ui/main_window.cpp:257
+msgctxt "ChronoThumbnails|"
+msgid "Add videos by web address (http, https, ftp, …), one per line"
+msgstr ""
+
+#: ../src/ui/main_window.cpp:259
+msgctxt "ChronoThumbnails|"
+msgid "Import List"
+msgstr ""
+
+#: ../src/ui/main_window.cpp:259
+msgctxt "ChronoThumbnails|"
+msgid "Add the videos of a list file to this list"
+msgstr ""
+
+#: ../src/ui/main_window.cpp:260
+msgctxt "ChronoThumbnails|"
+msgid "Export List"
+msgstr ""
+
+#: ../src/ui/main_window.cpp:260
+msgctxt "ChronoThumbnails|"
+msgid "Write this list of videos to a file"
+msgstr ""
+
+#: ../src/ui/main_window.cpp:264
+msgctxt "ChronoThumbnails|"
+msgid "How many videos are worked on at the same time"
+msgstr ""
+
+#: ../src/ui/main_window.cpp:274
+msgctxt "ChronoThumbnails|"
+msgid "Videos at the same time:"
+msgstr ""
+
+#: ../src/ui/main_window.cpp:326
+msgctxt "ChronoThumbnails|"
+msgid "The default profile could not be saved ({value})."
+msgstr ""
+
+#: ../src/ui/main_window.cpp:395
+msgctxt "ChronoThumbnails|"
+msgid "Add a folder"
+msgstr ""
+
+#: ../src/ui/main_window.cpp:404
+msgctxt "ChronoThumbnails|"
+msgid "The settings could not be written ({reason})."
+msgstr ""
+
+#: ../src/ui/main_window.cpp:416
+msgctxt "ChronoThumbnails|"
+msgid "Add videos"
+msgstr ""
+
+#: ../src/ui/main_window.cpp:417 ../src/ui/preferences_window.cpp:128
+msgctxt "ChronoThumbnails|"
+msgid "Videos ({patterns});;All files (*)"
+msgstr ""
+
+#: ../src/ui/main_window.cpp:429
+msgctxt "ChronoThumbnails|"
+msgid "Web addresses of videos, one per line (http, https, ftp, …):"
+msgstr ""
+
+#: ../src/ui/main_window.cpp:441
+msgctxt "ChronoThumbnails|"
+msgid "{address}: not a web address of a video"
+msgstr ""
+
+#: ../src/ui/main_window.cpp:448
+msgctxt "ChronoThumbnails|"
+msgid "Import a list of videos"
+msgstr ""
+
+#: ../src/ui/main_window.cpp:453
+msgctxt "ChronoThumbnails|"
+msgid "The list could not be read ({value})"
+msgstr ""
+
+#: ../src/ui/main_window.cpp:472
+msgctxt "ChronoThumbnails|"
+msgid "{shortened}: not found"
+msgstr ""
+
+#: ../src/ui/main_window.cpp:475
+msgctxt "ChronoThumbnails|"
+msgid "{name} holds no videos"
+msgstr ""
+
+#: ../src/ui/main_window.cpp:485
+msgctxt "ChronoThumbnails|"
+msgid "Export the list of videos"
+msgstr ""
+
+#: ../src/ui/main_window.cpp:495
+msgctxt "ChronoThumbnails|"
+msgid "The list could not be written ({value})"
+msgstr ""
+
+#: ../src/ui/main_window.cpp:498
+msgctxt "ChronoThumbnails|"
+msgid "List written: {name}"
+msgstr ""
+
+#: ../src/ui/main_window.cpp:542
+msgctxt "ChronoThumbnails|"
+msgid "{address}: not a file or folder on this computer"
+msgstr ""
+
+#: ../src/ui/main_window.cpp:612
+msgctxt "ChronoThumbnails|"
+msgid "Date"
+msgstr ""
+
+#: ../src/ui/main_window.cpp:641
+msgctxt "ChronoThumbnails|"
+msgid "Items: {topLevelItemCount}"
+msgstr ""
+
+#: ../src/ui/main_window.cpp:667
+msgctxt "ChronoThumbnails|"
+msgid "Progress: looking for sheets whose video is gone…"
+msgstr ""
+
+#: ../src/ui/main_window.cpp:676
+msgctxt "ChronoThumbnails|"
+msgid "Progress: combining the sheets into one picture…"
+msgstr ""
+
+#: ../src/ui/video_list.cpp:118
+msgctxt "ChronoThumbnails|"
+msgid "{output} already existed"
+msgstr ""
+
+#: ../src/ui/main_window.cpp:703
+msgctxt "ChronoThumbnails|"
+msgid "{note} (and {count} more)"
+msgid_plural "{note} (and {count} more)"
+msgstr[0] ""
+
+#: ../src/ui/main_window.cpp:726
+msgctxt "ChronoThumbnails|"
+msgid "Yes, abort"
+msgstr ""
+
+#: ../src/ui/main_window.cpp:727
+msgctxt "ChronoThumbnails|"
+msgid "Continue processing"
+msgstr ""
+
+#: ../src/ui/main_window.cpp:729
+msgctxt "ChronoThumbnails|"
+msgid "Are you sure you want to abort the running process?"
+msgstr ""
+
+#: ../src/ui/main_window.cpp:790
+msgctxt "ChronoThumbnails|"
+msgid ""
+"The settings could not be written ({reason}); the window sizes and the last "
+"profile are not kept."
+msgstr ""
+
+#: ../src/ui/own_windows.cpp:163
+msgctxt "ChronoThumbnails|"
+msgid "Include subfolders"
+msgstr ""
+
+#: ../src/ui/own_windows.cpp:165
+msgctxt "ChronoThumbnails|"
+msgid "Also the videos in the folders inside the folder you pick"
+msgstr ""
+
+#: ../src/ui/own_windows.h:28
+msgctxt "ChronoThumbnails|"
+msgid "Pictures (*.png *.jpg *.jpeg *.bmp *.webp);;All files (*)"
+msgstr ""
+
+#: ../src/ui/preferences_window.cpp:49
+msgctxt "ChronoThumbnails|"
+msgid "Profiles"
+msgstr ""
+
+#: ../src/ui/preferences_window.cpp:127
+msgctxt "ChronoThumbnails|"
+msgid "Preview a video"
+msgstr ""
+
+#: ../src/ui/preferences_window.cpp:212
+msgctxt "ChronoThumbnails|"
+msgid "The preview could not be made: {error}"
+msgstr ""
+
+#: ../src/ui/preferences_window.cpp:216
+msgctxt "ChronoThumbnails|"
+msgid "Frame {done} of {total}…"
+msgstr ""
+
+#: ../src/ui/preferences_window.cpp:224
+msgctxt "ChronoThumbnails|"
+msgid "Reading the video…"
+msgstr ""
+
+#: ../src/ui/preview_window.cpp:29
+msgctxt "ChronoThumbnails|"
+msgid "Preview: {title}"
+msgstr ""
+
+#: ../src/ui/preview_window.cpp:36
+msgctxt "ChronoThumbnails|"
+msgid ""
+"Grid {columns} x {rows}, thumbnails {thumbnail_width} x {thumbnail_height}, "
+"sheet {width} x {height} pixels"
+msgstr ""
+
+#: ../src/ui/profile_row.cpp:90
+msgctxt "ChronoThumbnails|"
+msgid "The profile the pages under Profiles show and change"
+msgstr ""
+
+#: ../src/ui/profile_row.cpp:91
+msgctxt "ChronoThumbnails|"
+msgid "New profile, with the defaults"
+msgstr ""
+
+#: ../src/ui/profile_row.cpp:92
+msgctxt "ChronoThumbnails|"
+msgid "Rename the profile"
+msgstr ""
+
+#: ../src/ui/profile_row.cpp:93
+msgctxt "ChronoThumbnails|"
+msgid "Show or hide the drawing of the sheet"
+msgstr ""
+
+#: ../src/ui/profile_row.cpp:94
+msgctxt "ChronoThumbnails|"
+msgid "More"
+msgstr ""
+
+#: ../src/ui/profile_row.cpp:95
+msgctxt "ChronoThumbnails|"
+msgid "Save as…"
+msgstr ""
+
+#: ../src/ui/profile_row.cpp:96
+msgctxt "ChronoThumbnails|"
+msgid "Import…"
+msgstr ""
+
+#: ../src/ui/profile_row.cpp:97
+msgctxt "ChronoThumbnails|"
+msgid "Export…"
+msgstr ""
+
+#: ../src/ui/profile_row.cpp:134
+msgctxt "ChronoThumbnails|"
+msgid "The last profile cannot be deleted"
+msgstr ""
+
+#: ../src/ui/profile_row.cpp:135
+msgctxt "ChronoThumbnails|"
+msgid "Delete the profile"
+msgstr ""
+
+#: ../src/ui/profile_row.cpp:151
+msgctxt "ChronoThumbnails|"
+msgid ""
+"A profile name cannot be empty, start or end with a space, start with a dot, "
+"or hold a slash."
+msgstr ""
+
+#: ../src/ui/profile_row.cpp:155
+msgctxt "ChronoThumbnails|"
+msgid "A profile named {name} already exists."
+msgstr ""
+
+#: ../src/ui/profile_row.cpp:167
+msgctxt "ChronoThumbnails|"
+msgid "Profile name:"
+msgstr ""
+
+#: ../src/ui/profile_row.cpp:172
+msgctxt "ChronoThumbnails|"
+msgid "The profile could not be saved ({reason})."
+msgstr ""
+
+#: ../src/ui/profile_row.cpp:179
+msgctxt "ChronoThumbnails|"
+msgid "New profile"
+msgstr ""
+
+#: ../src/ui/profile_row.cpp:195
+msgctxt "ChronoThumbnails|"
+msgid "Save the profile as"
+msgstr ""
+
+#: ../src/ui/profile_row.cpp:196
+msgctxt "ChronoThumbnails|"
+msgid "{original} copy"
+msgstr ""
+
+#: ../src/ui/profile_row.cpp:212
+msgctxt "ChronoThumbnails|"
+msgid "Rename profile"
+msgstr ""
+
+#: ../src/ui/profile_row.cpp:220
+msgctxt "ChronoThumbnails|"
+msgid "The profile could not be renamed ({reason})."
+msgstr ""
+
+#: ../src/ui/profile_row.cpp:229
+msgctxt "ChronoThumbnails|"
+msgid "Delete profile"
+msgstr ""
+
+#: ../src/ui/profile_row.cpp:230
+msgctxt "ChronoThumbnails|"
+msgid "Delete the profile {name}?"
+msgstr ""
+
+#: ../src/ui/profile_row.cpp:235
+msgctxt "ChronoThumbnails|"
+msgid "The profile could not be deleted ({reason})."
+msgstr ""
+
+#: ../src/ui/profile_row.cpp:241
+msgctxt "ChronoThumbnails|"
+msgid "Import a profile"
+msgstr ""
+
+#: ../src/ui/profile_row.cpp:242
+msgctxt "ChronoThumbnails|"
+msgid "Profiles (*{SUFFIX});;All files (*)"
+msgstr ""
+
+#: ../src/ui/profile_row.cpp:246
+msgctxt "ChronoThumbnails|"
+msgid "Import profile"
+msgstr ""
+
+#: ../src/ui/profile_row.cpp:253
+msgctxt "ChronoThumbnails|"
+msgid "{chosen} could not be imported: {error}."
+msgstr ""
+
+#: ../src/ui/profile_row.cpp:257
+msgctxt "ChronoThumbnails|"
+msgid "{chosen} could not be read ({reason})."
+msgstr ""
+
+#: ../src/ui/profile_row.cpp:263
+msgctxt "ChronoThumbnails|"
+msgid "A profile named {name} already exists. Name of the imported profile:"
+msgstr ""
+
+#: ../src/ui/profile_row.cpp:285
+msgctxt "ChronoThumbnails|"
+msgid "Export the profile"
+msgstr ""
+
+#: ../src/ui/profile_row.cpp:287
+msgctxt "ChronoThumbnails|"
+msgid "Profiles (*{SUFFIX})"
+msgstr ""
+
+#: ../src/ui/profile_row.cpp:295
+msgctxt "ChronoThumbnails|"
+msgid "Export profile"
+msgstr ""
+
+#: ../src/ui/profile_row.cpp:296
+msgctxt "ChronoThumbnails|"
+msgid "The profile could not be written to {path} ({reason})."
+msgstr ""
+
+#: ../src/ui/profile_store.cpp:137
+msgctxt "ChronoThumbnails|"
+msgid "The profile {name} could not be saved ({reason})."
+msgstr ""
+
+#: ../src/ui/program_part.cpp:42
+msgctxt "ChronoThumbnails|"
+msgid ""
+"The settings could not be saved ({reason}); they apply until the program "
+"closes."
+msgstr ""
+
+#: ../src/ui/program_part.cpp:133
+msgctxt "ChronoThumbnails|"
+msgid ""
+"Every profile, template and setting will be deleted. Backup your data first "
+"if you want to keep them. A factory reset cannot be undone."
+msgstr ""
+
+#: ../src/ui/program_part.cpp:167
+msgctxt "ChronoThumbnails|"
+msgid "Main window"
+msgstr ""
+
+#: ../src/ui/program_part.cpp:168
+msgctxt "ChronoThumbnails|"
+msgid "Preferences window"
+msgstr ""
+
+#: ../src/ui/program_part.cpp:213
+msgctxt "ChronoThumbnails|"
+msgid "This value cannot be used; the setting keeps its previous value."
+msgstr ""
+
+#: ../src/ui/sheet_run.cpp:83
+msgctxt "ChronoThumbnails|"
+msgid "The output folder could not be gone through ({error})"
+msgstr ""
+
+#: ../src/ui/sheet_run.cpp:89
+msgctxt "ChronoThumbnails|"
+msgid "Deleted {count} sheets whose video is gone"
+msgid_plural "Deleted {count} sheets whose video is gone"
+msgstr[0] ""
+
+#: ../src/ui/sheet_run.cpp:141
+msgctxt "ChronoThumbnails|"
+msgid "Combined picture: {files}"
+msgstr ""
+
+#: ../src/ui/sheet_run.cpp:143
+msgctxt "ChronoThumbnails|"
+msgid "Combine all files into one picture: {error}"
+msgstr ""
+
+#: ../src/ui/video_list.cpp:38
+msgctxt "ChronoThumbnails|"
+msgid "Ready for processing"
+msgstr ""
+
+#: ../src/ui/video_list.cpp:39
+msgctxt "ChronoThumbnails|"
+msgid "Skipped: sheet exists"
+msgstr ""
+
+#: ../src/ui/video_list.cpp:40
+msgctxt "ChronoThumbnails|"
+msgid "Cancelled"
+msgstr ""
+
+#: ../src/ui/video_list.cpp:41
+msgctxt "ChronoThumbnails|"
+msgid "%v of %m frames, %p%"
+msgstr ""
+
+#: ../src/ui/video_list.cpp:96
+msgctxt "ChronoThumbnails|"
+msgid "Length"
+msgstr ""
+
+#: ../src/ui/video_list.cpp:97
+msgctxt "ChronoThumbnails|"
+msgid "Size"
+msgstr ""
+
+#: ../src/ui/video_list.cpp:102
+msgctxt "ChronoThumbnails|"
+msgid "Remove this video from the list"
+msgstr ""
+
+#: ../src/ui/video_list.cpp:104
+msgctxt "ChronoThumbnails|"
+msgid "unreadable"
+msgstr ""
+
+#: ../src/ui/video_list.cpp:123
+msgctxt "ChronoThumbnails|"
+msgid "Failed: {error}"
+msgstr ""

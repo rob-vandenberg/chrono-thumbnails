@@ -1,7 +1,8 @@
 # Decisions
 
 The entry point to every design decision. Each decision is one short file in `decisions/`; every one was approved by the owner
-through a Proceed. A changed decision keeps its number; its older wording moves to `decision-details/D-nnn-details.md` (private).
+through a Proceed. The Python version was built by D-001 to D-040; the C++ version keeps them. Where they name files, modules
+or tools of Python, `ARCHITECTURE.md` says where the same work is done now, and D-041 says what changed. A changed decision keeps its number; its older wording moves to `decision-details/D-nnn-details.md` (private).
 
 | Number | Decision |
 |---|---|
@@ -45,3 +46,4 @@ through a Proceed. A changed decision keeps its number; its older wording moves 
 | [D-038](decisions/D-038.md) | Every message box is a CMessageBox |
 | [D-039](decisions/D-039.md) | Keyboard shortcuts, and the keys of the Settings window |
 | [D-040](decisions/D-040.md) | The About window is CAboutBox |
+| [D-041](decisions/D-041.md) | Chrono Thumbnails in C++ |

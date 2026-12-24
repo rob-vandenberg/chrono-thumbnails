@@ -1013,3 +1013,8 @@ The About window is CAboutBox, copied unchanged from the shared code (1.0.1), wi
 and licence; it scales, follows the theme and the language, checks for updates and keeps its size and place (D-040). The program's
 own About window and its tests are gone. Every scroll bar has no arrows and no border, and its ends are rounded by 4 pixels (2.6).
 New tests fail on 3.1.160. Screenshots beside the shared test program's: the licence field is the same to the pixel.
+
+## 2026-12-24: The conversion to C++, version 4.0.162
+Landed: the whole program in C++ with Qt 6 and the Chrono C++ library (D-041). The calculations are checked against the values the
+Python version wrote, and sheets of the same videos by both versions were compared point by point. All 13 languages, the profiles
+and the settings came along; the packages install over the Python version.

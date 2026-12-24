@@ -1,0 +1,2504 @@
+# Translation of Chrono Thumbnails.
+# Copyright (C) 2026 Rob Vandenberg
+msgid ""
+msgstr ""
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"Language: fi\n"
+"X-Qt-Contexts: true\n"
+
+msgctxt "ChronoThumbnails|"
+msgid "The video's own size sets the width too"
+msgstr "Videon oma koko määrää myös leveyden"
+
+msgctxt "ChronoThumbnails|"
+msgid "Only with a fixed tile height"
+msgstr "Vain kun laatan korkeus on kiinteä"
+
+msgctxt "ChronoThumbnails|"
+msgid "Only with a tile height of 16:9"
+msgstr "Vain kun laatan korkeus on 16:9"
+
+msgctxt "ChronoThumbnails|"
+msgid "Only with a tile height from the video's shape"
+msgstr "Vain kun laatan korkeus tulee videon muodosta"
+
+msgctxt "ChronoThumbnails|"
+msgid "Only when Use is Preset"
+msgstr "Vain kun Käyttö on Esiasetus"
+
+msgctxt "ChronoThumbnails|"
+msgid "Only when Use is Construction Set"
+msgstr "Vain kun Käyttö on Rakennussarja"
+
+msgctxt "ChronoThumbnails|"
+msgid "Only when Use is Slot 1"
+msgstr "Vain kun Käyttö on Paikka 1"
+
+msgctxt "ChronoThumbnails|"
+msgid "Only when Use is Slot 2"
+msgstr "Vain kun Käyttö on Paikka 2"
+
+msgctxt "ChronoThumbnails|"
+msgid "Only when Use is Slot 3"
+msgstr "Vain kun Käyttö on Paikka 3"
+
+msgctxt "ChronoThumbnails|"
+msgid "Only with one frame every so many seconds"
+msgstr "Vain kun otetaan ruutu tietyin sekuntivälein"
+
+msgctxt "ChronoThumbnails|"
+msgid "Does nothing with one frame every so many seconds: the steps decide where the last frame falls"
+msgstr "Ei vaikuta, kun otetaan ruutu tietyin sekuntivälein: askeleet määräävät, mihin viimeinen ruutu osuu"
+
+msgctxt "ChronoThumbnails|"
+msgid "Only with Skip the first on"
+msgstr "Vain kun Ohita ensimmäiset on päällä"
+
+msgctxt "ChronoThumbnails|"
+msgid "Only with Skip the last on"
+msgstr "Vain kun Ohita viimeiset on päällä"
+
+msgctxt "ChronoThumbnails|"
+msgid "Only with Move each frame by chance on"
+msgstr "Vain kun Siirrä kutakin ruutua sattumalta on päällä"
+
+msgctxt "ChronoThumbnails|"
+msgid "Only with Count the first on"
+msgstr "Vain kun Laske ensimmäiset on päällä"
+
+msgctxt "ChronoThumbnails|"
+msgid "Only with Count the last on"
+msgstr "Vain kun Laske viimeiset on päällä"
+
+msgctxt "ChronoThumbnails|"
+msgid "Only with White border on"
+msgstr "Vain kun Valkoinen reuna on päällä"
+
+msgctxt "ChronoThumbnails|"
+msgid "Only with Outline on"
+msgstr "Vain kun Reunaviiva on päällä"
+
+msgctxt "ChronoThumbnails|"
+msgid "Only with Drop shadow on"
+msgstr "Vain kun Varjo on päällä"
+
+msgctxt "ChronoThumbnails|"
+msgid "Only with Cut corners on"
+msgstr "Vain kun Leikatut kulmat on päällä"
+
+msgctxt "ChronoThumbnails|"
+msgid "Only with Show the time on"
+msgstr "Vain kun Näytä aika on päällä"
+
+msgctxt "ChronoThumbnails|"
+msgid "Only with Show the time and Contour on"
+msgstr "Vain kun Näytä aika ja Ääriviiva ovat päällä"
+
+msgctxt "ChronoThumbnails|"
+msgid "Only with Your background on"
+msgstr "Vain kun Oma tausta on päällä"
+
+msgctxt "ChronoThumbnails|"
+msgid "Only with Watermark on"
+msgstr "Vain kun Vesileima on päällä"
+
+msgctxt "ChronoThumbnails|"
+msgid "Only with Your background or Watermark on"
+msgstr "Vain kun Oma tausta tai Vesileima on päällä"
+
+msgctxt "ChronoThumbnails|"
+msgid "Only with A line around the whole sheet on"
+msgstr "Vain kun Viiva koko arkin ympärillä on päällä"
+
+msgctxt "ChronoThumbnails|"
+msgid "Only when the sheets are saved in this folder"
+msgstr "Vain kun arkit tallennetaan tähän kansioon"
+
+msgctxt "ChronoThumbnails|"
+msgid "Only with Add a suffix on"
+msgstr "Vain kun Lisää pääte on päällä"
+
+msgctxt "ChronoThumbnails|"
+msgid "Only with the file type JPG"
+msgstr "Vain tiedostotyypillä JPG"
+
+msgctxt "ChronoThumbnails|"
+msgid "Only with Also save each frame as a picture on"
+msgstr "Vain kun Tallenna myös jokainen ruutu kuvana on päällä"
+
+msgctxt "ChronoThumbnails|"
+msgid "Only with Also put all sheets of a run in one picture on"
+msgstr "Vain kun Laita myös ajon kaikki arkit yhteen kuvaan on päällä"
+
+msgctxt "ChronoThumbnails|"
+msgid "Only with one frame every so many seconds, and for a Mosaic only when the frames that do not fit make the grid larger or more sheets"
+msgstr "Vain kun otetaan ruutu tietyin sekuntivälein, ja Mosaiikissa vain kun mahtumattomat ruudut suurentavat ruudukkoa tai lisäävät arkkeja"
+
+msgctxt "ChronoThumbnails|"
+msgid "Does nothing while the videos whose sheets exist are skipped"
+msgstr "Ei vaikuta, kun videot, joiden arkit ovat jo olemassa, ohitetaan"
+
+msgctxt "ChronoThumbnails|"
+msgid "Top Left"
+msgstr "Vasen yläkulma"
+
+msgctxt "ChronoThumbnails|"
+msgid "Top Right"
+msgstr "Oikea yläkulma"
+
+msgctxt "ChronoThumbnails|"
+msgid "Bottom Right"
+msgstr "Oikea alakulma"
+
+msgctxt "ChronoThumbnails|"
+msgid "Bottom Left"
+msgstr "Vasen alakulma"
+
+msgctxt "ChronoThumbnails|"
+msgid "seconds"
+msgstr "sekuntia"
+
+msgctxt "ChronoThumbnails|"
+msgid "%"
+msgstr "%"
+
+msgctxt "ChronoThumbnails|"
+msgid "rarer"
+msgstr "harvemmin"
+
+msgctxt "ChronoThumbnails|"
+msgid "denser"
+msgstr "tiheämmin"
+
+msgctxt "ChronoThumbnails|"
+msgid "every"
+msgstr "joka"
+
+msgctxt "ChronoThumbnails|"
+msgid "15 sec"
+msgstr "15 s"
+
+msgctxt "ChronoThumbnails|"
+msgid "30 sec"
+msgstr "30 s"
+
+msgctxt "ChronoThumbnails|"
+msgid "45 sec"
+msgstr "45 s"
+
+msgctxt "ChronoThumbnails|"
+msgid "1 min"
+msgstr "1 min"
+
+msgctxt "ChronoThumbnails|"
+msgid "1.5 min"
+msgstr "1,5 min"
+
+msgctxt "ChronoThumbnails|"
+msgid "2 min"
+msgstr "2 min"
+
+msgctxt "ChronoThumbnails|"
+msgid "3 min"
+msgstr "3 min"
+
+msgctxt "ChronoThumbnails|"
+msgid "4 min"
+msgstr "4 min"
+
+msgctxt "ChronoThumbnails|"
+msgid "5 min"
+msgstr "5 min"
+
+msgctxt "ChronoThumbnails|"
+msgid "7 min"
+msgstr "7 min"
+
+msgctxt "ChronoThumbnails|"
+msgid "9 min"
+msgstr "9 min"
+
+msgctxt "ChronoThumbnails|"
+msgid "10 min"
+msgstr "10 min"
+
+msgctxt "ChronoThumbnails|"
+msgid "12 min"
+msgstr "12 min"
+
+msgctxt "ChronoThumbnails|"
+msgid "15 min"
+msgstr "15 min"
+
+msgctxt "ChronoThumbnails|"
+msgid "20 min"
+msgstr "20 min"
+
+msgctxt "ChronoThumbnails|"
+msgid "Layout"
+msgstr "Asettelu"
+
+msgctxt "ChronoThumbnails|"
+msgid "Type"
+msgstr "Tyyppi"
+
+msgctxt "ChronoThumbnails|"
+msgid "Type:"
+msgstr "Tyyppi:"
+
+msgctxt "ChronoThumbnails|"
+msgid "Automatic"
+msgstr "Automaattinen"
+
+msgctxt "ChronoThumbnails|"
+msgid "Fixed"
+msgstr "Kiinteä"
+
+msgctxt "ChronoThumbnails|"
+msgid "Mosaic"
+msgstr "Mosaiikki"
+
+msgctxt "ChronoThumbnails|"
+msgid "Automatic works out the grid per video from its length and shape; Fixed uses the columns and rows below; Mosaic uses a preset or a layout of your own. The group under the sheet size holds the settings of the type you choose"
+msgstr "Automaattinen laskee ruudukon videoittain sen pituudesta ja muodosta; Kiinteä käyttää alla olevia sarakkeita ja rivejä; Mosaiikki käyttää esiasetusta tai omaa asettelua. Arkin koon alla oleva ryhmä sisältää valitsemasi tyypin asetukset"
+
+msgctxt "ChronoThumbnails|"
+msgid "Layout type"
+msgstr "Asettelun tyyppi"
+
+msgctxt "ChronoThumbnails|"
+msgid "Sheet"
+msgstr "Arkki"
+
+msgctxt "ChronoThumbnails|"
+msgid "Sheet size, at most"
+msgstr "Arkin koko enintään"
+
+msgctxt "ChronoThumbnails|"
+msgid "The largest width and height of the sheet in pixels; Automatic takes their shape as the shape to aim for"
+msgstr "Arkin suurin leveys ja korkeus pikseleinä; Automaattinen pitää niiden muotoa tavoitemuotona"
+
+msgctxt "ChronoThumbnails|"
+msgid "Largest sheet width"
+msgstr "Arkin suurin leveys"
+
+msgctxt "ChronoThumbnails|"
+msgid "x"
+msgstr "x"
+
+msgctxt "ChronoThumbnails|"
+msgid "Largest sheet height"
+msgstr "Arkin suurin korkeus"
+
+msgctxt "ChronoThumbnails|"
+msgid "Gaps"
+msgstr "Välit"
+
+msgctxt "ChronoThumbnails|"
+msgid "Gap across"
+msgstr "Väli vaakasuunnassa"
+
+msgctxt "ChronoThumbnails|"
+msgid "across"
+msgstr "vaakasuunnassa"
+
+msgctxt "ChronoThumbnails|"
+msgid "Gap down"
+msgstr "Väli pystysuunnassa"
+
+msgctxt "ChronoThumbnails|"
+msgid "down"
+msgstr "pystysuunnassa"
+
+msgctxt "ChronoThumbnails|"
+msgid "Margin"
+msgstr "Marginaali"
+
+msgctxt "ChronoThumbnails|"
+msgid "Around the whole sheet"
+msgstr "Koko arkin ympärillä"
+
+msgctxt "ChronoThumbnails|"
+msgid "Longest time between frames"
+msgstr "Pisin aika ruutujen välillä"
+
+msgctxt "ChronoThumbnails|"
+msgid "s"
+msgstr "s"
+
+msgctxt "ChronoThumbnails|"
+msgid "Rows for a square video:"
+msgstr "Rivejä neliön muotoiselle videolle:"
+
+msgctxt "ChronoThumbnails|"
+msgid "The rows of the smallest grid for a square video; other shapes get this times the square root of their shape: 3 gives 5x4 for 16:9 and 8x2 for 9:16"
+msgstr "Pienimmän ruudukon rivit neliön muotoiselle videolle; muut muodot saavat tämän kerrottuna muotonsa neliöjuurella: 3 antaa 5x4 muodolle 16:9 ja 8x2 muodolle 9:16"
+
+msgctxt "ChronoThumbnails|"
+msgid "Fewest rows for a square video"
+msgstr "Vähiten rivejä neliön muotoiselle videolle"
+
+msgctxt "ChronoThumbnails|"
+msgid "to"
+msgstr "–"
+
+msgctxt "ChronoThumbnails|"
+msgid "The rows of the largest grid for a square video, the same way: 9 gives 15x12 for 16:9; a longer video gets its frames further apart"
+msgstr "Suurimman ruudukon rivit neliön muotoiselle videolle samalla tavalla: 9 antaa 15x12 muodolle 16:9; pidemmän videon ruudut tulevat kauemmas toisistaan"
+
+msgctxt "ChronoThumbnails|"
+msgid "Most rows for a square video"
+msgstr "Eniten rivejä neliön muotoiselle videolle"
+
+msgctxt "ChronoThumbnails|"
+msgid "Add a column when a tile would stay at least"
+msgstr "Lisää sarake, kun laatasta jäisi vähintään"
+
+msgctxt "ChronoThumbnails|"
+msgid "When at least this share of a tile's width would stay empty, a column more is taken and the tiles get a bit smaller"
+msgstr "Kun vähintään tämä osuus laatan leveydestä jäisi tyhjäksi, otetaan yksi sarake lisää ja laatat pienenevät hieman"
+
+msgctxt "ChronoThumbnails|"
+msgid "% empty"
+msgstr "% tyhjää"
+
+msgctxt "ChronoThumbnails|"
+msgid "Columns"
+msgstr "Sarakkeet"
+
+msgctxt "ChronoThumbnails|"
+msgid "Rows"
+msgstr "Rivit"
+
+msgctxt "ChronoThumbnails|"
+msgid "Tile width"
+msgstr "Laatan leveys"
+
+msgctxt "ChronoThumbnails|"
+msgid "Tile height:"
+msgstr "Laatan korkeus:"
+
+msgctxt "ChronoThumbnails|"
+msgid "from the video's shape"
+msgstr "videon muodosta"
+
+msgctxt "ChronoThumbnails|"
+msgid "the video's own size"
+msgstr "videon oma koko"
+
+msgctxt "ChronoThumbnails|"
+msgid "as large as fits the sheet"
+msgstr "niin suuri kuin arkille mahtuu"
+
+msgctxt "ChronoThumbnails|"
+msgid "16:9 with bars in"
+msgstr "16:9 palkein"
+
+msgctxt "ChronoThumbnails|"
+msgid "fixed"
+msgstr "kiinteä"
+
+msgctxt "ChronoThumbnails|"
+msgid "From the video's shape: the height follows the tile width. The video's own size: the tiles at the video's size, the width too. As large as fits the sheet: the tiles as large as fits the sheet size, at the video's shape; with one frame every so many seconds only the width is filled. 16:9: the tile is the width by 9 / 16 of it, the frame keeps its shape inside it with bars around it. Fixed: the frame is stretched to this height"
+msgstr "Videon muodosta: korkeus seuraa laatan leveyttä. Videon oma koko: laatat ovat videon kokoisia, myös leveydeltään. Niin suuri kuin arkille mahtuu: laatat ovat niin suuria kuin arkin koko sallii videon muodossa; kun otetaan ruutu tietyin sekuntivälein, vain leveys täytetään. 16:9: laatta on leveydeltään sama ja korkeudeltaan 9 / 16 siitä, ruutu säilyttää muotonsa sen sisällä ja sen ympärillä on palkit. Kiinteä: ruutu venytetään tähän korkeuteen"
+
+msgctxt "ChronoThumbnails|"
+msgid "Tile height"
+msgstr "Laatan korkeus"
+
+msgctxt "ChronoThumbnails|"
+msgid "black"
+msgstr "musta"
+
+msgctxt "ChronoThumbnails|"
+msgid "the background colour"
+msgstr "taustaväri"
+
+msgctxt "ChronoThumbnails|"
+msgid "The bars around the frame: black, or the background colour of the Background page"
+msgstr "Ruudun ympärillä olevat palkit: mustat tai Tausta-sivun taustaväri"
+
+msgctxt "ChronoThumbnails|"
+msgid "Bars in"
+msgstr "Palkit"
+
+msgctxt "ChronoThumbnails|"
+msgid "Fixed tile height"
+msgstr "Kiinteä laatan korkeus"
+
+msgctxt "ChronoThumbnails|"
+msgid "px"
+msgstr "px"
+
+msgctxt "ChronoThumbnails|"
+msgid "Swap width and height for vertical videos"
+msgstr "Vaihda leveys ja korkeus pystyvideoilla"
+
+msgctxt "ChronoThumbnails|"
+msgid "Tile width 400 gives 224x400 instead of 400x224 for a vertical video"
+msgstr "Laatan leveys 400 antaa pystyvideolle 224x400 eikä 400x224"
+
+msgctxt "ChronoThumbnails|"
+msgid "Fit the columns and rows to the sheet's shape"
+msgstr "Sovita sarakkeet ja rivit arkin muotoon"
+
+msgctxt "ChronoThumbnails|"
+msgid "For videos that are not 16:9: the columns x rows tiles are laid out in the columns and rows whose sheet comes closest to the shape of the sheet size"
+msgstr "Videoille, jotka eivät ole 16:9: sarakkeet x rivit -laatat asetellaan sarakkeisiin ja riveihin, joiden arkki on lähimpänä arkin koon muotoa"
+
+msgctxt "ChronoThumbnails|"
+msgid "Use"
+msgstr "Käyttö"
+
+msgctxt "ChronoThumbnails|"
+msgid "Preset"
+msgstr "Esiasetus"
+
+msgctxt "ChronoThumbnails|"
+msgid "Construction Set"
+msgstr "Rakennussarja"
+
+msgctxt "ChronoThumbnails|"
+msgid "Slot 1"
+msgstr "Paikka 1"
+
+msgctxt "ChronoThumbnails|"
+msgid "Slot 2"
+msgstr "Paikka 2"
+
+msgctxt "ChronoThumbnails|"
+msgid "Slot 3"
+msgstr "Paikka 3"
+
+msgctxt "ChronoThumbnails|"
+msgid "The layout of the Mosaic: the preset below, or one of your own layouts"
+msgstr "Mosaiikin asettelu: alla oleva esiasetus tai oma asettelusi"
+
+msgctxt "ChronoThumbnails|"
+msgid "Mosaic, use"
+msgstr "Mosaiikki, käyttö"
+
+msgctxt "ChronoThumbnails|"
+msgid "The presets 1 to 30; # is a small tile, a letter a larger one"
+msgstr "Esiasetukset 1–30; # on pieni laatta, kirjain suurempi"
+
+msgctxt "ChronoThumbnails|"
+msgid "Moments"
+msgstr "Hetket"
+
+msgctxt "ChronoThumbnails|"
+msgid "Frames"
+msgstr "Ruudut"
+
+msgctxt "ChronoThumbnails|"
+msgid "Frames:"
+msgstr "Ruudut:"
+
+msgctxt "ChronoThumbnails|"
+msgid "spread evenly"
+msgstr "tasaisesti jaettuna"
+
+msgctxt "ChronoThumbnails|"
+msgid "one every"
+msgstr "yksi joka"
+
+msgctxt "ChronoThumbnails|"
+msgid "Spread evenly: the grid decides how many frames, spread over the video. One every so many seconds: the first frame at the end of Skip the first with Take the very first frame, else one step in; steps past the end of the video are not taken, so places may stay empty"
+msgstr "Tasaisesti jaettuna: ruudukko päättää ruutujen määrän, ja ne jaetaan videon yli. Yksi joka tietyin sekuntivälein: ensimmäinen ruutu Ohita ensimmäiset -kohdan lopussa, kun Ota aivan ensimmäinen ruutu on päällä, muuten yksi askel sisään; videon lopun ohi menevät askeleet jätetään ottamatta, joten paikkoja voi jäädä tyhjiksi"
+
+msgctxt "ChronoThumbnails|"
+msgid "One frame every so many seconds"
+msgstr "Yksi ruutu tietyin sekuntivälein"
+
+msgctxt "ChronoThumbnails|"
+msgid "Seconds between frames"
+msgstr "Sekuntia ruutujen välillä"
+
+msgctxt "ChronoThumbnails|"
+msgid "When they do not fit:"
+msgstr "Kun ne eivät mahdu:"
+
+msgctxt "ChronoThumbnails|"
+msgid "leave out what does not fit"
+msgstr "jätä pois, mikä ei mahdu"
+
+msgctxt "ChronoThumbnails|"
+msgid "make the grid larger"
+msgstr "suurenna ruudukkoa"
+
+msgctxt "ChronoThumbnails|"
+msgid "several sheets"
+msgstr "useita arkkeja"
+
+msgctxt "ChronoThumbnails|"
+msgid "several sheets plus one with all frames"
+msgstr "useita arkkeja ja yksi kaikilla ruuduilla"
+
+msgctxt "ChronoThumbnails|"
+msgid "Leave out: the frames that do not fit are not taken; a Fixed grid loses rows when the frames do not fill them. Larger: Automatic picks a larger grid, Fixed adds rows; a Mosaic cannot grow, its tiles take the first frames. Several sheets: sheets of the profile's grid (clip.mp4_multi.0001.jpg), each with its stamp [001 / 003] in a corner; plus one with all frames: also the one sheet that holds every frame, under the plain name"
+msgstr "Jätä pois: mahtumattomia ruutuja ei oteta; Kiinteä ruudukko menettää rivejä, jos ruudut eivät täytä niitä. Suurenna: Automaattinen valitsee suuremman ruudukon, Kiinteä lisää rivejä; Mosaiikki ei voi kasvaa, sen laatat saavat ensimmäiset ruudut. Useita arkkeja: profiilin ruudukon mukaisia arkkeja (clip.mp4_multi.0001.jpg), joissa kussakin on leima [001 / 003] kulmassa; ja yksi kaikilla ruuduilla: myös yksi arkki, jolla on kaikki ruudut, pelkällä nimellä"
+
+msgctxt "ChronoThumbnails|"
+msgid "When they do not fit"
+msgstr "Kun ne eivät mahdu"
+
+msgctxt "ChronoThumbnails|"
+msgid "Start and end"
+msgstr "Aloitus ja lopetus"
+
+msgctxt "ChronoThumbnails|"
+msgid "Skip the first"
+msgstr "Ohita ensimmäiset"
+
+msgctxt "ChronoThumbnails|"
+msgid "Skip the first, %"
+msgstr "Ohita ensimmäiset, %"
+
+msgctxt "ChronoThumbnails|"
+msgid "Skip the first, seconds"
+msgstr "Ohita ensimmäiset, sekuntia"
+
+msgctxt "ChronoThumbnails|"
+msgid "Skip the first, the unit"
+msgstr "Ohita ensimmäiset, yksikkö"
+
+msgctxt "ChronoThumbnails|"
+msgid "Skip the last"
+msgstr "Ohita viimeiset"
+
+msgctxt "ChronoThumbnails|"
+msgid "Skip the last, %"
+msgstr "Ohita viimeiset, %"
+
+msgctxt "ChronoThumbnails|"
+msgid "Skip the last, seconds"
+msgstr "Ohita viimeiset, sekuntia"
+
+msgctxt "ChronoThumbnails|"
+msgid "Skip the last, the unit"
+msgstr "Ohita viimeiset, yksikkö"
+
+msgctxt "ChronoThumbnails|"
+msgid "Take the very first frame"
+msgstr "Ota aivan ensimmäinen ruutu"
+
+msgctxt "ChronoThumbnails|"
+msgid "The first frame sits at the start of the video, or at the end of Skip the first when that is on; off, the first frame sits one step in. The step itself follows from this box and Take the very last frame: with both on the part between the skips is divided by the frames less one, with one of them by the frames, with neither by one more"
+msgstr "Ensimmäinen ruutu on videon alussa tai Ohita ensimmäiset -kohdan lopussa, kun se on päällä; pois päältä ensimmäinen ruutu on yhden askeleen sisällä. Itse askel määräytyy tästä ruudusta ja kohdasta Ota aivan viimeinen ruutu: kun molemmat ovat päällä, ohitusten välinen osa jaetaan ruutujen määrällä miinus yksi, kun toinen on päällä, ruutujen määrällä, ja kun kumpikaan ei ole päällä, ruutujen määrällä plus yksi"
+
+msgctxt "ChronoThumbnails|"
+msgid "Take the very last frame"
+msgstr "Ota aivan viimeinen ruutu"
+
+msgctxt "ChronoThumbnails|"
+msgid "The last frame sits at the end of the video, or at the start of Skip the last when that is on"
+msgstr "Viimeinen ruutu on videon lopussa tai Ohita viimeiset -kohdan alussa, kun se on päällä"
+
+msgctxt "ChronoThumbnails|"
+msgid "Order and choice"
+msgstr "Järjestys ja valinta"
+
+msgctxt "ChronoThumbnails|"
+msgid "Order:"
+msgstr "Järjestys:"
+
+msgctxt "ChronoThumbnails|"
+msgid "row by row"
+msgstr "rivi riviltä"
+
+msgctxt "ChronoThumbnails|"
+msgid "column by column"
+msgstr "sarake sarakkeelta"
+
+msgctxt "ChronoThumbnails|"
+msgid "shuffled"
+msgstr "sekoitettu"
+
+msgctxt "ChronoThumbnails|"
+msgid "The order in which the frames fill the tiles, for every layout type: column by column goes by the left edges of the tiles, then their tops; shuffled gives the same video the same order every time"
+msgstr "Järjestys, jossa ruudut täyttävät laatat, kaikille asettelutyypeille: sarake sarakkeelta etenee laattojen vasempien reunojen mukaan, sitten niiden yläreunojen; sekoitettu antaa samalle videolle aina saman järjestyksen"
+
+msgctxt "ChronoThumbnails|"
+msgid "Order"
+msgstr "Järjestys"
+
+msgctxt "ChronoThumbnails|"
+msgid "Move each frame by chance, at most"
+msgstr "Siirrä kutakin ruutua sattumalta enintään"
+
+msgctxt "ChronoThumbnails|"
+msgid "Each step between two frames is stretched or shortened by chance, by up to half this share of the step, so the frames shift along the video; every run draws again"
+msgstr "Kukin kahden ruudun välinen askel pitenee tai lyhenee sattumalta enintään puolella tästä askeleen osuudesta, joten ruudut siirtyvät videon suunnassa; jokainen ajo arpoo uudelleen"
+
+msgctxt "ChronoThumbnails|"
+msgid "Move each frame by chance"
+msgstr "Siirrä kutakin ruutua sattumalta"
+
+msgctxt "ChronoThumbnails|"
+msgid "Move each frame, %"
+msgstr "Siirrä kutakin ruutua, %"
+
+msgctxt "ChronoThumbnails|"
+msgid "% of the step"
+msgstr "% askeleesta"
+
+msgctxt "ChronoThumbnails|"
+msgid "Try another frame when a frame is of one colour"
+msgstr "Kokeile toista ruutua, kun ruutu on yksivärinen"
+
+msgctxt "ChronoThumbnails|"
+msgid "A frame of one colour (black, white or any other) is replaced by the frame from the middle of the step to the next frame; when that one is of one colour too, the frame stays"
+msgstr "Yksivärinen ruutu (musta, valkoinen tai mikä tahansa muu) korvataan ruudulla askeleen puolivälistä seuraavaan ruutuun; jos sekin on yksivärinen, ruutu pysyy"
+
+msgctxt "ChronoThumbnails|"
+msgid "Intro and outro"
+msgstr "Alku ja loppu"
+
+msgctxt "ChronoThumbnails|"
+msgid "Count the first"
+msgstr "Laske ensimmäiset"
+
+msgctxt "ChronoThumbnails|"
+msgid "The first part of the video gets its own step between the frames. \"rarer\" always counts, and the middle then takes the frames the intro no longer uses; \"denser\" and \"every\" count only with one frame every so many seconds, and for a Mosaic only when the frames that do not fit make the grid larger or more sheets"
+msgstr "Videon ensimmäinen osa saa oman askelensa ruutujen välille. \"harvemmin\" vaikuttaa aina, ja keskiosa ottaa silloin ruudut, joita alku ei enää käytä; \"tiheämmin\" ja \"joka\" vaikuttavat vain, kun otetaan ruutu tietyin sekuntivälein, ja Mosaiikissa vain kun mahtumattomat ruudut suurentavat ruudukkoa tai lisäävät arkkeja"
+
+msgctxt "ChronoThumbnails|"
+msgid "Intro, %"
+msgstr "Alku, %"
+
+msgctxt "ChronoThumbnails|"
+msgid "Intro, seconds"
+msgstr "Alku, sekuntia"
+
+msgctxt "ChronoThumbnails|"
+msgid "Intro, the unit"
+msgstr "Alku, yksikkö"
+
+msgctxt "ChronoThumbnails|"
+msgid "as intro"
+msgstr "alkuna"
+
+msgctxt "ChronoThumbnails|"
+msgid "and take frames"
+msgstr "ja ota ruutuja"
+
+msgctxt "ChronoThumbnails|"
+msgid "Intro, the answer"
+msgstr "Alku, vastaus"
+
+msgctxt "ChronoThumbnails|"
+msgid "Intro, denser"
+msgstr "Alku, tiheämmin"
+
+msgctxt "ChronoThumbnails|"
+msgid "Intro, rarer"
+msgstr "Alku, harvemmin"
+
+msgctxt "ChronoThumbnails|"
+msgid "Intro, every"
+msgstr "Alku, joka"
+
+msgctxt "ChronoThumbnails|"
+msgid "Count the last"
+msgstr "Laske viimeiset"
+
+msgctxt "ChronoThumbnails|"
+msgid "The last part of the video gets its own step between the frames, from the frame whose next one would fall in it. \"rarer\" always counts, and the middle then takes the frames the outro no longer uses; \"denser\" and \"every\" count only with one frame every so many seconds, and for a Mosaic only when the frames that do not fit make the grid larger or more sheets"
+msgstr "Videon viimeinen osa saa oman askelensa ruutujen välille, alkaen ruudusta, jonka seuraava ruutu osuisi siihen. \"harvemmin\" vaikuttaa aina, ja keskiosa ottaa silloin ruudut, joita loppu ei enää käytä; \"tiheämmin\" ja \"joka\" vaikuttavat vain, kun otetaan ruutu tietyin sekuntivälein, ja Mosaiikissa vain kun mahtumattomat ruudut suurentavat ruudukkoa tai lisäävät arkkeja"
+
+msgctxt "ChronoThumbnails|"
+msgid "Outro, %"
+msgstr "Loppu, %"
+
+msgctxt "ChronoThumbnails|"
+msgid "Outro, seconds"
+msgstr "Loppu, sekuntia"
+
+msgctxt "ChronoThumbnails|"
+msgid "Outro, the unit"
+msgstr "Loppu, yksikkö"
+
+msgctxt "ChronoThumbnails|"
+msgid "as outro"
+msgstr "loppuna"
+
+msgctxt "ChronoThumbnails|"
+msgid "Outro, the answer"
+msgstr "Loppu, vastaus"
+
+msgctxt "ChronoThumbnails|"
+msgid "Outro, denser"
+msgstr "Loppu, tiheämmin"
+
+msgctxt "ChronoThumbnails|"
+msgid "Outro, rarer"
+msgstr "Loppu, harvemmin"
+
+msgctxt "ChronoThumbnails|"
+msgid "Outro, every"
+msgstr "Loppu, joka"
+
+msgctxt "ChronoThumbnails|"
+msgid "Tiles"
+msgstr "Laatat"
+
+msgctxt "ChronoThumbnails|"
+msgid "Look"
+msgstr "Ulkoasu"
+
+msgctxt "ChronoThumbnails|"
+msgid "White border"
+msgstr "Valkoinen reuna"
+
+msgctxt "ChronoThumbnails|"
+msgid "A white band of this many pixels around the frame of each tile: the frame is that much smaller than its tile"
+msgstr "Valkoinen kaista, jonka leveys on näin monta pikseliä, kunkin laatan ruudun ympärillä: ruutu on sen verran laattaansa pienempi"
+
+msgctxt "ChronoThumbnails|"
+msgid "White border width"
+msgstr "Valkoisen reunan leveys"
+
+msgctxt "ChronoThumbnails|"
+msgid "Outline"
+msgstr "Reunaviiva"
+
+msgctxt "ChronoThumbnails|"
+msgid "A line of the outline width in pixels at the very edge of each tile, inside the tile"
+msgstr "Reunaviivan levyinen viiva pikseleinä kunkin laatan aivan reunassa, laatan sisällä"
+
+msgctxt "ChronoThumbnails|"
+msgid "Colour"
+msgstr "Väri"
+
+msgctxt "ChronoThumbnails|"
+msgid "Outline colour"
+msgstr "Reunaviivan väri"
+
+msgctxt "ChronoThumbnails|"
+msgid "Width"
+msgstr "Leveys"
+
+msgctxt "ChronoThumbnails|"
+msgid "Outline width"
+msgstr "Reunaviivan leveys"
+
+msgctxt "ChronoThumbnails|"
+msgid "Drop shadow"
+msgstr "Varjo"
+
+msgctxt "ChronoThumbnails|"
+msgid "The tile's shape in the shadow colour behind each tile, moved the offset in pixels to the bottom right"
+msgstr "Laatan muoto varjon värisenä kunkin laatan takana, siirrettynä siirtymän verran pikseleinä oikealle alas"
+
+msgctxt "ChronoThumbnails|"
+msgid "Shadow colour"
+msgstr "Varjon väri"
+
+msgctxt "ChronoThumbnails|"
+msgid "All around"
+msgstr "Joka puolella"
+
+msgctxt "ChronoThumbnails|"
+msgid "The shadow lies around the whole tile, the offset wide on every side, instead of to the bottom right"
+msgstr "Varjo on koko laatan ympärillä, siirtymän levyisenä joka sivulla, eikä oikealla alhaalla"
+
+msgctxt "ChronoThumbnails|"
+msgid "Opacity"
+msgstr "Peittävyys"
+
+msgctxt "ChronoThumbnails|"
+msgid "0 is invisible, 100 is solid"
+msgstr "0 on näkymätön, 100 on umpinainen"
+
+msgctxt "ChronoThumbnails|"
+msgid "Shadow opacity"
+msgstr "Varjon peittävyys"
+
+msgctxt "ChronoThumbnails|"
+msgid "Offset"
+msgstr "Siirtymä"
+
+msgctxt "ChronoThumbnails|"
+msgid "Shadow offset"
+msgstr "Varjon siirtymä"
+
+msgctxt "ChronoThumbnails|"
+msgid "Cut corners"
+msgstr "Leikatut kulmat"
+
+msgctxt "ChronoThumbnails|"
+msgid "A corner of each tile is cut off straight, like the folded corner of a page, as big as a fifth of the tile's height; the background shows in the cut"
+msgstr "Kunkin laatan yksi kulma leikataan suoraan pois, kuten sivun taitettu kulma, viidenneksen laatan korkeudesta; tausta näkyy leikkauskohdassa"
+
+msgctxt "ChronoThumbnails|"
+msgid "TL + BR"
+msgstr "VY + OA"
+
+msgctxt "ChronoThumbnails|"
+msgid "TR + BL"
+msgstr "OY + VA"
+
+msgctxt "ChronoThumbnails|"
+msgid "Which corners are cut: one of the four, or two opposite ones"
+msgstr "Mitkä kulmat leikataan: yksi neljästä tai kaksi vastakkaista"
+
+msgctxt "ChronoThumbnails|"
+msgid "Which corners"
+msgstr "Mitkä kulmat"
+
+msgctxt "ChronoThumbnails|"
+msgid "Grey scale"
+msgstr "Harmaasävy"
+
+msgctxt "ChronoThumbnails|"
+msgid "The frames in grey; the time keeps its colour"
+msgstr "Ruudut harmaina; aika säilyttää värinsä"
+
+msgctxt "ChronoThumbnails|"
+msgid "Time on each tile"
+msgstr "Aika kussakin laatassa"
+
+msgctxt "ChronoThumbnails|"
+msgid "Show the time (00:00:00)"
+msgstr "Näytä aika (00:00:00)"
+
+msgctxt "ChronoThumbnails|"
+msgid "Choose font"
+msgstr "Valitse fontti"
+
+msgctxt "ChronoThumbnails|"
+msgid "The largest font size; a wider time gets a smaller font"
+msgstr "Suurin fonttikoko; leveämpi aika saa pienemmän fontin"
+
+msgctxt "ChronoThumbnails|"
+msgid "Time font"
+msgstr "Ajan fontti"
+
+msgctxt "ChronoThumbnails|"
+msgid "Font size"
+msgstr "Fonttikoko"
+
+msgctxt "ChronoThumbnails|"
+msgid "Time font size"
+msgstr "Ajan fonttikoko"
+
+msgctxt "ChronoThumbnails|"
+msgid "Bold"
+msgstr "Lihavointi"
+
+msgctxt "ChronoThumbnails|"
+msgid "Time bold"
+msgstr "Ajan lihavointi"
+
+msgctxt "ChronoThumbnails|"
+msgid "Time colour"
+msgstr "Ajan väri"
+
+msgctxt "ChronoThumbnails|"
+msgid "Corner"
+msgstr "Kulma"
+
+msgctxt "ChronoThumbnails|"
+msgid "Time corner"
+msgstr "Ajan kulma"
+
+msgctxt "ChronoThumbnails|"
+msgid "Contour"
+msgstr "Ääriviiva"
+
+msgctxt "ChronoThumbnails|"
+msgid "Contour colour"
+msgstr "Ääriviivan väri"
+
+msgctxt "ChronoThumbnails|"
+msgid "Contour 1"
+msgstr "Ääriviiva 1"
+
+msgctxt "ChronoThumbnails|"
+msgid "Contour 2"
+msgstr "Ääriviiva 2"
+
+msgctxt "ChronoThumbnails|"
+msgid "Contour 3"
+msgstr "Ääriviiva 3"
+
+msgctxt "ChronoThumbnails|"
+msgid "Contour width"
+msgstr "Ääriviivan leveys"
+
+msgctxt "ChronoThumbnails|"
+msgid "Time opacity"
+msgstr "Ajan peittävyys"
+
+msgctxt "ChronoThumbnails|"
+msgid "Widest share of the tile"
+msgstr "Laatan leveyden suurin osuus"
+
+msgctxt "ChronoThumbnails|"
+msgid "A wider time gets a smaller font"
+msgstr "Leveämpi aika saa pienemmän fontin"
+
+msgctxt "ChronoThumbnails|"
+msgid "Header"
+msgstr "Otsikko"
+
+msgctxt "ChronoThumbnails|"
+msgid "Header text"
+msgstr "Otsikon teksti"
+
+msgctxt "ChronoThumbnails|"
+msgid "Each line is a line of the header; a click on a variable in the list puts it where the cursor is. Empty: no header"
+msgstr "Jokainen rivi on otsikon rivi; napsautus luettelon muuttujaan lisää sen kohdistimen kohtaan. Tyhjä: ei otsikkoa"
+
+msgctxt "ChronoThumbnails|"
+msgid "Header font"
+msgstr "Otsikon fontti"
+
+msgctxt "ChronoThumbnails|"
+msgid "Header font size"
+msgstr "Otsikon fonttikoko"
+
+msgctxt "ChronoThumbnails|"
+msgid "Header bold"
+msgstr "Otsikon lihavointi"
+
+msgctxt "ChronoThumbnails|"
+msgid "Header colour"
+msgstr "Otsikon väri"
+
+msgctxt "ChronoThumbnails|"
+msgid "Position"
+msgstr "Sijainti"
+
+msgctxt "ChronoThumbnails|"
+msgid "Header position"
+msgstr "Otsikon sijainti"
+
+msgctxt "ChronoThumbnails|"
+msgid "Separate thousands by spaces (2 324 MB)"
+msgstr "Erota tuhannet välilyönnein (2 324 MB)"
+
+msgctxt "ChronoThumbnails|"
+msgid "The file size in the header in bytes, MB and GB"
+msgstr "Tiedoston koko otsikossa tavuina, MB ja GB"
+
+msgctxt "ChronoThumbnails|"
+msgid "Background"
+msgstr "Tausta"
+
+msgctxt "ChronoThumbnails|"
+msgid "Background and watermark"
+msgstr "Tausta ja vesileima"
+
+msgctxt "ChronoThumbnails|"
+msgid "Background colour"
+msgstr "Taustaväri"
+
+msgctxt "ChronoThumbnails|"
+msgid "Your background"
+msgstr "Oma tausta"
+
+msgctxt "ChronoThumbnails|"
+msgid "The picture behind the tiles and the header, centred: a larger picture is scaled down to cover the sheet, a smaller one keeps its size unless Zoom in pictures smaller than their room is on"
+msgstr "Laattojen ja otsikon takana oleva kuva, keskitettynä: suurempi kuva pienennetään peittämään arkki, pienempi säilyttää kokonsa, ellei Suurenna tilaansa pienemmät kuvat ole päällä"
+
+msgctxt "ChronoThumbnails|"
+msgid "Background picture"
+msgstr "Taustakuva"
+
+msgctxt "ChronoThumbnails|"
+msgid "Watermark"
+msgstr "Vesileima"
+
+msgctxt "ChronoThumbnails|"
+msgid "The picture over the whole sheet in the chosen corner, inside the margin: a larger picture is scaled down to fit, a smaller one keeps its size unless Zoom in pictures smaller than their room is on"
+msgstr "Koko arkin päällä oleva kuva valitussa kulmassa, marginaalin sisällä: suurempi kuva pienennetään mahtumaan, pienempi säilyttää kokonsa, ellei Suurenna tilaansa pienemmät kuvat ole päällä"
+
+msgctxt "ChronoThumbnails|"
+msgid "Watermark picture"
+msgstr "Vesileimakuva"
+
+msgctxt "ChronoThumbnails|"
+msgid "Transparent colour"
+msgstr "Läpinäkyvä väri"
+
+msgctxt "ChronoThumbnails|"
+msgid "Pixels of exactly this colour become transparent; the picture's own transparency is kept too"
+msgstr "Täsmälleen tämän väriset pikselit muuttuvat läpinäkyviksi; kuvan oma läpinäkyvyys säilyy myös"
+
+msgctxt "ChronoThumbnails|"
+msgid "Watermark opacity"
+msgstr "Vesileiman peittävyys"
+
+msgctxt "ChronoThumbnails|"
+msgid "Watermark corner"
+msgstr "Vesileiman kulma"
+
+msgctxt "ChronoThumbnails|"
+msgid "Zoom in pictures smaller than their room"
+msgstr "Suurenna tilaansa pienemmät kuvat"
+
+msgctxt "ChronoThumbnails|"
+msgid "Your background and the watermark: a picture smaller than its room is scaled up to fill it"
+msgstr "Oma tausta ja vesileima: tilaansa pienempi kuva suurennetaan täyttämään se"
+
+msgctxt "ChronoThumbnails|"
+msgid "Sheet border"
+msgstr "Arkin reuna"
+
+msgctxt "ChronoThumbnails|"
+msgid "A line around the whole sheet"
+msgstr "Viiva koko arkin ympärillä"
+
+msgctxt "ChronoThumbnails|"
+msgid "A line of one pixel in this colour around the whole sheet, at its very edge"
+msgstr "Yhden pikselin viiva tällä värillä koko arkin ympärillä, aivan reunassa"
+
+msgctxt "ChronoThumbnails|"
+msgid "Sheet border colour"
+msgstr "Arkin reunan väri"
+
+msgctxt "ChronoThumbnails|"
+msgid "Files"
+msgstr "Tiedostot"
+
+msgctxt "ChronoThumbnails|"
+msgid "Where"
+msgstr "Minne"
+
+msgctxt "ChronoThumbnails|"
+msgid "Save sheets:"
+msgstr "Tallenna arkit:"
+
+msgctxt "ChronoThumbnails|"
+msgid "next to each video"
+msgstr "kunkin videon viereen"
+
+msgctxt "ChronoThumbnails|"
+msgid "in this folder"
+msgstr "tähän kansioon"
+
+msgctxt "ChronoThumbnails|"
+msgid "Next to each video, or every sheet in one folder; the folder is made when it is missing"
+msgstr "Kunkin videon viereen tai kaikki arkit yhteen kansioon; kansio luodaan, jos se puuttuu"
+
+msgctxt "ChronoThumbnails|"
+msgid "Save sheets in this folder"
+msgstr "Tallenna arkit tähän kansioon"
+
+msgctxt "ChronoThumbnails|"
+msgid "The folder for the sheets"
+msgstr "Arkkien kansio"
+
+msgctxt "ChronoThumbnails|"
+msgid "Keep the folder structure"
+msgstr "Säilytä kansiorakenne"
+
+msgctxt "ChronoThumbnails|"
+msgid "The video's own folders are made again inside the folder, from the disk or share the video sits on, so videos of the same name from different folders keep their sheets apart"
+msgstr "Videon omat kansiot luodaan uudelleen kansion sisään levystä tai jaosta alkaen, jolla video on, joten samannimisten videoiden arkit eri kansioista pysyvät erillään"
+
+msgctxt "ChronoThumbnails|"
+msgid "Delete sheets whose video is gone"
+msgstr "Poista arkit, joiden video on poissa"
+
+msgctxt "ChronoThumbnails|"
+msgid "At Start every picture in the folder whose video has gone is deleted; a picture is kept while its video's folder cannot be reached, and one that holds no video is never touched"
+msgstr "Käynnistettäessä poistetaan jokainen kansion kuva, jonka video on poissa; kuva säilyy, kun sen videon kansioon ei päästä, eikä kuvaa, jossa ei ole videota, koskaan kosketa"
+
+msgctxt "ChronoThumbnails|"
+msgid "A folder for each video"
+msgstr "Kansio jokaiselle videolle"
+
+msgctxt "ChronoThumbnails|"
+msgid "Each video's sheets go to a folder of their own, named after the sheet (clip.mp4); when a file of that name is there already, after the video without its extension, and otherwise clip.mp4_folder"
+msgstr "Kunkin videon arkit menevät omaan kansioonsa, joka nimetään arkin mukaan (clip.mp4); jos samanniminen tiedosto on jo olemassa, videon nimen mukaan ilman tiedostopäätettä, ja muuten clip.mp4_folder"
+
+msgctxt "ChronoThumbnails|"
+msgid "A new folder for each run"
+msgstr "Uusi kansio jokaiselle ajolle"
+
+msgctxt "ChronoThumbnails|"
+msgid "Each Start puts its sheets in a new folder Run_000001, counting up from the numbers already in that folder"
+msgstr "Jokainen Käynnistä tallentaa arkit uuteen kansioon Run_000001, numeroiden jatkuessa kansiossa jo olevista numeroista"
+
+msgctxt "ChronoThumbnails|"
+msgid "Name"
+msgstr "Nimi"
+
+msgctxt "ChronoThumbnails|"
+msgid "Name:"
+msgstr "Nimi:"
+
+msgctxt "ChronoThumbnails|"
+msgid "the video's name"
+msgstr "videon nimi"
+
+msgctxt "ChronoThumbnails|"
+msgid "the folder's name with a number"
+msgstr "kansion nimi ja numero"
+
+msgctxt "ChronoThumbnails|"
+msgid "both"
+msgstr "molemmat"
+
+msgctxt "ChronoThumbnails|"
+msgid "The video's name: clip.mp4.jpg; the folder's name with a number: the name of the video's folder with a number per sheet in that folder (Holiday_0001.jpg); both: Holiday_clip.mp4.jpg"
+msgstr "Videon nimi: clip.mp4.jpg; kansion nimi ja numero: videon kansion nimi ja numero kutakin kansion arkkia kohti (Holiday_0001.jpg); molemmat: Holiday_clip.mp4.jpg"
+
+msgctxt "ChronoThumbnails|"
+msgid "Remove the video extension"
+msgstr "Poista videon tiedostopääte"
+
+msgctxt "ChronoThumbnails|"
+msgid "Add a suffix"
+msgstr "Lisää pääte"
+
+msgctxt "ChronoThumbnails|"
+msgid "The text is added to the name just before the extension, exactly as typed (clip.mp4_sheet.jpg)"
+msgstr "Teksti lisätään nimeen juuri ennen tiedostopäätettä täsmälleen kirjoitetussa muodossa (clip.mp4_sheet.jpg)"
+
+msgctxt "ChronoThumbnails|"
+msgid "Suffix"
+msgstr "Pääte"
+
+msgctxt "ChronoThumbnails|"
+msgid "Sheets that are already there"
+msgstr "Jo olemassa olevat arkit"
+
+msgctxt "ChronoThumbnails|"
+msgid "Videos whose sheets exist:"
+msgstr "Videot, joiden arkit ovat olemassa:"
+
+msgctxt "ChronoThumbnails|"
+msgid "make them again"
+msgstr "tee ne uudelleen"
+
+msgctxt "ChronoThumbnails|"
+msgid "skip them"
+msgstr "ohita ne"
+
+msgctxt "ChronoThumbnails|"
+msgid "Skip them: a video is skipped when every file it would make is there already; only the names are looked at, not what is in the files"
+msgstr "Ohita ne: video ohitetaan, kun kaikki sen tekemät tiedostot ovat jo olemassa; vain nimiä katsotaan, ei tiedostojen sisältöä"
+
+msgctxt "ChronoThumbnails|"
+msgid "Videos whose sheets exist"
+msgstr "Videot, joiden arkit ovat olemassa"
+
+msgctxt "ChronoThumbnails|"
+msgid "When the name is taken:"
+msgstr "Kun nimi on varattu:"
+
+msgctxt "ChronoThumbnails|"
+msgid "write over it"
+msgstr "kirjoita sen päälle"
+
+msgctxt "ChronoThumbnails|"
+msgid "add a number if it is another video's sheet"
+msgstr "lisää numero, jos se on toisen videon arkki"
+
+msgctxt "ChronoThumbnails|"
+msgid "always add a number"
+msgstr "lisää aina numero"
+
+msgctxt "ChronoThumbnails|"
+msgid "Write over it: the file is replaced. Another video's sheet: the first free number is added (clip.mp4_(COPY_0001).jpg), a sheet of this video itself is made again. Always: a sheet never replaces a file, the next run gets the next number"
+msgstr "Kirjoita päälle: tiedosto korvataan. Toisen videon arkki: lisätään ensimmäinen vapaa numero (clip.mp4_(COPY_0001).jpg), tämän videon oma arkki tehdään uudelleen. Aina: arkki ei koskaan korvaa tiedostoa, seuraava ajo saa seuraavan numeron"
+
+msgctxt "ChronoThumbnails|"
+msgid "When the name is taken"
+msgstr "Kun nimi on varattu"
+
+msgctxt "ChronoThumbnails|"
+msgid "File"
+msgstr "Tiedosto"
+
+msgctxt "ChronoThumbnails|"
+msgid "File type"
+msgstr "Tiedostotyyppi"
+
+msgctxt "ChronoThumbnails|"
+msgid "JPG"
+msgstr "JPG"
+
+msgctxt "ChronoThumbnails|"
+msgid "BMP"
+msgstr "BMP"
+
+msgctxt "ChronoThumbnails|"
+msgid "PNG"
+msgstr "PNG"
+
+msgctxt "ChronoThumbnails|"
+msgid "TIFF"
+msgstr "TIFF"
+
+msgctxt "ChronoThumbnails|"
+msgid "The file type of the sheets, the frame files and the combined picture; BMP and TIFF files are many times larger than JPG"
+msgstr "Arkkien, ruututiedostojen ja yhdistetyn kuvan tiedostotyyppi; BMP- ja TIFF-tiedostot ovat moninkertaisesti JPG:tä suurempia"
+
+msgctxt "ChronoThumbnails|"
+msgid "Quality"
+msgstr "Laatu"
+
+msgctxt "ChronoThumbnails|"
+msgid "JPEG quality"
+msgstr "JPEG-laatu"
+
+msgctxt "ChronoThumbnails|"
+msgid "Give the files the video's date and time"
+msgstr "Anna tiedostoille videon päivämäärä ja kellonaika"
+
+msgctxt "ChronoThumbnails|"
+msgid "The sheet gets the date and time of the video's last change"
+msgstr "Arkki saa videon viimeisimmän muutoksen päivämäärän ja kellonajan"
+
+msgctxt "ChronoThumbnails|"
+msgid "Extra files"
+msgstr "Lisätiedostot"
+
+msgctxt "ChronoThumbnails|"
+msgid "Each frame as a picture"
+msgstr "Jokainen ruutu kuvana"
+
+msgctxt "ChronoThumbnails|"
+msgid "Also save each frame as a picture"
+msgstr "Tallenna myös jokainen ruutu kuvana"
+
+msgctxt "ChronoThumbnails|"
+msgid "Each frame of a sheet is also saved as a picture of its own next to the sheet, named after it with the frame's number from 0000: clip.mp4.0002.jpg"
+msgstr "Arkin jokainen ruutu tallennetaan myös omana kuvanaan arkin viereen, nimettynä arkin mukaan ruudun numerolla alkaen 0000: clip.mp4.0002.jpg"
+
+msgctxt "ChronoThumbnails|"
+msgid "With the tile effects"
+msgstr "Laattatehosteineen"
+
+msgctxt "ChronoThumbnails|"
+msgid "Each frame file gets the tile effects and the time of the profile, as its tile on the sheet; the shadow lies outside the tile and is left out"
+msgstr "Jokainen ruututiedosto saa profiilin laattatehosteet ja ajan, kuten sen laatta arkilla; varjo on laatan ulkopuolella ja jätetään pois"
+
+msgctxt "ChronoThumbnails|"
+msgid "With the watermark"
+msgstr "Vesileimalla"
+
+msgctxt "ChronoThumbnails|"
+msgid "Each frame file gets the profile's watermark, when it is on, in its corner"
+msgstr "Jokainen ruututiedosto saa profiilin vesileiman kulmaansa, kun se on päällä"
+
+msgctxt "ChronoThumbnails|"
+msgid "At the video's own size"
+msgstr "Videon omassa koossa"
+
+msgctxt "ChronoThumbnails|"
+msgid "Each frame file at the video's own size instead of the size of its tile"
+msgstr "Jokainen ruututiedosto videon omassa koossa laattansa koon sijaan"
+
+msgctxt "ChronoThumbnails|"
+msgid "The time in the name"
+msgstr "Aika nimessä"
+
+msgctxt "ChronoThumbnails|"
+msgid "The frame's time is added to the name of each frame file: clip.mp4.0002 - 00-01-05.jpg"
+msgstr "Ruudun aika lisätään kunkin ruututiedoston nimeen: clip.mp4.0002 - 00-01-05.jpg"
+
+msgctxt "ChronoThumbnails|"
+msgid "One picture"
+msgstr "Yksi kuva"
+
+msgctxt "ChronoThumbnails|"
+msgid "Also put all sheets of a run in one picture"
+msgstr "Laita myös ajon kaikki arkit yhteen kuvaan"
+
+msgctxt "ChronoThumbnails|"
+msgid "After a run, the sheets it made are put in one picture, named after the folder the first video is in (_Holiday.all.jpg), in the folder of the first sheet"
+msgstr "Ajon jälkeen sen tekemät arkit laitetaan yhteen kuvaan, joka nimetään sen kansion mukaan, jossa ensimmäinen video on (_Holiday.all.jpg), ensimmäisen arkin kansioon"
+
+msgctxt "ChronoThumbnails|"
+msgid "Side by side"
+msgstr "Rinnakkain"
+
+msgctxt "ChronoThumbnails|"
+msgid "The sheets side by side in one row; otherwise one under the other"
+msgstr "Arkit rinnakkain yhdellä rivillä; muuten allekkain"
+
+msgctxt "ChronoThumbnails|"
+msgid "Sheets per picture"
+msgstr "Arkkeja kuvaa kohti"
+
+msgctxt "ChronoThumbnails|"
+msgid "All: every sheet of the run in one picture; a number: a picture per so many sheets, numbered (_Holiday.all_pack.0001.jpg)"
+msgstr "Kaikki: ajon jokainen arkki yhdessä kuvassa; luku: yksi kuva näin monta arkkia kohti, numeroituna (_Holiday.all_pack.0001.jpg)"
+
+msgctxt "ChronoThumbnails|"
+msgid "General"
+msgstr "Yleiset"
+
+msgctxt "ChronoThumbnails|"
+msgid "Language"
+msgstr "Kieli"
+
+msgctxt "ChronoThumbnails|"
+msgid "Theme"
+msgstr "Teema"
+
+msgctxt "ChronoThumbnails|"
+msgid "Light"
+msgstr "Vaalea"
+
+msgctxt "ChronoThumbnails|"
+msgid "Dark"
+msgstr "Tumma"
+
+msgctxt "ChronoThumbnails|"
+msgid "Follow the system"
+msgstr "Järjestelmän mukaan"
+
+msgctxt "ChronoThumbnails|"
+msgid "Light or dark windows; Follow the system switches along with the system"
+msgstr "Vaaleat tai tummat ikkunat; Järjestelmän mukaan vaihtuu järjestelmän mukana"
+
+msgctxt "ChronoThumbnails|"
+msgid "UI scaling"
+msgstr "Käyttöliittymän skaalaus"
+
+msgctxt "ChronoThumbnails|"
+msgid "How large every window of the program is drawn: its text, buttons, boxes and spacing"
+msgstr "Kuinka suurina ohjelman jokainen ikkuna piirretään: sen teksti, painikkeet, kentät ja välit"
+
+msgctxt "ChronoThumbnails|"
+msgid "Check for updates"
+msgstr "Tarkista päivitykset"
+
+msgctxt "ChronoThumbnails|"
+msgid "Daily"
+msgstr "Päivittäin"
+
+msgctxt "ChronoThumbnails|"
+msgid "Weekly"
+msgstr "Viikoittain"
+
+msgctxt "ChronoThumbnails|"
+msgid "Monthly"
+msgstr "Kuukausittain"
+
+msgctxt "ChronoThumbnails|"
+msgid "Quarterly"
+msgstr "Neljännesvuosittain"
+
+msgctxt "ChronoThumbnails|"
+msgid "Never"
+msgstr "Ei koskaan"
+
+msgctxt "ChronoThumbnails|"
+msgid "How often the program asks GitHub for a newer version; Check Now asks at once"
+msgstr "Kuinka usein ohjelma kysyy GitHubilta uudempaa versiota; Tarkista nyt kysyy heti"
+
+msgctxt "ChronoThumbnails|"
+msgid "Program"
+msgstr "Ohjelma"
+
+msgctxt "ChronoThumbnails|"
+msgid "Videos"
+msgstr "Videot"
+
+msgctxt "ChronoThumbnails|"
+msgid "Video Extensions"
+msgstr "Videoiden tiedostopäätteet"
+
+msgctxt "ChronoThumbnails|"
+msgid "The extensions a file must have to count as a video, for Add Folders, Add Files and a drop on the window; the button opens the list to tick them"
+msgstr "Tiedostopäätteet, jotka tiedostolla on oltava, jotta se lasketaan videoksi, kohdissa Lisää kansioita, Lisää tiedostoja ja ikkunaan pudottaessa; painike avaa luettelon, josta ne valitaan"
+
+msgctxt "ChronoThumbnails|"
+msgid "Timeouts"
+msgstr "Aikarajat"
+
+msgctxt "ChronoThumbnails|"
+msgid "Longest time for one sheet"
+msgstr "Pisin aika yhdelle arkille"
+
+msgctxt "ChronoThumbnails|"
+msgid "A video whose sheet takes longer than this is stopped and fails with a message; the run goes on with the next video. One call to ffprobe or ffmpeg keeps its own limit of 60 seconds"
+msgstr "Video, jonka arkin tekeminen kestää tätä kauemmin, pysäytetään ja se epäonnistuu viestillä; ajo jatkuu seuraavalla videolla. Yhdellä ffprobe- tai ffmpeg-kutsulla on oma 60 sekunnin rajansa"
+
+msgctxt "ChronoThumbnails|"
+msgid "{key} is no field here"
+msgstr "{key} ei ole kenttä tässä"
+
+msgctxt "ChronoThumbnails|"
+msgid "{value!r} does not fit the field {key}"
+msgstr "{value!r} ei sovi kenttään {key}"
+
+msgctxt "ChronoThumbnails|"
+msgid "{name}: the profile file is damaged; every value is back at its default"
+msgstr "{name}: profiilitiedosto on vioittunut; jokainen arvo on palannut oletukseensa"
+
+msgctxt "ChronoThumbnails|"
+msgid "{name}: the profile file holds no values; every value is back at its default"
+msgstr "{name}: profiilitiedostossa ei ole arvoja; jokainen arvo on palannut oletukseensa"
+
+msgctxt "ChronoThumbnails|"
+msgid "{profile}: {field} had an unusable value; it is back at its default"
+msgstr "{profile}: kentän {field} arvo oli käyttökelvoton; se on palannut oletukseensa"
+
+msgctxt "ChronoThumbnails|"
+msgid "The profile name"
+msgstr "Profiilin nimi"
+
+msgctxt "ChronoThumbnails|"
+msgid "{name}: the profile could not be read ({reason}); every value is at its default"
+msgstr "{name}: profiilia ei voitu lukea ({reason}); jokainen arvo on oletuksessaan"
+
+msgctxt "ChronoThumbnails|"
+msgid "{name!r} cannot be a profile name"
+msgstr "{name!r} ei kelpaa profiilin nimeksi"
+
+msgctxt "ChronoThumbnails|"
+msgid "{new!r} cannot be a profile name"
+msgstr "{new!r} ei kelpaa profiilin nimeksi"
+
+msgctxt "ChronoThumbnails|"
+msgid "a profile named {new} already exists"
+msgstr "profiili nimeltä {new} on jo olemassa"
+
+msgctxt "ChronoThumbnails|"
+msgid "the file is no profile: it is not a JSON file"
+msgstr "tiedosto ei ole profiili: se ei ole JSON-tiedosto"
+
+msgctxt "ChronoThumbnails|"
+msgid "the file is no profile: it holds no profile values"
+msgstr "tiedosto ei ole profiili: siinä ei ole profiilin arvoja"
+
+msgctxt "ChronoThumbnails|"
+msgid "{tab}: {name} had an unusable value; it is back at its default"
+msgstr "{tab}: kentän {name} arvo oli käyttökelvoton; se on palannut oletukseensa"
+
+msgctxt "ChronoThumbnails|"
+msgid "it is a folder, not a file"
+msgstr "se on kansio, ei tiedosto"
+
+msgctxt "ChronoThumbnails|"
+msgid "the disk is full"
+msgstr "levy on täynnä"
+
+msgctxt "ChronoThumbnails|"
+msgid "there is no permission for it"
+msgstr "siihen ei ole oikeutta"
+
+msgctxt "ChronoThumbnails|"
+msgid "the file is not there"
+msgstr "tiedostoa ei ole"
+
+msgctxt "ChronoThumbnails|"
+msgid "an unknown error"
+msgstr "tuntematon virhe"
+
+msgctxt "ChronoThumbnails|"
+msgid "it is not a text file"
+msgstr "se ei ole tekstitiedosto"
+
+msgctxt "ChronoThumbnails|"
+msgid "Add files"
+msgstr "Lisää tiedostoja"
+
+msgctxt "ChronoThumbnails|"
+msgid "Add folders"
+msgstr "Lisää kansioita"
+
+msgctxt "ChronoThumbnails|"
+msgid "Remove"
+msgstr "Poista"
+
+msgctxt "ChronoThumbnails|"
+msgid "Clear the list"
+msgstr "Tyhjennä luettelo"
+
+msgctxt "ChronoThumbnails|"
+msgid "Start"
+msgstr "Käynnistä"
+
+msgctxt "ChronoThumbnails|"
+msgid "About"
+msgstr "Tietoja"
+
+msgctxt "ChronoThumbnails|"
+msgid "Show or hide the drawing"
+msgstr "Näytä tai piilota piirros"
+
+msgctxt "ChronoThumbnails|"
+msgid "Previous section"
+msgstr "Edellinen osio"
+
+msgctxt "ChronoThumbnails|"
+msgid "Next section"
+msgstr "Seuraava osio"
+
+msgctxt "ChronoThumbnails|"
+msgid "the margin and the header leave no room for thumbnails on a sheet of this size"
+msgstr "marginaali ja otsikko eivät jätä tilaa pikkukuville tämänkokoisella arkilla"
+
+msgctxt "ChronoThumbnails|"
+msgid "a gap, the margin or the header is below zero"
+msgstr "väli, marginaali tai otsikko on alle nollan"
+
+msgctxt "ChronoThumbnails|"
+msgid "the margin and the header leave no room for thumbnails on a sheet of the largest size"
+msgstr "marginaali ja otsikko eivät jätä tilaa pikkukuville suurimmankokoisella arkilla"
+
+msgctxt "ChronoThumbnails|"
+msgid "the longest time between frames must be above zero"
+msgstr "pisimmän ruutujen välisen ajan on oltava suurempi kuin nolla"
+
+msgctxt "ChronoThumbnails|"
+msgid "the shape of the video is unknown"
+msgstr "videon muoto on tuntematon"
+
+msgctxt "ChronoThumbnails|"
+msgid "{name} must be at least 1"
+msgstr "{name} on oltava vähintään 1"
+
+msgctxt "ChronoThumbnails|"
+msgid "{name} must be at least {other}"
+msgstr "{name} on oltava vähintään {other}"
+
+msgctxt "ChronoThumbnails|"
+msgid "not even one thumbnail fits on a sheet of this size"
+msgstr "yksikään pikkukuva ei mahdu tämänkokoiselle arkille"
+
+msgctxt "ChronoThumbnails|"
+msgid "All"
+msgstr "Kaikki"
+
+msgctxt "ChronoThumbnails|"
+msgid "Sheets per picture must be {ALL} or a whole number of sheets of 1 or more, not \"{text}\""
+msgstr "Arkkeja kuvaa kohti on oltava {ALL} tai kokonaisluku arkkeja, vähintään 1, ei \"{text}\""
+
+msgctxt "ChronoThumbnails|"
+msgid "Folder"
+msgstr "Kansio"
+
+msgctxt "ChronoThumbnails|"
+msgid "File name"
+msgstr "Tiedoston nimi"
+
+msgctxt "ChronoThumbnails|"
+msgid "File size in GB"
+msgstr "Tiedoston koko GB"
+
+msgctxt "ChronoThumbnails|"
+msgid "File size in MB"
+msgstr "Tiedoston koko MB"
+
+msgctxt "ChronoThumbnails|"
+msgid "File size in bytes"
+msgstr "Tiedoston koko tavuina"
+
+msgctxt "ChronoThumbnails|"
+msgid "Resolution"
+msgstr "Tarkkuus"
+
+msgctxt "ChronoThumbnails|"
+msgid "FPS"
+msgstr "FPS"
+
+msgctxt "ChronoThumbnails|"
+msgid "Duration"
+msgstr "Kesto"
+
+msgctxt "ChronoThumbnails|"
+msgid "Bitrate"
+msgstr "Bittinopeus"
+
+msgctxt "ChronoThumbnails|"
+msgid "Video tech"
+msgstr "Videon tekniikka"
+
+msgctxt "ChronoThumbnails|"
+msgid "Audio tech"
+msgstr "Äänen tekniikka"
+
+msgctxt "ChronoThumbnails|"
+msgid "Subtitles"
+msgstr "Tekstitykset"
+
+msgctxt "ChronoThumbnails|"
+msgid "Audio languages"
+msgstr "Äänen kielet"
+
+msgctxt "ChronoThumbnails|"
+msgid "Full path"
+msgstr "Koko polku"
+
+msgctxt "ChronoThumbnails|"
+msgid "Today's date"
+msgstr "Tämän päivän päivämäärä"
+
+msgctxt "ChronoThumbnails|"
+msgid "File date"
+msgstr "Tiedoston päivämäärä"
+
+msgctxt "ChronoThumbnails|"
+msgid "{name} must be from 0 to 100, not {amount}"
+msgstr "{name} on oltava 0–100, ei {amount}"
+
+msgctxt "ChronoThumbnails|"
+msgid "{name} must be 0 or more, not {amount}"
+msgstr "{name} on oltava 0 tai enemmän, ei {amount}"
+
+msgctxt "ChronoThumbnails|"
+msgid "the length of the video and of one frame must be above zero"
+msgstr "videon ja yhden ruudun pituuden on oltava suurempi kuin nolla"
+
+msgctxt "ChronoThumbnails|"
+msgid "the number of frames must be at least 1, not {count}"
+msgstr "ruutujen määrän on oltava vähintään 1, ei {count}"
+
+msgctxt "ChronoThumbnails|"
+msgid "{what} \"{name}\" is empty"
+msgstr "{what} \"{name}\" on tyhjä"
+
+msgctxt "ChronoThumbnails|"
+msgid "{what} \"{name}\" is no name"
+msgstr "{what} \"{name}\" ei ole nimi"
+
+msgctxt "ChronoThumbnails|"
+msgid "{what} \"{name}\" holds a slash"
+msgstr "{what} \"{name}\" sisältää vinoviivan"
+
+msgctxt "ChronoThumbnails|"
+msgid "{what} \"{name}\" holds a character Windows does not allow ({characters})"
+msgstr "{what} \"{name}\" sisältää merkin, jota Windows ei salli ({characters})"
+
+msgctxt "ChronoThumbnails|"
+msgid "{what} \"{name}\" ends with a dot or a space, which Windows does not allow"
+msgstr "{what} \"{name}\" päättyy pisteeseen tai välilyöntiin, jota Windows ei salli"
+
+msgctxt "ChronoThumbnails|"
+msgid "{what} \"{name}\" is a name Windows keeps for a device"
+msgstr "{what} \"{name}\" on nimi, jonka Windows varaa laitteelle"
+
+msgctxt "ChronoThumbnails|"
+msgid "Save sheets in this folder is on, but no folder is chosen in The folder for the sheets (Files)"
+msgstr "Tallenna arkit tähän kansioon on päällä, mutta Arkkien kansio -kohtaan (Tiedostot) ei ole valittu kansiota"
+
+msgctxt "ChronoThumbnails|"
+msgid "The folder for the sheets \"{own_folder}\" is no full path"
+msgstr "Arkkien kansio \"{own_folder}\" ei ole koko polku"
+
+msgctxt "ChronoThumbnails|"
+msgid "Preserve folders structure: the folder"
+msgstr "Säilytä kansiorakenne: kansio"
+
+msgctxt "ChronoThumbnails|"
+msgid "the run's folder"
+msgstr "ajon kansio"
+
+msgctxt "ChronoThumbnails|"
+msgid "the job's folder"
+msgstr "työn kansio"
+
+msgctxt "ChronoThumbnails|"
+msgid "the sheet's name"
+msgstr "arkin nimi"
+
+msgctxt "ChronoThumbnails|"
+msgid "a video by web address is saved in The folder for the sheets (Files, Preferences) or in the \"Internet\" folder of the settings folder, and neither is set"
+msgstr "verkko-osoitteen video tallennetaan Arkkien kansio -kohtaan (Tiedostot, Asetukset) tai asetuskansion \"Internet\"-kansioon, eikä kumpaakaan ole asetettu"
+
+msgctxt "ChronoThumbnails|"
+msgid "{columns} x {rows} tiles do not fit on a sheet of the largest size"
+msgstr "{columns} x {rows} laattaa eivät mahdu suurimmankokoiselle arkille"
+
+msgctxt "ChronoThumbnails|"
+msgid "the largest sheet width and height must be above zero to fit the screen's shape"
+msgstr "arkin suurimman leveyden ja korkeuden on oltava suurempia kuin nolla, jotta ne voi sovittaa näytön muotoon"
+
+msgctxt "ChronoThumbnails|"
+msgid "the size of the video is unknown"
+msgstr "videon koko on tuntematon"
+
+msgctxt "ChronoThumbnails|"
+msgid "Columns and Rows must be at least 1"
+msgstr "Sarakkeiden ja Rivien on oltava vähintään 1"
+
+msgctxt "ChronoThumbnails|"
+msgid "{name} {value} leaves a tile of less than 1 pixel for this video"
+msgstr "{name} {value} jättää tälle videolle alle 1 pikselin laatan"
+
+msgctxt "ChronoThumbnails|"
+msgid "One line per row of cells: # is a small tile, . an empty cell, and a letter or digit filling a rectangle of cells is one larger tile (AA over AA is a tile of 2 x 2 cells). / also ends a row; spaces are left out. The frames fill the tiles in the order of the Order setting (Moments)"
+msgstr "Yksi rivi kutakin solurivia kohti: # on pieni laatta, . tyhjä solu, ja suorakulmion täyttävä kirjain tai numero on yksi suurempi laatta (AA ja AA allekkain on 2 x 2 solun laatta). / päättää myös rivin; välilyönnit jätetään pois. Ruudut täyttävät laatat Järjestys-kohdan mukaisessa järjestyksessä"
+
+msgctxt "ChronoThumbnails|"
+msgid "the layout's grid has no cells"
+msgstr "asettelun ruudukossa ei ole soluja"
+
+msgctxt "ChronoThumbnails|"
+msgid "the layout has no tiles"
+msgstr "asettelussa ei ole laattoja"
+
+msgctxt "ChronoThumbnails|"
+msgid "tile {number} (column {column}, row {row}, {width} x {height} cells)"
+msgstr "laatta {number} (sarake {column}, rivi {row}, {width} x {height} solua)"
+
+msgctxt "ChronoThumbnails|"
+msgid "{name} has no cells"
+msgstr "{name} ei sisällä soluja"
+
+msgctxt "ChronoThumbnails|"
+msgid "{name} lies outside the grid of {columns} x {rows} cells"
+msgstr "{name} on {columns} x {rows} solun ruudukon ulkopuolella"
+
+msgctxt "ChronoThumbnails|"
+msgid "{name} overlaps tile {other}"
+msgstr "{name} on päällekkäin laatan {other} kanssa"
+
+msgctxt "ChronoThumbnails|"
+msgid "the layout has no tiles: use {SMALL_TILE} for a small tile and letters for a larger one"
+msgstr "asettelussa ei ole laattoja: käytä {SMALL_TILE} pienelle laatalle ja kirjaimia suuremmalle"
+
+msgctxt "ChronoThumbnails|"
+msgid "the cells of \"{mark}\" from column {column}, row {row} do not fill a rectangle"
+msgstr "merkin \"{mark}\" solut sarakkeesta {column}, rivistä {row} alkaen eivät täytä suorakulmiota"
+
+msgctxt "ChronoThumbnails|"
+msgid "a layout of {columns} x {rows} cells does not fit on a sheet of the largest size"
+msgstr "{columns} x {rows} solun asettelu ei mahdu suurimmankokoiselle arkille"
+
+msgctxt "ChronoThumbnails|"
+msgid "{name} must be above 0, not {factor}"
+msgstr "{name} on oltava yli 0, ei {factor}"
+
+msgctxt "ChronoThumbnails|"
+msgid "with Frames: one every, the seconds must be above 0, not {step_seconds}"
+msgstr "kohdassa Ruudut: yksi joka sekuntien on oltava yli 0, ei {step_seconds}"
+
+msgctxt "ChronoThumbnails|"
+msgid "only Frames: one every asks for a number of places"
+msgstr "vain Ruudut: yksi joka kysyy paikkojen määrää"
+
+msgctxt "ChronoThumbnails|"
+msgid "with Frames: one every {step_seconds} seconds there are too many frames"
+msgstr "kohdassa Ruudut: yksi joka {step_seconds} sekuntia tulee liian monta ruutua"
+
+msgctxt "ChronoThumbnails|"
+msgid "only Frames: one every gives the positions without a number of places"
+msgstr "vain Ruudut: yksi joka antaa sijainnit ilman paikkojen määrää"
+
+msgctxt "ChronoThumbnails|"
+msgid "the file's properties could not be read"
+msgstr "tiedoston ominaisuuksia ei voitu lukea"
+
+msgctxt "ChronoThumbnails|"
+msgid "the file holds no video"
+msgstr "tiedostossa ei ole videota"
+
+msgctxt "ChronoThumbnails|"
+msgid "the size of the video could not be read"
+msgstr "videon kokoa ei voitu lukea"
+
+msgctxt "ChronoThumbnails|"
+msgid "the length of the video could not be read"
+msgstr "videon pituutta ei voitu lukea"
+
+msgctxt "ChronoThumbnails|"
+msgid "the sheet {path} could not be read ({errorString})"
+msgstr "arkkia {path} ei voitu lukea ({errorString})"
+
+msgctxt "ChronoThumbnails|"
+msgid "the combined picture of {width} x {height} pixels is too large for a JPEG file, which holds at most {JPEG_LARGEST_SIDE} pixels a side; choose PNG (File type, Files) or fewer Sheets per picture"
+msgstr "yhdistetty {width} x {height} pikselin kuva on liian suuri JPEG-tiedostolle, jonka sivu voi olla enintään {JPEG_LARGEST_SIDE} pikseliä; valitse PNG (Tiedostotyyppi, Tiedostot) tai vähemmän arkkeja kuvaa kohti"
+
+msgctxt "ChronoThumbnails|"
+msgid "the combined picture of {width} x {height} pixels is too large to make on this computer"
+msgstr "yhdistetty {width} x {height} pikselin kuva on liian suuri tehtäväksi tällä tietokoneella"
+
+msgctxt "ChronoThumbnails|"
+msgid "{label} must be 0 or more, not {value}"
+msgstr "{label} on oltava vähintään 0, ei {value}"
+
+msgctxt "ChronoThumbnails|"
+msgid "{label} must be from 0 to 100, not {value}"
+msgstr "{label} on oltava 0–100, ei {value}"
+
+msgctxt "ChronoThumbnails|"
+msgid "{label}: no picture is chosen"
+msgstr "{label}: kuvaa ei ole valittu"
+
+msgctxt "ChronoThumbnails|"
+msgid "{label}: the picture {text} cannot be read ({errorString})"
+msgstr "{label}: kuvaa {text} ei voi lukea ({errorString})"
+
+msgctxt "ChronoThumbnails|"
+msgid "a sheet of {width} x {height} pixels is too large to make on this computer"
+msgstr "{width} x {height} pikselin arkki on liian suuri tehtäväksi tällä tietokoneella"
+
+msgctxt "ChronoThumbnails|"
+msgid "the sheet took longer than the Longest time for one sheet ({text} seconds, Program), so this video was stopped"
+msgstr "arkin tekeminen kesti kauemmin kuin Pisin aika yhdelle arkille ({text} sekuntia, Ohjelma), joten tämä video pysäytettiin"
+
+msgctxt "ChronoThumbnails|"
+msgid "with Frames: one every {step_seconds} seconds there are too many frames for When they do not fit: make the grid larger"
+msgstr "kohdassa Ruudut: yksi joka {step_seconds} sekuntia tulee liian monta ruutua kohdalle Kun ne eivät mahdu: suurenna ruudukkoa"
+
+msgctxt "ChronoThumbnails|"
+msgid "not the settings folder of Chrono Thumbnails"
+msgstr "ei ole Chrono Thumbnailsin asetuskansio"
+
+msgctxt "ChronoThumbnails|"
+msgid "{filename}: cannot be read"
+msgstr "{filename}: ei ole luettavissa"
+
+msgctxt "ChronoThumbnails|"
+msgid "{file}: not found"
+msgstr "{file}: ei löytynyt"
+
+msgctxt "ChronoThumbnails|"
+msgid "{folder}: not a folder"
+msgstr "{folder}: ei ole kansio"
+
+msgctxt "ChronoThumbnails|"
+msgid "a frame must be at least 1 x 1 pixels, not {width} x {height}"
+msgstr "ruudun on oltava vähintään 1 x 1 pikseliä, ei {width} x {height}"
+
+msgctxt "ChronoThumbnails|"
+msgid "ffmpeg gave no frame at {position_seconds:.1f} seconds"
+msgstr "ffmpeg ei antanut ruutua kohdassa {position_seconds:.1f} sekuntia"
+
+msgctxt "ChronoThumbnails|"
+msgid "at least 1 video at the same time, not {parallel}"
+msgstr "vähintään 1 video yhtä aikaa, ei {parallel}"
+
+msgctxt "ChronoThumbnails|"
+msgid "{path}: could not be read ({value})"
+msgstr "{path}: ei voitu lukea ({value})"
+
+msgctxt "ChronoThumbnails|"
+msgid "{path}: could not be deleted ({value})"
+msgstr "{path}: ei voitu poistaa ({value})"
+
+msgctxt "ChronoThumbnails|"
+msgid "the sheet could not be saved in {folder} ({value})"
+msgstr "arkkia ei voitu tallentaa kansioon {folder} ({value})"
+
+msgctxt "ChronoThumbnails|"
+msgid "{parent} holds a folder of every run number up to {LAST_RUN}"
+msgstr "{parent} sisältää kansion jokaiselle ajon numerolle aina numeroon {LAST_RUN} asti"
+
+msgctxt "ChronoThumbnails|"
+msgid "the folder {folder} could not be made ({value})"
+msgstr "kansiota {folder} ei voitu luoda ({value})"
+
+msgctxt "ChronoThumbnails|"
+msgid "{folder} holds a sheet of every number up to {LAST_COPY} of the naming scheme"
+msgstr "{folder} sisältää arkin jokaiselle numerolle aina numeroon {LAST_COPY} asti nimeämistavan mukaan"
+
+msgctxt "ChronoThumbnails|"
+msgid "{folder} holds a sheet of every number up to {LAST_COPY} of \"{base}\""
+msgstr "{folder} sisältää arkin jokaiselle numerolle aina numeroon {LAST_COPY} asti nimestä \"{base}\""
+
+msgctxt "ChronoThumbnails|"
+msgid "{folder} holds a sheet of another video under every number up to {LAST_COPY} of \"{base}\""
+msgstr "{folder} sisältää toisen videon arkin jokaisella numerolla aina numeroon {LAST_COPY} asti nimestä \"{base}\""
+
+msgctxt "ChronoThumbnails|"
+msgid "{folder} holds a picture under every number up to {LAST_COPY} of \"{base}\""
+msgstr "{folder} sisältää kuvan jokaisella numerolla aina numeroon {LAST_COPY} asti nimestä \"{base}\""
+
+msgctxt "ChronoThumbnails|"
+msgid "the video's date and time could not be set on {sheet} ({value})"
+msgstr "videon päivämäärää ja kellonaikaa ei voitu asettaa tiedostolle {sheet} ({value})"
+
+msgctxt "ChronoThumbnails|"
+msgid "there is no preset {number}: the presets are 1 to {len}"
+msgstr "esiasetusta {number} ei ole: esiasetukset ovat 1–{len}"
+
+msgctxt "ChronoThumbnails|"
+msgid "{field}: {error}"
+msgstr "{field}: {error}"
+
+msgctxt "ChronoThumbnails|"
+msgid "{name} is not installed; Chrono Thumbnails needs it to read videos"
+msgstr "{name} ei ole asennettu; Chrono Thumbnails tarvitsee sitä videoiden lukemiseen"
+
+msgctxt "ChronoThumbnails|"
+msgid "{name} could not be started ({value})"
+msgstr "{name} ei käynnistynyt ({value})"
+
+msgctxt "ChronoThumbnails|"
+msgid "{name} did not finish within {time_limit_seconds:g} seconds"
+msgstr "{name} ei valmistunut {time_limit_seconds:g} sekunnissa"
+
+msgctxt "ChronoThumbnails|"
+msgid "{name} could not read the file"
+msgstr "{name} ei voinut lukea tiedostoa"
+
+msgctxt "ChronoThumbnails|"
+msgid "{name} could not read the file: {reason}"
+msgstr "{name} ei voinut lukea tiedostoa: {reason}"
+
+msgctxt "ChronoThumbnails|"
+msgid "{count} tiles"
+msgid_plural "{count} tiles"
+msgstr[0] "{count} laatta"
+msgstr[1] "{count} laattaa"
+
+msgctxt "ChronoThumbnails|"
+msgid "{width} x {height} px"
+msgstr "{width} x {height} px"
+
+msgctxt "ChronoThumbnails|"
+msgid "a frame every {time}"
+msgstr "ruutu joka {time}"
+
+msgctxt "ChronoThumbnails|"
+msgid "{count} sheets plus one with all"
+msgid_plural "{count} sheets plus one with all"
+msgstr[0] "{count} arkki ja yksi kaikilla ruuduilla"
+msgstr[1] "{count} arkkia ja yksi kaikilla ruuduilla"
+
+msgctxt "ChronoThumbnails|"
+msgid "{count} sheets"
+msgid_plural "{count} sheets"
+msgstr[0] "{count} arkki"
+msgstr[1] "{count} arkkia"
+
+msgctxt "ChronoThumbnails|"
+msgid "A video of"
+msgstr "Video:"
+
+msgctxt "ChronoThumbnails|"
+msgid "The length of the video the drawing is made for"
+msgstr "Videon pituus, jolle piirros tehdään"
+
+msgctxt "ChronoThumbnails|"
+msgid "The shape of the video the drawing is made for"
+msgstr "Videon muoto, jolle piirros tehdään"
+
+msgctxt "ChronoThumbnails|"
+msgid "Preview"
+msgstr "Esikatselu"
+
+msgctxt "ChronoThumbnails|"
+msgid "Choose a video and make its real sheet with these settings, saved or not"
+msgstr "Valitse video ja tee sen oikea arkki näillä asetuksilla, tallennetuilla tai ei"
+
+msgctxt "ChronoThumbnails|"
+msgid "No sheet: {error}"
+msgstr "Ei arkkia: {error}"
+
+msgctxt "ChronoThumbnails|"
+msgid "Add files with the following extensions"
+msgstr "Lisää tiedostot, joilla on seuraavat tiedostopäätteet"
+
+msgctxt "ChronoThumbnails|"
+msgid "{family}, Bold, {size}"
+msgstr "{family}, lihavoitu, {size}"
+
+msgctxt "ChronoThumbnails|"
+msgid "{family}, {size}"
+msgstr "{family}, {size}"
+
+msgctxt "ChronoThumbnails|"
+msgid "{reason}. {hover}"
+msgstr "{reason}. {hover}"
+
+msgctxt "ChronoThumbnails|"
+msgid "Change ({choice})"
+msgstr "Muuta ({choice})"
+
+msgctxt "ChronoThumbnails|"
+msgid "Color"
+msgstr "Väri"
+
+msgctxt "ChronoThumbnails|"
+msgid "Choose…"
+msgstr "Valitse…"
+
+msgctxt "ChronoThumbnails|"
+msgid "Choose image"
+msgstr "Valitse kuva"
+
+msgctxt "ChronoThumbnails|"
+msgid "No preset {number}"
+msgstr "Ei esiasetusta {number}"
+
+msgctxt "ChronoThumbnails|"
+msgid "Variables:"
+msgstr "Muuttujat:"
+
+msgctxt "ChronoThumbnails|"
+msgid "{meaning}: click to put it where the cursor is"
+msgstr "{meaning}: napsauta lisätäksesi kohdistimen kohtaan"
+
+msgctxt "ChronoThumbnails|"
+msgid "Video Extensions… ({picked} of {known})"
+msgstr "Videoiden tiedostopäätteet… ({picked} / {known})"
+
+msgctxt "ChronoThumbnails|"
+msgid "Lists of videos (*.txt *.lst);;All files (*)"
+msgstr "Videoluettelot (*.txt *.lst);;Kaikki tiedostot (*)"
+
+msgctxt "ChronoThumbnails|"
+msgid "The profile used for every video in the run"
+msgstr "Ajon jokaiselle videolle käytettävä profiili"
+
+msgctxt "ChronoThumbnails|"
+msgid "The profiles, where the sheets go, and the program's own settings"
+msgstr "Profiilit, arkkien kohde ja ohjelman omat asetukset"
+
+msgctxt "ChronoThumbnails|"
+msgid "Move the chosen videos to the top of the list"
+msgstr "Siirrä valitut videot luettelon alkuun"
+
+msgctxt "ChronoThumbnails|"
+msgid "Move the chosen videos one place up"
+msgstr "Siirrä valittuja videoita yksi paikka ylös"
+
+msgctxt "ChronoThumbnails|"
+msgid "Move the chosen videos one place down"
+msgstr "Siirrä valittuja videoita yksi paikka alas"
+
+msgctxt "ChronoThumbnails|"
+msgid "Move the chosen videos to the bottom of the list"
+msgstr "Siirrä valitut videot luettelon loppuun"
+
+msgctxt "ChronoThumbnails|"
+msgid "Sort:"
+msgstr "Järjestä:"
+
+msgctxt "ChronoThumbnails|"
+msgid "Sort the list of files by name; press again to turn it around, and once more to use the order you added them in"
+msgstr "Järjestä tiedostoluettelo nimen mukaan; paina uudelleen kääntääksesi järjestyksen ja vielä kerran käyttääksesi lisäysjärjestystä"
+
+msgctxt "ChronoThumbnails|"
+msgid "Sort the list of files by the file's date and time; press again to turn it around, and once more to use the order you added them in"
+msgstr "Järjestä tiedostoluettelo tiedoston päivämäärän ja kellonajan mukaan; paina uudelleen kääntääksesi järjestyksen ja vielä kerran käyttääksesi lisäysjärjestystä"
+
+msgctxt "ChronoThumbnails|"
+msgid "Profile:"
+msgstr "Profiili:"
+
+msgctxt "ChronoThumbnails|"
+msgid "Stop"
+msgstr "Pysäytä"
+
+msgctxt "ChronoThumbnails|"
+msgid "Stop making sheets; the work waits while you are asked"
+msgstr "Lopeta arkkien tekeminen; työ odottaa, kun sinulta kysytään"
+
+msgctxt "ChronoThumbnails|"
+msgid "Clear Completed"
+msgstr "Tyhjennä valmiit"
+
+msgctxt "ChronoThumbnails|"
+msgid "Remove the videos marked {mark}"
+msgstr "Poista videot, joiden merkki on {mark}"
+
+msgctxt "ChronoThumbnails|"
+msgid "Clear All"
+msgstr "Tyhjennä kaikki"
+
+msgctxt "ChronoThumbnails|"
+msgid "Remove every video from the list"
+msgstr "Poista jokainen video luettelosta"
+
+msgctxt "ChronoThumbnails|"
+msgid "Preferences"
+msgstr "Asetukset"
+
+msgctxt "ChronoThumbnails|"
+msgid "Progress"
+msgstr "Edistyminen"
+
+msgctxt "ChronoThumbnails|"
+msgid "Add Folders"
+msgstr "Lisää kansioita"
+
+msgctxt "ChronoThumbnails|"
+msgid "Add Files"
+msgstr "Lisää tiedostoja"
+
+msgctxt "ChronoThumbnails|"
+msgid "Add URL"
+msgstr "Lisää URL"
+
+msgctxt "ChronoThumbnails|"
+msgid "Add videos by web address (http, https, ftp, …), one per line"
+msgstr "Lisää videoita verkko-osoitteella (http, https, ftp, …), yksi riviä kohti"
+
+msgctxt "ChronoThumbnails|"
+msgid "Import List"
+msgstr "Tuo luettelo"
+
+msgctxt "ChronoThumbnails|"
+msgid "Add the videos of a list file to this list"
+msgstr "Lisää luettelotiedoston videot tähän luetteloon"
+
+msgctxt "ChronoThumbnails|"
+msgid "Export List"
+msgstr "Vie luettelo"
+
+msgctxt "ChronoThumbnails|"
+msgid "Write this list of videos to a file"
+msgstr "Kirjoita tämä videoluettelo tiedostoon"
+
+msgctxt "ChronoThumbnails|"
+msgid "How many videos are worked on at the same time"
+msgstr "Kuinka monta videota käsitellään yhtä aikaa"
+
+msgctxt "ChronoThumbnails|"
+msgid "Videos at the same time:"
+msgstr "Videoita yhtä aikaa:"
+
+msgctxt "ChronoThumbnails|"
+msgid "The default profile could not be saved ({value})."
+msgstr "Oletusprofiilia ei voitu tallentaa ({value})."
+
+msgctxt "ChronoThumbnails|"
+msgid "Add a folder"
+msgstr "Lisää kansio"
+
+msgctxt "ChronoThumbnails|"
+msgid "The settings could not be written ({reason})."
+msgstr "Asetuksia ei voitu tallentaa ({reason})."
+
+msgctxt "ChronoThumbnails|"
+msgid "Add videos"
+msgstr "Lisää videoita"
+
+msgctxt "ChronoThumbnails|"
+msgid "Videos ({patterns});;All files (*)"
+msgstr "Videot ({patterns});;Kaikki tiedostot (*)"
+
+msgctxt "ChronoThumbnails|"
+msgid "Web addresses of videos, one per line (http, https, ftp, …):"
+msgstr "Videoiden verkko-osoitteet, yksi riviä kohti (http, https, ftp, …):"
+
+msgctxt "ChronoThumbnails|"
+msgid "{address}: not a web address of a video"
+msgstr "{address}: ei ole videon verkko-osoite"
+
+msgctxt "ChronoThumbnails|"
+msgid "Import a list of videos"
+msgstr "Tuo videoluettelo"
+
+msgctxt "ChronoThumbnails|"
+msgid "The list could not be read ({value})"
+msgstr "Luetteloa ei voitu lukea ({value})"
+
+msgctxt "ChronoThumbnails|"
+msgid "{shortened}: not found"
+msgstr "{shortened}: ei löytynyt"
+
+msgctxt "ChronoThumbnails|"
+msgid "{name} holds no videos"
+msgstr "{name} ei sisällä videoita"
+
+msgctxt "ChronoThumbnails|"
+msgid "Export the list of videos"
+msgstr "Vie videoluettelo"
+
+msgctxt "ChronoThumbnails|"
+msgid "The list could not be written ({value})"
+msgstr "Luetteloa ei voitu kirjoittaa ({value})"
+
+msgctxt "ChronoThumbnails|"
+msgid "List written: {name}"
+msgstr "Luettelo kirjoitettu: {name}"
+
+msgctxt "ChronoThumbnails|"
+msgid "{address}: not a file or folder on this computer"
+msgstr "{address}: ei ole tiedosto tai kansio tällä tietokoneella"
+
+msgctxt "ChronoThumbnails|"
+msgid "Date"
+msgstr "Päiväys"
+
+msgctxt "ChronoThumbnails|"
+msgid "Items: {topLevelItemCount}"
+msgstr "Kohteita: {topLevelItemCount}"
+
+msgctxt "ChronoThumbnails|"
+msgid "Progress: looking for sheets whose video is gone…"
+msgstr "Edistyminen: etsitään arkkeja, joiden video on poissa…"
+
+msgctxt "ChronoThumbnails|"
+msgid "Progress: combining the sheets into one picture…"
+msgstr "Edistyminen: yhdistetään arkit yhdeksi kuvaksi…"
+
+msgctxt "ChronoThumbnails|"
+msgid "{output} already existed"
+msgstr "{output} oli jo olemassa"
+
+msgctxt "ChronoThumbnails|"
+msgid "{note} (and {count} more)"
+msgid_plural "{note} (and {count} more)"
+msgstr[0] "{note} (ja {count} muu)"
+msgstr[1] "{note} (ja {count} muuta)"
+
+msgctxt "ChronoThumbnails|"
+msgid "Yes, abort"
+msgstr "Kyllä, keskeytä"
+
+msgctxt "ChronoThumbnails|"
+msgid "Continue processing"
+msgstr "Jatka käsittelyä"
+
+msgctxt "ChronoThumbnails|"
+msgid "Are you sure you want to abort the running process?"
+msgstr "Haluatko varmasti keskeyttää käynnissä olevan prosessin?"
+
+msgctxt "ChronoThumbnails|"
+msgid "The settings could not be written ({reason}); the window sizes and the last profile are not kept."
+msgstr "Asetuksia ei voitu tallentaa ({reason}); ikkunoiden kokoja ja viimeisintä profiilia ei säilytetä."
+
+msgctxt "ChronoThumbnails|"
+msgid "Include subfolders"
+msgstr "Sisällytä alikansiot"
+
+msgctxt "ChronoThumbnails|"
+msgid "Also the videos in the folders inside the folder you pick"
+msgstr "Myös valitsemasi kansion sisällä olevien kansioiden videot"
+
+msgctxt "ChronoThumbnails|"
+msgid "Pictures (*.png *.jpg *.jpeg *.bmp *.webp);;All files (*)"
+msgstr "Kuvat (*.png *.jpg *.jpeg *.bmp *.webp);;Kaikki tiedostot (*)"
+
+msgctxt "ChronoThumbnails|"
+msgid "Profiles"
+msgstr "Profiilit"
+
+msgctxt "ChronoThumbnails|"
+msgid "Preview a video"
+msgstr "Esikatsele videota"
+
+msgctxt "ChronoThumbnails|"
+msgid "The preview could not be made: {error}"
+msgstr "Esikatselua ei voitu tehdä: {error}"
+
+msgctxt "ChronoThumbnails|"
+msgid "Frame {done} of {total}…"
+msgstr "Ruutu {done} / {total}…"
+
+msgctxt "ChronoThumbnails|"
+msgid "Reading the video…"
+msgstr "Luetaan videota…"
+
+msgctxt "ChronoThumbnails|"
+msgid "Preview: {title}"
+msgstr "Esikatselu: {title}"
+
+msgctxt "ChronoThumbnails|"
+msgid "Grid {columns} x {rows}, thumbnails {thumbnail_width} x {thumbnail_height}, sheet {width} x {height} pixels"
+msgstr "Ruudukko {columns} x {rows}, pikkukuvat {thumbnail_width} x {thumbnail_height}, arkki {width} x {height} pikseliä"
+
+msgctxt "ChronoThumbnails|"
+msgid "The profile the pages under Profiles show and change"
+msgstr "Profiili, jota Profiilit-kohdan sivut näyttävät ja muuttavat"
+
+msgctxt "ChronoThumbnails|"
+msgid "New profile, with the defaults"
+msgstr "Uusi profiili oletuksilla"
+
+msgctxt "ChronoThumbnails|"
+msgid "Rename the profile"
+msgstr "Nimeä profiili uudelleen"
+
+msgctxt "ChronoThumbnails|"
+msgid "Show or hide the drawing of the sheet"
+msgstr "Näytä tai piilota arkin piirros"
+
+msgctxt "ChronoThumbnails|"
+msgid "More"
+msgstr "Lisää"
+
+msgctxt "ChronoThumbnails|"
+msgid "Save as…"
+msgstr "Tallenna nimellä…"
+
+msgctxt "ChronoThumbnails|"
+msgid "Import…"
+msgstr "Tuo…"
+
+msgctxt "ChronoThumbnails|"
+msgid "Export…"
+msgstr "Vie…"
+
+msgctxt "ChronoThumbnails|"
+msgid "The last profile cannot be deleted"
+msgstr "Viimeistä profiilia ei voi poistaa"
+
+msgctxt "ChronoThumbnails|"
+msgid "Delete the profile"
+msgstr "Poista profiili"
+
+msgctxt "ChronoThumbnails|"
+msgid "A profile name cannot be empty, start or end with a space, start with a dot, or hold a slash."
+msgstr "Profiilin nimi ei voi olla tyhjä, alkaa tai päättyä välilyöntiin, alkaa pisteellä tai sisältää vinoviivaa."
+
+msgctxt "ChronoThumbnails|"
+msgid "A profile named {name} already exists."
+msgstr "Profiili nimeltä {name} on jo olemassa."
+
+msgctxt "ChronoThumbnails|"
+msgid "Profile name:"
+msgstr "Profiilin nimi:"
+
+msgctxt "ChronoThumbnails|"
+msgid "The profile could not be saved ({reason})."
+msgstr "Profiilia ei voitu tallentaa ({reason})."
+
+msgctxt "ChronoThumbnails|"
+msgid "New profile"
+msgstr "Uusi profiili"
+
+msgctxt "ChronoThumbnails|"
+msgid "Save the profile as"
+msgstr "Tallenna profiili nimellä"
+
+msgctxt "ChronoThumbnails|"
+msgid "{original} copy"
+msgstr "{original} kopio"
+
+msgctxt "ChronoThumbnails|"
+msgid "Rename profile"
+msgstr "Nimeä profiili uudelleen"
+
+msgctxt "ChronoThumbnails|"
+msgid "The profile could not be renamed ({reason})."
+msgstr "Profiilia ei voitu nimetä uudelleen ({reason})."
+
+msgctxt "ChronoThumbnails|"
+msgid "Delete profile"
+msgstr "Poista profiili"
+
+msgctxt "ChronoThumbnails|"
+msgid "Delete the profile {name}?"
+msgstr "Poistetaanko profiili {name}?"
+
+msgctxt "ChronoThumbnails|"
+msgid "The profile could not be deleted ({reason})."
+msgstr "Profiilia ei voitu poistaa ({reason})."
+
+msgctxt "ChronoThumbnails|"
+msgid "Import a profile"
+msgstr "Tuo profiili"
+
+msgctxt "ChronoThumbnails|"
+msgid "Profiles (*{SUFFIX});;All files (*)"
+msgstr "Profiilit (*{SUFFIX});;Kaikki tiedostot (*)"
+
+msgctxt "ChronoThumbnails|"
+msgid "Import profile"
+msgstr "Tuo profiili"
+
+msgctxt "ChronoThumbnails|"
+msgid "{chosen} could not be imported: {error}."
+msgstr "Kohdetta {chosen} ei voitu tuoda: {error}."
+
+msgctxt "ChronoThumbnails|"
+msgid "{chosen} could not be read ({reason})."
+msgstr "Kohdetta {chosen} ei voitu lukea ({reason})."
+
+msgctxt "ChronoThumbnails|"
+msgid "A profile named {name} already exists. Name of the imported profile:"
+msgstr "Profiili nimeltä {name} on jo olemassa. Tuodun profiilin nimi:"
+
+msgctxt "ChronoThumbnails|"
+msgid "Export the profile"
+msgstr "Vie profiili"
+
+msgctxt "ChronoThumbnails|"
+msgid "Profiles (*{SUFFIX})"
+msgstr "Profiilit (*{SUFFIX})"
+
+msgctxt "ChronoThumbnails|"
+msgid "Export profile"
+msgstr "Vie profiili"
+
+msgctxt "ChronoThumbnails|"
+msgid "The profile could not be written to {path} ({reason})."
+msgstr "Profiilia ei voitu kirjoittaa kohteeseen {path} ({reason})."
+
+msgctxt "ChronoThumbnails|"
+msgid "The profile {name} could not be saved ({reason})."
+msgstr "Profiilia {name} ei voitu tallentaa ({reason})."
+
+msgctxt "ChronoThumbnails|"
+msgid "The settings could not be saved ({reason}); they apply until the program closes."
+msgstr "Asetuksia ei voitu tallentaa ({reason}); ne ovat voimassa, kunnes ohjelma suljetaan."
+
+msgctxt "ChronoThumbnails|"
+msgid "Every profile, template and setting will be deleted. Backup your data first if you want to keep them. A factory reset cannot be undone."
+msgstr "Kaikki profiilit, mallit ja asetukset poistetaan. Varmuuskopioi tietosi ensin, jos haluat säilyttää ne. Tehdasasetusten palautusta ei voi kumota."
+
+msgctxt "ChronoThumbnails|"
+msgid "Main window"
+msgstr "Pääikkuna"
+
+msgctxt "ChronoThumbnails|"
+msgid "Preferences window"
+msgstr "Asetusikkuna"
+
+msgctxt "ChronoThumbnails|"
+msgid "This value cannot be used; the setting keeps its previous value."
+msgstr "Tätä arvoa ei voi käyttää; asetus säilyttää aiemman arvonsa."
+
+msgctxt "ChronoThumbnails|"
+msgid "The output folder could not be gone through ({error})"
+msgstr "Tulostuskansiota ei voitu käydä läpi ({error})"
+
+msgctxt "ChronoThumbnails|"
+msgid "Deleted {count} sheets whose video is gone"
+msgid_plural "Deleted {count} sheets whose video is gone"
+msgstr[0] "Poistettu {count} arkki, jonka video on poissa"
+msgstr[1] "Poistettu {count} arkkia, joiden video on poissa"
+
+msgctxt "ChronoThumbnails|"
+msgid "Combined picture: {files}"
+msgstr "Yhdistetty kuva: {files}"
+
+msgctxt "ChronoThumbnails|"
+msgid "Combine all files into one picture: {error}"
+msgstr "Kaikkien tiedostojen yhdistäminen yhdeksi kuvaksi: {error}"
+
+msgctxt "ChronoThumbnails|"
+msgid "Ready for processing"
+msgstr "Valmis käsiteltäväksi"
+
+msgctxt "ChronoThumbnails|"
+msgid "Skipped: sheet exists"
+msgstr "Ohitettu: arkki on olemassa"
+
+msgctxt "ChronoThumbnails|"
+msgid "Cancelled"
+msgstr "Peruttu"
+
+msgctxt "ChronoThumbnails|"
+msgid "%v of %m frames, %p%"
+msgstr "%v / %m ruutua, %p%"
+
+msgctxt "ChronoThumbnails|"
+msgid "Length"
+msgstr "Pituus"
+
+msgctxt "ChronoThumbnails|"
+msgid "Size"
+msgstr "Koko"
+
+msgctxt "ChronoThumbnails|"
+msgid "Remove this video from the list"
+msgstr "Poista tämä video luettelosta"
+
+msgctxt "ChronoThumbnails|"
+msgid "unreadable"
+msgstr "ei luettavissa"
+
+msgctxt "ChronoThumbnails|"
+msgid "Failed: {error}"
+msgstr "Epäonnistui: {error}"

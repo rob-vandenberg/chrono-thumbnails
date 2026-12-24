@@ -1,0 +1,13 @@
+{
+    "ui-theme": {
+        "theme": "dark",
+        "applications": {
+            "chrono-thumbnails": {
+                "delete": "#d9302c",
+                "sample_mark": "#2f7fd4",
+                "sample_mark_text": "#ffffff",
+                "sample_tile": "#6b6f76"
+            }
+        }
+    }
+}
