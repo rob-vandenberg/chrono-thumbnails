@@ -17,9 +17,10 @@
 #include <filesystem>
 
 // --- Version ------------------------------------------------------------
-// orphans.cpp 4.0.163
+// orphans.cpp 4.0.164
 
 // --- Version history ----------------------------------------------------
+// v4.0.164: A sheet keeps the exact name of its video, also with two spaces after each other
 // v4.0.163: File names in the letters of an old system work on Linux
 // v4.0.162: Initial release in C++, converted from the Python version 3.1.161
 using namespace Qt::StringLiterals;
@@ -51,14 +52,13 @@ void search(const QString &folder, const SourceReader &readSource, const StopSig
         search(paths::joined(folder, name), readSource, signal, found, problems);
 }
 
-// Whether the folder holds the video under a name in the letters of an old system: the Python version left those letters out of
-// what a sheet says, so its sheet of such a video names a file that never was
+// Whether the folder holds a video of which a sheet of an older version says this: such a sheet has one plain space for every row
+// of spaces, and the Python version left out the letters of an old system. So it may name a file that never was.
 bool isKnownByLess(const QString &video)
 {
-    const FolderEntries entries = entriesOf(paths::folderOf(video));
-    return std::ranges::any_of(entries.files, [name = paths::nameOf(video)](const QString &file) {
-        return disk::hasOldLetters(file) && disk::withoutOldLetters(file) == name;
-    });
+    const QString folder = paths::folderOf(video);
+    const FolderEntries entries = entriesOf(folder);
+    return std::ranges::any_of(entries.files, [&](const QString &file) { return disk::withoutOldLetters(paths::joined(folder, file)).simplified() == video; });
 }
 
 }  // namespace

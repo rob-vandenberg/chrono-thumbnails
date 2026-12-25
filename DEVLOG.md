@@ -1024,3 +1024,8 @@ A video whose name is no UTF-8 works again on Linux (D-042). Qt loses the bytes 
 does the work on the disk with the exact ones, and ffmpeg gets them unchanged. Builds for people take the published library 7.1.100
 (`THUMBNAILS_PUBLISHED_LIBRARY`): the Windows setup of 4.0.162 had taken unfinished work from the folder beside the project. With that
 library the drawing beside the profile pages has its width at once, and the windows for files keep their size and place.
+
+## 2026-12-25: The exact name of a video in its sheet, version 4.0.164
+Qt makes one plain space of every row of spaces in the text of a picture, so "Delete sheets whose video is gone" took `a  b.mp4` for gone
+and deleted its sheet, as the Python version did. The sheet now holds the exact name of such a video too, and the sheets made before
+are spared while the video is there (D-042 item 3).

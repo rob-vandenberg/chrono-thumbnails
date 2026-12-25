@@ -17,9 +17,10 @@
 #include <filesystem>
 
 // --- Version ------------------------------------------------------------
-// test_sheets.cpp 4.0.163
+// test_sheets.cpp 4.0.164
 
 // --- Version history ----------------------------------------------------
+// v4.0.164: A sheet keeps the exact name of its video, also with two spaces after each other
 // v4.0.163: File names in the letters of an old system work on Linux
 // v4.0.162: Initial release in C++, converted from the Python version 3.1.161
 // The sheets as files: their names, what they hold, and what happens when something is in the way
@@ -139,6 +140,24 @@ private slots:
         QCOMPARE(combined.size(), 1);
         const QSize whole = QImage(combined.first()).size();
         QVERIFY(whole.height() >= QImage(sheets[0]).height() + QImage(sheets[1]).height());
+    }
+
+    void theExactNameIsInTheSheet()
+    {
+        const QString video = m_folder.path(u"videos/two  spaces\u00A0and 100%25 .mp4"_s);
+        QVERIFY(QFile::copy(m_videos.plain, video));
+        for (const QString &format : {u"jpg"_s, u"png"_s}) {
+            m_program.set(u"output_format"_s, format);
+            const auto sheet = [&] { return makeSheet(Video::file(video), m_profile, m_program, m_signal, RunStart::currentDateTime()).sheets.value(0); };
+            const QString path = sheet();
+            QCOMPARE(readSource(path), QDir::toNativeSeparators(video));
+            QCOMPARE(sheet(), path);  // the same video writes over its own sheet
+        }
+        QStringList problems;
+        const QString own = m_program.text("own_folder"_L1);
+        QCOMPARE(orphanPictures(own, readSource, m_signal, problems), QStringList());
+        QVERIFY(QFile::remove(video));
+        QCOMPARE(orphanPictures(own, readSource, m_signal, problems).size(), 2);
     }
 
 #ifdef Q_OS_UNIX

@@ -18,9 +18,10 @@
 #include <filesystem>
 
 // --- Version ------------------------------------------------------------
-// save_picture.cpp 4.0.163
+// save_picture.cpp 4.0.164
 
 // --- Version history ----------------------------------------------------
+// v4.0.164: A sheet keeps the exact name of its video, also with two spaces after each other
 // v4.0.163: File names in the letters of an old system work on Linux
 // v4.0.162: Initial release in C++, converted from the Python version 3.1.161
 using namespace Qt::StringLiterals;
@@ -30,7 +31,8 @@ namespace thumbnails {
 namespace {
 
 const QString SourceKey = u"ChronoThumbnailsSource"_s;  // without spaces: Qt reads only such keys back from JPEG and PNG
-// The same in percent signs, for a name in the letters of an old system: a picture holds only proper text
+// The same in percent signs, for a name the text above does not hold exactly: Qt makes one plain space of every row of spaces,
+// and a picture holds no letters of an old system
 const QString ExactSourceKey = u"ChronoThumbnailsExactSource"_s;
 
 }  // namespace
@@ -58,7 +60,7 @@ void savePicture(const QImage &image, const QString &path, const FieldValues &pr
         writer.setQuality(program.whole("jpeg_quality"_L1));
     if (!source.isEmpty())
         writer.setText(SourceKey, source);
-    if (disk::hasOldLetters(source))
+    if (source.simplified() != source || disk::hasOldLetters(source))
         writer.setText(ExactSourceKey, QString::fromLatin1(disk::bytesOf(source).toPercentEncoding()));
     if (!writer.write(image)) {
         problem = file.error() == QFileDevice::NoError ? writer.errorString() : reasonOf(file);

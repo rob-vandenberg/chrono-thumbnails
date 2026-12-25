@@ -25,9 +25,10 @@
 #include <filesystem>
 
 // --- Version ------------------------------------------------------------
-// test_engine.cpp 4.0.163
+// test_engine.cpp 4.0.164
 
 // --- Version history ----------------------------------------------------
+// v4.0.164: A sheet keeps the exact name of its video, also with two spaces after each other
 // v4.0.163: File names in the letters of an old system work on Linux
 // v4.0.162: Initial release in C++, converted from the Python version 3.1.161
 // The video work: reading a video, its frames, the files in the folders, and a run that is held or cancelled
@@ -167,6 +168,21 @@ private slots:
         const QStringList expected{zebra, apple};
 #endif
         QCOMPARE(collectVideos({}, {m_folder.path(u"order"_s)}, false, {u".mp4"_s}).videos, expected);
+    }
+
+    void aSheetOfAnOlderVersionIsSparedWhenItsVideoIsThere()
+    {
+        const QString video = m_folder.write(u"spaces/two  spaces\u00A0here.mp4"_s, "x");
+        const QString before = m_folder.path(u"spaces/two spaces here.mp4"_s);  // what the sheet says of it
+        QVERIFY(!isOrphan(video));
+        QVERIFY(!isOrphan(before));
+        QVERIFY(isOrphan(m_folder.path(u"spaces/gone.mp4"_s)));
+        m_folder.write(u"spaces/another.mp4"_s, "x");
+        QVERIFY(QFile::remove(video));
+        QVERIFY(isOrphan(video));
+        QVERIFY(isOrphan(before));
+        m_folder.write(u"spaces/two spaces here.mp4"_s, "x");  // another video: the exact name tells them apart
+        QVERIFY(isOrphan(video));
     }
 
 #ifndef Q_OS_WIN
