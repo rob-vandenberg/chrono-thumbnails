@@ -3,7 +3,7 @@
 # Copyright (C) 2026 Rob Vandenberg <RobVandenberg64@gmail.com>
 
 cmake_minimum_required(VERSION 3.24)
-project(chrono-thumbnails VERSION 4.0.162 LANGUAGES C CXX)
+project(chrono-thumbnails VERSION 4.0.163 LANGUAGES C CXX)
 
 # --- Version ------------------------------------------------------------
 # CMakeLists.txt 4.0.162

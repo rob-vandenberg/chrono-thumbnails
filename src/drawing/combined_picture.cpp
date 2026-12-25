@@ -17,9 +17,10 @@
 #include <limits>
 
 // --- Version ------------------------------------------------------------
-// combined_picture.cpp 4.0.162
+// combined_picture.cpp 4.0.163
 
 // --- Version history ----------------------------------------------------
+// v4.0.163: File names in the letters of an old system work on Linux
 // v4.0.162: Initial release in C++, converted from the Python version 3.1.161
 using namespace Qt::StringLiterals;
 
@@ -31,11 +32,11 @@ constexpr qint64 LargestJpegSide = 65535;
 
 QImage readSheet(const QString &path)
 {
-    const std::unique_ptr<QImageReader> reader = pictureReader(path);
-    const QImage image = reader->read();
+    PictureReader reader(path);
+    const QImage image = reader.read();
     if (image.isNull())
         throw FileError(translated(QT_TRANSLATE_NOOP("ChronoThumbnails", "the sheet {path} could not be read ({errorString})"),
-                                   {{"path", QDir::toNativeSeparators(path)}, {"errorString", reader->errorString()}}));
+                                   {{"path", QDir::toNativeSeparators(path)}, {"errorString", reader.errorString()}}));
     return image;
 }
 

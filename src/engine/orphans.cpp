@@ -6,16 +6,21 @@
 #include "engine/orphans.h"
 
 #include "config/settings_folder.h"
+#include "core/disk_files.h"
 #include "core/paths.h"
 #include "engine/file_list.h"
 
 #include <QDir>
 #include <QFileInfo>
 
+#include <algorithm>
+#include <filesystem>
+
 // --- Version ------------------------------------------------------------
-// orphans.cpp 4.0.162
+// orphans.cpp 4.0.163
 
 // --- Version history ----------------------------------------------------
+// v4.0.163: File names in the letters of an old system work on Linux
 // v4.0.162: Initial release in C++, converted from the Python version 3.1.161
 using namespace Qt::StringLiterals;
 
@@ -46,6 +51,16 @@ void search(const QString &folder, const SourceReader &readSource, const StopSig
         search(paths::joined(folder, name), readSource, signal, found, problems);
 }
 
+// Whether the folder holds the video under a name in the letters of an old system: the Python version left those letters out of
+// what a sheet says, so its sheet of such a video names a file that never was
+bool isKnownByLess(const QString &video)
+{
+    const FolderEntries entries = entriesOf(paths::folderOf(video));
+    return std::ranges::any_of(entries.files, [name = paths::nameOf(video)](const QString &file) {
+        return disk::hasOldLetters(file) && disk::withoutOldLetters(file) == name;
+    });
+}
+
 }  // namespace
 
 QString orphanFolder(const FieldValues &program)
@@ -60,10 +75,13 @@ bool isOrphan(const QString &source)
     if (source.isEmpty() || webAddress(source))
         return false;
     const QString video = QDir::fromNativeSeparators(source);
-    const QDir folder(paths::folderOf(video));
-    if (!folder.exists() || folder.isEmpty(QDir::AllEntries | QDir::Hidden | QDir::System | QDir::NoDotAndDotDot))
+    if (video.contains(QChar::ReplacementCharacter))  // letters of its name are lost, so nobody can tell whether it is there
         return false;
-    return !QFileInfo::exists(video);
+    const QString folder = paths::folderOf(video);
+    std::error_code error;
+    if (!disk::isFolder(folder) || std::filesystem::is_empty(disk::pathOf(folder), error) || error)
+        return false;
+    return !disk::exists(video) && !isKnownByLess(video);
 }
 
 QStringList orphanPictures(const QString &folder, const SourceReader &readSource, const StopSignal &signal, QStringList &problems)
@@ -84,8 +102,8 @@ DeletedOrphans deleteOrphans(const QString &folder, const SourceReader &readSour
         signal.waitWhileHeld();
         if (signal.isStopped())
             break;
-        QFile file(path);
-        if (file.remove())
+        disk::File file(path);
+        if (file.removeFromDisk())
             result.deleted.append(path);
         else
             result.problems.append(translated(QT_TRANSLATE_NOOP("ChronoThumbnails", "{path}: could not be deleted ({value})"),

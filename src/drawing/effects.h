@@ -6,6 +6,7 @@
 #pragma once
 
 #include "config/profile.h"
+#include "core/disk_files.h"
 #include "core/sheet_shape.h"
 
 #include <QColor>
@@ -20,9 +21,10 @@
 class QPainter;
 
 // --- Version ------------------------------------------------------------
-// effects.h 4.0.162
+// effects.h 4.0.163
 
 // --- Version history ----------------------------------------------------
+// v4.0.163: File names in the letters of an old system work on Linux
 // v4.0.162: Initial release in C++, converted from the Python version 3.1.161
 // The tile effects and the background of a sheet (D-025). They are read and checked once per video, before any frame is taken.
 namespace thumbnails {
@@ -56,7 +58,19 @@ struct Effects {
 // Throws ValueError for a value outside its range, or a picture that is not chosen or cannot be read
 Effects effectsOf(const Profile &profile);
 // Reads a picture of any size: Qt itself refuses the ones over 256 MB
-std::unique_ptr<QImageReader> pictureReader(const QString &path);
+class PictureReader {
+public:
+    explicit PictureReader(const QString &path);
+    // As the camera held it
+    QImage readUpright();
+    QImage read() { return m_reader.read(); }
+    QString text(const QString &key) const { return m_reader.text(key); }
+    QString errorString() const { return m_reader.errorString(); }
+
+private:
+    disk::File m_file;  // for a name Qt cannot open; the reader goes before it
+    QImageReader m_reader;
+};
 
 QPainterPath tilePath(const QRectF &tile, const std::optional<Corners> &corners);
 void drawBackground(QPainter &painter, const Effects &effects, const QSize &sheet);

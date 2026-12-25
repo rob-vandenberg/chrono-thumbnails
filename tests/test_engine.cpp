@@ -4,11 +4,14 @@
 // Copyright (C) 2026 Rob Vandenberg <RobVandenberg64@gmail.com>
 
 #include "config/profile.h"
+#include "config/settings_folder.h"
+#include "core/disk_files.h"
 #include "engine/factory_reset.h"
 #include "engine/file_list.h"
 #include "engine/grab.h"
 #include "engine/jobs.h"
 #include "engine/orphans.h"
+#include "engine/sheet_files.h"
 #include "engine/tools.h"
 #include "test_videos.h"
 
@@ -19,13 +22,13 @@
 #include <QThread>
 
 #include <atomic>
-#include <cstdio>
-#include <fstream>
+#include <filesystem>
 
 // --- Version ------------------------------------------------------------
-// test_engine.cpp 4.0.162
+// test_engine.cpp 4.0.163
 
 // --- Version history ----------------------------------------------------
+// v4.0.163: File names in the letters of an old system work on Linux
 // v4.0.162: Initial release in C++, converted from the Python version 3.1.161
 // The video work: reading a video, its frames, the files in the folders, and a run that is held or cancelled
 using namespace Qt::StringLiterals;
@@ -167,16 +170,44 @@ private slots:
     }
 
 #ifndef Q_OS_WIN
-    void aNameQtCannotOpenIsTold()
+    // The last letter of the names is as Latin 1 has it, which is no UTF-8
+    void anOldNameKeepsItsBytes()
     {
-        m_folder.write(u"old/good.mp4"_s, "x");
-        const std::string old = QFile::encodeName(m_folder.path(u"old"_s)).toStdString() + "/caf\xe9.mp4";  // the last letter as Latin 1 has it
-        std::ofstream(old) << "x";
-        const auto gone = qScopeGuard([&old] { std::remove(old.c_str()); });  // Qt cannot
-        const FileList list = collectVideos({}, {m_folder.path(u"old"_s)}, false, {u".mp4"_s});
-        QCOMPARE(list.videos.size(), 1);
-        QCOMPARE(list.problems.size(), 1);
-        QVERIFY(list.problems.first().contains(u"caf"_s));
+        for (const QByteArray &bytes : {QByteArray("caf\xe9.mp4"), QByteArray("\xe9\xe8/\xc3\xa9 \xf0\x9f\x8e\xac\xff"), QByteArray("\xed\xb3\xa9")})
+            QCOMPARE(disk::bytesOf(disk::textOf(bytes)), bytes);
+        QVERIFY(disk::hasOldLetters(disk::textOf("caf\xe9")));
+        QVERIFY(!disk::hasOldLetters(disk::textOf("caf\xc3\xa9 \xf0\x9f\x8e\xac")));
+    }
+
+    void videosWithOldNamesAreFound()
+    {
+        const QString folder = m_folder.path(u"old"_s);
+        const QString inner = folder + disk::textOf("/\xe9t\xe9");
+        makeFolder(inner);
+        const auto gone = qScopeGuard([&folder] { std::filesystem::remove_all(disk::pathOf(folder)); });  // Qt cannot
+        const QStringList names{inner + "/a.mp4"_L1, folder + disk::textOf("/caf\xe8.mp4"), folder + disk::textOf("/caf\xe9.mp4")};
+        for (const QString &name : names) {
+            disk::File file(name);
+            QVERIFY(file.open(QIODevice::WriteOnly));
+            QCOMPARE(file.write("abc"), 3);
+        }
+        const FileList list = collectVideos({}, {folder}, true, {u".mp4"_s});
+        QCOMPARE(list.problems, QStringList());
+        QCOMPARE(QSet<QString>(list.videos.begin(), list.videos.end()), QSet<QString>(names.begin(), names.end()));
+        QCOMPARE(collectVideos({names.last()}, {}, false, {}).videos, QStringList{names.last()});
+        QCOMPARE(disk::sizeOf(names.last()), 3);
+        checkWritable(inner);
+        QCOMPARE(entriesOf(inner).files, QStringList{u"a.mp4"_s});
+        // A sheet is left over only when its video is really gone
+        QVERIFY(!isOrphan(names.last()));
+        QVERIFY(!isOrphan(folder + "/caf.mp4"_L1));  // what a sheet of the Python version says of both
+        QVERIFY(disk::File(names.last()).removeFromDisk());
+        QVERIFY(isOrphan(names.last()));
+        QVERIFY(isOrphan(folder + "/gone.mp4"_L1));
+        QVERIFY(!isOrphan(folder + u"/caf\uFFFD.mp4"_s));  // its letters are lost
+        disk::File missing(names.last());
+        QVERIFY(!missing.open(QIODevice::ReadOnly));
+        QCOMPARE(reasonOf(missing), u"the file is not there"_s);
     }
 #endif
 

@@ -7,6 +7,7 @@
 
 #include "config/choices.h"
 #include "config/settings_folder.h"
+#include "core/disk_files.h"
 #include "core/paths.h"
 #include "core/video_names.h"
 
@@ -14,7 +15,7 @@
 #include <QFileInfo>
 #include <QHash>
 #include <QStorageInfo>
-#include <QTemporaryFile>
+#include <QUuid>
 
 #include <filesystem>
 #include <mutex>
@@ -24,9 +25,10 @@
 #endif
 
 // --- Version ------------------------------------------------------------
-// sheet_files.cpp 4.0.162
+// sheet_files.cpp 4.0.163
 
 // --- Version history ----------------------------------------------------
+// v4.0.163: File names in the letters of an old system work on Linux
 // v4.0.162: Initial release in C++, converted from the Python version 3.1.161
 using namespace Qt::StringLiterals;
 
@@ -44,9 +46,9 @@ bool isMountPoint(const QString &folder)
 {
     struct stat own;
     struct stat above;
-    if (lstat(QFile::encodeName(folder).constData(), &own) != 0 || S_ISLNK(own.st_mode))
+    if (lstat(disk::bytesOf(folder).constData(), &own) != 0 || S_ISLNK(own.st_mode))
         return false;
-    if (lstat(QFile::encodeName(folder + "/.."_L1).constData(), &above) != 0)
+    if (lstat(disk::bytesOf(folder + "/.."_L1).constData(), &above) != 0)
         return false;
     return own.st_dev != above.st_dev || own.st_ino == above.st_ino;
 }
@@ -82,13 +84,13 @@ NamingRules namingRules(const FieldValues &program, bool windows)
 
 QString mountOf(const QString &path)
 {
-    QString folder = QFileInfo(path).isDir() ? path : paths::folderOf(path);
+    QString folder = disk::isFolder(path) ? path : paths::folderOf(path);
 #ifdef Q_OS_UNIX
     while (!isMountPoint(folder) && paths::folderOf(folder) != folder)
         folder = paths::folderOf(folder);
     return folder;
 #else
-    while (!QFileInfo::exists(folder) && paths::folderOf(folder) != folder)
+    while (!disk::exists(folder) && paths::folderOf(folder) != folder)
         folder = paths::folderOf(folder);
     const QStorageInfo disk(folder);
     return disk.isValid() ? disk.rootPath() : paths::rootOf(path);
@@ -108,7 +110,7 @@ QString runFolderFor(const QString &parent, const RunStart &started)
     if (const auto known = chosen.constFind(parent); known != chosen.constEnd())
         return *known;
     int number = 1;
-    while (number <= LastRun && QFileInfo::exists(paths::joined(parent, runFolderName(number))))
+    while (number <= LastRun && disk::exists(paths::joined(parent, runFolderName(number))))
         ++number;
     if (number > LastRun)
         throw SheetNameError(translated(QT_TRANSLATE_NOOP("ChronoThumbnails", "{parent} holds a folder of every run number up to {LAST_RUN}"),
@@ -120,7 +122,7 @@ QString jobFolderFor(const QString &folder, const QString &base)
 {
     const QStringList names = jobFolderNames(base);
     for (const QString &name : names) {
-        if (!QFileInfo(paths::joined(folder, name)).isFile())
+        if (!disk::isFile(paths::joined(folder, name)))
             return name;
     }
     return names.last();
@@ -155,10 +157,10 @@ std::optional<QStringList> existingSheets(const SheetPlace &place, const NamingR
         return {};
     QStringList found;
     for (const QString &base : place.bases) {
-        const QFileInfo sheet(paths::joined(place.folder, sheetFileName(base, {}, rules)));
-        if (!sheet.exists() || (sheet.isFile() && sheet.size() == 0))
+        const QString sheet = paths::joined(place.folder, sheetFileName(base, {}, rules));
+        if (!disk::exists(sheet) || (disk::isFile(sheet) && disk::sizeOf(sheet) == 0))
             return {};
-        found.append(sheet.filePath());
+        found.append(sheet);
     }
     return found;
 }
@@ -166,17 +168,18 @@ std::optional<QStringList> existingSheets(const SheetPlace &place, const NamingR
 void makeFolder(const QString &folder)
 {
     std::error_code error;
-    std::filesystem::create_directories(QFileInfo(folder).filesystemAbsoluteFilePath(), error);
-    if (!QFileInfo(folder).isDir())
+    std::filesystem::create_directories(disk::pathOf(QFileInfo(folder).absoluteFilePath()), error);
+    if (!disk::isFolder(folder))
         throw FileError(translated(QT_TRANSLATE_NOOP("ChronoThumbnails", "the folder {folder} could not be made ({value})"),
                                    {{"folder", shown(folder)}, {"value", QString::fromLocal8Bit(error.message())}}));
 }
 
 void checkWritable(const QString &folder)
 {
-    QTemporaryFile file(paths::joined(folder, u".chrono-thumbnails-XXXXXX.check"_s));
-    if (!file.open())
+    disk::File file(paths::joined(folder, u".chrono-thumbnails-%1.check"_s.arg(QUuid::createUuid().toString(QUuid::Id128))));
+    if (!file.open(QIODevice::WriteOnly | QIODevice::NewOnly))
         refuseSaving(folder, reasonOf(file));
+    file.removeFromDisk();
 }
 
 namespace {
@@ -216,22 +219,21 @@ public:
             m_held.remove(path);
         // Only while it is still empty: another video may have saved its sheet under that name in the meantime
         if (removeEmpty && isEmptyFile(path))
-            QFile::remove(path);
+            disk::File(path).removeFromDisk();
     }
 
 private:
     static bool isEmptyFile(const QString &path)
     {
-        const QFileInfo file(path);
-        return file.isFile() && file.size() == 0;
+        return disk::isFile(path) && disk::sizeOf(path) == 0;
     }
 
     static Got stateOf(const QString &path, Take mode, const QString &source, const SourceReader &readSource, bool sourceKept)
     {
-        QFile file(path);
+        disk::File file(path);
         if (file.open(QIODevice::WriteOnly | QIODevice::NewOnly))
             return Got::Made;
-        if (!QFileInfo::exists(path) && !QFileInfo(path).isSymLink())
+        if (!disk::exists(path) && !disk::isLink(path))
             refuseSaving(paths::folderOf(path), reasonOf(file));
         if (isEmptyFile(path))
             return Got::Made;  // it held a name in a run that was killed
@@ -299,9 +301,9 @@ HeldName::~HeldName()
 void copyDate(const QString &video, const QString &sheet)
 {
     std::error_code error;
-    const auto changed = std::filesystem::last_write_time(QFileInfo(video).filesystemFilePath(), error);
+    const auto changed = std::filesystem::last_write_time(disk::pathOf(video), error);
     if (!error)
-        std::filesystem::last_write_time(QFileInfo(sheet).filesystemFilePath(), changed, error);
+        std::filesystem::last_write_time(disk::pathOf(sheet), changed, error);
     if (error)
         throw FileError(translated(QT_TRANSLATE_NOOP("ChronoThumbnails", "the video's date and time could not be set on {sheet} ({value})"),
                                    {{"sheet", shown(sheet)}, {"value", QString::fromLocal8Bit(error.message())}}));

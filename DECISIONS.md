@@ -47,3 +47,4 @@ or tools of Python, `ARCHITECTURE.md` says where the same work is done now, and 
 | [D-039](decisions/D-039.md) | Keyboard shortcuts, and the keys of the Settings window |
 | [D-040](decisions/D-040.md) | The About window is CAboutBox |
 | [D-041](decisions/D-041.md) | Chrono Thumbnails in C++ |
+| [D-042](decisions/D-042.md) | File names in the letters of an old system, and the library of a build |

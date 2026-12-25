@@ -5,6 +5,7 @@
 
 #include "core/header_text.h"
 
+#include "core/disk_files.h"
 #include "core/texts.h"
 
 #include <QDateTime>
@@ -17,9 +18,10 @@
 #include <cmath>
 
 // --- Version ------------------------------------------------------------
-// header_text.cpp 4.0.162
+// header_text.cpp 4.0.163
 
 // --- Version history ----------------------------------------------------
+// v4.0.163: File names in the letters of an old system work on Linux
 // v4.0.162: Initial release in C++, converted from the Python version 3.1.161
 using namespace Qt::StringLiterals;
 
@@ -72,10 +74,10 @@ QHash<QString, QString> variableValues(const Video &video, const VideoInfo &info
     QString path = video.text();
     QString fileDate;
     if (!video.isWeb()) {
-        const QFileInfo file(video.text());
-        path = QDir::toNativeSeparators(file.exists() ? file.canonicalFilePath() : QDir::cleanPath(file.absoluteFilePath()));
-        if (file.exists())
-            fileDate = file.lastModified().date().toString(Qt::ISODate);
+        const bool isThere = disk::exists(path);
+        if (isThere)
+            fileDate = disk::changedAt(path).date().toString(Qt::ISODate);
+        path = QDir::toNativeSeparators(isThere ? disk::canonical(path) : QDir::cleanPath(QFileInfo(path).absoluteFilePath()));
     }
     QString gigabytes;
     QString megabytes;

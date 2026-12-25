@@ -4,6 +4,7 @@
 // Copyright (C) 2026 Rob Vandenberg <RobVandenberg64@gmail.com>
 
 #include "chrono/dialog/c_dialog_box.h"
+#include "core/disk_files.h"
 #include "test_folder.h"
 #include "test_videos.h"
 #include "ui/application_setup.h"
@@ -26,11 +27,13 @@
 #include <QTimer>
 
 #include <atomic>
+#include <filesystem>
 
 // --- Version ------------------------------------------------------------
-// test_windows.cpp 4.0.162
+// test_windows.cpp 4.0.163
 
 // --- Version history ----------------------------------------------------
+// v4.0.163: File names in the letters of an old system work on Linux
 // v4.0.162: Initial release in C++, converted from the Python version 3.1.161
 using namespace Qt::StringLiterals;
 using namespace thumbnails;
@@ -146,6 +149,44 @@ private slots:
         QDropEvent drop(QPointF(20, 20), Qt::CopyAction, &data, Qt::LeftButton, Qt::NoModifier);
         QApplication::sendEvent(m_window.get(), &drop);
         QCOMPARE(list()->topLevelItemCount(), 1);
+    }
+
+    void aListKeepsItsVideos()
+    {
+        const QString name = m_folder.path(u"list.txt"_s);
+        QStringList videos{m_videos->plain};
+#ifdef Q_OS_UNIX
+        const QString folder = m_folder.path() + disk::textOf("/\xe9t\xe9");  // in Latin 1, which is no UTF-8
+        const QString old = folder + disk::textOf("/caf\xe9.mp4");
+        std::filesystem::create_directory(disk::pathOf(folder));
+        const QString lastFolder = m_settings->values().lastFolder;
+        videos += old;
+        std::filesystem::copy_file(disk::pathOf(m_videos->plain), disk::pathOf(old));
+        const auto gone = qScopeGuard([&folder] { std::filesystem::remove_all(disk::pathOf(folder)); });
+        // As a file manager gives it
+        QMimeData data;
+        data.setUrls({QUrl::fromEncoded("file://" + disk::bytesOf(old).toPercentEncoding("/"))});
+        QDragEnterEvent enter(QPoint(20, 20), Qt::CopyAction, &data, Qt::LeftButton, Qt::NoModifier);
+        QApplication::sendEvent(m_window.get(), &enter);
+        QDropEvent drop(QPointF(20, 20), Qt::CopyAction, &data, Qt::LeftButton, Qt::NoModifier);
+        QApplication::sendEvent(m_window.get(), &drop);
+        QCOMPARE(list()->topLevelItemCount(), 1);
+        QCOMPARE(m_settings->values().lastFolder, lastFolder);  // the windows for files cannot open this one
+#endif
+        m_window->addVideos({m_videos->plain}, {});
+        m_window->exportListTo(name);
+        while (!list()->isEmpty()) {
+            list()->selectAll();
+            button(u"Remove"_s)->click();
+        }
+        m_window->importListFrom(name);
+        QStringList back;
+        for (const Video &video : list()->videos())
+            back += video.text();
+        back.sort();
+        videos.sort();
+        QCOMPARE(back, videos);
+        QVERIFY(!m_window->grab().isNull());
     }
 
     void sortWalksThroughUpDownAndOff()
@@ -286,6 +327,30 @@ private slots:
             if (to != 0)
                 QCOMPARE(widths(), first);
         }
+        preferences->close();
+    }
+
+    void theDrawingHasItsWidthWhenPreferencesOpensOnItsPage()
+    {
+        PreferencesWindow *preferences = m_window->showPreferences(true);
+        QTest::qWait(200);
+        const int page = preferences->currentSection();
+        const auto width = [preferences] {
+            for (const auto *splitter : preferences->findChildren<QSplitter *>()) {
+                if (splitter->isVisible() && splitter->sizes().size() == 2)
+                    return splitter->sizes().at(1);
+            }
+            return 0;
+        };
+        const int first = width();
+        QVERIFY(first > 0);
+        if (preferences->screen()->availableGeometry().width() >= 1920)
+            QCOMPARE(first, 320);
+        preferences->setCurrentSection(0);
+        QTest::qWait(100);
+        preferences->setCurrentSection(page);
+        QTest::qWait(100);
+        QCOMPARE(width(), first);
         preferences->close();
     }
 

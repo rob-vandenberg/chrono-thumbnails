@@ -11,9 +11,10 @@
 #include <algorithm>
 
 // --- Version ------------------------------------------------------------
-// effects.cpp 4.0.162
+// effects.cpp 4.0.163
 
 // --- Version history ----------------------------------------------------
+// v4.0.163: File names in the letters of an old system work on Linux
 // v4.0.162: Initial release in C++, converted from the Python version 3.1.161
 using namespace Qt::StringLiterals;
 
@@ -49,12 +50,11 @@ QImage chosenPicture(const Profile &profile, QLatin1StringView onKey, QLatin1Str
     const QString text = profile.text(pathKey).trimmed();
     if (text.isEmpty())
         throw ValueError(translated(QT_TRANSLATE_NOOP("ChronoThumbnails", "{label}: no picture is chosen"), {{"label", nameOf(onKey)}}));
-    const std::unique_ptr<QImageReader> reader = pictureReader(QDir::fromNativeSeparators(text));
-    reader->setAutoTransform(true);
-    const QImage image = reader->read();
+    PictureReader reader(QDir::fromNativeSeparators(text));
+    const QImage image = reader.readUpright();
     if (image.isNull())
         throw ValueError(translated(QT_TRANSLATE_NOOP("ChronoThumbnails", "{label}: the picture {text} cannot be read ({errorString})"),
-                                    {{"label", nameOf(onKey)}, {"text", text}, {"errorString", reader->errorString()}}));
+                                    {{"label", nameOf(onKey)}, {"text", text}, {"errorString", reader.errorString()}}));
     return image;
 }
 
@@ -101,10 +101,19 @@ void drawEdge(QPainter &painter, const QColor &colour, const QRect &tile, const 
 
 }  // namespace
 
-std::unique_ptr<QImageReader> pictureReader(const QString &path)
+PictureReader::PictureReader(const QString &path) : m_file(path)
 {
     QImageReader::setAllocationLimit(0);
-    return std::make_unique<QImageReader>(path);
+    if (disk::hasOldLetters(path) && m_file.open(QIODevice::ReadOnly))
+        m_reader.setDevice(&m_file);
+    else
+        m_reader.setFileName(path);
+}
+
+QImage PictureReader::readUpright()
+{
+    m_reader.setAutoTransform(true);
+    return m_reader.read();
 }
 
 Effects effectsOf(const Profile &profile)

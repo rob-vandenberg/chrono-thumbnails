@@ -35,7 +35,7 @@ rm -rf /work
 mkdir -p /work
 tar -C /src -cf - CMakeLists.txt LICENSE cmake src art fonts packaging translations | tar -C /work -xf -
 
-cmake -S /work -B /work/build -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF \
+cmake -S /work -B /work/build -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF -DTHUMBNAILS_PUBLISHED_LIBRARY=ON \
     -DCMAKE_PREFIX_PATH="$QT" -DCMAKE_CXX_COMPILER_LAUNCHER=ccache \
     -DCMAKE_INSTALL_PREFIX="$OUT" >/dev/null
 cmake --build /work/build

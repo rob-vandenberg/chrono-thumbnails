@@ -5,6 +5,7 @@
 
 #include "engine/file_list.h"
 
+#include "core/disk_files.h"
 #include "core/texts.h"
 #include "core/video_names.h"
 
@@ -15,9 +16,10 @@
 #include <filesystem>
 
 // --- Version ------------------------------------------------------------
-// file_list.cpp 4.0.162
+// file_list.cpp 4.0.163
 
 // --- Version history ----------------------------------------------------
+// v4.0.163: File names in the letters of an old system work on Linux
 // v4.0.162: Initial release in C++, converted from the Python version 3.1.161
 using namespace Qt::StringLiterals;
 
@@ -27,7 +29,7 @@ namespace {
 
 QString resolved(const QString &path)
 {
-    const QString canonical = QFileInfo(path).canonicalFilePath();
+    const QString canonical = disk::canonical(path);
     return canonical.isEmpty() ? QFileInfo(path).absoluteFilePath() : canonical;
 }
 
@@ -38,12 +40,8 @@ void searchFolder(const QString &folder, bool includeSubfolders, const QSet<QStr
         problems.append(translated(QT_TRANSLATE_NOOP("ChronoThumbnails", "{filename}: cannot be read"), {{"filename", QDir::toNativeSeparators(folder)}}));
     for (const QString &name : entries.files) {
         const QString path = QDir(folder).filePath(name);
-        if (!extensions.contains(extensionOf(name)))
-            continue;
-        if (QFileInfo(path).isFile())
+        if (extensions.contains(extensionOf(name)) && disk::isFile(path))
             found.insert(resolved(path));
-        else if (name.contains(QChar::ReplacementCharacter))  // a name in the letters of an old system, which Qt cannot open
-            problems.append(translated(QT_TRANSLATE_NOOP("ChronoThumbnails", "{filename}: cannot be read"), {{"filename", QDir::toNativeSeparators(path)}}));
     }
     if (!includeSubfolders)
         return;
@@ -57,10 +55,10 @@ FolderEntries entriesOf(const QString &folder)
 {
     FolderEntries entries;
     std::error_code error;
-    std::filesystem::directory_iterator entry(QFileInfo(folder).filesystemFilePath(), error);
+    std::filesystem::directory_iterator entry(disk::pathOf(folder), error);
     for (const std::filesystem::directory_iterator end; !error && entry != end; entry.increment(error)) {
         std::error_code unknown;
-        const QString name = QFileInfo(entry->path()).fileName();
+        const QString name = disk::textOfPath(entry->path().filename());
         if (!entry->is_directory(unknown))
             entries.files.append(name);
         else if (!entry->is_symlink(unknown))
@@ -78,13 +76,13 @@ FileList collectVideos(const QStringList &files, const QStringList &folders, boo
     FileList list;
     QSet<QString> found;
     for (const QString &file : files) {
-        if (QFileInfo(file).isFile())
+        if (disk::isFile(file))
             found.insert(resolved(file));
         else
             list.problems.append(translated(QT_TRANSLATE_NOOP("ChronoThumbnails", "{file}: not found"), {{"file", QDir::toNativeSeparators(file)}}));
     }
     for (const QString &folder : folders) {
-        if (QFileInfo(folder).isDir())
+        if (disk::isFolder(folder))
             searchFolder(folder, includeSubfolders, extensions, found, list.problems);
         else
             list.problems.append(translated(QT_TRANSLATE_NOOP("ChronoThumbnails", "{folder}: not a folder"), {{"folder", QDir::toNativeSeparators(folder)}}));

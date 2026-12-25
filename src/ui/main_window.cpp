@@ -16,6 +16,7 @@
 #include "chrono/updates/c_updater.h"
 #include "config/profile.h"
 #include "config/settings_folder.h"
+#include "core/disk_files.h"
 #include "core/paths.h"
 #include "core/texts.h"
 #include "core/video_names.h"
@@ -46,9 +47,10 @@
 #include <QStyle>
 
 // --- Version ------------------------------------------------------------
-// main_window.cpp 4.0.162
+// main_window.cpp 4.0.163
 
 // --- Version history ----------------------------------------------------
+// v4.0.163: File names in the letters of an old system work on Linux
 // v4.0.162: Initial release in C++, converted from the Python version 3.1.161
 using namespace Qt::StringLiterals;
 using chrono::scaledSize;
@@ -57,6 +59,17 @@ using chrono::whenScaled;
 namespace thumbnails {
 
 namespace {
+
+// The file a dropped address stands for, by its exact name
+QString droppedFile(const QUrl &url)
+{
+    const QString path = url.toLocalFile();
+#ifdef Q_OS_UNIX
+    if (!path.isEmpty() && url.host().isEmpty())
+        return disk::textOf(QByteArray::fromPercentEncoding(url.path(QUrl::FullyEncoded).toLatin1()));
+#endif
+    return path;
+}
 
 const QString PlaceKey = u"main-window"_s;
 const char *const ListFiles = QT_TRANSLATE_NOOP("ChronoThumbnails", "Lists of videos (*.txt *.lst);;All files (*)");
@@ -446,14 +459,18 @@ void MainWindow::askAddresses()
 void MainWindow::importList()
 {
     const QString name = askOpenFile(this, {translated(QT_TRANSLATE_NOOP("ChronoThumbnails", "Import a list of videos")), m_settings.values().lastFolder, translated(ListFiles), u"import_list"_s});
-    if (name.isEmpty())
-        return;
+    if (!name.isEmpty())
+        importListFrom(name);
+}
+
+void MainWindow::importListFrom(const QString &name)
+{
     QFile file(name);
     if (!file.open(QIODevice::ReadOnly)) {
         showMessage({translated(QT_TRANSLATE_NOOP("ChronoThumbnails", "The list could not be read ({value})"), {{"value", reasonOf(file)}})});
         return;
     }
-    QString text = QString::fromUtf8(file.readAll());
+    QString text = disk::textOf(file.readAll());
     if (text.startsWith(QChar::ByteOrderMark))  // a list written on Windows often starts with one
         text.remove(0, 1);
     text.replace(u'\r', u'\n');
@@ -466,7 +483,7 @@ void MainWindow::importList()
             continue;
         if (const std::optional<Video> address = webAddress(line))
             addresses.push_back(*address);
-        else if (QFileInfo(line).isFile())
+        else if (disk::isFile(line))
             files += line;
         else
             problems += translated(QT_TRANSLATE_NOOP("ChronoThumbnails", "{shortened}: not found"), {{"shortened", shortened(line)}});
@@ -484,13 +501,17 @@ void MainWindow::exportList()
     const QString folder = m_settings.values().lastFolder;
     const QString name = askSaveFile(this, {translated(QT_TRANSLATE_NOOP("ChronoThumbnails", "Export the list of videos")),
                                             folder.isEmpty() ? own : paths::joined(folder, own), translated(ListFiles), u"export_list"_s});
-    if (name.isEmpty())
-        return;
+    if (!name.isEmpty())
+        exportListTo(name);
+}
+
+void MainWindow::exportListTo(const QString &name)
+{
     QString text;
     for (const Video &video : m_list->videos())
         text += video.shown() + u'\n';
     QFile file(name);
-    const QByteArray bytes = text.toUtf8();
+    const QByteArray bytes = disk::bytesOf(text);  // every name as it stands on the disk
     if (!file.open(QIODevice::WriteOnly | QIODevice::Text) || file.write(bytes) < 0 || !file.flush()) {
         showMessage({translated(QT_TRANSLATE_NOOP("ChronoThumbnails", "The list could not be written ({value})"), {{"value", reasonOf(file)}})});
         return;
@@ -534,7 +555,7 @@ MainWindow::Dropped MainWindow::droppedBy(const QDropEvent &event) const
     if (isRunning())  // the videos of a run are fixed
         return dropped;
     for (const QUrl &url : event.mimeData()->urls()) {
-        if (const QString path = url.toLocalFile(); !path.isEmpty())
+        if (const QString path = droppedFile(url); !path.isEmpty())
             dropped.paths += path;
         else if (const std::optional<Video> address = webAddress(QString::fromUtf8(url.toEncoded())); address && !url.isLocalFile())
             dropped.addresses.push_back(*address);
@@ -573,10 +594,11 @@ void MainWindow::dropEvent(QDropEvent *event)
     QStringList folders;
     QString opened;  // where the next window for a file opens: the first that is really there
     for (const QString &path : dropped.paths) {
-        const QFileInfo info(path);
-        if (opened.isEmpty() && info.exists())
-            opened = info.isDir() ? path : info.path();
-        if (info.isDir())
+        const bool isFolder = disk::isFolder(path);
+        const QString around = isFolder ? path : QFileInfo(path).path();
+        if (opened.isEmpty() && disk::exists(path) && !disk::hasOldLetters(around))  // which that window cannot open
+            opened = around;
+        if (isFolder)
             folders += path;
         else if (extensions.contains(extensionOf(path)))
             files += path;

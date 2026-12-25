@@ -6,6 +6,7 @@
 #include "drawing/sheet_job.h"
 
 #include "config/choices.h"
+#include "core/disk_files.h"
 #include "core/paths.h"
 #include "drawing/save_picture.h"
 #include "engine/block_values.h"
@@ -19,9 +20,10 @@
 #include <tuple>
 
 // --- Version ------------------------------------------------------------
-// sheet_job.cpp 4.0.162
+// sheet_job.cpp 4.0.163
 
 // --- Version history ----------------------------------------------------
+// v4.0.163: File names in the letters of an old system work on Linux
 // v4.0.162: Initial release in C++, converted from the Python version 3.1.161
 using namespace Qt::StringLiterals;
 
@@ -81,7 +83,7 @@ public:
     ~VideoFiles()
     {
         for (const QString &path : m_kept ? QStringList() : m_result.sheets + m_result.frameFiles)
-            QFile::remove(path);
+            disk::File(path).removeFromDisk();
     }
 
     void saveSheet(const QImage &image, const QString &folder, const QString &base, const QByteArray &block)

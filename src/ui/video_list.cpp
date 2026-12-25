@@ -7,6 +7,7 @@
 
 #include "chrono/look/program_scale.h"
 #include "core/header_text.h"
+#include "core/disk_files.h"
 #include "core/texts.h"
 #include "ui/language_switch.h"
 #include "ui/list_icons.h"
@@ -19,9 +20,10 @@
 #include <limits>
 
 // --- Version ------------------------------------------------------------
-// video_list.cpp 4.0.162
+// video_list.cpp 4.0.163
 
 // --- Version history ----------------------------------------------------
+// v4.0.163: File names in the letters of an old system work on Linux
 // v4.0.162: Initial release in C++, converted from the Python version 3.1.161
 using namespace Qt::StringLiterals;
 using chrono::scaledSize;
@@ -178,8 +180,8 @@ std::vector<Video> VideoList::add(const std::vector<Video> &videos)
         if (m_rows.contains(video.text()))
             continue;
         QString size = UnknownSize;
-        if (const QFileInfo file(video.text()); !video.isWeb() && file.exists())
-            size = sizeText(file.size());
+        if (!video.isWeb() && disk::exists(video.text()))
+            size = sizeText(disk::sizeOf(video.text()));
         auto *row = new QTreeWidgetItem({QString(), QString(), video.shown(), size, QString::fromUtf8(RemoveMark)});
         row->setData(0, VideoRole, video.text());
         row->setData(0, SizeRole, size);
@@ -294,8 +296,7 @@ void VideoList::sortRows()
         for (QTreeWidgetItem *row : order) {
             const QString video = videoOf(row);
             // A file that cannot be read, or a web address, counts as the newest
-            const QFileInfo file(video);
-            const qint64 date = m_sort->by == SortBy::Name ? 0 : file.exists() ? file.lastModified().toMSecsSinceEpoch() : std::numeric_limits<qint64>::max();
+            const qint64 date = m_sort->by == SortBy::Name ? 0 : disk::exists(video) ? disk::changedAt(video).toMSecsSinceEpoch() : std::numeric_limits<qint64>::max();
             keyed.push_back({{date, video.toLower()}, row});
         }
         const bool isUpwards = m_sort->isUpwards;

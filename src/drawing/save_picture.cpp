@@ -6,22 +6,22 @@
 #include "drawing/save_picture.h"
 
 #include "config/settings_folder.h"
+#include "core/disk_files.h"
 #include "core/paths.h"
+#include "drawing/effects.h"
 #include "engine/sheet_files.h"
 
 #include <QCoreApplication>
-#include <QFile>
-#include <QFileInfo>
-#include <QImageReader>
 #include <QImageWriter>
 #include <QThread>
 
 #include <filesystem>
 
 // --- Version ------------------------------------------------------------
-// save_picture.cpp 4.0.162
+// save_picture.cpp 4.0.163
 
 // --- Version history ----------------------------------------------------
+// v4.0.163: File names in the letters of an old system work on Linux
 // v4.0.162: Initial release in C++, converted from the Python version 3.1.161
 using namespace Qt::StringLiterals;
 
@@ -30,12 +30,16 @@ namespace thumbnails {
 namespace {
 
 const QString SourceKey = u"ChronoThumbnailsSource"_s;  // without spaces: Qt reads only such keys back from JPEG and PNG
+// The same in percent signs, for a name in the letters of an old system: a picture holds only proper text
+const QString ExactSourceKey = u"ChronoThumbnailsExactSource"_s;
 
 }  // namespace
 
 QString readSource(const QString &path)
 {
-    return QImageReader(path).text(SourceKey);
+    const PictureReader reader(path);
+    const QString exact = reader.text(ExactSourceKey);
+    return exact.isEmpty() ? reader.text(SourceKey) : disk::textOf(QByteArray::fromPercentEncoding(exact.toLatin1()));
 }
 
 void savePicture(const QImage &image, const QString &path, const FieldValues &program, const QString &source, const QByteArray &block)
@@ -43,8 +47,9 @@ void savePicture(const QImage &image, const QString &path, const FieldValues &pr
     const QString folder = paths::folderOf(path);
     const QString format = program.text("output_format"_L1);
     // A short name, however long that of the video is
-    QFile file(paths::joined(folder, u".chrono-thumbnails-%1-%2.saving"_s.arg(QCoreApplication::applicationPid())
-                                         .arg(quintptr(QThread::currentThreadId()))));
+    const QString hidden = paths::joined(folder, u".chrono-thumbnails-%1-%2.saving"_s.arg(QCoreApplication::applicationPid())
+                                                     .arg(quintptr(QThread::currentThreadId())));
+    disk::File file(hidden);
     QString problem;
     if (!file.open(QIODevice::WriteOnly))
         refuseSaving(folder, reasonOf(file));
@@ -53,6 +58,8 @@ void savePicture(const QImage &image, const QString &path, const FieldValues &pr
         writer.setQuality(program.whole("jpeg_quality"_L1));
     if (!source.isEmpty())
         writer.setText(SourceKey, source);
+    if (disk::hasOldLetters(source))
+        writer.setText(ExactSourceKey, QString::fromLatin1(disk::bytesOf(source).toPercentEncoding()));
     if (!writer.write(image)) {
         problem = file.error() == QFileDevice::NoError ? writer.errorString() : reasonOf(file);
     } else if (!block.isEmpty()) {
@@ -64,12 +71,12 @@ void savePicture(const QImage &image, const QString &path, const FieldValues &pr
         problem = reasonOf(file);
     if (problem.isEmpty()) {
         std::error_code error;
-        std::filesystem::rename(QFileInfo(file).filesystemFilePath(), QFileInfo(path).filesystemFilePath(), error);
+        std::filesystem::rename(disk::pathOf(hidden), disk::pathOf(path), error);
         if (error)
             problem = QString::fromLocal8Bit(error.message());
     }
     if (!problem.isEmpty()) {
-        file.remove();
+        file.removeFromDisk();
         refuseSaving(folder, problem);
     }
 }

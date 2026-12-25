@@ -3,17 +3,24 @@
 // Chrono Thumbnails, a program that makes thumbnail sheets of video files.
 // Copyright (C) 2026 Rob Vandenberg <RobVandenberg64@gmail.com>
 
+#include "core/disk_files.h"
 #include "core/sheet_block.h"
 #include "drawing/combined_picture.h"
 #include "drawing/save_picture.h"
 #include "drawing/sheet_job.h"
 #include "drawing/sheet_plan.h"
+#include "engine/file_list.h"
+#include "engine/orphans.h"
+#include "engine/sheet_files.h"
 #include "test_videos.h"
 
+#include <filesystem>
+
 // --- Version ------------------------------------------------------------
-// test_sheets.cpp 4.0.162
+// test_sheets.cpp 4.0.163
 
 // --- Version history ----------------------------------------------------
+// v4.0.163: File names in the letters of an old system work on Linux
 // v4.0.162: Initial release in C++, converted from the Python version 3.1.161
 // The sheets as files: their names, what they hold, and what happens when something is in the way
 using namespace Qt::StringLiterals;
@@ -133,6 +140,50 @@ private slots:
         const QSize whole = QImage(combined.first()).size();
         QVERIFY(whole.height() >= QImage(sheets[0]).height() + QImage(sheets[1]).height());
     }
+
+#ifdef Q_OS_UNIX
+    void aVideoWithAnOldNameGetsItsSheets()
+    {
+        const QString folder = m_folder.path(u"names"_s) + disk::textOf("/\xe9t\xe9");  // in Latin 1, which is no UTF-8
+        makeFolder(folder);
+        const auto gone = qScopeGuard([&] {  // Qt cannot
+            for (const QString &made : {folder, m_program.text("own_folder"_L1)})
+                std::filesystem::remove_all(disk::pathOf(made));
+        });
+        const QString video = folder + disk::textOf("/caf\xe9.mp4");
+        std::filesystem::copy_file(disk::pathOf(m_videos.plain), disk::pathOf(video));
+        const auto sheet = [&] { return makeSheet(Video::file(video), m_profile, m_program, m_signal, RunStart::currentDateTime()); };
+        // In the folder of the video, with one picture per frame, and in the person's own folder with the folders of the video
+        m_program.set(u"frame_files_on"_s, true);
+        QStringList sheets;
+        for (const bool isOwnFolder : {false, true}) {
+            m_program.set(u"own_folder_on"_s, isOwnFolder);
+            m_program.set(u"preserve_folders"_s, isOwnFolder);
+            for (const QString &format : {u"jpg"_s, u"png"_s}) {
+                m_program.set(u"output_format"_s, format);
+                const SheetResult result = sheet();
+                QCOMPARE(result.notes, QStringList());
+                const QString path = result.sheets.value(0);
+                QVERIFY(disk::hasOldLetters(path) && disk::sizeOf(path) > 0);
+                QCOMPARE(readSource(path), video);
+                QCOMPARE(sheet().sheets.value(0), path);  // the same video writes over its own sheet
+                sheets += path;
+            }
+        }
+        QCOMPARE(entriesOf(folder).files.filter(u".saving"_s), QStringList());
+        const QStringList together = combineSheets(sheets.first(2), m_program, u"#000000"_s, u"all"_s, m_signal);
+        QVERIFY(disk::sizeOf(together.value(0)) > 0);
+        // Its sheets are left over only once the video itself is gone
+        QStringList problems;
+        const QString own = m_program.text("own_folder"_L1);
+        QCOMPARE(orphanPictures(own, readSource, m_signal, problems), QStringList());
+        QVERIFY(disk::File(video).removeFromDisk());
+        const DeletedOrphans deleted = deleteOrphans(own, readSource, m_signal);
+        QCOMPARE(deleted.problems, QStringList());
+        QVERIFY(deleted.deleted.contains(sheets.last()));
+        QVERIFY(!disk::exists(sheets.last()));
+    }
+#endif
 
 private:
     SheetResult made() const

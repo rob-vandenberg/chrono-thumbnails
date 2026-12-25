@@ -5,6 +5,7 @@
 
 #include "config/settings_folder.h"
 
+#include "core/disk_files.h"
 #include "core/paths.h"
 
 #include <QDir>
@@ -20,9 +21,10 @@
 #endif
 
 // --- Version ------------------------------------------------------------
-// settings_folder.cpp 4.0.162
+// settings_folder.cpp 4.0.163
 
 // --- Version history ----------------------------------------------------
+// v4.0.163: File names in the letters of an old system work on Linux
 // v4.0.162: Initial release in C++, converted from the Python version 3.1.161
 using namespace Qt::StringLiterals;
 
@@ -69,12 +71,14 @@ QString reasonOf(const QFileDevice &file)
     const bool isMissing = isSaid({ERROR_FILE_NOT_FOUND, ERROR_PATH_NOT_FOUND});
     const bool isRefused = isSaid({ERROR_ACCESS_DENIED, ERROR_WRITE_PROTECT});
     const bool isFull = isSaid({ERROR_DISK_FULL, ERROR_HANDLE_DISK_FULL});
+    const bool isFolder = false;
 #else
     const bool isMissing = isSaid({ENOENT});
     const bool isRefused = isSaid({EACCES, EPERM});
     const bool isFull = isSaid({ENOSPC});
+    const bool isFolder = isSaid({EISDIR});
 #endif
-    if (QFileInfo(file.fileName()).isDir())
+    if (QFileInfo(file.fileName()).isDir() || isFolder)
         return translated(QT_TRANSLATE_NOOP("ChronoThumbnails", "it is a folder, not a file"));
     if (isFull || file.error() == QFileDevice::ResourceError)
         return translated(QT_TRANSLATE_NOOP("ChronoThumbnails", "the disk is full"));
@@ -82,7 +86,7 @@ QString reasonOf(const QFileDevice &file)
         return translated(QT_TRANSLATE_NOOP("ChronoThumbnails", "there is no permission for it"));
     if (isMissing)
         return translated(QT_TRANSLATE_NOOP("ChronoThumbnails", "the file is not there"));
-    return file.error() == QFileDevice::NoError ? translated(QT_TRANSLATE_NOOP("ChronoThumbnails", "an unknown error")) : file.errorString();
+    return file.error() == QFileDevice::NoError && !disk::hasOldLetters(file.fileName()) ? translated(QT_TRANSLATE_NOOP("ChronoThumbnails", "an unknown error")) : file.errorString();
 }
 
 QString readText(const QString &path)

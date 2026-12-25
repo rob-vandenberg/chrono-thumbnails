@@ -17,9 +17,10 @@
 #include <map>
 
 // --- Version ------------------------------------------------------------
-// main_window.h 4.0.162
+// main_window.h 4.0.163
 
 // --- Version history ----------------------------------------------------
+// v4.0.163: File names in the letters of an old system work on Linux
 // v4.0.162: Initial release in C++, converted from the Python version 3.1.161
 class CAboutBox;
 class CUpdater;
@@ -51,6 +52,8 @@ public:
     // The automatic checks for updates; not in a test
     void startUpdateChecks();
     // Files, folders and addresses as the person gives them; `problems` stand above what this finds itself
+    void importListFrom(const QString &name);
+    void exportListTo(const QString &name);
     void addVideos(const QStringList &files, const QStringList &folders, QStringList problems = {}, const std::vector<Video> &addresses = {});
     PreferencesWindow *showPreferences(bool atProfile);
     void showAbout();

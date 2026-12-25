@@ -5,6 +5,8 @@
 
 #include "engine/tools.h"
 
+#include "core/disk_files.h"
+
 #include <QCoreApplication>
 #include <QDir>
 #include <QElapsedTimer>
@@ -12,16 +14,21 @@
 #include <QProcess>
 #include <QStandardPaths>
 
+#include <algorithm>
 #include <memory>
+#include <vector>
 
 #ifdef Q_OS_WIN
 #include <windows.h>
+#else
+#include <unistd.h>
 #endif
 
 // --- Version ------------------------------------------------------------
-// tools.cpp 4.0.162
+// tools.cpp 4.0.163
 
 // --- Version history ----------------------------------------------------
+// v4.0.163: File names in the letters of an old system work on Linux
 // v4.0.162: Initial release in C++, converted from the Python version 3.1.161
 using namespace Qt::StringLiterals;
 
@@ -71,6 +78,19 @@ QByteArray runProgram(const QString &path, const QString &name, const QStringLis
 #ifdef Q_OS_WIN
     // Windows opens a console window for every call of a console program unless told not to
     process->setCreateProcessArgumentsModifier([](QProcess::CreateProcessArguments *call) { call->flags |= CREATE_NO_WINDOW; });
+#endif
+#ifdef Q_OS_UNIX
+    // Qt loses the bytes of a name in the letters of an old system, so the program is then started with the exact ones
+    std::vector<QByteArray> exact{disk::bytesOf(path)};
+    std::vector<char *> words;
+    if (std::ranges::any_of(arguments, disk::hasOldLetters)) {
+        for (const QString &argument : arguments)
+            exact.push_back(disk::bytesOf(argument));
+        for (QByteArray &word : exact)
+            words.push_back(word.data());
+        words.push_back(nullptr);
+        process->setChildProcessModifier([start = words.data()] { ::execv(start[0], start); });
+    }
 #endif
     QElapsedTimer passed;
     passed.start();

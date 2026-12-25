@@ -1018,3 +1018,9 @@ New tests fail on 3.1.160. Screenshots beside the shared test program's: the lic
 Landed: the whole program in C++ with Qt 6 and the Chrono C++ library (D-041). The calculations are checked against the values the
 Python version wrote, and sheets of the same videos by both versions were compared point by point. All 13 languages, the profiles
 and the settings came along; the packages install over the Python version.
+
+## 2026-12-25: Old file names on Linux, and the published library, version 4.0.163
+A video whose name is no UTF-8 works again on Linux (D-042). Qt loses the bytes of such a name everywhere, so `src/core/disk_files`
+does the work on the disk with the exact ones, and ffmpeg gets them unchanged. Builds for people take the published library 7.1.100
+(`THUMBNAILS_PUBLISHED_LIBRARY`): the Windows setup of 4.0.162 had taken unfinished work from the folder beside the project. With that
+library the drawing beside the profile pages has its width at once, and the windows for files keep their size and place.
